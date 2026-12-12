@@ -1,40 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Gochi_Hand, Patrick_Hand } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const gochi = Gochi_Hand({ subsets: ["latin"], weight: "400", variable: "--font-display" });
+const patrick = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Jeffrey Wong — Portfolio v1.0",
-  description: "Retro-futuristic ASCII terminal portfolio of Jeffrey Wong.",
+  title: "Jeffrey's World",
+  description: "Jeffrey Wong's portfolio — a tiny hand-drawn planet of basketball, food and tech.",
 };
 
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#000000",
-  viewportFit: "cover",
+  themeColor: "#f4efe2",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="bg-black min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={`${gochi.variable} ${patrick.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
