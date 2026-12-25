@@ -187,7 +187,7 @@ export default function Chat() {
           <p className="said">
             {open ? last.text.slice(0, typed) : chat.hello}
             {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
-              <a href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+              <a className="act" href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
             ) : null}

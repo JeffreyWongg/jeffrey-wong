@@ -38,9 +38,25 @@ export default function PanelKeys() {
       },
       opts,
     );
+    // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
+    const card = () => (matchMedia("(min-width: 641px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
+    document.addEventListener(
+      "pointerdown",
+      (e) => {
+        const open = card();
+        if (open && e.target instanceof Node && !open.contains(e.target)) open.open = false;
+      },
+      opts,
+    );
     document.addEventListener(
       "keydown",
       (e) => {
+        const drop = card();
+        if (e.key === "Escape" && drop && !document.querySelector("dialog[open]")) {
+          drop.open = false;
+          drop.querySelector("summary")?.focus({ preventScroll: true });
+          return;
+        }
         if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) location.hash = "";
       },
       opts,
@@ -50,6 +66,8 @@ export default function PanelKeys() {
       () => {
         const open = panel();
         if (open) {
+          const drop = card();
+          if (drop) drop.open = false;
           // keep typing if Jeffrey opened this from the chat
           if (!document.activeElement?.closest(".chat")) open.focus({ preventScroll: true });
           scrollTo(0, 0);

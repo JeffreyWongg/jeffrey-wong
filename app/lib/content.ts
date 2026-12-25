@@ -17,6 +17,10 @@ export type Entry = {
   /** For the work list: what a project does, or a job's title. */
   tag: string;
   description: string;
+  /** A shorter name for the "more" card. */
+  short?: string;
+  /** A sentence or two for the "more" card on the front page; the description is used without it. */
+  brief?: string;
   /** The longer version, for a job's own page. */
   points?: string[];
   result?: string;
@@ -124,7 +128,7 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", quiet: true, ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    { text: "4x hackathon winner", icon: "trophy", ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " and ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
@@ -186,6 +190,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
+        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "Drones sent out by crime signals on social media.", href: "#paper" },
       ],
     ],
   },
@@ -205,7 +210,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     drops: [
       [
         { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-        { title: "Hack Western 13", note: "Canada Life, and MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
+        { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
         { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
         { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
       ],
@@ -374,6 +379,7 @@ export const experience: Entry[] = [
     name: "Futurify",
     year: "May 2026 to now",
     oneLiner: "7 backend modules in a production app.",
+    brief: "I own 7 NestJS modules in a production ERP app, and built AI tooling that turns React frontends into NestJS backends.",
     description:
       "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     points: [
@@ -404,8 +410,10 @@ export const experience: Entry[] = [
     tag: "Driverless Perception",
     scene: "lidar",
     name: "UofT Formula Racing",
+    short: "UofT Racing",
     year: "Sep 2025 to Apr 2026",
     oneLiner: "Ground detection, 10% more accurate.",
+    brief: "Redesigned how the driverless car finds the ground in LiDAR scans, making it 10% more accurate.",
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
     points: [
@@ -424,6 +432,7 @@ export const experience: Entry[] = [
     name: "Ontario Tech",
     year: "Jun to Aug 2025",
     oneLiner: "Sending drones where they're needed.",
+    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
