@@ -352,6 +352,11 @@ export const projects: Entry[] = [
     oneLiner: "Four AI agents race to plan your trip across Toronto.",
     description:
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
+    notes: [
+      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. You see the trade-offs side by side and pick." },
+      { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini choosing what to try next. A routing engine built on the schedules of five transit agencies works out every time, fare and score, so none of the numbers come from the AI." },
+      { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
+    ],
     stack: ["Python", "FastAPI", "Next.js", "Gemini", "Playwright", "TimescaleDB"],
     links: [
       { label: "Code", href: "https://github.com/m-abdulwahid/4WARD", icon: "github" },
@@ -369,6 +374,11 @@ export const projects: Entry[] = [
     oneLiner: "Plans your trip across Canada, then lets you look around first.",
     description:
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
+    notes: [
+      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route across Canada with lesser-known stops. Then you can look around each one in 360 degrees before you go. Built by a team of four." },
+      { label: "how it works", text: "Gemini turns a short survey into a full itinerary, and Mapbox checks every location before it goes on the 3D globe. Stops open in Street View, or in a generated 360-degree scene." },
+      { label: "my part", text: "The itinerary planning, the accounts with Auth0, and a step that takes TikToks as input." },
+    ],
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
@@ -387,6 +397,11 @@ export const projects: Entry[] = [
     oneLiner: "Your Mac as a living 3D city.",
     description:
       "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
+    notes: [
+      { label: "what it is", text: "Your Mac as a city. Apps are districts, builds are construction sites, crashes are collapses, and network traffic drives out to the companies your Mac talks to. I'm building it on my own." },
+      { label: "how it works", text: "A Rust backend reads processes, connections, power and sensors, and sends them to a Three.js city in a Tauri window. You can rewind the last 24 hours, and nothing leaves your Mac." },
+      { label: "the \"why\"", text: "Click anything to see why it's happening. The answer is a chain of real events, worked out by rules and not by an AI, and the camera flies you through each step." },
+    ],
     stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
     links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground", icon: "github" }],
   },
@@ -401,6 +416,11 @@ export const projects: Entry[] = [
     oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
     description:
       "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it.",
+    notes: [
+      { label: "what it is", text: "A trading game on a DE1-SoC board. You and a bot each start with $10,000, and whoever is worth more after 64 simulated days wins." },
+      { label: "how it works", text: "It's all hardware, written in Verilog, with no software running. It draws straight to a VGA monitor and reads a PS/2 keyboard." },
+      { label: "my part", text: "It was a two-person build. I made the display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it." },
+    ],
     stack: ["Verilog", "DE1-SoC", "VGA", "PS/2"],
     links: [],
   },
