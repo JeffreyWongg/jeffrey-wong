@@ -12,6 +12,7 @@ const SHAPE = {
 };
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const KNOWN = plain(facts);
+const NUMBERS = new Set(facts.match(/\d+(?:[.,]\d+)*/g));
 const PLACES = sources.map((source) => ({ slug: source.slug, text: plain(source.text) }));
 
 // A soft limit per server, to keep costs down. The hard limit is the spend cap in the Groq console.
@@ -60,7 +61,12 @@ export async function POST(request: Request) {
   if (!origin || !URL.canParse(origin) || new URL(origin).host !== request.headers.get("host")) return no(403);
   if (Number(request.headers.get("content-length") ?? 0) > 2000) return no(413);
 
-  const body: unknown = await request.json().catch(() => null);
+  const raw = await request.text().catch(() => "");
+  if (raw.length > 2000) return no(413);
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {}
   if (!body || typeof body !== "object") return no(400);
   const question = text("question" in body ? body.question : "");
   const before = text("before" in body ? body.before : "");
@@ -93,7 +99,10 @@ export async function POST(request: Request) {
     const reply = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
     // no real quote from the facts, no answer
     const backed = Array.isArray(reply.quotes) && reply.quotes.length > 0 && reply.quotes.every((quote: unknown) => typeof quote === "string" && plain(quote).length > 3 && KNOWN.includes(plain(quote)));
-    if (!reply.known || !backed || typeof reply.say !== "string" || !reply.say.trim()) return Response.json({ say: null });
+    // at least one quote has to be a phrase, and every number has to be on the site
+    const solid = backed && reply.quotes.some((quote: string) => plain(quote).includes(" "));
+    const counted = (String(reply.say).match(/\d+(?:[.,]\d+)*/g) ?? []).every((n) => NUMBERS.has(n));
+    if (!reply.known || !solid || !counted || typeof reply.say !== "string" || !reply.say.trim()) return Response.json({ say: null });
     const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
     const place = PLACES.find((p) => reply.quotes.some((quote: string) => p.text.includes(plain(quote))));
     return Response.json({ say: shorten(say), place: place?.slug });
