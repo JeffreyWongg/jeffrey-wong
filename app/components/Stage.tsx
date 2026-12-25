@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Music from "./Music";
+import Replay from "./Replay";
 import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
 
 const PX = 2; // one art pixel = 2 CSS pixels
@@ -12,7 +13,8 @@ const IDLE = "click to shoot";
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
 
-export default function Stage() {
+/** The pixel art. `only` pins it to one scene, with no controls. */
+export default function Stage({ only }: { only?: SceneName }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
   const shootRef = useRef<() => void>(() => {});
@@ -34,8 +36,8 @@ export default function Stage() {
     };
     let w = 0;
     let h = 0;
-    let now: SceneName = "ball";
-    let before: SceneName = "ball";
+    let now: SceneName = only ?? "ball";
+    let before: SceneName = now;
     let changed = -9;
     let aim: number | null = null;
     let frame = 0;
@@ -111,6 +113,7 @@ export default function Stage() {
     };
     // an open project keeps its own scene
     const rest = () => {
+      if (only) return show(only, "");
       if (hold && seconds() < hold.until) return show(hold.scene, "");
       const panel = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
       const scene = panel?.dataset.panelScene;
@@ -118,6 +121,7 @@ export default function Stage() {
     };
 
     const over = (e: Event) => {
+      if (only) return;
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
       clearTimeout(leave);
       if (!el) {
@@ -185,8 +189,18 @@ export default function Stage() {
       clearTimeout(done);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [only]);
 
+  if (only) {
+    return (
+      <div className="stage" aria-hidden="true">
+        <div className="art">
+          <canvas ref={canvasRef} />
+        </div>
+        <p ref={captionRef} />
+      </div>
+    );
+  }
   return (
     <div className="stage">
       <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
@@ -194,6 +208,7 @@ export default function Stage() {
       </button>
       <div className="under-art">
         <p ref={captionRef} aria-hidden="true" />
+        <Replay />
         <Music />
       </div>
     </div>

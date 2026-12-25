@@ -2,7 +2,7 @@
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "bridge" | "agents" | "city" | "chart" | "artery";
+  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -727,8 +727,14 @@ const artery: Draw = (c, w, h, t) => {
   });
 };
 
+const misser = { ball: null as Ball | null };
+const airball: Draw = (c, w, h, t) => {
+  misser.ball ??= new Ball();
+  misser.ball.miss(c, w, h, t);
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, agents, city, chart, artery,
+  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery,
 };
 
 /** Dribbles under the cursor. Click to shoot. */
@@ -741,10 +747,17 @@ export class Ball {
   private last = 0;
   private shot: { t0: number; x: number; y: number; scored: boolean } | null = null;
   private sprite: HTMLCanvasElement | null = null;
+  private wild: number | null = null;
 
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
     this.shot = { t0: t, x: this.x, y: this.y, scored: false };
+  }
+
+  /** The 404 page: every shot sails over the backboard. */
+  miss(c: Ctx, w: number, h: number, t: number) {
+    this.wild = mod(t, 3.4);
+    this.draw(c, w, h, t, null);
   }
 
   draw(c: Ctx, w: number, h: number, t: number, aim: number | null) {
@@ -758,7 +771,14 @@ export class Ball {
     if (this.x < 0) this.x = w * 0.28;
 
     let swish = 0;
-    if (this.shot) {
+    if (this.wild !== null) {
+      const k = this.wild / 1.5;
+      const from = w * 0.24;
+      this.x = from + (rim.x + rim.half + u * 0.5 - from) * k;
+      const start = floor - r * 1.4;
+      this.y = k < 1 ? start - 4 * h * 0.62 * k * (1 - k) : floor - r - Math.abs(Math.sin((k - 1) * 5)) * u * 0.25 * Math.max(0, 1 - (k - 1));
+      this.spin -= dt * 7;
+    } else if (this.shot) {
       const s = this.shot;
       const flight = 0.95;
       const u = (t - s.t0) / flight;
