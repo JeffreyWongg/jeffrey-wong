@@ -33,8 +33,8 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before first paint so a saved theme never flashes, and decides if the loading screen plays.
-const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t;if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="on"}catch(e){}`;
+// Runs before first paint so a saved theme never flashes.
+const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t;}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

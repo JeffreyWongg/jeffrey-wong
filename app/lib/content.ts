@@ -60,7 +60,7 @@ export const resume = {
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
-/** The loading screen. */
+/** The stadium fly-in, behind the "intro" button. */
 export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press any key to skip" };
 
 /** The 404 page. */

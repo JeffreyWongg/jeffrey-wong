@@ -8,7 +8,7 @@ A one-page portfolio with some basketball in it. The page sits on a pixel court,
 
 - **Pixel art drawn in code.** Hover over a project and the art changes to match. Every scene is drawn on a canvas and dithered down to dots.
 - **A ball you can shoot,** and a three-on-three game that plays itself behind the page.
-- **A stadium fly-in** while the page loads. Click, scroll or press a key to skip it.
+- **A stadium fly-in** behind the "intro" button. It never holds up the page.
 - **Mini Jeffrey.** Common questions get scripted answers. Anything else goes to an AI model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A live GitHub graph,** refreshed every hour, with the exact count for each day.
 - **Lo-fi music** made on the spot with Web Audio, with no audio files. It's off until you turn it on.

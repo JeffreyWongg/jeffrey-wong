@@ -6,14 +6,12 @@ import { intro, site } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
 const FILL = 0.9; // the quickest the arena can light up, in seconds
-const WAIT = 4; // never hold anyone longer than this
 const FLIGHT = 1.7;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 
 /**
- * The loading screen: arena windows light up as the page loads, then the camera flies in and stops
- * over the court, which is the page background. layout.tsx decides whether it plays (`data-intro`):
- * once per visit, never with Reduce motion, never on a direct link to a project, never without JavaScript.
+ * The stadium fly-in: arena windows light up, then the camera flies in and stops over the court, which is
+ * the page background. It never plays by itself, only from the "intro" button (Replay.tsx).
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -26,17 +24,13 @@ export default function Intro() {
     const out = canvas?.getContext("2d");
     const buffer = document.createElement("canvas");
     const pen = buffer.getContext("2d", { willReadFrequently: true });
-    if (!canvas || !text || !out || !pen) {
-      delete root.dataset.intro;
-      return;
-    }
+    if (!canvas || !text || !out || !pen) return;
 
     let stop = () => {};
-    const play = (again: boolean) => {
+    const play = () => {
       stop();
       let frame = 0;
       let gone = 0;
-      let ready = again ? 1 : 0; // what has really loaded
       let shown = 0; // what the arena shows
       let last = performance.now();
       let took = 0;
@@ -49,18 +43,12 @@ export default function Intro() {
         if (off.signal.aborted) return;
         off.abort();
         cancelAnimationFrame(frame);
-        try {
-          sessionStorage.setItem("seen", "1");
-        } catch {}
         root.dataset.intro = "out";
         gone = window.setTimeout(() => delete root.dataset.intro, 700);
       };
 
       root.dataset.intro = "on";
-      if (!again) void document.fonts.ready.then(() => (ready += 0.4));
-      if (again) scrollTo(0, 0);
-      else if (document.readyState === "complete") ready += 0.6;
-      else addEventListener("load", () => (ready += 0.6), { signal: off.signal });
+      scrollTo(0, 0);
 
       const size = () => {
         canvas.width = innerWidth;
@@ -75,8 +63,7 @@ export default function Intro() {
         const step = Math.min(0.05, (now - last) / 1000);
         last = now;
         took += step;
-        if (took > WAIT) ready = 1;
-        shown = Math.min(clamp(ready), shown + step / FILL);
+        shown = Math.min(1, shown + step / FILL);
         if (shown >= 1) flying += step;
         const fly = clamp((flying - 0.25) / FLIGHT);
         text.textContent = shown < 1 ? `${intro.loading} ${Math.floor(shown * 100)}%` : intro.ready;
@@ -124,11 +111,9 @@ export default function Intro() {
         if (root.dataset.intro === "out") delete root.dataset.intro;
       };
     };
-    const replay = () => play(true);
-    addEventListener("replay", replay);
-    if (root.dataset.intro === "on") play(false);
+    addEventListener("replay", play);
     return () => {
-      removeEventListener("replay", replay);
+      removeEventListener("replay", play);
       stop();
     };
   }, []);
