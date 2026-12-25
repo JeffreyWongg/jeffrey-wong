@@ -256,6 +256,7 @@ export const projects: Entry[] = [
     links: [
       { label: "Live site", href: "https://polymolt.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
     ],
   },
   {
