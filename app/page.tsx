@@ -1,12 +1,29 @@
 import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
+import Icon from "./components/Icon";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
-import { contact, intro, nav, site, story } from "./lib/content";
+import { contact, intro, nav, projects, site, story, type Sentence as Parts } from "./lib/content";
+
+/** Live site, code and video buttons for a line that starts with a project. */
+function Quick({ parts }: { parts: Parts }) {
+  const first = parts[0];
+  const project = typeof first === "object" ? projects.find((p) => first.href === `#${p.slug}`) : null;
+  if (!project) return null;
+  return (
+    <span className="quick">
+      {project.links.map((link) => (
+        <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name}: ${link.label}`} title={link.label.toLowerCase()} data-scene={project.scene} data-caption={`${project.name}, ${link.label}`.toLowerCase()}>
+          <Icon name={link.icon ?? "globe"} />
+        </a>
+      ))}
+    </span>
+  );
+}
 
 export default function Home() {
   return (
@@ -23,12 +40,13 @@ export default function Home() {
           <nav aria-label="Main">
             {nav.map((item) => (
               <a key={item.label} href={item.href}>
+                {item.icon ? <Icon name={item.icon} /> : null}
                 {item.label}
               </a>
             ))}
             {contact.links.map((item) => (
-              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="social">
-                {item.label}
+              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="social" aria-label={item.label} title={item.label}>
+                <Icon name={item.icon ?? "globe"} />
               </a>
             ))}
             <ThemeToggle />
@@ -44,10 +62,20 @@ export default function Home() {
               <dl className="facts">
                 {story.map((group) => (
                   <div key={group.label}>
-                    <dt>{group.label}</dt>
+                    <dt>
+                      {group.label}
+                      {group.label === "built" ? (
+                        <a href="#work" data-scene="city" data-caption="a mac that's a city, a game on a chip, and more">
+                          see all
+                        </a>
+                      ) : null}
+                    </dt>
                     <dd>
                       {group.lines.map((parts, i) => (
-                        <Sentence key={i} parts={parts} />
+                        <div key={i} className="line">
+                          <Sentence parts={parts} />
+                          {group.label === "built" ? <Quick parts={parts} /> : null}
+                        </div>
                       ))}
                     </dd>
                   </div>

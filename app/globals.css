@@ -43,7 +43,7 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 h1 a { display: inline-flex; align-items: center; min-height: 44px; }
 h1 a:hover { color: var(--accent); }
 nav { display: flex; align-items: center; gap: 1rem; color: var(--soft); }
-nav a, .theme { display: inline-flex; align-items: center; min-height: 44px; transition: color 0.15s; }
+nav a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
 nav a:hover, .theme:hover { color: var(--ink); }
 body:has(#work:target) nav [href="#work"],
 body:has(#about:target) nav [href="#about"],
@@ -56,7 +56,7 @@ body:has(#contact:target) nav [href="#contact"] { color: var(--accent); }
 }
 [data-theme="away"] .theme .home { display: none; }
 [data-theme="away"] .theme .away { display: inline; }
-.theme::before { content: ""; width: 8px; height: 8px; margin-right: 0.45rem; background: var(--accent); }
+.theme::before { content: ""; width: 8px; height: 8px; background: var(--accent); }
 
 main { flex: 1; display: flex; flex-direction: column; }
 main p + p { margin-top: 0.4rem; }
@@ -71,11 +71,16 @@ main p + p { margin-top: 0.4rem; }
   transition: background-color 0.12s, color 0.12s;
 }
 .name:hover, .name:focus-visible, .days i:hover { background: var(--accent); color: var(--on-accent); }
-.logo { white-space: nowrap; }
-.logo img { display: inline-block; width: 16px; height: 16px; margin: -3px 0.4em 0 0; object-fit: contain; }
-[data-theme="away"] .logo img[src$=".svg"] { filter: invert(1); }
+.name:has(.icon) { white-space: nowrap; }
+.icon { display: inline-block; flex: none; vertical-align: -0.15em; object-fit: contain; }
+.name .icon, .panel li .icon, .result .icon { margin-right: 0.45em; }
+/* single-colour logos follow the text */
+.icon[src*="-mono"] { filter: brightness(0); }
+[data-theme="away"] .icon[src*="-mono"] { filter: brightness(0) invert(1); }
+[data-theme="away"] .icon[src*="polymolt"] { filter: invert(1); }
 @media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .logo img[src$=".svg"] { filter: invert(1); }
+  html:not([data-theme]) .icon[src*="-mono"] { filter: brightness(0) invert(1); }
+  html:not([data-theme]) .icon[src*="polymolt"] { filter: invert(1); }
 }
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
@@ -108,7 +113,13 @@ main p + p { margin-top: 0.4rem; }
 .facts > div { display: grid; grid-template-columns: 5rem 1fr; }
 .facts > div + div { margin-top: clamp(0.3rem, 1svh, 0.6rem); }
 .facts dt { color: var(--soft); }
-.facts p + p { margin-top: 0.25rem; }
+.facts dt a { display: block; width: fit-content; font-size: 0.75rem; text-decoration: underline; text-underline-offset: 0.25em; }
+.facts dt a:hover { color: var(--accent); }
+.line { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.line + .line { margin-top: 0.25rem; }
+.quick { flex: none; display: flex; color: var(--soft); }
+.quick a { display: grid; place-items: center; width: 1.9rem; height: 1.5rem; }
+.quick a:hover { color: var(--accent); }
 button.name { display: inline; line-height: 1.3; }
 
 /* panels replace the text under the art; they work without JavaScript */
@@ -125,15 +136,26 @@ button.name { display: inline; line-height: 1.3; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
 .back::before { content: ""; width: 7px; height: 7px; margin-right: 0.5rem; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; }
 .back:hover { color: var(--accent); }
-.email { font-size: 1.125rem; font-weight: 500; overflow-wrap: anywhere; }
-.panel dl > div { display: grid; grid-template-columns: 7.5rem 1fr; margin-top: 0.7rem; }
+.emails { margin: 0.8rem 0; }
+.emails li { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; }
+.emails .name { margin-left: auto; min-height: 32px; padding-inline: 0.8em; }
+.email { font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.panel dl > div { display: grid; grid-template-columns: 7.5rem 1fr; margin-top: 0.45rem; }
 .panel dt { color: var(--soft); grid-row: 1; }
-.panel dd { grid-column: 2; }
+.panel dd { grid-column: 2; display: flex; align-items: baseline; gap: 0.6rem; }
+.panel dd .icon { width: 16px; align-self: center; }
 .soft { color: var(--soft); }
 .result { color: var(--accent); }
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem !important; }
 .links .name { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 0.9em; }
-.panel ul + ul { margin-top: 0.9rem; }
+.panel h2 { display: flex; align-items: center; gap: 0.6rem; }
+.panel h3 { color: var(--soft); font-size: 0.75rem; }
+.panel ul + h3 { margin-top: 0.7rem; }
+.shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
+.shot img { width: 100%; height: clamp(110px, 19svh, 220px); object-fit: cover; }
+.onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
+.more { margin-left: auto; margin-right: 0.8rem; }
+.onward:hover { color: var(--accent); }
 .panel li a { display: flex; justify-content: space-between; gap: 1rem; padding: 0.22rem 0.4rem; margin-inline: -0.4rem; }
 .panel li b { font-weight: 500; white-space: nowrap; }
 .panel li span { color: var(--soft); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -182,7 +204,7 @@ button.name { display: inline; line-height: 1.3; }
 
 @media (max-width: 560px) {
   .top { flex-wrap: wrap; }
-  .social { display: none; }
+  nav a:not(.social) .icon { display: none; }
   .facts > div { grid-template-columns: 1fr; }
   .chat { flex: none; height: 17rem; }
   .chat input { font-size: 16px; } /* smaller makes iOS zoom in */
@@ -212,4 +234,11 @@ button.name { display: inline; line-height: 1.3; }
   .chat { min-height: 5.6rem; margin-top: 0.5rem; }
   .log { padding-block: 0.3rem; }
   .asks { display: none; }
+}
+
+.panel .emails .email { color: var(--ink); text-align: left; }
+@media (max-width: 560px) {
+  .panel .emails li > .icon { display: none; }
+  .panel .emails .email { font-size: 0.75rem; }
+  .onward:last-child { margin-left: auto; }
 }

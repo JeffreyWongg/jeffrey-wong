@@ -1,25 +1,24 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
+import Icon from "./Icon";
 
-function Name({ text, href, ask, scene, caption, logo }: Mention) {
+function Name({ text, href, ask, scene, caption, icon }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
+  const inside = (
+    <>
+      {icon ? <Icon name={icon} /> : null}
+      {text}
+    </>
+  );
   if (ask) {
     return (
       <button type="button" className="name" data-ask={ask} {...hover}>
-        {text}
+        {inside}
       </button>
     );
   }
   return (
-    <a
-      href={href}
-      className={logo ? "name logo" : "name"}
-      {...hover}
-      {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}
-    >
-      {/* Decorative 16px marks: next/image would add script for nothing. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {logo ? <img src={logo} alt="" width={16} height={16} /> : null}
-      {text}
+    <a href={href} className="name" {...hover} {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+      {inside}
     </a>
   );
 }

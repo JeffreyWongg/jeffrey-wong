@@ -1,13 +1,19 @@
-import CopyEmail from "./CopyEmail";
+import Image from "next/image";
 import { about, contact, experience, paper, projects, type Entry, type Link } from "../lib/content";
+import CopyEmail from "./CopyEmail";
+import Icon from "./Icon";
 
 const work = [...projects, paper];
+const short = (e: Entry) => (e.slug === "paper" ? "Drone paper" : e.name);
 
-function Panel({ id, title, scene, children }: { id: string; title: string; scene?: string; children: React.ReactNode }) {
+function Panel({ id, title, icon, scene, children }: { id: string; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
   return (
     <section id={id} className="panel" tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
       <header>
-        <h2 id={`${id}-title`}>{title}</h2>
+        <h2 id={`${id}-title`}>
+          {icon ? <Icon name={icon} size={22} /> : null}
+          {title}
+        </h2>
         <a href="#" className="back">
           back
         </a>
@@ -17,31 +23,76 @@ function Panel({ id, title, scene, children }: { id: string; title: string; scen
   );
 }
 
-const Go = ({ label, href }: Link) => (
+const Go = ({ label, href, icon }: Link) => (
   <a className="name" href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+    {icon ? <Icon name={icon} /> : null}
     {label.toLowerCase()}
   </a>
 );
 
-const Rows = ({ entries }: { entries: Entry[] }) => (
-  <ul>
-    {entries.map((e) => (
-      <li key={e.slug}>
-        <a href={`#${e.slug}`} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
-          <b>{e.slug === "paper" ? "Drone paper" : e.name}</b>
-          <span>{e.tag}</span>
-        </a>
-      </li>
-    ))}
-  </ul>
+const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
+  <>
+    <h3>{title}</h3>
+    <ul>
+      {entries.map((e) => (
+        <li key={e.slug}>
+          <a href={`#${e.slug}`} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
+            <b>
+              <Icon name={e.icon} />
+              {short(e)}
+            </b>
+            <span>{e.tag}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </>
 );
+
+function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
+  const next = list[(list.indexOf(e) + 1) % list.length];
+  const job = list === experience;
+  return (
+    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene}>
+      {e.image ? (
+        <a href={e.links[0]?.href} target="_blank" rel="noopener noreferrer" className="shot">
+          <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" />
+        </a>
+      ) : null}
+      <p>{e.description}</p>
+      {e.result ? (
+        <p className="result">
+          <Icon name="trophy" />
+          {e.result}
+        </p>
+      ) : null}
+      <p className="soft">
+        {job || e.tag === e.status ? `${e.tag}. ` : null}
+        {e.year}
+        {e.stack.length ? `. ${e.stack.join(", ")}` : null}
+      </p>
+      <div className="links">
+        {e.links.map((link) => (
+          <Go key={link.href} {...link} />
+        ))}
+        <a className="onward more" href="#work">
+          more work
+        </a>
+        <a className="onward" href={`#${next.slug}`} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
+          next: {short(next).toLowerCase()}
+          <Icon name="next" size={14} />
+        </a>
+      </div>
+    </Panel>
+  );
+}
 
 export default function Panels() {
   return (
     <>
       <Panel id="work" title="Work">
-        <Rows entries={work} />
-        <Rows entries={experience} />
+        <Rows title="projects" entries={work} />
+        <Rows title="jobs and teams" entries={experience} />
       </Panel>
       <Panel id="about" title="About">
         <dl>
@@ -49,7 +100,10 @@ export default function Panels() {
             <div key={group.label}>
               <dt>{group.label}</dt>
               {group.lines.map((line) => (
-                <dd key={line}>{line}</dd>
+                <dd key={line.text}>
+                  <Icon name={line.icon} />
+                  <span>{line.text}</span>
+                </dd>
               ))}
             </div>
           ))}
@@ -57,30 +111,26 @@ export default function Panels() {
       </Panel>
       <Panel id="contact" title="Contact">
         <p>{contact.line}</p>
-        <p className="email">{contact.email}</p>
+        <ul className="emails">
+          {contact.emails.map((email) => (
+            <li key={email.address}>
+              <Icon name={email.icon} />
+              <span className="email">{email.address}</span>
+              <CopyEmail email={email.address} note={email.note} />
+            </li>
+          ))}
+        </ul>
         <div className="links">
-          <CopyEmail email={contact.email} />
           {contact.links.map((link) => (
             <Go key={link.href} {...link} />
           ))}
         </div>
       </Panel>
-      {[...work, ...experience].map((e) => (
-        <Panel key={e.slug} id={e.slug} title={e.name} scene={e.scene}>
-          <p>{e.description}</p>
-          {e.result ? <p className="result">{e.result}</p> : null}
-          <p className="soft">
-            {e.tag === e.status || experience.includes(e) ? `${e.tag}. ` : null}
-            {e.year}
-            {e.stack.length ? `. ${e.stack.join(", ")}` : null}
-          </p>
-          <div className="links">
-            {e.links.map((link) => (
-              <Go key={link.href} {...link} />
-            ))}
-            <Go label="all work" href="#work" />
-          </div>
-        </Panel>
+      {work.map((e) => (
+        <Detail key={e.slug} entry={e} list={work} />
+      ))}
+      {experience.map((e) => (
+        <Detail key={e.slug} entry={e} list={experience} />
       ))}
     </>
   );

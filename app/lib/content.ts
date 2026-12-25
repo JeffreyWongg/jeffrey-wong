@@ -1,11 +1,14 @@
 // Every word about Jeffrey lives here.
+import type { IconName } from "../components/Icon";
 import type { SceneName } from "./scenes";
 
-export type Link = { label: string; href: string };
+export type Link = { label: string; href: string; icon?: IconName };
 
 /** Anything that opens in its own panel: a project, a job, the paper. */
 export type Entry = {
   slug: string;
+  icon: IconName;
+  image?: { src: string; alt: string };
   scene: SceneName;
   name: string;
   year: string;
@@ -23,7 +26,7 @@ export type Entry = {
  * A highlighted name inside a sentence. Hovering it changes the pixel art.
  * It either links somewhere (`href`) or asks pixel Jeffrey a question (`ask`).
  */
-export type Mention = { text: string; scene: SceneName; caption: string; logo?: string } & (
+export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName } & (
   | { href: string; ask?: never }
   | { ask: string; href?: never }
 );
@@ -37,54 +40,60 @@ export const site = {
 };
 
 export const nav: Link[] = [
-  { label: "work", href: "#work" },
-  { label: "about", href: "#about" },
-  { label: "contact", href: "#contact" },
+  { label: "work", href: "#work", icon: "folder" },
+  { label: "about", href: "#about", icon: "user" },
+  { label: "contact", href: "#contact", icon: "mail" },
 ];
 
 export const contact = {
   line: "Hiring for summer 2027, or just want to talk? Say hi.",
-  email: "jeffrey.wong.businessmail@gmail.com",
+  emails: [
+    { address: "jeffrey.wong.businessmail@gmail.com", note: "work", icon: "mail" },
+    { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
+  ] satisfies { address: string; note: string; icon: IconName }[],
   links: [
-    { label: "github", href: "https://github.com/JeffreyWongg" },
-    { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg" },
-    { label: "x", href: "https://x.com/jeffreyywongg" },
+    { label: "github", href: "https://github.com/JeffreyWongg", icon: "github" },
+    { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg", icon: "linkedin" },
+    { label: "x", href: "https://x.com/jeffreyywongg", icon: "x" },
   ] satisfies Link[],
 };
 
-export const about: { label: string; lines: string[] }[] = [
+export const about: { label: string; lines: { text: string; icon: IconName }[] }[] = [
   {
     label: "school",
-    lines: ["BASc in Computer Engineering + PEY Co-op, University of Toronto, class of 2030"],
+    lines: [{ text: "Computer Engineering + PEY Co-op, University of Toronto, class of 2030", icon: "/logos/uoft.png" }],
   },
   {
     label: "hackathons",
     lines: [
-      "1st place, Cursor",
-      "2 prizes, Hack Western 13",
-      "2nd overall, Stupid Ideas",
-      "Community Choice, Battle of the Schools",
+      { text: "1st place, Cursor", icon: "/logos/cursor.png" },
+      { text: "2 prizes, Hack Western 13", icon: "/logos/hack-western.png" },
+      { text: "2nd overall, Stupid Ideas", icon: "bulb" },
+      { text: "Community Choice, Battle of the Schools", icon: "medal" },
     ],
   },
   {
     label: "awards",
     lines: [
-      "Edward S. Rogers Sr. Admission Scholarship",
-      "University of Toronto Scholarship",
-      "Verma Family Scholarship",
-      "Schulich Leader nominee",
+      { text: "Edward S. Rogers Sr. Admission Scholarship", icon: "cap" },
+      { text: "University of Toronto and Verma Family Scholarships", icon: "cap" },
+      { text: "Schulich Leader nominee", icon: "medal" },
+      { text: "Principal's Honour Roll and 12 subject awards", icon: "medal" },
     ],
   },
   {
-    label: "contests",
+    label: "earlier",
     lines: [
-      "CCC Senior School Champion",
-      "Cayley Contest distinction",
+      { text: "First-year ECE class rep, U of T, 2025 to 2026", icon: "/logos/uoft.png" },
+      { text: "Web/tech exec at JAMHacks, 2024 to 2025", icon: "/logos/jamhacks.png" },
+      { text: "Program assistant at Kumon, 2023 to 2025", icon: "/logos/kumon.png" },
+      { text: "Research intern, U of T Computer Science, March 2024", icon: "/logos/uoft.png" },
+      { text: "Youth in Policing, Durham Regional Police, 2022 to 2023", icon: "shield" },
     ],
   },
   {
-    label: "also",
-    lines: ["First-year ECE class rep, 2025 to 2026", "Web/tech exec at JAMHacks, 2024 to 2025"],
+    label: "speaks",
+    lines: [{ text: "English, Cantonese, and some Mandarin", icon: "talk" }],
   },
 ];
 
@@ -93,13 +102,13 @@ export type Sentence = (string | Mention)[];
 export const intro: Sentence[] = [
   [
     "computer engineering @ ",
-    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", logo: "/logos/uoft.png" },
+    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", icon: "/logos/uoft.png" },
     ", on ",
-    { text: "3 scholarships", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
+    { text: "3 scholarships", icon: "cap", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
   ],
   [
     "looking for ",
-    { text: "summer 2027 internships", href: "#contact", scene: "ball", caption: "say hi" },
+    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
     " in software, ai or forward-deployed",
   ],
 ];
@@ -110,13 +119,13 @@ export const story: { label: string; lines: Sentence[] }[] = [
     lines: [
       [
         "ai engineer intern @ ",
-        { text: "Futurify", href: "https://futurify.io", scene: "modules", caption: "toronto, may 2026 to now", logo: "/logos/futurify.svg" },
+        { text: "Futurify", href: "https://futurify.io", scene: "modules", caption: "toronto, may 2026 to now", icon: "/logos/futurify-mono.svg" },
         ", owning ",
-        { text: "7 backend modules", href: "#futurify", scene: "modules", caption: "live in a production app" },
+        { text: "7 backend modules", icon: "blocks", href: "#futurify", scene: "modules", caption: "live in a production app" },
       ],
       [
         "engineering exec @ ",
-        { text: "Hack the 6ix", href: "https://hackthe6ix.com", scene: "skyline", caption: "toronto's largest summer hackathon", logo: "/logos/hack-the-6ix.png" },
+        { text: "Hack the 6ix", href: "https://hackthe6ix.com", scene: "skyline", caption: "toronto's largest summer hackathon", icon: "/logos/hack-the-6ix.png" },
       ],
     ],
   },
@@ -127,26 +136,25 @@ export const story: { label: string; lines: Sentence[] }[] = [
         "made a driverless race car ",
         { text: "see 10% better", href: "#formula-racing", scene: "lidar", caption: "lidar ground detection, redesigned in c++" },
         " @ ",
-        { text: "UofT Racing", href: "https://github.com/UTFR", scene: "lidar", caption: "university of toronto formula racing" },
+        { text: "UofT Racing", icon: "/logos/utfr.png", href: "https://fsaeutoronto.ca", scene: "lidar", caption: "university of toronto formula racing" },
       ],
       [
         "drone research @ ",
-        { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", logo: "/logos/ontario-tech.png" },
+        { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         " that became ",
-        { text: "an ieee paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+        { text: "an ieee paper", icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
       ],
     ],
   },
   {
     label: "built",
     lines: [
-      [{ text: "sinatra", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
-      [{ text: "uncle", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " sits you down with yourself at 70, in vr"],
-      [{ text: "polymolt", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
+      [{ text: "sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
+      [{ text: "uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " sits you down with yourself at 70, in vr"],
+      [{ text: "polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
       [
-        { text: "artery finder", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-        " reads a ct scan in ~8 seconds, ",
-        { text: "and more", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip" },
+        { text: "artery finder", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+        " reads a ct scan in ~8 seconds",
       ],
     ],
   },
@@ -154,16 +162,16 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "won",
     lines: [
       [
-        { text: "1st, Cursor", ask: "how many hackathons have you won?", scene: "trophy", caption: "1st place, cursor hackathon" },
+        { text: "1st, Cursor", icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "1st place, cursor hackathon" },
         " ",
-        { text: "2 prizes, Hack Western", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
+        { text: "2 prizes, Hack Western", icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
-        { text: "2nd, Stupid Ideas", ask: "how many hackathons have you won?", scene: "trophy", caption: "2nd overall, stupid ideas hackathon" },
+        { text: "2nd, Stupid Ideas", icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "2nd overall, stupid ideas hackathon" },
       ],
       [
-        { text: "Community Choice, Battle of the Schools", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
+        { text: "Community Choice, Battle of the Schools", icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
-        { text: "CCC school champion", ask: "what's the ccc?", scene: "trophy", caption: "senior school champion, waterloo's computing contest" },
+        { text: "CCC school champion", icon: "trophy", ask: "what's the ccc?", scene: "trophy", caption: "senior school champion, waterloo's computing contest" },
       ],
     ],
   },
@@ -171,9 +179,9 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "offline",
     lines: [
       [
-        { text: "basketball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
+        { text: "basketball", icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
         " and ",
-        { text: "the gym", ask: "do you lift?", scene: "gym", caption: "one more rep" },
+        { text: "the gym", icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
       ],
     ],
   },
@@ -182,6 +190,8 @@ export const story: { label: string; lines: Sentence[] }[] = [
 export const projects: Entry[] = [
   {
     slug: "sinatra",
+    image: { src: "/work/sinatra.webp", alt: "Sinatra's home page: Fly your music to the moon" },
+    icon: "/logos/sinatra.png",
     tag: "Live, try it",
     scene: "music",
     name: "Sinatra",
@@ -191,12 +201,14 @@ export const projects: Entry[] = [
       "A team project: a music studio in your browser. Sing or hum, and it turns your voice into any instrument in real time. Ask for a chord progression in plain words and the AI assistant, Frank, writes it as a new track. Sessions save as you go.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
-      { label: "Try it", href: "https://sinatra-daw.vercel.app" },
-      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra" },
+      { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
+      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
     ],
   },
   {
     slug: "uncle",
+    image: { src: "/work/uncle.webp", alt: "The Uncle demo: a 3D version of someone, with the person in a headset in the corner" },
+    icon: "/logos/uncle-mono.png",
     tag: "2 prizes, Hack Western 13",
     scene: "future",
     name: "Uncle",
@@ -207,12 +219,14 @@ export const projects: Entry[] = [
     result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
     stack: ["Node.js", "WebSockets", "Python", "Gemini", "vLLM", "ElevenLabs"],
     links: [
-      { label: "Code", href: "https://github.com/e-yang6/uncle" },
-      { label: "Demo video", href: "https://www.youtube.com/watch?v=54cPOywvbCI" },
+      { label: "Code", href: "https://github.com/e-yang6/uncle", icon: "github" },
+      { label: "Demo video", href: "https://www.youtube.com/watch?v=54cPOywvbCI", icon: "play" },
     ],
   },
   {
     slug: "polymolt",
+    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
+    icon: "/logos/polymolt.png",
     tag: "Next.js, FastAPI",
     scene: "agents",
     name: "Polymolt",
@@ -222,12 +236,13 @@ export const projects: Entry[] = [
       "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
-      { label: "Live site", href: "https://polymolt.vercel.app" },
-      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt" },
+      { label: "Live site", href: "https://polymolt.vercel.app", icon: "globe" },
+      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
     ],
   },
   {
     slug: "aortic-branch-detection",
+    icon: "heart",
     tag: "Community Choice winner",
     scene: "artery",
     name: "Aortic Branch Detection",
@@ -237,10 +252,12 @@ export const projects: Entry[] = [
       "The pipeline detects each branch and fits its opening, direction and radius in 8.3 seconds per scan on average. A rule-based scorer explains every decision. On 32 synthetic scans it reached 0.97 precision and 0.94 recall.",
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
-    links: [{ label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries" }],
+    links: [{ label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" }],
   },
   {
     slug: "underground",
+    image: { src: "/work/underground.webp", alt: "Underground showing a Mac as a dark 3D city, with districts for each kind of app" },
+    icon: "city",
     tag: "In progress",
     scene: "city",
     name: "Underground",
@@ -250,10 +267,11 @@ export const projects: Entry[] = [
     description:
       "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
     stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
-    links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground" }],
+    links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground", icon: "github" }],
   },
   {
     slug: "fpga-stock-market",
+    icon: "chip",
     tag: "Verilog",
     scene: "chart",
     name: "FPGA stock market game",
@@ -269,6 +287,7 @@ export const projects: Entry[] = [
 export const experience: Entry[] = [
   {
     slug: "futurify",
+    icon: "/logos/futurify-mono.svg",
     tag: "AI Engineer Intern",
     scene: "modules",
     name: "Futurify",
@@ -277,10 +296,11 @@ export const experience: Entry[] = [
     description:
       "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     stack: ["NestJS", "Docker", "AWS", "OAuth 2.0"],
-    links: [{ label: "futurify.io", href: "https://futurify.io" }],
+    links: [{ label: "futurify.io", href: "https://futurify.io", icon: "globe" }],
   },
   {
     slug: "hack-the-6ix",
+    icon: "/logos/hack-the-6ix.png",
     tag: "Engineering Executive",
     scene: "skyline",
     name: "Hack the 6ix",
@@ -288,10 +308,11 @@ export const experience: Entry[] = [
     oneLiner: "Toronto's largest summer hackathon.",
     description: "I'm on the engineering team for Toronto's largest summer hackathon.",
     stack: [],
-    links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com" }],
+    links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
   {
     slug: "formula-racing",
+    icon: "/logos/utfr.png",
     tag: "Driverless Perception",
     scene: "lidar",
     name: "UofT Formula Racing",
@@ -300,10 +321,11 @@ export const experience: Entry[] = [
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
     stack: ["C++", "LiDAR", "Foxglove"],
-    links: [{ label: "team github", href: "https://github.com/UTFR" }],
+    links: [{ label: "fsaeutoronto.ca", href: "https://fsaeutoronto.ca", icon: "globe" }],
   },
   {
     slug: "ontario-tech",
+    icon: "/logos/ontario-tech.png",
     tag: "Research Intern",
     scene: "drone",
     name: "Ontario Tech",
@@ -313,14 +335,15 @@ export const experience: Entry[] = [
       "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
     links: [
-      { label: "the paper", href: "#paper" },
-      { label: "ontariotechu.ca", href: "https://ontariotechu.ca" },
+      { label: "the paper", href: "#paper", icon: "paper" },
+      { label: "ontariotechu.ca", href: "https://ontariotechu.ca", icon: "globe" },
     ],
   },
 ];
 
 export const paper: Entry = {
   slug: "paper",
+  icon: "paper",
   tag: "IEEE MobiWac 2026",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
@@ -330,7 +353,7 @@ export const paper: Entry = {
     "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
-  links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view" }],
+  links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
 /** What pixel Jeffrey can talk about. `keys` are words or phrases to listen for. */
@@ -370,6 +393,21 @@ export const chat = {
       keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time"],
       say: "basketball and the gym are where i go when the laptop closes. click the hoop up there, i haven't missed yet",
       scene: "ball",
+    },
+    {
+      ask: "what's your top skill?",
+      keys: ["top skill", "best skill", "hypixel", "minecraft", "bridge", "gaming", "video games", "game do you play"],
+      say: "according to my linkedin, hypixel bridge. yes, the minecraft one",
+    },
+    {
+      ask: "what do you speak?",
+      keys: ["speak", "cantonese", "mandarin", "chinese", "english", "spoken"],
+      say: "english and cantonese, plus some mandarin",
+    },
+    {
+      keys: ["kumon", "police", "policing", "first job", "volunteer"],
+      say: "before all this: two years at kumon, and youth in policing with durham regional police",
+      link: { label: "about", href: "#about" },
     },
     {
       ask: "do you lift?",
