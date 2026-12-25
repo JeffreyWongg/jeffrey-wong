@@ -319,7 +319,7 @@ export const projects: Entry[] = [
     notes: [
       { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
       { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
-      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also built the Db2 schema for questions and agent runs, and the FastAPI services around it." },
+      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also worked on the market maker, and built the Db2 schema for questions and agent runs and the FastAPI services around it." },
     ],
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
