@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   ABOUT,
@@ -17,8 +16,7 @@ import { initAudio, isMuted, setMuted, sfx, subscribeMuted } from "../lib/sfx";
 import AskBar, { Bubble } from "./AskBar";
 import Giant, { type Mood } from "./Giant";
 import Loader from "./Loader";
-
-const Scene = dynamic(() => import("./Scene"), { ssr: false });
+import Planet from "./Planet";
 
 const Tags = ({ items }: { items: string[] }) => (
   <p className="tags">
@@ -27,6 +25,9 @@ const Tags = ({ items }: { items: string[] }) => (
     ))}
   </p>
 );
+
+/** Muse's station drawings, one per panel heading. */
+const Art = ({ name }: { name: string }) => <img className="art" src={`/art/${name}.png`} alt="" />;
 
 function Panel({
   id,
@@ -39,7 +40,8 @@ function Panel({
 }) {
   if (id === "home") {
     return (
-      <div className="hero">
+      <div className="note hero">
+        <Art name="hoop" />
         <p className="kicker">hey, i&apos;m</p>
         <h1>{HERO.name}</h1>
         <p className="lede">{HERO.tagline}</p>
@@ -62,6 +64,7 @@ function Panel({
   if (id === "about") {
     return (
       <div className="note">
+        <Art name="house" />
         <h2>about me</h2>
         <div className="about-row">
           <div className="photo">
@@ -83,6 +86,7 @@ function Panel({
   if (id === "food") {
     return (
       <div className="note">
+        <Art name="bowl" />
         <h2>food</h2>
         <p>{FOOD.intro}</p>
         <ol className="rank">
@@ -106,6 +110,7 @@ function Panel({
     const p = PROJECTS[project];
     return (
       <div className="note">
+        <Art name="desk" />
         <h2>things i built</h2>
         <div className="tabs">
           {PROJECTS.map((x, i) => (
@@ -149,6 +154,7 @@ function Panel({
   if (id === "experience") {
     return (
       <div className="note">
+        <Art name="scoreboard" />
         <h2>season log</h2>
         <ol className="log">
           {EXPERIENCE.map((e, i) => (
@@ -171,7 +177,8 @@ function Panel({
   }
   return (
     <div className="note">
-      <h2>say hi</h2>
+      <Art name="mailbox" />
+        <h2>say hi</h2>
       <p>{CONTACT.note}</p>
       <p>
         <a className="link" href={`mailto:${CONTACT.email}`}>
@@ -199,8 +206,7 @@ export default function Portfolio() {
   const [shoot, setShoot] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  const [sceneReady, setSceneReady] = useState(false);
-  const [minTime, setMinTime] = useState(false);
+  const [started, setStarted] = useState(false);
   const sound = !useSyncExternalStore(subscribeMuted, isMuted, () => false);
   const [said, setSaid] = useState("hi, i'm jeffrey! ask me anything — or tell me where to go.");
   const [talking, setTalking] = useState(false);
@@ -213,10 +219,8 @@ export default function Portfolio() {
   }, []);
   const lock = useRef(0);
 
-  const started = sceneReady && minTime;
-
   useEffect(() => {
-    const t = setTimeout(() => setMinTime(true), 3000);
+    const t = setTimeout(() => setStarted(true), 3000);
     return () => clearTimeout(t);
   }, []);
 
@@ -253,8 +257,12 @@ export default function Portfolio() {
 
   useEffect(() => {
     if (!started) return;
+    const scrolls = (e: Event) => {
+      const card = (e.target as HTMLElement)?.closest?.(".note");
+      return !!card && card.scrollHeight > card.clientHeight + 1;
+    };
     const wheel = (e: WheelEvent) => {
-      if ((e.target as HTMLElement)?.closest?.(".note, .chat-panel")) return;
+      if (scrolls(e)) return;
       if (Math.abs(e.deltaY) > 20) step(e.deltaY > 0 ? 1 : -1);
     };
     const key = (e: KeyboardEvent) => {
@@ -269,7 +277,7 @@ export default function Portfolio() {
     let y0 = 0;
     const ts = (e: TouchEvent) => (y0 = e.touches[0].clientY);
     const te = (e: TouchEvent) => {
-      if ((e.target as HTMLElement)?.closest?.(".note, .chat-panel")) return;
+      if (scrolls(e)) return;
       const d = y0 - e.changedTouches[0].clientY;
       if (Math.abs(d) > 60) step(d > 0 ? 1 : -1);
     };
@@ -319,21 +327,15 @@ export default function Portfolio() {
     <main>
       <Sky />
       <Giant outfit={station.id} talking={talking} visible={started} mood={said === "…" ? "think" : reaction} />
-      <Scene
+      <Planet
         index={index}
-        started={started}
         shootSignal={shoot}
+        onShoot={() => setShoot((n) => n + 1)}
         onHint={setHint}
         onScore={() => {
-          setScore((s) => s + 2);
+          setScore((n) => n + 2);
           react("cheer", 2400);
         }}
-        onPickProject={(i) => {
-          setProject(i);
-          goTo("projects");
-        }}
-        onOpenChat={() => window.dispatchEvent(new Event("ask-focus"))}
-        onReady={() => setSceneReady(true)}
       />
 
       <header className="top">
@@ -363,6 +365,7 @@ export default function Portfolio() {
           </section>
 
           <div className="score">
+            <img src="/art/ball.png" alt="" />
             score <b>{score}</b>
           </div>
         </>
