@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { Jersey_10 } from "next/font/google";
 import localFont from "next/font/local";
-import { site } from "./lib/content";
+import { experience, pages, pathTo, site, work } from "./lib/content";
 import "./globals.css";
 
 // DM Mono, self-hosted because Google's copy drops ss05: the "f" without the long tail.
@@ -36,11 +36,15 @@ export const viewport: Viewport = {
 // Runs before first paint so a saved theme never flashes.
 const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t;}catch(e){}`;
 
+// Links from before pages had their own addresses (/#sinatra) still work.
+const moved = Object.fromEntries([...Object.keys(pages).map((page) => [page, `/${page}`]), ...[...work, ...experience].map((entry) => [entry.slug, pathTo(entry.slug)])]);
+const forward = `if(location.pathname==="/"&&location.hash){var m=${JSON.stringify(moved)},k=location.hash.slice(1);if(Object.hasOwn(m,k))location.replace(m[k])}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${mono.variable} ${jersey.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: theme }} />
+        <script dangerouslySetInnerHTML={{ __html: theme + forward }} />
       </head>
       <body>
         {children}

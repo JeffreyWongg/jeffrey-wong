@@ -1,15 +1,35 @@
 "use client";
 
-import { useEffect } from "react";
-import { site } from "../lib/content";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 /**
- * Panels open with plain #links. This adds Esc and click-again to close, moves keyboard focus in and back out,
- * and lets phones hand links to their apps. */
+ * Pages open with plain links. This adds Esc and click-again to close, moves keyboard focus in and back out,
+ * and lets phones hand links to their apps.
+ */
 export default function PanelKeys() {
+  const router = useRouter();
+  const here = usePathname();
+  const before = useRef(here);
+  const opener = useRef<string | null>(null); // the link that opened a page, to return to
+  const place = useRef(0); // where the front page was before that, so phones can return to it
+
   useEffect(() => {
-    let opener: Element | null = null;
-    let place = 0; // where the page was before a panel opened, so phones can return to it
+    if (before.current === here) return;
+    before.current = here;
+    const panel = document.querySelector<HTMLElement>(".panel");
+    if (panel) {
+      // keep typing if Jeffrey opened this from the chat
+      if (!document.activeElement?.closest(".chat")) panel.focus({ preventScroll: true });
+      scrollTo(0, 0);
+    } else if (opener.current) {
+      document.querySelector<HTMLElement>(`.story a[href="${opener.current}"]`)?.focus({ preventScroll: true });
+      scrollTo(0, place.current);
+    }
+    dispatchEvent(new Event("page"));
+  }, [here]);
+
+  useEffect(() => {
     const off = new AbortController();
     const opts = { signal: off.signal };
     // Phones open the Instagram, LinkedIn or YouTube app from an ordinary link, but a new-tab link can get
@@ -23,29 +43,22 @@ export default function PanelKeys() {
       },
       { signal: off.signal, capture: true },
     );
-    // each page gets its own name in the tab and in the browser's history
-    const entitle = (open: Element | null) => {
-      const name = open?.querySelector("h2")?.textContent;
-      document.title = name ? `${name}, ${site.name}` : site.title;
-    };
-    const panel = () => {
-      const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-      return el?.classList.contains("panel") ? el : null;
-    };
+    // capture, so this runs before the link itself
     document.addEventListener(
       "click",
       (e) => {
-        const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
-        if (!link) return;
-        if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
+        const link = e.target instanceof Element ? e.target.closest('a[href^="/"]') : null;
+        if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        const href = link.getAttribute("href");
+        if (link.closest("nav") && href !== "/" && href === location.pathname) {
           e.preventDefault();
-          location.hash = "";
-        } else if (!link.closest(".panel, h1")) {
-          opener = link;
-          if (!panel()) place = scrollY;
+          router.push("/");
+        } else if (!document.querySelector(".panel")) {
+          opener.current = link.closest(".story") ? href : null;
+          place.current = scrollY;
         }
       },
-      opts,
+      { signal: off.signal, capture: true },
     );
     // the hackathon tags open the list itself, right where it is
     document.addEventListener(
@@ -84,31 +97,11 @@ export default function PanelKeys() {
           drop.querySelector("summary")?.focus({ preventScroll: true });
           return;
         }
-        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) location.hash = "";
+        if (e.key === "Escape" && document.querySelector(".panel") && !document.querySelector("dialog[open]")) router.push("/");
       },
       opts,
     );
-    addEventListener(
-      "hashchange",
-      () => {
-        if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
-        const open = panel();
-        entitle(open);
-        if (open) {
-          const drop = card();
-          if (drop) drop.open = false;
-          // keep typing if Jeffrey opened this from the chat
-          if (!document.activeElement?.closest(".chat")) open.focus({ preventScroll: true });
-          scrollTo(0, 0);
-          return;
-        }
-        if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
-        if (!opener?.closest(".tabs")) scrollTo(0, place);
-      },
-      opts,
-    );
-    if (panel()) entitle(panel());
     return () => off.abort();
-  }, []);
+  }, [router]);
   return null;
 }

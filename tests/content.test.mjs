@@ -6,10 +6,11 @@ import * as content from "../app/lib/content.ts";
 
 const source = readFileSync(new URL("../app/lib/content.ts", import.meta.url), "utf8");
 const entries = [...content.projects, ...content.experience, content.paper];
-const pages = new Set(["work", "about", "contact", ...entries.map((entry) => entry.slug)]);
+const pages = new Set([...Object.keys(content.pages).map((page) => `/${page}`), ...entries.map((entry) => content.pathTo(entry.slug))]);
 
-test("every #link opens a real page", () => {
-  for (const [, slug] of source.matchAll(/href: "#([^"]*)"/g)) assert.ok(pages.has(slug) || content.story.some((group) => group.label === slug), `#${slug}`);
+test("every inside link opens a real page", () => {
+  for (const [, path] of source.matchAll(/href: "(\/[^".]*)"/g)) assert.ok(pages.has(path), path);
+  for (const [, row] of source.matchAll(/href: "#([^"]*)"/g)) assert.ok(content.story.some((group) => group.label === row), row);
 });
 test("page names are unique", () => assert.equal(pages.size, entries.length + 3));
 test("every file it points to exists", () => {

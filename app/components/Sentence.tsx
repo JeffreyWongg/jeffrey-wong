@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Mention, Sentence as Parts } from "../lib/content";
 import Icon from "./Icon";
 
@@ -15,6 +16,13 @@ function Name({ text, href, ask, scene, caption, icon, quiet }: Mention) {
       <button type="button" className={look} data-ask={ask} {...hover}>
         {inside}
       </button>
+    );
+  }
+  if (href?.startsWith("/")) {
+    return (
+      <Link href={href} className={look} {...hover}>
+        {inside}
+      </Link>
     );
   }
   return (

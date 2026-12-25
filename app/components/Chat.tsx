@@ -1,8 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
-import { chat, contact, type Link, type Topic } from "../lib/content";
+import { chat, contact, pathTo, type Link, type Topic } from "../lib/content";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
@@ -20,27 +21,29 @@ const warm = () => {
 };
 
 /** Panels and the resume open by themselves, so those answers need no link. */
-const led = (href: string) => href.startsWith("#") || href.endsWith(".pdf");
+const led = (href: string) => href.startsWith("/");
 
 /** Takes the visitor to what the answer is about: a panel, the resume, or a lit-up part of the front page. */
-function show(topic: Topic | null) {
+function show(topic: Topic | null, go: (href: string) => void) {
   const href = topic?.link?.href;
   for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
-  if (href?.startsWith("#")) {
-    // opening a panel moves the cursor there, so put it back for the next question
-    const typing = document.activeElement;
-    location.hash = href;
-    if (typing instanceof HTMLInputElement) typing.focus({ preventScroll: true });
-    return;
-  }
   if (href?.endsWith(".pdf")) {
-    document.querySelector<HTMLAnchorElement>(`main a[href="${href}"]`)?.click();
+    document.querySelector<HTMLAnchorElement>(`nav a[href="${href}"]`)?.click();
     return;
   }
-  const spot = topic?.at ? document.querySelector<HTMLElement>(`[data-kind="${topic.at}"]`) : null;
+  if (href?.startsWith("/")) return go(href);
+  if (!topic?.at) return;
+  if (document.querySelector(".panel")) {
+    // the front page has to arrive first
+    addEventListener("page", () => light(topic), { once: true });
+    go("/");
+  } else light(topic);
+}
+
+function light(topic: Topic) {
+  const spot = document.querySelector<HTMLElement>(`[data-kind="${topic.at}"]`);
   if (!spot) return;
-  if (location.hash.length > 1) location.hash = "";
-  const drop = topic?.unfold ? spot.querySelector("details") : null;
+  const drop = topic.unfold ? spot.querySelector("details") : null;
   if (drop) drop.open = true;
   spot.classList.remove("spot");
   requestAnimationFrame(() => {
@@ -54,6 +57,7 @@ function show(topic: Topic | null) {
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
 export default function Chat() {
+  const router = useRouter();
   const [lines, setLines] = useState<Line[]>([{ id: 0, who: "me", text: chat.hello }]);
   const [talking, setTalking] = useState(false);
   const [draft, setDraft] = useState("");
@@ -89,7 +93,7 @@ export default function Chat() {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    if (lead) setTimeout(() => show(topic), still ? 0 : 650);
+    if (lead) setTimeout(() => show(topic, (href) => router.push(href)), still ? 0 : 650);
   };
 
   const ask = async (question: string) => {
@@ -131,7 +135,7 @@ export default function Chat() {
       passed = res.ok && !say;
     } catch {}
     // an AI answer opens the project or job it came from
-    const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
+    const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: pathTo(place) } : undefined;
     const byAi = typeof say === "string" && say !== "";
     const reply: Line =
       byAi
@@ -175,7 +179,7 @@ export default function Chat() {
   const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
   const more = () => {
     setOpen(false);
-    location.hash = "";
+    router.push("/");
     setTimeout(() => inputRef.current?.focus(), 60);
   };
 

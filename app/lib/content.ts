@@ -60,6 +60,16 @@ export const resume = {
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
+/** Titles and descriptions for search engines and link previews. Projects and jobs write their own. */
+export const pages = {
+  work: { title: "Work", description: "Projects, jobs and research by Jeffrey Wong: AI agents, a VR voice app, CT-scan analysis, production backends and an IEEE paper." },
+  about: { title: "About", description: "Jeffrey Wong studies computer engineering at the University of Toronto. Skills, scholarships and earlier roles." },
+  contact: { title: "Contact", description: "Email Jeffrey Wong about Summer 2027 internships in software, AI or forward-deployed roles." },
+};
+
+/** Where a project, a job or the paper lives. */
+export const pathTo = (slug: string) => `/work/${slug}`;
+
 /** The stadium fly-in, behind the "intro" button. */
 export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press any key to skip" };
 
@@ -67,9 +77,9 @@ export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
 
 export const nav: Link[] = [
-  { label: "work", href: "#work", icon: "folder" },
-  { label: "about", href: "#about", icon: "user" },
-  { label: "contact", href: "#contact", icon: "mail" },
+  { label: "work", href: "/work", icon: "folder" },
+  { label: "about", href: "/about", icon: "user" },
+  { label: "contact", href: "/contact", icon: "mail" },
   { label: "resume", href: "/resume.pdf", icon: "paper" },
 ];
 
@@ -132,7 +142,7 @@ export const headline: Sentence[] = [
   [
     { text: "4x hackathon winner", icon: "trophy", href: "#hackathons", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " and ai engineer intern @ ",
-    { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
+    { text: "Futurify", href: "/work/futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
   [
     "studying computer engineering @ ",
@@ -141,7 +151,7 @@ export const headline: Sentence[] = [
   ],
   [
     "open to ",
-    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
+    { text: "summer 2027 internships", icon: "bag", href: "/contact", scene: "ball", caption: "say hi" },
     " in software, ai or forward-deployed roles",
   ],
 ];
@@ -154,23 +164,23 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   {
     label: "projects",
     lines: [
-      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
-      [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet simulated money on real questions"],
+      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "/work/sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
+      [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "/work/uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "/work/polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet simulated money on real questions"],
       [
-        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+        { text: "Aortic Branch Detection", icon: "heart", href: "/work/aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
       ],
       [
-        { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
+        { text: "all my projects", quiet: true, icon: "folder", href: "/work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
     ],
   },
   {
     label: "work",
     lines: [
-      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
-      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is where i'm an engineering exec"],
+      [{ text: "Futurify", href: "/work/futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
+      [{ text: "Hack the 6ix", href: "/work/hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is where i'm an engineering exec"],
     ],
     drops: [["futurify"], ["hack-the-6ix"]],
   },
@@ -178,13 +188,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     label: "past work",
     lines: [
       [
-        { text: "UofT Racing", quiet: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
+        { text: "UofT Racing", quiet: true, icon: "/logos/utfr.png", href: "/work/formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
         " ",
-        { text: "Ontario Tech", quiet: true, icon: "/logos/ontario-tech.png", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
+        { text: "Ontario Tech", quiet: true, icon: "/logos/ontario-tech.png", href: "/work/ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
         " ",
-        { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
+        { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "/about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
+        { text: "IEEE paper", quiet: true, icon: "paper", href: "/work/paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -192,7 +202,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: A Secure Drone Framework for Rapid Violent Crime Monitoring.", href: "#paper" },
+        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: A Secure Drone Framework for Rapid Violent Crime Monitoring.", href: "/work/paper" },
       ],
     ],
   },
@@ -202,9 +212,9 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
       [
         { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", href: "#hackathons", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
         " ",
-        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
+        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "/work/aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
-        { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
+        { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "/work/uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
         { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", href: "#hackathons", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
       ],
@@ -212,9 +222,9 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     drops: [
       [
         { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-        { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
+        { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "/work/uncle" },
         { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
-        { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
+        { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "/work/aortic-branch-detection" },
       ],
     ],
   },
@@ -443,7 +453,7 @@ export const experience: Entry[] = [
     ],
     stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
     links: [
-      { label: "the paper", href: "#paper", icon: "paper" },
+      { label: "the paper", href: "/work/paper", icon: "paper" },
       { label: "ontariotechu.ca", href: "https://ontariotechu.ca", icon: "globe" },
     ],
   },
@@ -464,6 +474,9 @@ export const paper: Entry = {
   stack: ["Python", "YOLO", "LSTM"],
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
+
+/** The work list, in order. */
+export const work = [...projects, paper];
 
 /**
  * What the chat can talk about, in Jeffrey's voice. An answer opens its `link`, or lights up the front page row named
@@ -487,20 +500,20 @@ export const chat = {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
       say: "i study computer engineering at u of t, work as an ai engineer intern at futurify, and do engineering for hack the 6ix",
-      link: { label: "about", href: "#about" },
+      link: { label: "about", href: "/about" },
     },
     {
       ask: "what's uncle?",
       keys: ["uncle", "vr", "quest", "older", "70", "hack western"],
       say: "you put on a quest headset and talk to yourself at 70. i built the live voice part, and it won 2 prizes at hack western",
-      link: { label: "more", href: "#uncle" },
+      link: { label: "more", href: "/work/uncle" },
       scene: "future",
     },
     {
       ask: "what's sinatra?",
       keys: ["sinatra", "music", "song", "sing", "hum", "daw", "frank", "instrument"],
       say: "a music studio in your browser. hum a tune and it becomes any instrument, or ask for chords and it writes them. i built the assistant and the visualizer",
-      link: { label: "more", href: "#sinatra" },
+      link: { label: "more", href: "/work/sinatra" },
       scene: "music",
     },
     {
@@ -539,7 +552,7 @@ export const chat = {
     {
       keys: ["kumon", "police", "policing", "first job", "volunteer", "durham"],
       say: "before all this: two years at kumon, and youth in policing with durham regional police",
-      link: { label: "about", href: "#about" },
+      link: { label: "about", href: "/about" },
     },
     {
       ask: "do you lift?",
@@ -552,7 +565,7 @@ export const chat = {
       ask: "what scholarships do you have?",
       keys: ["scholarship", "scholarships", "award", "awards", "rogers", "verma", "schulich"],
       say: "three: the edward s. rogers sr. admission scholarship, the university of toronto scholarship and the verma family scholarship. i was a schulich leader nominee too",
-      link: { label: "about", href: "#about" },
+      link: { label: "about", href: "/about" },
       scene: "trophy",
     },
     {
@@ -567,82 +580,82 @@ export const chat = {
       ask: "what are you building now?",
       keys: ["building", "underground", "mac", "city", "working on", "side project"],
       say: "underground. it turns your mac into a living 3d city, where apps are districts and crashes are collapses",
-      link: { label: "more", href: "#underground" },
+      link: { label: "more", href: "/work/underground" },
       scene: "city",
     },
     {
       ask: "tell me about the race car",
       keys: ["race", "racing", "car", "formula", "lidar", "driverless", "utfr"],
       say: "i worked on how a driverless race car sees the ground. i redesigned the lidar ground detection in c++ and it got 10% more accurate",
-      link: { label: "more", href: "#formula-racing" },
+      link: { label: "more", href: "/work/formula-racing" },
       scene: "lidar",
     },
     {
       ask: "what's polymolt?",
       keys: ["polymolt", "market", "agents", "prediction", "trade"],
       say: "a prediction market where the traders are ai agents. they research a real question, then bet simulated money on the answer",
-      link: { label: "more", href: "#polymolt" },
+      link: { label: "more", href: "/work/polymolt" },
       scene: "agents",
     },
     {
       ask: "what did you make on an fpga?",
       keys: ["fpga", "verilog", "stock", "hardware", "game"],
       say: "a stock trading game with no software at all. you get 64 days to beat a bot. i built the display and the keyboard input",
-      link: { label: "more", href: "#fpga-stock-market" },
+      link: { label: "more", href: "/work/fpga-stock-market" },
       scene: "chart",
     },
     {
       ask: "what's 4ward?",
       keys: ["4ward", "4 ward", "ttc", "transit", "commute", "bus", "subway"],
       say: "four ai agents plan the same toronto trip at once: cheapest, fastest, greenest and most reliable. team project",
-      link: { label: "see it", href: "#4ward" },
+      link: { label: "see it", href: "/work/4ward" },
       scene: "routes",
     },
     {
       ask: "what's beavertrails?",
       keys: ["beavertrails", "beavertrail", "beaver", "travel", "canada", "trip"],
       say: "a trip planner for canada. it builds your route, then lets you look around in 360 before you go. team project",
-      link: { label: "see it", href: "#beavertrails" },
+      link: { label: "see it", href: "/work/beavertrails" },
       scene: "globe",
     },
     {
       ask: "what's the artery finder?",
       keys: ["artery", "arteries", "aortic", "aorta", "ct", "scan", "medical", "health"],
       say: "it finds the arteries branching off the aorta in a ct scan, in about 8 seconds, and explains every decision it makes",
-      link: { label: "more", href: "#aortic-branch-detection" },
+      link: { label: "more", href: "/work/aortic-branch-detection" },
       scene: "artery",
     },
     {
       ask: "you wrote a paper?",
       keys: ["paper", "research", "drone", "drones", "publication", "ieee", "drone paper", "your paper"],
       say: "co-wrote one, for ieee mobiwac 2026. it proposes a drone framework that picks up reports of violent crime on social media. i designed its two-stage video model",
-      link: { label: "more", href: "#paper" },
+      link: { label: "more", href: "/work/paper" },
       scene: "drone",
     },
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
       say: "i own 7 backend modules in a production app there, and build ai tools that write backend code from react frontends",
-      link: { label: "more", href: "#futurify" },
+      link: { label: "more", href: "/work/futurify" },
       scene: "modules",
     },
     {
       keys: ["6ix", "h6", "hack the 6ix", "organize"],
       say: "it's toronto's largest summer hackathon. i'm building the dashboard for a trading card game with puzzles in it, and fixing form validation",
-      link: { label: "more", href: "#hack-the-6ix" },
+      link: { label: "more", href: "/work/hack-the-6ix" },
       scene: "skyline",
     },
     {
       ask: "are you free next summer?",
       keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
       say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
-      link: { label: "contact me", href: "#contact" },
+      link: { label: "contact me", href: "/contact" },
     },
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
       say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
-      link: { label: "see it", href: "#work" },
+      link: { label: "see it", href: "/work" },
       scene: "trophy",
     },
     {
@@ -654,12 +667,12 @@ export const chat = {
     {
       keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
       say: "easiest is email",
-      link: { label: "contact", href: "#contact" },
+      link: { label: "contact", href: "/contact" },
     },
     {
       keys: ["phone", "phone number", "your number", "call you", "text you"],
       say: "i keep my number off the site, but email works",
-      link: { label: "contact", href: "#contact" },
+      link: { label: "contact", href: "/contact" },
     },
     {
       keys: ["github", "your code", "source code", "repo", "repos"],
@@ -683,24 +696,24 @@ export const chat = {
     {
       keys: ["know ai", "llm", "llms", "machine learning", "ml", "experience with ai", "ai experience", "fine tune", "fine tuned", "deep learning"],
       say: "a lot of my work is ai: agents that trade in polymolt, a fine-tuned model in uncle, and tools at futurify that write backends",
-      link: { label: "see it", href: "#work" },
+      link: { label: "see it", href: "/work" },
       scene: "agents",
     },
     {
       keys: ["frontend", "backend", "front end", "back end", "full stack", "fullstack"],
       say: "both. i built sinatra's chat assistant on both ends, and at futurify i own backend modules",
-      link: { label: "see it", href: "#work" },
+      link: { label: "see it", href: "/work" },
     },
     {
       keys: ["aws", "docker", "cloud", "devops", "kubernetes"],
       say: "docker and aws. at futurify i put the services in containers and deployed them to ecs fargate",
-      link: { label: "more", href: "#futurify" },
+      link: { label: "more", href: "/work/futurify" },
       scene: "modules",
     },
     {
       keys: ["ontario tech", "at ontario tech", "research intern"],
       say: "i wrote the pipeline that sends drones out using live posts from x, and a flight-logging app. it turned into a paper",
-      link: { label: "more", href: "#ontario-tech" },
+      link: { label: "more", href: "/work/ontario-tech" },
       scene: "drone",
     },
     {
@@ -717,7 +730,7 @@ export const chat = {
       ask: "what do you code in?",
       keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "python", "typescript", "java", "c++", "react", "skills", "tools"],
       say: "python, typescript, c++ and java. react and next.js up front, nestjs or fastapi behind it, aws under that",
-      link: { label: "about", href: "#about" },
+      link: { label: "about", href: "/about" },
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year are you in", "grad"],
@@ -727,7 +740,7 @@ export const chat = {
     {
       keys: ["real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "chatgpt", "gpt", "robot", "human", "script"],
       say: "this chat is automated. common questions have set answers, and an ai handles the rest using only what's on this site. those are marked ai. to reach me directly, send an email",
-      link: { label: "my email", href: "#contact" },
+      link: { label: "my email", href: "/contact" },
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },
   ] as Topic[],

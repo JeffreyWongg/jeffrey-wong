@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { about, contact, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
+import Link from "next/link";
+import { about, contact, experience, pathTo, resume, work, type Entry, type Link as Target } from "../lib/content";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
-const work = [...projects, paper];
 const short = (e: Entry) => (e.slug === "paper" ? (e.short ?? e.name) : e.name);
 
 function Panel({ id, title, icon, scene, bare, children }: { id: string; bare?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
@@ -14,21 +14,32 @@ function Panel({ id, title, icon, scene, bare, children }: { id: string; bare?: 
           {icon ? <Icon name={icon} size={22} /> : null}
           {title}
         </h2>
-        <a href="#" className="back">
+        <Link href="/" className="back">
           back
-        </a>
+        </Link>
       </header>
       {children}
     </section>
   );
 }
 
-const Go = ({ label, href, icon }: Link) => (
-  <a className="name" href={href} {...(/^http|pdf$/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
-    {icon ? <Icon name={icon} /> : null}
-    {label.toLowerCase()}
-  </a>
-);
+const Go = ({ label, href, icon }: Target) => {
+  const inside = (
+    <>
+      {icon ? <Icon name={icon} /> : null}
+      {label.toLowerCase()}
+    </>
+  );
+  return href.startsWith("/") ? (
+    <Link className="name" href={href}>
+      {inside}
+    </Link>
+  ) : (
+    <a className="name" href={href} target="_blank" rel="noopener noreferrer">
+      {inside}
+    </a>
+  );
+};
 
 const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
   <>
@@ -36,20 +47,22 @@ const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
     <ul>
       {entries.map((e) => (
         <li key={e.slug}>
-          <a href={`#${e.slug}`} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
+          <Link href={pathTo(e.slug)} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
             <b>
               <Icon name={e.icon} />
               {short(e)}
             </b>
             <span>{entries === experience ? `${e.tag}, ${e.year}` : e.tag}</span>
-          </a>
+          </Link>
         </li>
       ))}
     </ul>
   </>
 );
 
-function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
+/** One project, job or paper. */
+export function Detail({ entry: e }: { entry: Entry }) {
+  const list = experience.includes(e) ? experience : work;
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
@@ -84,70 +97,72 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
         {e.links.map((link) => (
           <Go key={link.href} {...link} />
         ))}
-        <a className="onward more" href="#work">
+        <Link className="onward more" href="/work">
           more work
-        </a>
-        <a className="onward" href={`#${next.slug}`} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
+        </Link>
+        <Link className="onward" href={pathTo(next.slug)} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
           next<span className="sr-only">: {short(next)}</span>
           <Icon name="next" size={14} />
-        </a>
+        </Link>
       </div>
     </Panel>
   );
 }
 
-export default function Panels() {
+export function Work() {
   return (
-    <>
-      <Panel id="work" title="Work">
-        <Rows title="projects" entries={work} />
-        <Rows title="jobs and teams" entries={experience} />
-      </Panel>
-      <Panel id="about" title="About">
-        <dl>
-          {about.map((group) => (
-            <div key={group.label}>
-              <dt>{group.label}</dt>
-              {group.lines.map((line) => (
-                <dd key={line.text}>
-                  <Icon name={line.icon} />
-                  <span>{line.text}</span>
-                </dd>
-              ))}
-            </div>
-          ))}
-        </dl>
-      </Panel>
-      <Panel id="contact" title="Contact">
-        <p>{contact.line}</p>
-        <ul className="emails">
-          <li>
-            <Icon name="mail" />
-            <a href={`mailto:${contact.email}`} className="email">
-              {contact.email}
-            </a>
-            <CopyButton text={contact.email} name="email" />
-          </li>
-          <li>
-            <Icon name="paper" />
-            <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
-              resume
-            </a>
-            <CopyButton text={resume.file} name="resume link" label="copy link" />
-          </li>
-        </ul>
-        <div className="links">
-          {[...contact.links, ...contact.more].map((link) => (
-            <Go key={link.href} {...link} />
-          ))}
-        </div>
-      </Panel>
-      {work.map((e) => (
-        <Detail key={e.slug} entry={e} list={work} />
-      ))}
-      {experience.map((e) => (
-        <Detail key={e.slug} entry={e} list={experience} />
-      ))}
-    </>
+    <Panel id="work" title="Work">
+      <Rows title="projects" entries={work} />
+      <Rows title="jobs and teams" entries={experience} />
+    </Panel>
+  );
+}
+
+export function About() {
+  return (
+    <Panel id="about" title="About">
+      <dl>
+        {about.map((group) => (
+          <div key={group.label}>
+            <dt>{group.label}</dt>
+            {group.lines.map((line) => (
+              <dd key={line.text}>
+                <Icon name={line.icon} />
+                <span>{line.text}</span>
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  );
+}
+
+export function Contact() {
+  return (
+    <Panel id="contact" title="Contact">
+      <p>{contact.line}</p>
+      <ul className="emails">
+        <li>
+          <Icon name="mail" />
+          <a href={`mailto:${contact.email}`} className="email">
+            {contact.email}
+          </a>
+          <CopyButton text={contact.email} name="email" />
+        </li>
+        <li>
+          <Icon name="paper" />
+          <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
+            resume
+          </a>
+          <CopyButton text={resume.file} name="resume link" label="copy link" />
+        </li>
+      </ul>
+      <div className="links">
+        {[...contact.links, ...contact.more].map((link) => (
+          <Go key={link.href} {...link} />
+        ))}
+      </div>
+    </Panel>
   );
 }

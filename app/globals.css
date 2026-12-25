@@ -53,9 +53,7 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 /* the resume is what recruiters came for */
 .menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .menu .cv:hover { background: var(--ink); color: var(--bg); }
-body:has(#work:target) .menu [href="#work"],
-body:has(#about:target) .menu [href="#about"],
-body:has(#contact:target) .menu [href="#contact"] { color: var(--accent); }
+.menu [aria-current] { color: var(--accent); }
 .theme span { align-items: center; gap: 0.45rem; }
 .theme .home { display: inline-flex; }
 .theme .away { display: none; }
@@ -127,7 +125,7 @@ main p + p { margin-top: 0.4rem; }
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 11svh, 210px); }
-  main:has(.panel:target) .stage > button { min-height: 82px; } /* an open page needs the room more */
+  main:has(.panel) .stage > button { min-height: 82px; } /* an open page needs the room more */
   main:not(.lost) { justify-content: center; }
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
@@ -206,14 +204,10 @@ main p + p { margin-top: 0.4rem; }
 }
 button.name { display: inline; line-height: 1.3; }
 
-/* panels replace the text under the art; they work without JavaScript */
-.under { display: grid; }
-.under > * { grid-area: 1 / 1; min-width: 0; }
-.panel { display: none; }
-.panel:target { display: block; }
-.under:has(.panel:target) .story { visibility: hidden; }
+/* pages open under the art */
+.under { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .panel:target > * { animation: in 0.18s steps(3) backwards; }
+  .panel > * { animation: in 0.18s steps(3) backwards; }
   @keyframes in { from { opacity: 0; } }
 }
 .panel header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
@@ -259,7 +253,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the picture takes whatever height the page has spare, up to its full shape */
-  .panel:has(.shot):target { display: flex; flex-direction: column; }
+  .panel:has(.shot) { display: flex; flex-direction: column; }
   .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
   .panel .shot img { position: absolute; inset: 0; height: 100%; }
   .panel .shot:has(img + img) img { width: calc(50% - 2px); }
@@ -315,9 +309,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat.open { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 1rem); }
   .chat.open .bubble { box-shadow: var(--notch), 0 0 0 8px var(--bg); }
   /* over an open panel, the art gives up some height so the bubble never covers the buttons */
-  main:has(.panel:target):has(.chat.open) .stage > button { min-height: 72px; }
-  main:has(.panel:target):has(.chat.open) .under { padding-bottom: 4.4rem; }
-  main:has(.panel:target) .asked { display: none; }
+  main:has(.panel):has(.chat.open) .stage > button { min-height: 72px; }
+  main:has(.panel):has(.chat.open) .under { padding-bottom: 4.4rem; }
+  main:has(.panel) .asked { display: none; }
 }
 /* where an answer points */
 .spot { position: relative; }
@@ -373,8 +367,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat { margin-top: 0.5rem; }
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
-  main:has(.panel:target) .stage > button { min-height: 60px; }
-  main:has(.panel:target):has(.chat.open) .stage > button { min-height: 40px; }
+  main:has(.panel) .stage > button { min-height: 60px; }
+  main:has(.panel):has(.chat.open) .stage > button { min-height: 40px; }
 }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
@@ -455,10 +449,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .tabs a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem; min-height: 50px; font-size: 0.6875rem; line-height: 1; }
   .tabs a { font-size: min(0.6875rem, 3vw); } /* five have to fit, even with large text */
   .tabs a:active { opacity: 0.5; }
-  body:not(:has(.panel:target)) .tabs [href="#"],
-  body:has(#about:target) .tabs [href="#about"],
-  body:has(#contact:target) .tabs [href="#contact"],
-  body:has(.panel:target):not(:has(#about:target, #contact:target)) .tabs [href="#work"] { color: var(--accent); }
+  .tabs [aria-current] { color: var(--accent); }
   body:has(.chat input:focus) .tabs { display: none; }
 
   /* lists */
@@ -536,10 +527,10 @@ body:has(.pop[open]) { overflow: hidden; }
   .dock button + button { color: var(--soft); }
 
   /* a panel takes the whole screen */
-  body:has(.panel:target) :is(.menu, .stage, .chat:not(.open), .story, main > p:not(.panel p)) { display: none; }
+  body:has(.panel) :is(.menu, .stage, .chat:not(.open), .story, main > p:not(.panel p)) { display: none; }
   /* his name stays for screen readers */
-  body:has(.panel:target) .top { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  .panel:target > * { animation: none; }
+  body:has(.panel) .top { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+  .panel > * { animation: none; }
   .panel header { position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 0.4rem; margin: 0 calc(var(--edge) * -1) 0.8rem; padding: 0.3rem var(--edge) 0.3rem calc(var(--edge) - 0.7rem); background: var(--bg); border-bottom: 1px solid var(--chip); }
   .panel h2 { font-size: 1.5rem; }
   .back { order: -1; width: 44px; justify-content: center; font-size: 0; color: var(--ink); }
@@ -547,9 +538,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .shot { margin: -0.8rem calc(var(--edge) * -1) 1rem; }
   .shot img { height: clamp(150px, 52vw, 40svh); }
   /* pages without a picture show their pixel art instead */
-  body:has(.panel.bare:target) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
-  body:has(.panel.bare:target) .stage > button { height: 8.5rem; pointer-events: none; }
-  body:has(.panel.bare:target) .under-art { display: none; }
+  body:has(.panel.bare) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
+  body:has(.panel.bare) .stage > button { height: 8.5rem; pointer-events: none; }
+  body:has(.panel.bare) .under-art { display: none; }
   .panel.bare header { margin-bottom: 10.4rem; }
   .lead { font-size: 1.0625rem; line-height: 1.45; }
   .panel p + p { margin-top: 0.75rem; }
@@ -581,6 +572,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .lost .links { justify-items: start; }
 }
 @media ((max-width: 719px) or (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
-  .panel:target { animation: push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .panel { animation: push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes push { from { opacity: 0; transform: translateX(28px); } }
 }

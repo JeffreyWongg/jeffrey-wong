@@ -119,8 +119,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     const rest = () => {
       if (only) return show(only, "");
       if (hold && seconds() < hold.until) return show(hold.scene, "");
-      const panel = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-      const scene = panel?.dataset.panelScene;
+      const scene = document.querySelector<HTMLElement>(".panel")?.dataset.panelScene;
       show(isScene(scene) ? scene : "ball", isScene(scene) ? "" : null);
     };
 
@@ -137,7 +136,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
     // Fingers can't hover, so on touch screens the front page's scenes take turns, each with its name.
     const tour = window.setInterval(() => {
-      if (!touch.matches || only || still.matches || !visible || document.hidden || location.hash.length > 1) return;
+      if (!touch.matches || only || still.matches || !visible || document.hidden || document.querySelector(".panel")) return;
       if (document.documentElement.dataset.intro || seconds() < quiet || (hold && seconds() < hold.until)) return;
       const sights = new Map<SceneName, string>();
       for (const el of document.querySelectorAll<HTMLElement>("main > p [data-scene], .story [data-scene]")) {
@@ -170,7 +169,7 @@ export default function Stage({ only }: { only?: SceneName }) {
 
     shootRef.current = () => {
       quiet = seconds() + 9;
-      if (touch.matches && now !== "ball" && location.hash.length < 2) {
+      if (touch.matches && now !== "ball" && !document.querySelector(".panel")) {
         turn = 0;
         clearTimeout(leave);
         show("ball", null);
@@ -194,7 +193,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     document.addEventListener("focusin", over, opts);
     document.addEventListener("pointermove", move, opts);
     document.addEventListener("visibilitychange", run, opts);
-    window.addEventListener("hashchange", rest, opts);
+    window.addEventListener("page", rest, opts); // from PanelKeys.tsx
     // the chat asks for a scene while pixel Jeffrey talks
     window.addEventListener(
       "say",
