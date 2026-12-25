@@ -50,6 +50,9 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 .menu { display: flex; align-items: center; gap: 1rem; color: var(--soft); }
 .menu a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
 .menu a:hover, .theme:hover { color: var(--ink); }
+/* the resume is what recruiters came for */
+.menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.menu .cv:hover { background: var(--ink); color: var(--bg); }
 body:has(#work:target) .menu [href="#work"],
 body:has(#about:target) .menu [href="#about"],
 body:has(#contact:target) .menu [href="#contact"] { color: var(--accent); }
@@ -109,6 +112,7 @@ main p + p { margin-top: 0.4rem; }
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 13.9svh, 210px); }
+  main:has(.panel:target) .stage > button { min-height: 82px; } /* an open page needs the room more */
   main:not(.lost) { justify-content: center; }
 }
 .under-art { display: flex; justify-content: space-between; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
@@ -129,14 +133,14 @@ main p + p { margin-top: 0.4rem; }
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.facts > div { display: grid; grid-template-columns: 5.6rem 1fr; }
+.facts > div { display: grid; grid-template-columns: 6.1rem 1fr; }
 .facts > div + div { margin-top: clamp(0.5rem, 1.35svh, 1rem); }
 .facts dt { color: var(--soft); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
 .line + .line { margin-top: 0.2rem; }
 /* "more": descriptions that open under a line */
 .has-drop { position: relative; display: block; }
-.has-drop > p { padding-right: 3.6rem; }
+.has-drop > p { padding-right: 3rem; }
 .has-drop.items > p { padding-right: 1.5rem; }
 .drop summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 0.5rem; height: 1.5rem; list-style: none; color: var(--soft); font-size: 0.75rem; cursor: pointer; }
 .drop summary::-webkit-details-marker { display: none; }
@@ -240,6 +244,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes bob { 50% { translate: 0 -3px; } }
 }
 .talk { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.45rem; }
+.talk > * { flex: none; } /* a long answer pushes the bubble up, it never squashes the rows below */
 .bubble { position: relative; align-self: flex-start; max-width: 100%; padding: 0.3rem 0.8rem; background: var(--chip); border-radius: 12px; }
 .bubble::before { content: ""; position: absolute; left: -8px; bottom: 9px; border: solid transparent; border-width: 5px 9px 5px 0; border-right-color: var(--chip); }
 .bubble p + p { margin: 0; }
@@ -263,7 +268,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat.open .bubble { box-shadow: 0 0 0 6px var(--bg); }
   /* over an open panel, the art gives up some height so the bubble never covers the buttons */
   main:has(.panel:target):has(.chat.open) .stage > button { min-height: 72px; }
-  main:has(.panel:target):has(.chat.open) .under { padding-bottom: 2.6rem; }
+  main:has(.panel:target):has(.chat.open) .under { padding-bottom: 4.4rem; }
   main:has(.panel:target) .asked { display: none; }
 }
 /* where an answer points */

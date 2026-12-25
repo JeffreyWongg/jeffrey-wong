@@ -7,7 +7,7 @@ import { clamp, drawStadium } from "../lib/stadium";
 
 const FILL = 0.9; // the quickest the arena can light up, in seconds
 const WAIT = 4; // never hold anyone longer than this
-const FLIGHT = 2.1;
+const FLIGHT = 1.7;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 
 /**

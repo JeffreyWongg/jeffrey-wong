@@ -55,7 +55,7 @@ export default function Home() {
           </h1>
           <nav className="menu" aria-label="Main">
             {nav.map((item) => (
-              <a key={item.label} href={item.href} className="word" target={item.href.endsWith("pdf") ? "_blank" : undefined}>
+              <a key={item.label} href={item.href} className={item.href.endsWith("pdf") ? "word cv" : "word"} target={item.href.endsWith("pdf") ? "_blank" : undefined}>
                 {item.label}
               </a>
             ))}

@@ -37,7 +37,7 @@ export default async function CommitGraph() {
       </span>
       </span>
       <span className="total">
-        <b>{data.total}</b> <span className="sr-only">GitHub </span>contributions{" "}
+        <b>{data.total}</b> github contributions{" "}
         <br />
         in the last year
       </span>
