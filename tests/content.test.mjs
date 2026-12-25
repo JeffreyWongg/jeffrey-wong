@@ -29,3 +29,8 @@ test("no live demo links on projects", () => {
   for (const entry of content.projects) for (const link of entry.links) assert.match(link.href, /^https:\/\/(github\.com|devpost\.com|www\.youtube\.com)\//, link.href);
 });
 test("one email address", () => assert.deepEqual([...new Set(source.match(/[\w.]+@[\w.]+\.\w+/g))], [content.contact.email]));
+test("every page has a link preview picture", () => {
+  const seo = readFileSync(new URL("../app/lib/seo.ts", import.meta.url), "utf8");
+  assert.equal(seo.match(/images: \[picture\]/g)?.length, 2);
+  assert.ok(existsSync(new URL("../app/opengraph-image.png", import.meta.url)));
+});
