@@ -24,9 +24,10 @@ export type Entry = {
 
 /**
  * A highlighted name inside a sentence. Hovering it changes the pixel art.
+ * `quiet` ones are plain text with an underline, so the names stand out.
  * It either links somewhere (`href`) or asks pixel Jeffrey a question (`ask`).
  */
-export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName } & (
+export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true } & (
   | { href: string; ask?: never }
   | { ask: string; href?: never }
 );
@@ -35,14 +36,19 @@ export const github = { user: "JeffreyWongg" };
 
 export const site = {
   name: "Jeffrey Wong",
+  url: "https://jeffreywong.vercel.app",
   description:
-    "Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
+    "4x hackathon winner. Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
 };
+
+/** The loading screen. */
+export const intro = { loading: "loading", ready: "tip-off", skip: "click to skip" };
 
 export const nav: Link[] = [
   { label: "work", href: "#work", icon: "folder" },
   { label: "about", href: "#about", icon: "user" },
   { label: "contact", href: "#contact", icon: "mail" },
+  { label: "resume", href: "/resume.pdf", icon: "paper" },
 ];
 
 export const contact = {
@@ -99,12 +105,11 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
 
 export type Sentence = (string | Mention)[];
 
-export const intro: Sentence[] = [
+export const headline: Sentence[] = [
   [
-    "computer engineering @ ",
+    { text: "4x hackathon winner", quiet: true, icon: "trophy", ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    " studying computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", icon: "/logos/uoft.png" },
-    ", on ",
-    { text: "3 scholarships", icon: "cap", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
   ],
   [
     "looking for ",
@@ -121,7 +126,7 @@ export const story: { label: string; lines: Sentence[] }[] = [
         "ai engineer intern @ ",
         { text: "Futurify", href: "https://futurify.io", scene: "modules", caption: "toronto, may 2026 to now", icon: "/logos/futurify-mono.svg" },
         ", owning ",
-        { text: "7 backend modules", icon: "blocks", href: "#futurify", scene: "modules", caption: "live in a production app" },
+        { text: "7 backend modules", quiet: true, icon: "blocks", href: "#futurify", scene: "modules", caption: "live in a production app" },
       ],
       [
         "engineering exec @ ",
@@ -140,7 +145,7 @@ export const story: { label: string; lines: Sentence[] }[] = [
         "drone research @ ",
         { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         " that became ",
-        { text: "an ieee paper", icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+        { text: "an ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
       ],
       [
         "web/tech exec @ ",
@@ -164,16 +169,16 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "won",
     lines: [
       [
-        { text: "1st, Cursor", icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "1st place, cursor hackathon" },
+        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "1st place, cursor hackathon" },
         " ",
-        { text: "2 prizes, Hack Western", icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
+        { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
-        { text: "2nd, Stupid Ideas", icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "2nd overall, stupid ideas hackathon" },
+        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "2nd overall, stupid ideas hackathon" },
       ],
       [
-        { text: "Community Choice, Battle of the Schools", icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
+        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
-        { text: "CCC school champion", icon: "trophy", ask: "what's the ccc?", scene: "trophy", caption: "senior school champion, waterloo's computing contest" },
+        { text: "3 scholarships", quiet: true, icon: "cap", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
       ],
     ],
   },
@@ -181,9 +186,9 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "offline",
     lines: [
       [
-        { text: "basketball", icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
+        { text: "basketball", quiet: true, icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
         " and ",
-        { text: "the gym", icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
+        { text: "the gym", quiet: true, icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
       ],
     ],
   },
@@ -200,7 +205,7 @@ export const projects: Entry[] = [
     year: "Feb 2026",
     oneLiner: "Hum something, get a song.",
     description:
-      "A team project: a music studio in your browser. Sing or hum, and it turns your voice into any instrument in real time. Ask for a chord progression in plain words and the AI assistant, Frank, writes it as a new track. Sessions save as you go.",
+      "A music studio in your browser. Sing or hum, and it turns your voice into any instrument in real time. It was a team project: I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
       { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
@@ -308,7 +313,7 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    description: "I'm on the engineering team for Toronto's largest summer hackathon.",
+    description: "I'm on the engineering team for Toronto's largest summer hackathon, working on the backend that runs it.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
@@ -386,7 +391,7 @@ export const chat = {
     {
       ask: "what's sinatra?",
       keys: ["sinatra", "music", "song", "sing", "hum", "daw", "instrument", "frank"],
-      say: "a music studio in your browser. hum a tune and it becomes any instrument, or ask for chords and it writes them",
+      say: "a music studio in your browser. hum a tune and it becomes any instrument, or ask for chords and it writes them. i built the assistant and the visualizer",
       link: { label: "more", href: "#sinatra" },
       scene: "music",
     },
@@ -422,12 +427,6 @@ export const chat = {
       keys: ["scholarship", "scholarships", "award", "awards", "rogers", "verma", "schulich"],
       say: "three: the edward s. rogers sr. admission scholarship, the university of toronto scholarship and the verma family scholarship. i was a schulich leader nominee too",
       link: { label: "about", href: "#about" },
-      scene: "trophy",
-    },
-    {
-      ask: "what's the ccc?",
-      keys: ["ccc", "contest", "contests", "waterloo", "cayley", "competitive"],
-      say: "waterloo's canadian computing competition. i was my school's champion at the senior level, and got distinction in the cayley math contest",
       scene: "trophy",
     },
     {
@@ -487,7 +486,7 @@ export const chat = {
     },
     {
       keys: ["6ix", "h6", "hack the 6ix", "organize"],
-      say: "it's toronto's largest summer hackathon, and i'm on the engineering team",
+      say: "it's toronto's largest summer hackathon, and i work on the backend",
       link: { label: "more", href: "#hack-the-6ix" },
       scene: "skyline",
     },
@@ -496,6 +495,12 @@ export const chat = {
       keys: ["hire", "hiring", "free", "summer", "internship", "internships", "available", "2027", "recruiter", "job offer"],
       say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
       link: { label: "contact me", href: "#contact" },
+    },
+    {
+      ask: "got a resume?",
+      keys: ["resume", "cv"],
+      say: "yep, one page",
+      link: { label: "resume", href: "/resume.pdf" },
     },
     {
       keys: ["contact", "email", "reach", "linkedin", "twitter", "talk to the real", "message"],

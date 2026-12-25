@@ -24,7 +24,7 @@ function Panel({ id, title, icon, scene, children }: { id: string; title: string
 }
 
 const Go = ({ label, href, icon }: Link) => (
-  <a className="name" href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+  <a className="name" href={href} {...(/^http|pdf$/.test(href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
     {icon ? <Icon name={icon} /> : null}
     {label.toLowerCase()}
   </a>
@@ -121,6 +121,7 @@ export default function Panels() {
           ))}
         </ul>
         <div className="links">
+          <Go label="resume" href="/resume.pdf" icon="paper" />
           {contact.links.map((link) => (
             <Go key={link.href} {...link} />
           ))}

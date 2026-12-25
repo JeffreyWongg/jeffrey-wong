@@ -1,5 +1,7 @@
 "use client";
 
+import Icon from "./Icon";
+
 export default function ThemeToggle() {
   const flip = () => {
     const root = document.documentElement;
@@ -10,9 +12,15 @@ export default function ThemeToggle() {
     } catch {}
   };
   return (
-    <button type="button" className="theme" onClick={flip} aria-label="Switch between home (light) and away (dark)">
-      <span className="home">home</span>
-      <span className="away">away</span>
+    <button type="button" className="theme" onClick={flip} aria-label="Switch between light and dark" title="light / dark">
+      <span className="home">
+        <Icon name="sun" />
+        <b>home</b>
+      </span>
+      <span className="away">
+        <Icon name="moon" />
+        <b>away</b>
+      </span>
     </button>
   );
 }

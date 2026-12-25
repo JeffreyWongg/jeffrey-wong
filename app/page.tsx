@@ -2,12 +2,13 @@ import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import Icon from "./components/Icon";
+import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
-import { contact, intro, nav, projects, site, story, type Sentence as Parts } from "./lib/content";
+import { contact, headline, nav, projects, site, story, type Sentence as Parts } from "./lib/content";
 
 /** Live site, code and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
@@ -31,6 +32,7 @@ export default function Home() {
       <a href="#main" className="skip">
         Skip to content
       </a>
+      <Intro />
       <CourtLines />
       <div className="column">
         <header className="top">
@@ -39,7 +41,7 @@ export default function Home() {
           </h1>
           <nav aria-label="Main">
             {nav.map((item) => (
-              <a key={item.label} href={item.href}>
+              <a key={item.label} href={item.href} target={item.href.endsWith("pdf") ? "_blank" : undefined}>
                 {item.icon ? <Icon name={item.icon} /> : null}
                 {item.label}
               </a>
@@ -53,7 +55,7 @@ export default function Home() {
           </nav>
         </header>
         <main id="main" tabIndex={-1}>
-          {intro.map((parts, i) => (
+          {headline.map((parts, i) => (
             <Sentence key={i} parts={parts} />
           ))}
           <Stage />
