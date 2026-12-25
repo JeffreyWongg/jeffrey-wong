@@ -75,10 +75,7 @@ export const nav: Link[] = [
 
 export const contact = {
   line: "Hiring for summer 2027, or just want to talk? Say hi.",
-  emails: [
-    { address: "jeffrey.wong.businessmail@gmail.com", note: "work", icon: "mail" },
-    { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
-  ] satisfies { address: string; note: string; icon: IconName }[],
+  email: "jeffrey.wong.businessmail@gmail.com",
   /** Only on the contact page, not in the header. */
   more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
   links: [
@@ -159,7 +156,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     lines: [
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet simulated money on real questions"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
@@ -187,7 +184,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
+        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -195,7 +192,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "Drones sent out by crime signals on social media.", href: "#paper" },
+        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: A Secure Drone Framework for Rapid Violent Crime Monitoring.", href: "#paper" },
       ],
     ],
   },
@@ -251,7 +248,6 @@ export const projects: Entry[] = [
       "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
-      { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
@@ -280,16 +276,15 @@ export const projects: Entry[] = [
     slug: "polymolt",
     image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
-    tag: "AI agents betting on real events",
+    tag: "AI agents betting simulated money on real questions",
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
-    oneLiner: "A prediction market where the traders are AI agents.",
+    oneLiner: "A prediction market where the traders are AI agents, and the money is simulated.",
     description:
       "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
-      { label: "Live site", href: "https://polymolt.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
     ],
@@ -341,7 +336,6 @@ export const projects: Entry[] = [
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
-      { label: "Live site", href: "https://beavertrail.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
@@ -407,7 +401,7 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    description: "I'm on the engineering team for Toronto's largest summer hackathon. I'm building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
+    description: "I'm on the engineering team, building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
@@ -458,11 +452,12 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   icon: "paper",
-  tag: "Drones that spot violent crime, IEEE 2026",
+  tag: "From Social Media Signals to Aerial Response",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
+  short: "IEEE paper",
   year: "2026",
-  oneLiner: "Drones sent out by crime signals on social media.",
+  oneLiner: "A Secure Drone Framework for Rapid Violent Crime Monitoring.",
   description:
     "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
   result: "Presented at IEEE MobiWac 2026",
@@ -585,7 +580,7 @@ export const chat = {
     {
       ask: "what's polymolt?",
       keys: ["polymolt", "market", "agents", "prediction", "trade"],
-      say: "a prediction market where the traders are ai agents. they research live events, then bet on what happens",
+      say: "a prediction market where the traders are ai agents. they research a real question, then bet simulated money on the answer",
       link: { label: "more", href: "#polymolt" },
       scene: "agents",
     },
@@ -620,7 +615,7 @@ export const chat = {
     {
       ask: "you wrote a paper?",
       keys: ["paper", "research", "drone", "drones", "publication", "ieee", "drone paper", "your paper"],
-      say: "co-wrote one! it's about sending drones to violent crime faster. i designed the part that spots violence in the video",
+      say: "co-wrote one, for ieee mobiwac 2026. it proposes a drone framework that picks up reports of violent crime on social media. i designed its two-stage video model",
       link: { label: "more", href: "#paper" },
       scene: "drone",
     },

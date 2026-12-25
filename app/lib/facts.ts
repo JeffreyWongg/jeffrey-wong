@@ -14,7 +14,7 @@ export const facts = [
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",
-  `looking for: summer 2027 internships in software, AI/ML or forward-deployed roles. Contact: ${contact.emails[0].address}. GitHub: ${github.user}`,
+  `looking for: summer 2027 internships in software, AI/ML or forward-deployed roles. Contact: ${contact.email}. GitHub: ${github.user}`,
   "built this site: one page, built with Next.js, TypeScript and hand-written canvas pixel art",
 ].join("\n");
 

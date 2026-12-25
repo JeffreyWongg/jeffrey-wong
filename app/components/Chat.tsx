@@ -139,7 +139,7 @@ export default function Chat() {
         ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
         : topic && !passed
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
-          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.email}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     reply.stayed = !here.current;
     setLines([...past, reply]);
     speak(reply, byAi ? { keys: [], say: "", link: source } : passed ? null : topic, here.current);

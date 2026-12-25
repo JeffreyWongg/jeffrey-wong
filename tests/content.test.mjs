@@ -24,3 +24,7 @@ test("chat answers point at rows that exist", () => {
 test("pictures are described", () => {
   for (const entry of entries) if (entry.image) assert.ok(entry.image.alt.length > 20, entry.slug);
 });
+test("no live demo links on projects", () => {
+  for (const entry of content.projects) for (const link of entry.links) assert.match(link.href, /^https:\/\/(github\.com|devpost\.com|www\.youtube\.com)\//, link.href);
+});
+test("one email address", () => assert.deepEqual([...new Set(source.match(/[\w.]+@[\w.]+\.\w+/g))], [content.contact.email]));

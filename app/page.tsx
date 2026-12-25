@@ -12,7 +12,7 @@ import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
 import { contact, headline, nav, projects, site, story, type Sentence as Parts } from "./lib/content";
 
-/** Live site, code and video buttons for a line that starts with a project. */
+/** Code, Devpost and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
   const first = parts[0];
   const project = typeof first === "object" ? projects.find((p) => first.href === `#${p.slug}`) : null;

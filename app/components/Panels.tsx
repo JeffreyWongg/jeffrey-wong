@@ -4,7 +4,7 @@ import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
 const work = [...projects, paper];
-const short = (e: Entry) => (e.slug === "paper" ? "Drone paper" : e.name);
+const short = (e: Entry) => (e.slug === "paper" ? (e.short ?? e.name) : e.name);
 
 function Panel({ id, title, icon, scene, bare, children }: { id: string; bare?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
   return (
@@ -58,13 +58,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
   ));
   return (
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image}>
-      {shown.length && e.links[0] ? (
-        <a href={e.links[0].href} target="_blank" rel="noopener noreferrer" className="shot">
-          {shown}
-        </a>
-      ) : shown.length ? (
-        <div className="shot">{shown}</div>
-      ) : null}
+      {shown.length ? <div className="shot">{shown}</div> : null}
       <p className="lead">{e.oneLiner}</p>
       {e.points ? (
         <ul className="points">
@@ -127,15 +121,13 @@ export default function Panels() {
       <Panel id="contact" title="Contact">
         <p>{contact.line}</p>
         <ul className="emails">
-          {contact.emails.map((email) => (
-            <li key={email.address}>
-              <Icon name={email.icon} />
-              <a href={`mailto:${email.address}`} className="email">
-                {email.address}
-              </a>
-              <CopyButton text={email.address} name={`${email.note} email`} />
-            </li>
-          ))}
+          <li>
+            <Icon name="mail" />
+            <a href={`mailto:${contact.email}`} className="email">
+              {contact.email}
+            </a>
+            <CopyButton text={contact.email} name="email" />
+          </li>
           <li>
             <Icon name="paper" />
             <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
