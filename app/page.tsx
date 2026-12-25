@@ -77,7 +77,7 @@ export default function Home() {
             <div className="story">
               <dl className="facts">
                 {story.map((group) => (
-                  <div key={group.label} data-kind={group.label}>
+                  <div key={group.label} data-kind={group.label} id={group.label === "hackathons" ? group.label : undefined}>
                     <dt>
                       {group.label}
                     </dt>

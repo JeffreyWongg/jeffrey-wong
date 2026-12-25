@@ -7,7 +7,7 @@ import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
 
-const SPEED = 18; // ms per letter
+const TALK = 1200; // ms he looks like he is talking
 const SHOWN = 3;
 const moods: Partial<Record<string, Mood>> = { trophy: "star", ball: "ball", gym: "ball" };
 
@@ -55,7 +55,7 @@ const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask)
 
 export default function Chat() {
   const [lines, setLines] = useState<Line[]>([{ id: 0, who: "me", text: chat.hello }]);
-  const [typed, setTyped] = useState(chat.hello.length);
+  const [talking, setTalking] = useState(false);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [open, setOpen] = useState(false); // the bubble grows upwards during a conversation
@@ -66,13 +66,12 @@ export default function Chat() {
   const [used, setUsed] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const last = lines[lines.length - 1];
-  const typing = typed < last.text.length;
 
   useEffect(() => {
-    if (!typing) return;
-    const timer = setTimeout(() => setTyped((n) => n + 1), SPEED);
+    if (!talking) return;
+    const timer = setTimeout(() => setTalking(false), TALK);
     return () => clearTimeout(timer);
-  }, [typing, typed]);
+  }, [talking, last.id]);
 
   // he stretches when the page opens, then settles
   useEffect(() => {
@@ -83,8 +82,9 @@ export default function Chat() {
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
   const speak = (reply: Line, topic: Topic | null, lead = true) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTyped(still ? reply.text.length : 0);
-    const seconds = Math.max((reply.text.length * SPEED) / 1000 + 1.6, 5);
+    // the whole answer shows at once, so it never reads as cut off
+    setTalking(!still);
+    const seconds = Math.max(reply.text.length / 55 + 1.6, 5);
     if (topic?.scene) dispatchEvent(new CustomEvent("say", { detail: { scene: topic.scene, seconds } }));
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
@@ -116,7 +116,6 @@ export default function Chat() {
     clearTimeout(rest.current);
     setMood("working");
     setLines([...past, { id: id + 1, who: "me", text: chat.thinking }]);
-    setTyped(chat.thinking.length);
     const before = lines.findLast((line) => line.who === "you")?.text;
     let say: unknown = null;
     let place: unknown = null;
@@ -182,18 +181,18 @@ export default function Chat() {
 
   return (
     <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Ask Jeffrey" onPointerEnter={warm} onFocus={warm}>
-      <MiniJeff mood={mood} talking={open && typing} />
+      <MiniJeff mood={mood} talking={open && talking} />
       <div className="talk">
         <div className="bubble">
           {asked ? <p className="asked">{asked}</p> : null}
           <p className="said">
-            {open ? last.text.slice(0, typed) : chat.hello}
-            {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
+            {open ? last.text : chat.hello}
+            {open && last.link && (last.stayed || !led(last.link.href)) ? (
               <a className="act" href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
             ) : null}
-            {open && last.ai && !typing ? <small>{chat.byAi}</small> : null}
+            {open && last.ai ? <small>{chat.byAi}</small> : null}
           </p>
         </div>
         <p className="sr-only" aria-live="polite">

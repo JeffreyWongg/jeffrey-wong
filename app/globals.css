@@ -332,7 +332,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .total { color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total b { color: var(--ink); font-weight: 500; }
 .total a:hover { color: var(--accent); }
-/* from a quiet day to the busiest one */
+/* from a quiet day to a busy one */
 .scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; white-space: nowrap; }
 .ramp { display: flex; gap: 2px; }
 .ramp i { width: 0.625rem; height: 0.625rem; }

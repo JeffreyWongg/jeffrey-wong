@@ -47,6 +47,21 @@ export default function PanelKeys() {
       },
       opts,
     );
+    // the hackathon tags open the list itself, right where it is
+    document.addEventListener(
+      "click",
+      (e) => {
+        const link = e.target instanceof Element ? e.target.closest('a[href="#hackathons"]') : null;
+        const row = document.getElementById("hackathons");
+        const list = row?.querySelector("details");
+        if (!link || !row || !list) return;
+        e.preventDefault();
+        list.open = true;
+        const box = row.getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight * 0.85) row.scrollIntoView({ block: "center" });
+      },
+      opts,
+    );
     // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
     const card = () => (matchMedia("(min-width: 720px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
     for (const type of ["pointerdown", "focusin"] as const) {

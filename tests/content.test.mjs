@@ -9,7 +9,7 @@ const entries = [...content.projects, ...content.experience, content.paper];
 const pages = new Set(["work", "about", "contact", ...entries.map((entry) => entry.slug)]);
 
 test("every #link opens a real page", () => {
-  for (const [, slug] of source.matchAll(/href: "#([^"]*)"/g)) assert.ok(pages.has(slug), `#${slug}`);
+  for (const [, slug] of source.matchAll(/href: "#([^"]*)"/g)) assert.ok(pages.has(slug) || content.story.some((group) => group.label === slug), `#${slug}`);
 });
 test("page names are unique", () => assert.equal(pages.size, entries.length + 3));
 test("every file it points to exists", () => {
