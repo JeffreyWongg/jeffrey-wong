@@ -331,6 +331,7 @@ export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
 /** Dribbles under the cursor. Click to shoot. */
 export class Ball {
   made = 0;
+  onScore: ((x: number, y: number) => void) | null = null;
   private x = -1;
   private y = 0;
   private spin = 0;
@@ -346,10 +347,11 @@ export class Ball {
   draw(c: Ctx, w: number, h: number, t: number, aim: number | null) {
     const dt = Math.min(0.05, Math.max(0, t - this.last));
     this.last = t;
-    const r = h * 0.2;
+    const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
+    const r = u * 0.2;
     const floor = h - 5;
     const half = r * 1.25;
-    const rim = { x: Math.min(w * 0.85, w - half - 14), y: h * 0.38, half };
+    const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
     if (this.x < 0) this.x = w * 0.28;
 
     let swish = 0;
@@ -360,20 +362,21 @@ export class Ball {
       if (u < 1) {
         this.x = s.x + (rim.x - s.x) * u;
         // peak just inside the frame
-        const lift = Math.max(h * 0.1, (s.y + rim.y) / 2 - r * 1.15);
+        const lift = Math.max(h * 0.1, (s.y + rim.y) / 2 - r * 1.15 - Math.max(0, rim.y - u * 0.62));
         this.y = s.y + (rim.y - s.y) * u - 4 * lift * u * (1 - u);
         this.spin -= dt * 9;
       } else {
         if (!s.scored) {
           s.scored = true;
           this.made++;
+          this.onScore?.(rim.x, rim.y);
         }
         const f = t - s.t0 - flight;
         const drop = floor - r - rim.y;
         const fall = 0.42;
         this.x = rim.x - Math.max(0, f - fall) * w * 0.12;
         if (f < fall) this.y = rim.y + drop * (f / fall) ** 2;
-        else this.y = floor - r - Math.abs(Math.sin((f - fall) * 5.2)) * h * 0.32 * Math.max(0, 1 - (f - fall) * 0.55);
+        else this.y = floor - r - Math.abs(Math.sin((f - fall) * 5.2)) * u * 0.32 * Math.max(0, 1 - (f - fall) * 0.55);
         this.spin -= dt * 4;
         swish = f < 0.5 ? Math.sin((f / 0.5) * Math.PI) : 0;
         if (f > 1.5) this.shot = null;
@@ -383,7 +386,7 @@ export class Ball {
       const move = (to - this.x) * Math.min(1, dt * 4);
       this.x += move;
       this.spin += move / r + dt * 0.7;
-      this.y = floor - r - Math.abs(Math.sin(t * 3.6)) * h * 0.42;
+      this.y = floor - r - Math.abs(Math.sin(t * 3.6)) * u * 0.42;
     }
 
     // floor and shadow
@@ -394,13 +397,13 @@ export class Ball {
 
     // backboard, pole, back of the rim
     c.fillStyle = ink(0.25);
-    c.fillRect(rim.x + rim.half + 9, rim.y - h * 0.02, 4, floor - rim.y);
+    c.fillRect(rim.x + rim.half + 9, rim.y - u * 0.02, 4, floor - rim.y);
     c.fillStyle = ink(1);
-    c.fillRect(rim.x + rim.half + 5, rim.y - h * 0.31, 4, h * 0.37);
+    c.fillRect(rim.x + rim.half + 5, rim.y - u * 0.31, 4, u * 0.37);
     c.fillStyle = hot(1);
     c.fillRect(rim.x + rim.half, rim.y - 1, 6, 2);
     this.sphere(c, r);
-    this.net(c, rim, h, swish, 1);
+    this.net(c, rim, u, swish, 1);
     c.fillStyle = hot(1);
     c.fillRect(rim.x - rim.half, rim.y - 1, rim.half * 2, 2.5);
   }

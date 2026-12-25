@@ -26,6 +26,11 @@ export default function Stage() {
 
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const ball = new Ball();
+    // tell the court behind the page, so it can celebrate
+    ball.onScore = (x, y) => {
+      const box = canvas.getBoundingClientRect();
+      dispatchEvent(new CustomEvent("swish", { detail: { x: box.left + x * PX, y: box.top + y * PX } }));
+    };
     let w = 0;
     let h = 0;
     let now: SceneName = "ball";
