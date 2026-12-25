@@ -1,9 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Mono, Jersey_10 } from "next/font/google";
+import { Jersey_10 } from "next/font/google";
+import localFont from "next/font/local";
 import { site } from "./lib/content";
 import "./globals.css";
 
-const mono = DM_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-text" });
+// DM Mono, self-hosted because Google's copy drops ss05: the "f" without the long tail.
+const mono = localFont({
+  src: [
+    { path: "./fonts/dm-mono-regular.woff2", weight: "400" },
+    { path: "./fonts/dm-mono-medium.woff2", weight: "500" },
+  ],
+  variable: "--font-mono-text",
+});
 const jersey = Jersey_10({ subsets: ["latin"], weight: "400", variable: "--font-jersey" });
 
 export const metadata: Metadata = {

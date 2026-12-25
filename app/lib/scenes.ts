@@ -2,12 +2,18 @@
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "voice" | "agents" | "city" | "chart" | "artery";
+  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "agents" | "city" | "chart" | "artery";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
 export const ink = (v: number) => `rgb(${Math.round(Math.min(1, Math.max(0, v)) * 255)} 0 0)`;
 export const hot = (v: number) => `rgb(0 ${Math.round(Math.min(1, Math.max(0, v)) * 255)} 0)`;
+// On light paper, ink is dark. People would come out as negatives, so their tones flip.
+let paper = false;
+export const setPaper = (light: boolean) => {
+  paper = light;
+};
+const tone = (v: number) => ink(paper ? 1 - v : v);
 const rnd = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
@@ -182,18 +188,318 @@ const drone: Draw = (c, w, h, t) => {
   }
 };
 
-const voice: Draw = (c, w, h, t) => {
-  // you speak, then your older self answers in the accent colour
-  const turn = mod(t / 2.6, 2);
-  const step = 5;
-  for (let x = 2; x < w; x += step) {
-    const u = x / w;
-    const env = Math.sin(Math.PI * u) ** 0.7 * Math.abs(Math.sin(turn * Math.PI)) ** 0.5;
-    const n = Math.abs(Math.sin(x * 0.11 + t * 5) * 0.6 + Math.sin(x * 0.047 - t * 3.1) * 0.5 + Math.sin(x * 0.31 + t * 8) * 0.25);
-    const a = 2 + env * n * h * 0.42;
-    c.fillStyle = turn < 1 ? ink(1) : hot(1);
-    c.fillRect(x, h / 2 - a, 3, a * 2);
+/** One person in profile, drawn in head-sized units facing right. */
+function bust(c: Ctx, skin: string, shirt: string, talk: number) {
+  const shape = (fill: string, pts: number[][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.fill();
+  };
+  shape(shirt, [[-0.55, 1.2], [0.35, 1.25], [1.05, 1.6], [1.35, 2.3], [1.45, 4], [-1.75, 4], [-1.6, 2.3], [-1.2, 1.55]]);
+  shape(skin, [[-0.55, 1.45], [-0.55, 0.6], [0.3, 0.8], [0.3, 1.45], [-0.1, 1.65]]);
+  shape(skin, [
+    [-0.6, 0.75], [-0.88, 0.2], [-0.88, -0.4], [-0.55, -0.88], [0, -1.05], [0.5, -0.9], [0.74, -0.5], [0.72, -0.2],
+    [1, 0.2], [0.76, 0.3], [0.8, 0.42], [0.62, 0.48],
+  ]);
+  // the jaw drops while they talk
+  const o = talk * 0.16;
+  shape(skin, [[-0.6, 0.6], [0.62, 0.5 + o], [0.78, 0.58 + o], [0.7, 0.68 + o], [0.74, 0.92 + o], [0.35, 1.05 + o], [-0.3, 0.95]]);
+  return shape;
+}
+
+const future: Draw = (c, w, h, t) => {
+  // you in a headset, talking with yourself at 70
+  const u = Math.min(h, w * 0.42);
+  const r = u * 0.25;
+  const y = h - r * 2.75;
+  const you = w * 0.2;
+  const old = w * 0.78;
+  const turn = mod(t / 2.4, 2);
+  const chat = (who: number) => (Math.floor(turn) === who ? Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) : 0);
+
+  // what the headset projects
+  const beam = c.createLinearGradient(you + r, 0, old, 0);
+  beam.addColorStop(0, ink(0.42));
+  beam.addColorStop(1, ink(0.1));
+  c.fillStyle = beam;
+  c.beginPath();
+  c.moveTo(you + r * 1.2, y - r * 0.2);
+  c.lineTo(old - r * 2, y - r * 1.5);
+  c.lineTo(old + r * 2, y - r * 1.5);
+  c.lineTo(old + r * 2, h);
+  c.lineTo(old - r * 2, h);
+  c.fill();
+
+  c.save();
+  c.translate(you, y + Math.sin(t * 1.4) * r * 0.03);
+  c.scale(r, r);
+  const a = bust(c, tone(0.8), ink(0.3), chat(0));
+  a(tone(0.22), [[0.66, -0.62], [0.45, -1.1], [-0.1, -1.28], [-0.75, -1.05], [-1.05, -0.4], [-0.95, 0.35], [-0.6, 0.5], [-0.5, -0.2], [0.1, -0.55]]);
+  c.fillStyle = "#000";
+  c.fillRect(-1.05, -0.4, 1.6, 0.3);
+  c.fillRect(0.3, -0.66, 0.98, 0.84);
+  c.fillStyle = ink(1);
+  c.fillRect(-1.05, -0.33, 1.5, 0.16);
+  c.fillRect(0.36, -0.6, 0.86, 0.72);
+  c.fillStyle = hot(1);
+  c.fillRect(1.04, -0.5, 0.18, 0.52);
+  c.restore();
+
+  if (paper) {
+    // the headset view stays a dark screen on light paper
+    c.fillStyle = tone(0.1);
+    c.fillRect(old - r * 2, y - r * 1.5, r * 4, h);
   }
+  c.save();
+  c.translate(old, y + Math.sin(t * 1.1 + 2) * r * 0.05);
+  c.scale(-r, r);
+  c.fillStyle = tone(0);
+  c.beginPath();
+  c.arc(-0.05, -0.05, 1.32, 0, TAU);
+  c.fill();
+  const b = bust(c, tone(0.55), tone(0.2), chat(1));
+  const jaw = chat(1) * 0.16;
+  // white hair, thin on top, and a beard
+  b(tone(1), [[0.05, -1.08], [-0.6, -1.05], [-1.05, -0.6], [-1.12, 0.1], [-0.9, 0.62], [-0.55, 0.6], [-0.42, 0], [-0.6, -0.5], [-0.35, -0.86]]);
+  b(tone(1), [[-0.42, 0.25], [0.15, 0.5], [0.5, 0.36], [0.82, 0.38], [0.6, 0.5 + jaw], [0.84, 0.66 + jaw], [0.8, 1.2 + jaw], [0.4, 1.45 + jaw], [-0.2, 1.08]]);
+  c.fillStyle = tone(0);
+  c.fillRect(0.5, 0.49, 0.36, 0.05 + jaw);
+  b(tone(1), [[0.42, -0.46], [0.84, -0.42], [0.82, -0.3], [0.42, -0.34]]);
+  c.strokeStyle = tone(0);
+  c.lineWidth = 0.05;
+  for (const k of [0, 0.14]) {
+    c.beginPath();
+    c.moveTo(0.2, -0.74 + k);
+    c.lineTo(0.6, -0.7 + k);
+    c.stroke();
+  }
+  c.strokeStyle = hot(1);
+  c.lineWidth = 0.09;
+  c.strokeRect(0.38, -0.24, 0.42, 0.34);
+  c.beginPath();
+  c.moveTo(0.38, -0.12);
+  c.lineTo(-0.35, -0.06);
+  c.stroke();
+  c.restore();
+
+  // a scan line keeps him looking projected
+  c.fillStyle = "#000";
+  for (let k = 0; k < 2; k++) c.fillRect(old - r * 2, mod(t * 16 + (k * h) / 2, h), r * 4, 1);
+  const x0 = old - r * 2;
+  const x1 = old + r * 2;
+  const y0 = Math.max(2, y - r * 1.5);
+  const k = r * 0.5;
+  line(c, hot(1), 2, [[x0, y0 + k], [x0, y0], [x0 + k, y0]]);
+  line(c, hot(1), 2, [[x1 - k, y0], [x1, y0], [x1, y0 + k]]);
+  line(c, hot(1), 2, [[x0, h - 2 - k], [x0, h - 2], [x0 + k, h - 2]]);
+  line(c, hot(1), 2, [[x1 - k, h - 2], [x1, h - 2], [x1, h - 2 - k]]);
+
+  // their words cross the gap
+  const from = you + r * 1.7;
+  const to = x0 - r * 0.5;
+  const mine = turn < 1;
+  const n = Math.floor((to - from) / 6);
+  for (let i = 0; i < n; i++) {
+    const along = mine ? i / n : 1 - i / n;
+    const p = mod(turn, 1) * 1.7 - along;
+    if (p < 0 || p > 0.7) continue;
+    const tall = r * (0.12 + 0.62 * Math.sin((p / 0.7) * Math.PI) * Math.abs(Math.sin(i * 1.9 + t * 6)));
+    c.fillStyle = "#000";
+    c.fillRect(from + i * 6 - 1, y + r * 0.5 - tall - 1, 5, tall * 2 + 2);
+    c.fillStyle = mine ? ink(1) : hot(1);
+    c.fillRect(from + i * 6, y + r * 0.5 - tall, 3, tall * 2);
+  }
+};
+
+const music: Draw = (c, w, h, t) => {
+  // a hum on the left becomes notes on a piano roll
+  const split = w * 0.3;
+  const hum: [number, number][] = [];
+  for (let x = 0; x <= split; x += 2) {
+    const u = x / split;
+    hum.push([x, h * 0.45 + Math.sin(u * 14 - t * 7) * Math.sin(u * 5 - t * 1.7) * h * 0.3 * Math.sin(u * Math.PI) ** 0.6]);
+  }
+  line(c, ink(1), 2.5, hum);
+  const rows = 9;
+  const top = h * 0.05;
+  const lane = (h * 0.86) / rows;
+  for (let r = 0; r <= rows; r++) line(c, ink(0.16), 1, [[split + 22, top + r * lane], [w, top + r * lane]]);
+  // keys light up as notes arrive
+  const x0 = split + 22;
+  const beat = 26;
+  const go = t * 30;
+  const lit = new Set<number>();
+  const first = Math.floor((go - (w - x0)) / beat) - 2;
+  for (let i = first; i <= go / beat; i++) {
+    const row = Math.floor((Math.sin(i * 0.9) * 0.35 + Math.sin(i * 0.37 + 1) * 0.35 + 0.5 + rnd(i) * 0.12) * rows);
+    const len = beat * (rnd(i + 3) > 0.7 ? 1.7 : 0.85);
+    for (const [step, v] of [[0, hot(1)], [2, ink(0.75)], [4, ink(0.4)]] as const) {
+      if (step && rnd(i * 7) < 0.45) continue;
+      const r = Math.min(rows - 1, Math.max(0, row - step));
+      const x = x0 + go - i * beat - len;
+      const from = Math.max(x0, x);
+      if (x + len <= x0 || from > w) continue;
+      if (x < x0) lit.add(r);
+      c.fillStyle = v;
+      c.fillRect(from, top + r * lane + 1.5, x + len - from - 2, lane - 3);
+    }
+  }
+  for (let r = 0; r < rows; r++) {
+    c.fillStyle = lit.has(r) ? hot(1) : ink(r % 3 === 1 ? 0.25 : 0.95);
+    c.fillRect(split + 4, top + r * lane + 1, r % 3 === 1 ? 11 : 16, lane - 2);
+  }
+};
+
+const trophy: Draw = (c, w, h, t) => {
+  const x = w / 2;
+  const u = Math.min(h, w * 0.42);
+  const top = h - u * 0.9;
+  // rays, then confetti, then the cup
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * TAU + t * 0.15;
+    c.fillStyle = ink(0.17);
+    c.beginPath();
+    c.moveTo(x, top + u * 0.3);
+    c.lineTo(x + Math.cos(a) * w, top + u * 0.3 + Math.sin(a) * w);
+    c.lineTo(x + Math.cos(a + 0.2) * w, top + u * 0.3 + Math.sin(a + 0.2) * w);
+    c.fill();
+  }
+  for (let i = 0; i < 44; i++) {
+    c.fillStyle = i % 3 ? ink(1) : hot(1);
+    const y = mod(rnd(i) * h + t * (14 + rnd(i + 5) * 22), h + 8) - 4;
+    c.fillRect(rnd(i + 20) * w + Math.sin(t * 2 + i) * 5, y, 2 + Math.abs(Math.sin(t * 5 + i)) * 3, 2.5);
+  }
+  const body = c.createLinearGradient(x - u * 0.27, 0, x + u * 0.27, 0);
+  body.addColorStop(0, hot(0.95));
+  body.addColorStop(0.35, hot(1));
+  body.addColorStop(1, hot(0.38));
+  c.strokeStyle = hot(0.9);
+  c.lineWidth = u * 0.055;
+  for (const s of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(x + s * u * 0.27, top + u * 0.2, u * 0.13, u * 0.14, 0, 0, TAU);
+    c.stroke();
+  }
+  c.fillStyle = "#000";
+  c.fillRect(x - u * 0.27, top - 1, u * 0.54, u * 0.3);
+  c.fillStyle = body;
+  c.beginPath();
+  c.moveTo(x - u * 0.28, top);
+  c.lineTo(x + u * 0.28, top);
+  c.bezierCurveTo(x + u * 0.28, top + u * 0.36, x + u * 0.1, top + u * 0.46, x + u * 0.05, top + u * 0.52);
+  c.lineTo(x + u * 0.05, top + u * 0.66);
+  c.lineTo(x + u * 0.17, top + u * 0.73);
+  c.lineTo(x - u * 0.17, top + u * 0.73);
+  c.lineTo(x - u * 0.05, top + u * 0.66);
+  c.lineTo(x - u * 0.05, top + u * 0.52);
+  c.bezierCurveTo(x - u * 0.1, top + u * 0.46, x - u * 0.28, top + u * 0.36, x - u * 0.28, top);
+  c.fill();
+  c.fillStyle = ink(1);
+  c.fillRect(x - u * 0.22, top + u * 0.75, u * 0.44, u * 0.15);
+  // a star, and a glint that slides across
+  c.fillStyle = "#000";
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * TAU - Math.PI / 2;
+    const r = u * (i % 2 ? 0.045 : 0.105);
+    c.lineTo(x + Math.cos(a) * r, top + u * 0.2 + Math.sin(a) * r);
+  }
+  c.fill();
+};
+
+const gym: Draw = (c, w, h, t) => {
+  const u = Math.min(h, w * 0.42);
+  const x = w / 2;
+  const floor = h - 4;
+  const lift = (1 - Math.cos(t * 2.2)) / 2; // 0 at the shoulders, 1 overhead
+  const head = floor - u * 0.62;
+  const bar = head + u * 0.13 - lift * u * 0.33;
+  line(c, ink(0.55), 1, [[0, floor + 0.5], [w, floor + 0.5]]);
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  const s = u * 0.07;
+  for (const d of [-1, 1]) {
+    line(c, ink(0.85), s, [[x + d * u * 0.06, floor - u * 0.24], [x + d * u * 0.12, floor - u * 0.12], [x + d * u * 0.13, floor - 2]]);
+    const elbow = u * (0.24 - lift * 0.05);
+    line(c, ink(0.85), s, [[x + d * u * 0.13, head + u * 0.17], [x + d * elbow, (head + u * 0.17 + bar) / 2 + u * 0.07 * (1 - lift)], [x + d * u * 0.2, bar]]);
+  }
+  c.fillStyle = hot(1);
+  c.beginPath();
+  c.moveTo(x - u * 0.15, head + u * 0.13);
+  c.lineTo(x + u * 0.15, head + u * 0.13);
+  c.lineTo(x + u * 0.1, floor - u * 0.21);
+  c.lineTo(x - u * 0.1, floor - u * 0.21);
+  c.fill();
+  dot(c, x, head, u * 0.085, ink(1));
+  c.lineCap = "butt";
+  // the bar bends a little under the plates
+  const bend = u * 0.025 * Math.sin(t * 2.2);
+  c.strokeStyle = ink(1);
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x - u * 0.62, bar + bend);
+  c.quadraticCurveTo(x, bar - bend, x + u * 0.62, bar + bend);
+  c.stroke();
+  for (const d of [-1, 1])
+    for (const [at, tall] of [[0.44, 0.38], [0.51, 0.38], [0.575, 0.24]]) {
+      c.fillStyle = "#000";
+      c.fillRect(x + d * u * at - u * 0.032, bar + bend - (u * tall) / 2 - 1, u * 0.064, u * tall + 2);
+      c.fillStyle = ink(at === 0.51 ? 0.55 : 0.95);
+      c.fillRect(x + d * u * at - u * 0.025, bar + bend - (u * tall) / 2, u * 0.05, u * tall);
+    }
+};
+
+/** Pixel Jeffrey, for the chat. */
+const me: Draw = (c, w, h, t) => {
+  const r = Math.min(h, w * 0.42) * 0.27;
+  const x = w / 2;
+  const y = h - r * 2.35 + Math.sin(t * 1.8) * r * 0.04;
+  const shape = (fill: string, pts: number[][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
+    c.fill();
+  };
+  c.save();
+  c.translate(x, y);
+  c.scale(r, r);
+  // shoulders, then the jersey over them
+  shape(tone(0.72), [[-0.35, 0.8], [0.35, 0.8], [0.45, 1.3], [1.35, 1.55], [1.7, 2.2], [1.75, 4], [-1.75, 4], [-1.7, 2.2], [-1.35, 1.55], [-0.45, 1.3]]);
+  shape(tone(0), [[-0.36, 0.92], [0.36, 0.92], [0.4, 1.08], [-0.4, 1.08]]);
+  shape(hot(1), [[-1.02, 1.42], [-0.55, 1.33], [0, 1.85], [0.55, 1.33], [1.02, 1.42], [1.12, 2.2], [1.2, 4], [-1.2, 4], [-1.12, 2.2]]);
+  shape(tone(0), [[-0.62, 1.34], [-0.48, 1.32], [0, 1.72], [0.48, 1.32], [0.62, 1.34], [0, 1.95]]);
+  // head
+  shape(tone(0.82), [[-0.72, -0.6], [0.72, -0.6], [0.8, 0.1], [0.6, 0.72], [0.22, 1.02], [-0.22, 1.02], [-0.6, 0.72], [-0.8, 0.1]]);
+  shape(tone(0.6), [[-0.95, -0.05], [-0.78, -0.12], [-0.76, 0.32], [-0.9, 0.26]]);
+  shape(tone(0.6), [[0.95, -0.05], [0.78, -0.12], [0.76, 0.32], [0.9, 0.26]]);
+  // hair: a dark shape with a light rim, so it reads on either theme
+  const hair = [[-0.86, 0.02], [-0.98, -0.55], [-0.78, -1.05], [-0.2, -1.3], [0.4, -1.26], [0.86, -0.98], [0.98, -0.5], [0.86, 0.02], [0.72, -0.38], [0.5, -0.62], [0.32, -0.36], [0.1, -0.62], [-0.14, -0.34], [-0.36, -0.62], [-0.6, -0.36]];
+  shape(tone(0.25), hair);
+  c.strokeStyle = tone(0.9);
+  c.lineWidth = 0.06;
+  c.beginPath();
+  c.moveTo(-0.98, -0.5);
+  [[-0.78, -1.05], [-0.2, -1.3], [0.4, -1.26], [0.86, -0.98], [0.98, -0.5]].forEach(([px, py]) => c.lineTo(px, py));
+  c.stroke();
+  // brows, eyes, nose, mouth
+  const shut = mod(t, 3.4) < 0.13;
+  c.fillStyle = tone(0);
+  for (const s of [-1, 1]) {
+    c.fillRect(s * 0.36 - 0.17, -0.2, 0.34, 0.07);
+    c.fillRect(s * 0.36 - 0.1, shut ? 0.1 : 0, 0.2, shut ? 0.06 : 0.24);
+  }
+  c.fillRect(-0.05, 0.36, 0.14, 0.06);
+  const open = Math.abs(Math.sin(t * 10) * Math.sin(t * 4.3)) * 0.2;
+  c.fillRect(-0.24, 0.62 - open / 2, 0.48, 0.08 + open);
+  c.restore();
+  // chatter on both sides
+  for (let i = 0; i < 9; i++)
+    for (const s of [-1, 1]) {
+      const a = r * (0.08 + 0.5 * Math.abs(Math.sin(t * 6 - i * 0.8)) * (1 - i / 9));
+      c.fillStyle = hot(1);
+      c.fillRect(x + s * (r * 2.3 + i * 6) - 1.5, y + r * 0.5 - a, 3, a * 2);
+    }
 };
 
 const agents: Draw = (c, w, h, t) => {
@@ -325,7 +631,7 @@ const artery: Draw = (c, w, h, t) => {
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  scope, modules, skyline, lidar, drone, voice, agents, city, chart, artery,
+  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, agents, city, chart, artery,
 };
 
 /** Dribbles under the cursor. Click to shoot. */

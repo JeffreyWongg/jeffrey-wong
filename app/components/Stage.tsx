@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Ball, scenes, type SceneName } from "../lib/scenes";
+import Music from "./Music";
+import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
 
 const PX = 2; // one art pixel = 2 CSS pixels
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
@@ -41,6 +42,8 @@ export default function Stage() {
     let last = 0;
     let visible = true;
     let leave = 0;
+    let done = 0;
+    let hold: { scene: SceneName; until: number } | null = null;
 
     const seconds = () => performance.now() / 1000;
 
@@ -56,11 +59,12 @@ export default function Stage() {
       if (!w || !h) return;
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
-      const a = shade(now, t);
-      const b = k < 1 ? shade(before, t) : a;
       const style = getComputedStyle(canvas);
       const ink = rgb(style.color);
       const hot = rgb(style.caretColor);
+      setPaper(ink[1] < 128);
+      const a = shade(now, t);
+      const b = k < 1 ? shade(before, t) : a;
       const img = out.createImageData(w, h);
       for (let y = 0, i = 0; y < h; y++)
         for (let x = 0; x < w; x++, i += 4) {
@@ -107,6 +111,7 @@ export default function Stage() {
     };
     // an open project keeps its own scene
     const rest = () => {
+      if (hold && seconds() < hold.until) return show(hold.scene, "");
       const panel = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
       const scene = panel?.dataset.panelScene;
       show(isScene(scene) ? scene : "ball", isScene(scene) ? "" : null);
@@ -154,6 +159,19 @@ export default function Stage() {
     document.addEventListener("pointermove", move, opts);
     document.addEventListener("visibilitychange", run, opts);
     window.addEventListener("hashchange", rest, opts);
+    // the chat asks for a scene while pixel Jeffrey talks
+    window.addEventListener(
+      "say",
+      (e) => {
+        if (!(e instanceof CustomEvent) || !isScene(e.detail.scene)) return;
+        hold = { scene: e.detail.scene, until: seconds() + e.detail.seconds };
+        clearTimeout(leave);
+        rest();
+        clearTimeout(done);
+        done = window.setTimeout(rest, e.detail.seconds * 1000 + 50);
+      },
+      opts,
+    );
     still.addEventListener("change", run, opts);
     rest();
     run();
@@ -164,6 +182,7 @@ export default function Stage() {
       seen.disconnect();
       theme.disconnect();
       clearTimeout(leave);
+      clearTimeout(done);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -173,7 +192,10 @@ export default function Stage() {
       <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
         <canvas ref={canvasRef} />
       </button>
-      <p ref={captionRef} aria-hidden="true" />
+      <div className="under-art">
+        <p ref={captionRef} aria-hidden="true" />
+        <Music />
+      </div>
     </div>
   );
 }

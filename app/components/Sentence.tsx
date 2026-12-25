@@ -1,14 +1,20 @@
-import type { Mention } from "../lib/content";
+import type { Mention, Sentence as Parts } from "../lib/content";
 
-function Name({ text, href, scene, caption, logo }: Mention) {
-  const outside = href.startsWith("http");
+function Name({ text, href, ask, scene, caption, logo }: Mention) {
+  const hover = { "data-scene": scene, "data-caption": caption };
+  if (ask) {
+    return (
+      <button type="button" className="name" data-ask={ask} {...hover}>
+        {text}
+      </button>
+    );
+  }
   return (
     <a
       href={href}
       className={logo ? "name logo" : "name"}
-      data-scene={scene}
-      data-caption={caption}
-      {...(outside ? { target: "_blank", rel: "noopener noreferrer" } : null)}
+      {...hover}
+      {...(href?.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}
     >
       {/* Decorative 16px marks: next/image would add script for nothing. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -18,6 +24,6 @@ function Name({ text, href, scene, caption, logo }: Mention) {
   );
 }
 
-export default function Sentence({ parts }: { parts: (string | Mention)[] }) {
+export default function Sentence({ parts }: { parts: Parts }) {
   return <p>{parts.map((part) => (typeof part === "string" ? part : <Name key={part.text} {...part} />))}</p>;
 }

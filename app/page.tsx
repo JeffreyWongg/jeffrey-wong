@@ -1,3 +1,4 @@
+import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import PanelKeys from "./components/PanelKeys";
@@ -40,13 +41,23 @@ export default function Home() {
           <Stage />
           <div className="under">
             <div className="story">
-              {story.map((parts, i) => (
-                <Sentence key={i} parts={parts} />
-              ))}
+              <dl className="facts">
+                {story.map((group) => (
+                  <div key={group.label}>
+                    <dt>{group.label}</dt>
+                    <dd>
+                      {group.lines.map((parts, i) => (
+                        <Sentence key={i} parts={parts} />
+                      ))}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
               <CommitGraph />
             </div>
             <Panels />
           </div>
+          <Chat />
         </main>
       </div>
       <PanelKeys />
