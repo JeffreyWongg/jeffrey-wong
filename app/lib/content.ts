@@ -481,7 +481,7 @@ export const chat = {
   lost: ["good question. i'd rather answer that one myself:", "that one deserves a real answer from me:"],
   send: "email it to me",
   topics: [
-    { keys: ["hi", "hey", "hello", "yo", "sup"], say: "hey! ask me about my projects, my jobs, or whether i can hoop" },
+    { keys: ["hi", "hey", "hello", "yo", "sup", "help", "what can i ask"], say: "hey! ask me about my projects, my jobs, or whether i can hoop" },
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
@@ -504,7 +504,7 @@ export const chat = {
     },
     {
       ask: "can you hoop?",
-      keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time"],
+      keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time", "do you do for fun", "what do you do for fun"],
       say: "basketball and the gym are where i go when the laptop closes. go take a shot up there, i haven't missed yet",
       scene: "ball",
       at: "hoop",
@@ -633,7 +633,7 @@ export const chat = {
     },
     {
       ask: "are you free next summer?",
-      keys: ["hire", "hiring", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
+      keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
       say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
       link: { label: "contact me", href: "#contact" },
     },
@@ -651,7 +651,7 @@ export const chat = {
       link: { label: "resume", href: "/resume.pdf" },
     },
     {
-      keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you"],
+      keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
       say: "easiest is email",
       link: { label: "contact", href: "#contact" },
     },
@@ -719,7 +719,7 @@ export const chat = {
       link: { label: "about", href: "#about" },
     },
     {
-      keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year", "year are you in", "grad"],
+      keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year are you in", "grad"],
       say: "computer engineering at u of t, class of 2030",
       scene: "campus",
     },

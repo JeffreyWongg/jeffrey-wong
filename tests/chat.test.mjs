@@ -35,6 +35,13 @@ const cases = [
   ["show me your code", /github/],
   ["how was this website built?", /next\.js/],
   ["what music is this?", /lo-fi/],
+  ["what do you do for fun?", /basketball/],
+  ["i want to hire you", /summer 2027/],
+  ["we have a job opening", /summer 2027/],
+  ["what kind of role do you want?", /summer 2027/],
+  ["why should we hire you?", /artery detector/],
+  ["can we schedule a call?", /email/],
+  ["help", /ask me/],
   ["are you a bot?", /automated/],
   ["is this the real jeffrey?", /automated/],
   ["did you win anything?", /four so far/],
@@ -49,7 +56,7 @@ const cases = [
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
 
 // These have no answer on the site, so the script must stay quiet instead of guessing.
-for (const question of ["what's your gpa?", "do you need sponsorship?", "what's your salary expectation?", "how tall are you?", "what's a forward deployed engineer?", "asdf"])
+for (const question of ["what's your gpa?", "do you need sponsorship?", "what's your salary expectation?", "how tall are you?", "what year is it?", "how old are you?", "what's a forward deployed engineer?", "asdf"])
   test(`stays quiet: ${question}`, () => assert.equal(say(question), null));
 
 test("every example question finds its own answer", () => {
