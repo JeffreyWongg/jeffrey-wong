@@ -139,7 +139,7 @@ export default function Panels() {
           </li>
         </ul>
         <div className="links">
-          {contact.links.map((link) => (
+          {[...contact.links, ...contact.more].map((link) => (
             <Go key={link.href} {...link} />
           ))}
         </div>

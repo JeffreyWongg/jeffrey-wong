@@ -70,6 +70,8 @@ export const contact = {
     { address: "jeffrey.wong.businessmail@gmail.com", note: "work", icon: "mail" },
     { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
   ] satisfies { address: string; note: string; icon: IconName }[],
+  /** Only on the contact page, not in the header. */
+  more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
   links: [
     { label: "github", href: "https://github.com/JeffreyWongg", icon: "github" },
     { label: "linkedin", href: "https://www.linkedin.com/in/jeffrey-wongg", icon: "linkedin" },
@@ -79,20 +81,22 @@ export const contact = {
 
 export const about: { label: string; lines: { text: string; icon: IconName }[] }[] = [
   {
-    label: "school",
-    lines: [{ text: "Computer Engineering + PEY Co-op, University of Toronto, class of 2030", icon: "/logos/uoft.png" }],
+    label: "me",
+    lines: [{ text: "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.", icon: "user" }],
   },
   {
-    label: "hackathons",
+    label: "school",
+    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030", icon: "/logos/uoft.png" }],
+  },
+  {
+    label: "skills",
     lines: [
-      { text: "1st place, Cursor (Stock Defender)", icon: "/logos/cursor.png" },
-      { text: "2 prizes, Hack Western 13", icon: "/logos/hack-western.png" },
-      { text: "2nd overall, Stupid Ideas (Chud GO)", icon: "bulb" },
-      { text: "Community Choice, Battle of the Schools", icon: "medal" },
+      { text: "Python, TypeScript, JavaScript, Java, C++, C, SQL", icon: "code" },
+      { text: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS", icon: "blocks" },
     ],
   },
   {
-    label: "awards",
+    label: "scholarships",
     lines: [
       { text: "Edward S. Rogers Sr. Admission Scholarship", icon: "cap" },
       { text: "University of Toronto Scholarship", icon: "/logos/uoft.png" },
@@ -121,13 +125,18 @@ export type Sentence = (string | Mention)[];
 export const headline: Sentence[] = [
   [
     { text: "4x hackathon winner", quiet: true, ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
-    " studying computer engineering @ ",
-    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
+    " and ai engineer intern @ ",
+    { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
   [
-    "looking for ",
+    "studying computer engineering @ ",
+    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
+    " in toronto, class of 2030",
+  ],
+  [
+    "open to ",
     { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
-    " in software, ai or forward-deployed",
+    " in software, ai or forward-deployed roles",
   ],
 ];
 
@@ -140,11 +149,11 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     label: "projects",
     lines: [
       [{ text: "sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
-      [{ text: "uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " sits you down with yourself at 70, in vr"],
+      [{ text: "uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
       [{ text: "polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
       [
         { text: "aortic branch detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-        " reads ct scans in seconds",
+        " finds arteries in ct scans",
       ],
       [
         { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
@@ -152,7 +161,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     ],
   },
   {
-    label: "jobs",
+    label: "work",
     lines: [
       [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
       [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is where i'm an engineering exec"],
@@ -169,7 +178,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
+        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -181,7 +190,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     ],
   },
   {
-    label: "awards",
+    label: "hackathons",
     lines: [
       [
         { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
@@ -213,8 +222,6 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         { text: "chess", quiet: true, icon: "pawn", href: "https://www.chess.com/member/jeffreywongg", scene: "chess", caption: "jeffreywongg on chess.com" },
         " ",
         { text: "minecraft", quiet: true, icon: "pickaxe", href: "https://hypixel.net/player/bulkshake", scene: "bridge", caption: "bulkshake on hypixel. best bridge winstreak: 109" },
-        " ",
-        { text: "instagram", quiet: true, icon: "instagram", href: "https://www.instagram.com/jeffreywongg_/", scene: "me", caption: "@jeffreywongg_" },
       ],
     ],
   },
@@ -352,7 +359,7 @@ export const projects: Entry[] = [
     year: "2026",
     oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
     description:
-      "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input.",
+      "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it.",
     stack: ["Verilog", "DE1-SoC", "VGA", "PS/2"],
     links: [],
   },
@@ -454,8 +461,8 @@ export const paper: Entry = {
 export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
 
 export const chat = {
-  hello: "hey, i'm jeffrey. what do you want to know?",
-  placeholder: "ask me anything",
+  hello: "hey, i'm jeffrey. ask about my projects, my job or basketball",
+  placeholder: "type a question",
   thinking: "typing...",
   byAi: "ai answer",
   open: "see it",
@@ -512,7 +519,6 @@ export const chat = {
       keys: ["instagram", "insta", "ig"],
       say: "@jeffreywongg_",
       link: { label: "instagram", href: "https://www.instagram.com/jeffreywongg_/" },
-      at: "hobbies",
     },
     {
       ask: "what do you speak?",
@@ -543,7 +549,7 @@ export const chat = {
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
       say: "four so far: cursor (ai lawyers argue over a stock), hack western (uncle), stupid ideas (pokemon go, but with your friends) and battle of the schools (the artery finder)",
       scene: "trophy",
-      at: "awards",
+      at: "hackathons",
       unfold: true,
     },
     {
@@ -643,7 +649,7 @@ export const chat = {
       ask: "what do you code in?",
       keys: ["code in", "language", "languages", "stack", "tech", "python", "typescript", "java", "c++", "react", "skills", "tools"],
       say: "python, typescript, c++ and java. react and next.js up front, nestjs or fastapi behind it, aws under that",
-      at: "projects",
+      link: { label: "about", href: "#about" },
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year"],
@@ -652,7 +658,7 @@ export const chat = {
     },
     {
       keys: ["real", "bot", "ai", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "this chat is automated, but i wrote most of it. when it runs out, an ai answers from what's on this site, and those are marked ai. to reach me directly, use",
+      say: "this chat is automated, but i wrote most of it. when it runs out, an ai answers from what's on this site, and those are marked ai. to reach me directly, send an email",
       link: { label: "my email", href: "#contact" },
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },

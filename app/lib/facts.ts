@@ -10,6 +10,7 @@ export const sources = [...jobs, ...works];
 export const facts = [
   ...about.map((group) => `${group.label}: ${group.lines.map((line) => line.text).join("; ")}`),
   ...sources.map((source) => source.text),
+  "hackathons won: 4 in total. 1st place at Cursor, 2 prizes at Hack Western 13 (Uncle), 2nd overall at Stupid Ideas, Community Choice at Battle of the Schools (Aortic Branch Detection)",
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",
