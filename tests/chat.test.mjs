@@ -22,6 +22,8 @@ const cases = [
   ["what's with the basketball button?", /important engineering/i],
   ["are you looking for internships?", /summer 2027/i],
   ["who are you?", /computer engineering/i],
+  ["what was the hardest part of building uncle's voice loop?", /quest headset/i],
+  ["did you win anything for polymolt?", /prediction market/i],
   ["what's hack the 6ix?", /largest summer hackathon/i],
   ["what's jamhacks?", /high school hackathon/i],
   ["do you know ai?", /polymolt/i],
