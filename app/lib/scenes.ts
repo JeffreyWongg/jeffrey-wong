@@ -2,7 +2,7 @@
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "agents" | "city" | "chart" | "artery";
+  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "bridge" | "agents" | "city" | "chart" | "artery";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -408,6 +408,103 @@ const trophy: Draw = (c, w, h, t) => {
   c.fill();
 };
 
+const PIECES = {
+  pawn: ["...........", "....###....", "...#####...", "...#####...", "....###....", "...#####...", "....###....", "....###....", "...#####...", "..#######..", "..#######.."],
+  rook: ["...........", ".##.###.##.", ".#########.", ".#########.", "..#######..", "...#####...", "...#####...", "...#####...", "..#######..", ".#########.", ".#########."],
+  knight: ["....#......", "...###.....", "..######...", ".###.####..", ".#########.", "####.#####.", ".##..#####.", "....#####..", "...######..", "..########.", ".#########."],
+  bishop: [".....#.....", "....###....", "...##.##...", "...#.###...", "...#####...", "....###....", "....###....", "...#####...", "...#####...", "..#######..", ".#########."],
+  queen: ["#....#....#", "#....#....#", "##..###..##", "##.#####.##", "###########", ".#########.", "..#######..", "..#######..", "..#######..", ".#########.", ".#########."],
+  king: [".....#.....", "....###....", ".....#.....", ".###.#.###.", "###########", "###########", ".#########.", "..#######..", "..#######..", ".#########.", ".#########."],
+};
+const chess: Draw = (c, w, h, t) => {
+  // a pawn hops across the board and becomes a queen
+  const square = w / 8;
+  const p = Math.max(2, Math.floor((h * 0.58) / 11));
+  const piece = (name: keyof typeof PIECES, x: number, y: number, fill: string) => {
+    PIECES[name].forEach((row, j) => {
+      for (let i = 0; i < 11; i++) {
+        if (row[i] !== "#") continue;
+        c.fillStyle = fill;
+        c.fillRect(Math.round(x) + (i - 5.5) * p, Math.round(y) + (j - 11) * p, p, p);
+      }
+    });
+  };
+  const floor = h * 0.7;
+  for (let r = 0; r < 2; r++)
+    for (let i = 0; i < 8; i++) {
+      c.fillStyle = ink((i + r) % 2 ? 0.1 : 0.55);
+      c.fillRect(i * square, floor + r * h * 0.15, square, h * 0.15);
+    }
+  (["rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook"] as const).forEach((name, i) => piece(name, (i + 0.5) * square, floor + 1, ink(0.3)));
+  const beat = mod(t * 1.5, 11);
+  const step = Math.min(7, Math.floor(beat));
+  const k = step < 7 ? Math.min(1, Math.max(0, (beat - step - 0.4) / 0.6)) : 0;
+  const x = (step + 0.5 + k) * square;
+  const y = h * 0.93 - Math.sin(k * Math.PI) * h * 0.24;
+  const crowned = beat > 7.5;
+  if (crowned)
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * TAU;
+      const r = h * 0.35 + mod(beat * 22, 26);
+      dot(c, x + Math.cos(a) * r, h * 0.6 + Math.sin(a) * r * 0.7, 1.5, hot(0.9));
+    }
+  // a dark edge keeps it apart from the row behind
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2]]) piece(crowned ? "queen" : "pawn", x + dx, y + dy, "#000");
+  piece(crowned ? "queen" : "pawn", x, y, hot(1));
+};
+
+const bridge: Draw = (c, w, h, t) => {
+  // bridging over the void: walk backwards, place a block, repeat
+  const b = Math.max(6, Math.round(h * 0.16));
+  const pos = t * 2.6;
+  const x0 = w * 0.6;
+  const deck = Math.round(h * 0.7);
+  for (let i = 0; i < 6; i++) {
+    const x = mod(rnd(i) * 700 - t * 5, w + 80) - 60;
+    c.fillStyle = ink(0.2);
+    c.fillRect(x, h * (0.08 + rnd(i + 9) * 0.3), 34 + rnd(i + 3) * 26, 5);
+  }
+  // islands drift past below
+  for (let i = 0; i < 4; i++) {
+    const x = mod(i * 130 + rnd(i) * 50 - t * 11, w + 120) - 70;
+    const y = h * (0.86 + rnd(i + 4) * 0.08);
+    c.fillStyle = ink(0.42);
+    c.fillRect(x, y, 54, 4);
+    c.fillStyle = ink(0.22);
+    c.fillRect(x + 6, y + 4, 40, 6);
+  }
+  const placed = Math.floor(pos);
+  for (let i = placed; i > placed - w / b - 2; i--) {
+    const x = Math.round(x0 + (i - pos) * b);
+    const fresh = i === placed ? Math.min(1, (pos - placed) * 5) : 1;
+    c.fillStyle = hot(mod(i, 2) ? 0.95 : 0.6);
+    c.fillRect(x, deck + (1 - fresh) * 4, b - 1, b - 1);
+    c.fillStyle = "#000";
+    c.fillRect(x + 2, deck + b - 4, b - 5, 1);
+  }
+  // the player, sneaking at the edge
+  const k = pos - placed;
+  const crouch = k < 0.35 ? 2 : 0;
+  const u = b / 8;
+  const px = Math.round(x0 + b * 0.35);
+  const box = (x: number, y: number, bw: number, bh: number, v: number) => {
+    c.fillStyle = tone(v);
+    c.fillRect(px + x * u, deck - y * u + crouch, bw * u, bh * u);
+  };
+  const stride = Math.sin(pos * Math.PI) * 1.5;
+  c.fillStyle = tone(0.45);
+  c.fillRect(px - (1.5 + stride) * u, deck - 7 * u, 3 * u, 7 * u);
+  c.fillRect(px - (1.5 - stride) * u, deck - 7 * u, 3 * u, 7 * u);
+  c.fillStyle = hot(1);
+  c.fillRect(px - 2 * u, deck - 15 * u + crouch, 4 * u, 8 * u);
+  box(-3.2, 21.5, 6.4, 6.4, 0.85);
+  box(-3.2, 21.5, 6.4, 2, 0.2);
+  box(-2.6, 18.4, 1.3, 1.3, 0.1);
+  // arm swings down as each block lands
+  const swing = k < 0.35 ? 0.9 : 0.25;
+  line(c, tone(0.85), Math.max(2, 2 * u), [[px, deck - 13.5 * u + crouch], [px - Math.cos(swing) * 7 * u, deck - 13.5 * u + crouch + Math.sin(swing) * 7 * u]]);
+};
+
 const gym: Draw = (c, w, h, t) => {
   const u = Math.min(h, w * 0.42);
   const x = w / 2;
@@ -631,7 +728,7 @@ const artery: Draw = (c, w, h, t) => {
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, agents, city, chart, artery,
+  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, agents, city, chart, artery,
 };
 
 /** Dribbles under the cursor. Click to shoot. */

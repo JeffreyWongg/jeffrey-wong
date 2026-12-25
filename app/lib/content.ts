@@ -190,6 +190,13 @@ export const story: { label: string; lines: Sentence[] }[] = [
         " and ",
         { text: "the gym", quiet: true, icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
       ],
+      [
+        { text: "chess", quiet: true, icon: "pawn", href: "https://www.chess.com/member/jeffreywongg", scene: "chess", caption: "jeffreywongg on chess.com" },
+        " ",
+        { text: "minecraft", quiet: true, icon: "pickaxe", href: "https://hypixel.net/player/bulkshake", scene: "bridge", caption: "bulkshake on hypixel. best bridge winstreak: 109" },
+        " ",
+        { text: "instagram", quiet: true, icon: "instagram", href: "https://www.instagram.com/jeffreywongg_/", scene: "me", caption: "@jeffreywongg_" },
+      ],
     ],
   },
 ];
@@ -404,7 +411,21 @@ export const chat = {
     {
       ask: "what's your top skill?",
       keys: ["top skill", "best skill", "hypixel", "minecraft", "bridge", "gaming", "video games", "game do you play"],
-      say: "according to my linkedin, hypixel bridge. yes, the minecraft one",
+      say: "according to my linkedin, hypixel bridge. yes, the minecraft one. my best winstreak is 109",
+      link: { label: "proof", href: "https://hypixel.net/player/bulkshake" },
+      scene: "bridge",
+    },
+    {
+      ask: "do you play chess?",
+      keys: ["chess", "checkmate", "chess com"],
+      say: "yep, jeffreywongg on chess.com",
+      link: { label: "my games", href: "https://www.chess.com/member/jeffreywongg" },
+      scene: "chess",
+    },
+    {
+      keys: ["instagram", "insta", "ig"],
+      say: "@jeffreywongg_",
+      link: { label: "instagram", href: "https://www.instagram.com/jeffreywongg_/" },
     },
     {
       ask: "what do you speak?",

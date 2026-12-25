@@ -70,7 +70,7 @@ export default function Chat() {
           return (
             <p key={line.id} className={line.who}>
               {now ? line.text.slice(0, typed) : line.text}
-              {line.link && !(now && typing) ? <a href={line.link.href}>{line.link.label}</a> : null}
+              {line.link && !(now && typing) ? <a href={line.link.href} {...(/^http|pdf$/.test(line.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>{line.link.label}</a> : null}
             </p>
           );
         })}
