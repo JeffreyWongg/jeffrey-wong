@@ -49,7 +49,7 @@ GROQ_API_KEY=your-key
 |---|---|
 | `app/lib/content.ts` | Almost all the words on the site |
 | `app/page.tsx` | The page |
-| `app/work/[slug]/page.tsx` | A page for each project and job, for sharing and search |
+| `app/work`, `app/about`, `app/contact` | The same things at addresses of their own, for sharing and search |
 | `app/components/` | The pieces of the page |
 | `app/lib/scenes.ts` | The pixel art scenes |
 | `app/lib/stadium.ts` | The 3D stadium in the fly-in |

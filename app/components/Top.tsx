@@ -4,7 +4,7 @@ import ThemeToggle from "./ThemeToggle";
 
 /** The name and menu. `away` is for pages other than the front one, where links lead back to it. */
 export default function Top({ away }: { away?: boolean }) {
-  const to = (href: string) => (away && href.startsWith("#") ? `/${href}` : href);
+  const to = (href: string) => (away && href.startsWith("#") ? `/${href.slice(1)}` : href);
   return (
     <header className="top">
       <h1>

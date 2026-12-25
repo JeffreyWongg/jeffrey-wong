@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import CourtLines from "../../components/CourtLines";
 import { Detail } from "../../components/Panels";
-import ResumePop from "../../components/ResumePop";
-import Stage from "../../components/Stage";
-import Tabs from "../../components/Tabs";
-import Top from "../../components/Top";
-import { entries, site } from "../../lib/content";
+import Solo from "../../components/Solo";
+import { entries } from "../../lib/content";
+import { meta } from "../../lib/meta";
 
 /** A page for each project and job, so it can be shared, searched for and previewed. The front page opens the same
  * things in place, without loading anything. */
@@ -22,36 +19,22 @@ const find = async (params: Props["params"]) => {
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const entry = await find(params);
-  const title = `${entry.name}, ${site.name}`;
-  const url = `/work/${entry.slug}`;
-  const image = entry.image ? { url: `/work/share/${entry.slug}.jpg`, width: 1200, height: 630, alt: entry.image.alt } : { url: "/opengraph-image.png", width: 1200, height: 630, alt: site.title };
-  return {
-    title,
-    description: entry.description,
-    alternates: { canonical: url },
-    openGraph: { type: "article", url, siteName: site.name, title, description: entry.oneLiner, images: [image] },
-    twitter: { card: "summary_large_image", title, description: entry.oneLiner, images: [image] },
-  };
+  const { name, oneLiner, description, slug, image } = await find(params);
+  return meta({
+    name,
+    line: oneLiner,
+    description,
+    path: `/work/${slug}`,
+    type: "article",
+    image: image && { url: `/work/share/${slug}.jpg`, width: 1200, height: 630, alt: image.alt },
+  });
 }
 
 export default async function Page({ params }: Props) {
   const entry = await find(params);
   return (
-    <>
-      <a href="#main" className="skip">
-        Skip to content
-      </a>
-      <CourtLines />
-      <div className="column">
-        <Top away />
-        <main id="main" tabIndex={-1}>
-          <Stage only={entry.scene} />
-          <Detail entry={entry} solo />
-        </main>
-      </div>
-      <Tabs away />
-      <ResumePop />
-    </>
+    <Solo scene={entry.scene}>
+      <Detail entry={entry} solo />
+    </Solo>
   );
 }

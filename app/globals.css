@@ -53,9 +53,9 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 /* the resume is what recruiters came for */
 .menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--accent); color: var(--on-accent); font-weight: 500; }
 .menu .cv:hover { background: var(--ink); color: var(--bg); }
-body:has(#work:target) .menu [href="#work"],
-body:has(#about:target) .menu [href="#about"],
-body:has(#contact:target) .menu [href="#contact"] { color: var(--accent); }
+body:has(#work:is(:target, .solo)) .menu [href$="work"],
+body:has(#about:is(:target, .solo)) .menu [href$="about"],
+body:has(#contact:is(:target, .solo)) .menu [href$="contact"] { color: var(--accent); }
 .theme span { align-items: center; gap: 0.45rem; }
 .theme .home { display: inline-flex; }
 .theme .away { display: none; }
@@ -464,9 +464,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .tabs a { font-size: min(0.6875rem, 3vw); } /* five have to fit, even with large text */
   .tabs a:active { opacity: 0.5; }
   body:not(:has(:is(.panel:target, .solo))) .tabs [data-tab="home"],
-  body:has(#about:target) .tabs [data-tab="about"],
-  body:has(#contact:target) .tabs [data-tab="contact"],
-  body:has(:is(.panel:target, .solo)):not(:has(#about:target, #contact:target)) .tabs [data-tab="work"] { color: var(--accent); }
+  body:has(#about:is(:target, .solo)) .tabs [data-tab="about"],
+  body:has(#contact:is(:target, .solo)) .tabs [data-tab="contact"],
+  body:has(:is(.panel:target, .solo)):not(:has(#about:is(:target, .solo), #contact:is(:target, .solo))) .tabs [data-tab="work"] { color: var(--accent); }
   body:has(.chat input:focus) .tabs { display: none; }
   /* out of the way while reading; mini Jeffrey stands on it when he's open, so then it stays */
   body:not(:has(.chat.open)) .tabs.tucked:not(:focus-within) { translate: 0 100%; }

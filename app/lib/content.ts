@@ -63,6 +63,13 @@ export const resume = {
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
+/** What link previews say about the three menu pages. */
+export const pages = {
+  work: "Projects and jobs: AI agents, computer vision, VR, an FPGA game and an IEEE paper.",
+  about: "Computer Engineering at U of T, what I work with, and what I did before.",
+  contact: "Open to Summer 2027 internships in software, AI/ML or forward-deployed roles.",
+};
+
 /** The stadium fly-in, which plays when someone asks for it. */
 export const intro = { ready: "tip-off", skip: "tap or press any key to skip" };
 

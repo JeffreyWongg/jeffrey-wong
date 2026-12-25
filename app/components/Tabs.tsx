@@ -35,7 +35,7 @@ export default function Tabs({ away }: { away?: boolean }) {
         home
       </a>
       {nav.map((item) => (
-        <a key={item.label} href={away && item.href.startsWith("#") ? `/${item.href}` : item.href} data-tab={item.label}>
+        <a key={item.label} href={away && item.href.startsWith("#") ? `/${item.href.slice(1)}` : item.href} data-tab={item.label}>
           <Icon name={item.icon ?? "folder"} size={22} />
           {item.label}
         </a>

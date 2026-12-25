@@ -9,7 +9,7 @@ const short = (e: Entry) => (e.slug === "paper" ? "IEEE paper" : e.name);
 /** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
 const to = (hash: string, solo?: boolean) => {
   if (!solo || !hash.startsWith("#")) return hash;
-  return entries.some((e) => hash === `#${e.slug}`) ? `/work/${hash.slice(1)}` : `/${hash}`;
+  return entries.some((e) => hash === `#${e.slug}`) ? `/work/${hash.slice(1)}` : `/${hash.slice(1)}`;
 };
 
 function Panel({ id, title, icon, scene, bare, solo, children }: { id: string; bare?: boolean; solo?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
@@ -20,7 +20,7 @@ function Panel({ id, title, icon, scene, bare, solo, children }: { id: string; b
           {icon ? <Icon name={icon} size={22} /> : null}
           {title}
         </h2>
-        <a href={to("#work", solo).replace(/^#work$/, "#")} className="back">
+        <a href={solo ? (entries.some((e) => e.slug === id) ? "/work" : "/") : "#"} className="back">
           back
         </a>
       </header>
@@ -36,13 +36,13 @@ const Go = ({ label, href, icon }: Link) => (
   </a>
 );
 
-const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
+const Rows = ({ title, entries, solo }: { title: string; entries: Entry[]; solo?: boolean }) => (
   <>
     <h3>{title}</h3>
     <ul>
       {entries.map((e) => (
         <li key={e.slug}>
-          <a href={`#${e.slug}`} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
+          <a href={to(`#${e.slug}`, solo)} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
             <b>
               <Icon name={e.icon} />
               {short(e)}
@@ -120,55 +120,66 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   );
 }
 
+/** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
+export const Work = ({ solo }: { solo?: boolean }) => (
+  <Panel id="work" title="Work" solo={solo}>
+    <Rows title="projects" entries={work} solo={solo} />
+    <Rows title="jobs and teams" entries={experience} solo={solo} />
+  </Panel>
+);
+export const About = ({ solo }: { solo?: boolean }) => (
+  <Panel id="about" title="About" solo={solo}>
+    <dl>
+      {about.map((group) => (
+        <div key={group.label}>
+          <dt>{group.label}</dt>
+          {group.lines.map((line) => (
+            <dd key={line.text}>
+              <Icon name={line.icon} />
+              <span>{line.text}</span>
+            </dd>
+          ))}
+        </div>
+      ))}
+    </dl>
+  </Panel>
+);
+export const Contact = ({ solo }: { solo?: boolean }) => (
+  <Panel id="contact" title="Contact" solo={solo}>
+    <p>{contact.line}</p>
+    <p>{contact.timeline}</p>
+    <ul className="emails">
+      {contact.emails.map((email) => (
+        <li key={email.address}>
+          <Icon name={email.icon} />
+          <a href={`mailto:${email.address}`} className="email">
+            {email.address}
+          </a>
+          <CopyButton text={email.address} name={`${email.note} email`} />
+        </li>
+      ))}
+      <li>
+        <Icon name="paper" />
+        <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
+          resume
+        </a>
+        <CopyButton text={resume.file} name="resume link" label="copy link" />
+      </li>
+    </ul>
+    <div className="links">
+      {[...contact.links, ...contact.more].map((link) => (
+        <Go key={link.href} {...link} />
+      ))}
+    </div>
+  </Panel>
+);
+
 export default function Panels() {
   return (
     <>
-      <Panel id="work" title="Work">
-        <Rows title="projects" entries={work} />
-        <Rows title="jobs and teams" entries={experience} />
-      </Panel>
-      <Panel id="about" title="About">
-        <dl>
-          {about.map((group) => (
-            <div key={group.label}>
-              <dt>{group.label}</dt>
-              {group.lines.map((line) => (
-                <dd key={line.text}>
-                  <Icon name={line.icon} />
-                  <span>{line.text}</span>
-                </dd>
-              ))}
-            </div>
-          ))}
-        </dl>
-      </Panel>
-      <Panel id="contact" title="Contact">
-        <p>{contact.line}</p>
-        <p>{contact.timeline}</p>
-        <ul className="emails">
-          {contact.emails.map((email) => (
-            <li key={email.address}>
-              <Icon name={email.icon} />
-              <a href={`mailto:${email.address}`} className="email">
-                {email.address}
-              </a>
-              <CopyButton text={email.address} name={`${email.note} email`} />
-            </li>
-          ))}
-          <li>
-            <Icon name="paper" />
-            <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
-              resume
-            </a>
-            <CopyButton text={resume.file} name="resume link" label="copy link" />
-          </li>
-        </ul>
-        <div className="links">
-          {[...contact.links, ...contact.more].map((link) => (
-            <Go key={link.href} {...link} />
-          ))}
-        </div>
-      </Panel>
+      <Work />
+      <About />
+      <Contact />
       {entries.map((e) => (
         <Detail key={e.slug} entry={e} />
       ))}
