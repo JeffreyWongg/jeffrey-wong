@@ -133,16 +133,18 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "before",
     lines: [
       [
-        "made a driverless race car ",
-        { text: "see 10% better", href: "#formula-racing", scene: "lidar", caption: "lidar ground detection, redesigned in c++" },
-        " @ ",
-        { text: "UofT Racing", icon: "/logos/utfr.png", href: "https://fsaeutoronto.ca", scene: "lidar", caption: "university of toronto formula racing" },
+        "lidar for a driverless race car @ ",
+        { text: "UofT Racing", icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "helping the car tell ground from everything else" },
       ],
       [
         "drone research @ ",
         { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         " that became ",
         { text: "an ieee paper", icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+      ],
+      [
+        "web/tech exec @ ",
+        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "https://www.jamhacks.ca", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
       ],
     ],
   },
