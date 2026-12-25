@@ -324,7 +324,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat.open .bubble { box-shadow: var(--notch), 0 0 0 8px var(--bg); }
   /* over an open panel, the art gives up some height so the bubble never covers the buttons */
   main:has(:is(.panel:target, .solo)):has(.chat.open) .stage > button { min-height: 72px; }
-  main:has(:is(.panel:target, .solo)):has(.chat.open) .under { padding-bottom: 4.4rem; }
+  main:has(:is(.panel:target, .solo)):has(.chat.open) .under { padding-bottom: 8rem; }
   main:has(:is(.panel:target, .solo)) .asked { display: none; }
 }
 /* where an answer points */

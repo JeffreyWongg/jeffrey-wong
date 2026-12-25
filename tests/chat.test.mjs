@@ -7,58 +7,78 @@ import { chat } from "../app/lib/content.ts";
 const say = (question) => answer(question, chat.topics)?.say ?? null;
 
 const cases = [
-  ["what do you do?", /computer engineering/],
-  ["tell me about yourself", /computer engineering/],
-  ["what do you do at futurify?", /7 backend modules/],
-  ["tell me about your job", /7 backend modules/],
-  ["what did you do at ontario tech?", /pipeline/],
-  ["tell me about the drone paper", /co-wrote/],
-  ["what's hack the 6ix?", /largest summer hackathon/],
-  ["what's jamhacks?", /high school hackathon/],
-  ["do you know ai?", /polymolt/],
-  ["have you used llms?", /polymolt/],
-  ["do you know aws?", /fargate/],
-  ["have you worked with docker?", /fargate/],
-  ["do you do frontend or backend?", /both ends/],
-  ["do you use python?", /python/],
-  ["do you know react?", /react/],
-  ["when do you graduate?", /2030/],
-  ["what year are you in?", /2030/],
-  ["where are you based?", /^toronto$/],
-  ["what are you looking for?", /summer 2027/],
-  ["can i see your resume?", /one page/],
-  ["do you have a cv", /one page/],
-  ["what's your email?", /email/],
-  ["how do i contact you?", /email/],
-  ["what's your phone number?", /off the site/],
-  ["linkedin?", /connect/],
-  ["show me your code", /github/],
-  ["how was this website built?", /next\.js/],
-  ["what music is this?", /lo-fi/],
-  ["what do you do for fun?", /basketball/],
-  ["i want to hire you", /summer 2027/],
-  ["we have a job opening", /summer 2027/],
-  ["what kind of role do you want?", /summer 2027/],
-  ["why should we hire you?", /artery detector/],
-  ["can we schedule a call?", /email/],
-  ["help", /ask me/],
-  ["are you a bot?", /automated/],
-  ["is this the real jeffrey?", /automated/],
-  ["did you win anything?", /four so far/],
-  ["what is stock defender?", /four so far/],
-  ["what's sinatra?", /hum a tune/],
-  ["what's uncle?", /70/],
-  ["tell me about 4ward", /four ai agents/],
-  ["can you hoop?", /basketball/],
-  ["are you good at chess?", /chess\.com/],
-  ["do you speak french?", /cantonese/],
+  ["what do you do?", /computer engineering/i],
+  ["tell me about yourself", /computer engineering/i],
+  ["what do you do at futurify?", /7 backend modules/i],
+  ["tell me about your job", /7 backend modules/i],
+  ["what did you do at ontario tech?", /pipeline/i],
+  ["tell me about the drone paper", /co-wrote/i],
+  ["what are your grades?", /don't really put grades/i],
+  ["what's your gpa?", /don't really put grades/i],
+  ["what's your best project?", /uncle is up there/i],
+  ["do you know python?", /ship with python/i],
+  ["are you a robot?", /chatbot version/i],
+  ["am i talking to a real person or an ai?", /chatbot version/i],
+  ["what's with the basketball button?", /important engineering/i],
+  ["are you looking for internships?", /summer 2027/i],
+  ["who are you?", /computer engineering/i],
+  ["what's hack the 6ix?", /largest summer hackathon/i],
+  ["what's jamhacks?", /high school hackathon/i],
+  ["do you know ai?", /polymolt/i],
+  ["have you used llms?", /polymolt/i],
+  ["do you know aws?", /fargate/i],
+  ["have you worked with docker?", /fargate/i],
+  ["do you do frontend or backend?", /both ends/i],
+  ["do you use python?", /python/i],
+  ["do you know react?", /react/i],
+  ["when do you graduate?", /2030/i],
+  ["what year are you in?", /2030/i],
+  ["where are you based?", /toronto/i],
+  ["what are you looking for?", /summer 2027/i],
+  ["can i see your resume?", /one page/i],
+  ["do you have a cv", /one page/i],
+  ["what's your email?", /email/i],
+  ["how do i contact you?", /email/i],
+  ["what's your phone number?", /off the site/i],
+  ["linkedin?", /connect/i],
+  ["show me your code", /github/i],
+  ["how was this website built?", /next\.js/i],
+  ["what music is this?", /lo-fi/i],
+  ["what do you do for fun?", /basketball/i],
+  ["i want to hire you", /summer 2027/i],
+  ["we have a job opening", /summer 2027/i],
+  ["what kind of role do you want?", /summer 2027/i],
+  ["why should we hire you?", /artery detector/i],
+  ["can we schedule a call?", /email/i],
+  ["help", /ask me/i],
+  ["are you a bot?", /chatbot version/i],
+  ["is this the real jeffrey?", /chatbot version/i],
+  ["did you win anything?", /four so far/i],
+  ["what is stock defender?", /four so far/i],
+  ["what's sinatra?", /hum a tune/i],
+  ["what's uncle?", /70/i],
+  ["tell me about 4ward", /four ai agents/i],
+  ["can you hoop?", /basketball/i],
+  ["are you good at chess?", /chess\.com/i],
+  ["do you speak french?", /cantonese/i],
 ];
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
 
 // These have no answer on the site, so the script must stay quiet instead of guessing.
-for (const question of ["what's your gpa?", "do you need sponsorship?", "what's your salary expectation?", "how tall are you?", "what year is it?", "how old are you?", "what's a forward deployed engineer?", "asdf"])
+for (const question of ["do you need sponsorship?", "what's your salary expectation?", "how tall are you?", "what year is it?", "how old are you?", "what's a forward deployed engineer?", "asdf"])
   test(`stays quiet: ${question}`, () => assert.equal(say(question), null));
 
 test("every example question finds its own answer", () => {
   for (const topic of chat.topics) if (topic.ask) assert.equal(answer(topic.ask, chat.topics), topic, topic.ask);
+});
+
+// The voice guide, kept honest: how he types, and nothing he would never say.
+test("answers sound like him", () => {
+  for (const { say } of [...chat.topics, { say: chat.hello }, ...chat.lost.map((say) => ({ say }))]) {
+    assert.match(say, /^[A-Z]/, say);
+    assert.ok((say.match(/!/g) ?? []).length <= 1, say);
+    assert.ok(say.split(/\s+/).length <= 50, say);
+    assert.doesNotMatch(say, /\u2014|as an ai|leverag|passionate|synerg|delve|furthermore|demo/i, say);
+    assert.doesNotMatch(say, /\bi\b/, say);
+  }
 });
