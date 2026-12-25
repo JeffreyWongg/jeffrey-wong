@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { site } from "../lib/content";
 
 /**
  * Panels open with plain #links. This adds Esc and click-again to close, moves keyboard focus in and back out,
@@ -22,6 +23,11 @@ export default function PanelKeys() {
       },
       { signal: off.signal, capture: true },
     );
+    // each page gets its own name in the tab and in the browser's history
+    const entitle = (open: Element | null) => {
+      const name = open?.querySelector("h2")?.textContent;
+      document.title = name ? `${name}, ${site.name}` : site.title;
+    };
     const panel = () => (location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null);
     document.addEventListener(
       "click",
@@ -39,7 +45,7 @@ export default function PanelKeys() {
       opts,
     );
     // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
-    const card = () => (matchMedia("(min-width: 641px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
+    const card = () => (matchMedia("(min-width: 720px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
     document.addEventListener(
       "pointerdown",
       (e) => {
@@ -65,6 +71,7 @@ export default function PanelKeys() {
       "hashchange",
       () => {
         const open = panel();
+        entitle(open);
         if (open) {
           const drop = card();
           if (drop) drop.open = false;
@@ -78,6 +85,7 @@ export default function PanelKeys() {
       },
       opts,
     );
+    if (panel()) entitle(panel());
     return () => off.abort();
   }, []);
   return null;

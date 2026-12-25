@@ -103,7 +103,7 @@ export default function Chat() {
     setDraft("");
     setOpen(true);
     here.current = true;
-    if (matchMedia("(max-width: 640px) or (pointer: coarse)").matches) inputRef.current?.blur(); // put the keyboard away
+    if (matchMedia("(max-width: 719px) or (pointer: coarse)").matches) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
       const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
       setLines([...past, reply]);

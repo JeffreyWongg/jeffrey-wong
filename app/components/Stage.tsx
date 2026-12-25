@@ -175,6 +175,14 @@ export default function Stage({ only }: { only?: SceneName }) {
         clearTimeout(leave);
         show("ball", null);
       }
+      // on a project's page the hoop comes back for a few seconds
+      if (now !== "ball" && !still.matches) {
+        hold = { scene: "ball", until: seconds() + 6 };
+        clearTimeout(leave);
+        show("ball", null);
+        clearTimeout(done);
+        done = window.setTimeout(rest, 6050);
+      }
       if (now === "ball" && !still.matches) ball.shoot(seconds());
     };
     size.observe(canvas);

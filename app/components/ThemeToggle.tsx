@@ -1,9 +1,17 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import { useEffect, type MouseEvent } from "react";
 import Icon from "./Icon";
 
+/** The browser's own bar takes the page colour. Next.js only knows the system setting, so a picked theme is passed on here. */
+const tint = () => {
+  if (!document.documentElement.dataset.theme) return;
+  const color = getComputedStyle(document.body).backgroundColor;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute("content", color);
+};
+
 export default function ThemeToggle() {
+  useEffect(tint, []);
   const flip = (e: MouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     const root = document.documentElement;
@@ -14,6 +22,7 @@ export default function ThemeToggle() {
     } catch {}
     const swap = () => {
       root.dataset.theme = next;
+      tint();
     };
     if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return swap();
     // the new colours open up in a circle from the button

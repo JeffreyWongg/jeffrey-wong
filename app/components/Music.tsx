@@ -8,6 +8,7 @@ export default function Music() {
   const [on, setOn] = useState(false);
   const player = useRef<{ ctx: AudioContext; beat: Lofi } | null>(null);
   const rest = useRef(0);
+  const wanted = useRef(false); // someone can press pause while the beat is still loading
 
   useEffect(() => {
     if (!on) return;
@@ -27,6 +28,7 @@ export default function Music() {
   );
 
   const toggle = async () => {
+    wanted.current = !on;
     if (on) {
       setOn(false);
       player.current?.beat.stop();
@@ -37,11 +39,19 @@ export default function Music() {
     setOn(true);
     if (!player.current) {
       const ctx = new AudioContext(); // made inside the click, as browsers require
-      const { Lofi } = await import("../lib/lofi");
-      player.current = { ctx, beat: new Lofi(ctx) };
+      try {
+        const { Lofi } = await import("../lib/lofi");
+        player.current ??= { ctx, beat: new Lofi(ctx) };
+      } catch {
+        void ctx.close();
+        setOn(false); // offline, most likely
+        return;
+      }
+      if (player.current.ctx !== ctx) void ctx.close();
     }
+    if (!wanted.current) return;
     await player.current.ctx.resume();
-    player.current.beat.start();
+    if (wanted.current) player.current.beat.start();
   };
 
   return (
