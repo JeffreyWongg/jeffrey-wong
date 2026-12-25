@@ -10,7 +10,7 @@ export default async function CommitGraph() {
   const href = `https://github.com/${github.user}`;
   if (!data) {
     return (
-      <p>
+      <p className="commits">
         <a className="name" href={href} target="_blank" rel="noopener noreferrer">
           see my commits on github
         </a>

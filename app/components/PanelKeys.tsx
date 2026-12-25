@@ -46,14 +46,17 @@ export default function PanelKeys() {
     );
     // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
     const card = () => (matchMedia("(min-width: 720px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
-    document.addEventListener(
-      "pointerdown",
-      (e) => {
-        const open = card();
-        if (open && e.target instanceof Node && !open.contains(e.target)) open.open = false;
-      },
-      opts,
-    );
+    for (const type of ["pointerdown", "focusin"] as const) {
+      document.addEventListener(
+        type,
+        (e) => {
+          const open = card();
+          // mini Jeffrey can open a card himself, and typing to him shouldn't close it
+          if (open && e.target instanceof Element && !open.contains(e.target) && !(type === "focusin" && e.target.closest(".chat"))) open.open = false;
+        },
+        opts,
+      );
+    }
     document.addEventListener(
       "keydown",
       (e) => {
