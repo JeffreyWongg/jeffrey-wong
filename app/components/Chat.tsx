@@ -120,6 +120,7 @@ export default function Chat() {
     const before = lines.findLast((line) => line.who === "you")?.text;
     let say: unknown = null;
     let place: unknown = null;
+    let passed = false; // it was asked, and the answer isn't on the site
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
@@ -128,6 +129,7 @@ export default function Chat() {
         signal: AbortSignal.timeout(10000),
       });
       if (res.ok) ({ say, place } = await res.json());
+      passed = res.ok && !say;
     } catch {}
     // an AI answer opens the project or job it came from
     const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
@@ -135,12 +137,12 @@ export default function Chat() {
     const reply: Line =
       byAi
         ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
-        : topic
+        : topic && !passed
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
           : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     reply.stayed = !here.current;
     setLines([...past, reply]);
-    speak(reply, byAi ? { keys: [], say: "", link: source } : topic, here.current);
+    speak(reply, byAi ? { keys: [], say: "", link: source } : passed ? null : topic, here.current);
     setOpen(true);
     setWaiting(false);
   };
