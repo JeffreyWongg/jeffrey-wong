@@ -56,7 +56,6 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 body:has(#work:target) .menu [href="#work"],
 body:has(#about:target) .menu [href="#about"],
 body:has(#contact:target) .menu [href="#contact"] { color: var(--accent); }
-.theme { color: var(--ink); }
 .theme span { align-items: center; gap: 0.45rem; }
 .theme .home { display: inline-flex; }
 .theme .away { display: none; }
@@ -88,6 +87,9 @@ main p + p { margin-top: 0.4rem; }
 .name:has(.icon), .quiet:has(.icon) { white-space: nowrap; }
 .icon { display: inline-block; flex: none; vertical-align: -0.15em; object-fit: contain; }
 .name .icon, .panel li .icon, .result .icon { margin-right: 0.45em; }
+/* every icon sits in the same box, so the words after them line up */
+:is(.name, .quiet, .emails li > *) .icon, .emails li > .icon { width: 1rem; height: 1rem; }
+:is(.name, .quiet) svg.icon, .emails li > svg.icon { padding: 1px; }
 /* single-colour logos follow the text */
 .icon[src*="-mono"] { filter: brightness(0); }
 [data-theme="away"] .icon[src*="-mono"] { filter: brightness(0) invert(1); }
@@ -95,6 +97,13 @@ main p + p { margin-top: 0.4rem; }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme]) .icon[src*="-mono"] { filter: brightness(0) invert(1); }
   html:not([data-theme]) .icon[src*="polymolt"] { filter: invert(1); }
+}
+
+@media (hover: hover) and (min-width: 641px) {
+  /* logos change with the text when their tag turns orange */
+  .name:hover .icon[src*="-mono"] { filter: brightness(0) invert(1); }
+  [data-theme="away"] .name:hover .icon[src*="-mono"] { filter: brightness(0); }
+  @media (prefers-color-scheme: dark) { html:not([data-theme]) .name:hover .icon[src*="-mono"] { filter: brightness(0); } }
 }
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
@@ -114,6 +123,8 @@ main p + p { margin-top: 0.4rem; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 13.9svh, 210px); }
   main:has(.panel:target) .stage > button { min-height: 82px; } /* an open page needs the room more */
   main:not(.lost) { justify-content: center; }
+  /* links without a tag behind them still have to look like links */
+  .line .quiet { text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--soft) 45%, transparent); }
 }
 .under-art { display: flex; justify-content: space-between; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
 .music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
@@ -141,11 +152,11 @@ main p + p { margin-top: 0.4rem; }
 /* "more": descriptions that open under a line */
 .has-drop { position: relative; display: block; }
 .has-drop > p { padding-right: 3rem; }
-.has-drop.items > p { padding-right: 1.5rem; }
+.has-drop.items > p { padding-right: 3.6rem; }
 .drop summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 0.5rem; height: 1.5rem; list-style: none; color: var(--soft); font-size: 0.75rem; cursor: pointer; }
 .drop summary::-webkit-details-marker { display: none; }
 .drop summary::before { content: ""; position: absolute; inset: -1px -8px; } /* bigger tap area */
-.drop summary::after { content: ""; width: 6px; height: 6px; margin-top: -4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
+.drop summary::after { content: ""; width: 6px; height: 6px; margin: -4px 2px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; }
 .drop[open] summary::after { rotate: 225deg; margin-top: 4px; }
 .drop summary:hover, .drop[open] summary { color: var(--accent); }
 .told { margin: 0.4rem 0 0.5rem; padding-left: 0.9rem; border-left: 2px solid var(--accent); }
@@ -191,6 +202,8 @@ button.name { display: inline; line-height: 1.3; }
 .pop::backdrop { background: rgb(5 7 11 / 0.72); }
 .pop .bar { position: sticky; top: 0; display: flex; align-items: center; gap: 0.6rem; padding: 0.6rem; background: var(--bg); }
 .pop .bar > * { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 0.9em; }
+.pop .bar > a { background: var(--accent); color: var(--on-accent); }
+.pop .bar > a:hover { background: var(--ink); color: var(--bg); }
 .pop .shut { margin-left: auto; color: var(--soft); }
 .pop .shut:hover { color: var(--accent); }
 .pop img { display: block; width: 100%; height: auto; }
@@ -203,6 +216,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .emails { margin: 0.8rem 0; }
 .emails li { display: flex; align-items: center; gap: 0.7rem; min-height: 44px; }
 .emails .name { margin-left: auto; min-height: 32px; padding-inline: 0.8em; }
+.panel .emails .name span { color: inherit; }
 .email { font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
 .panel dl > div { display: grid; grid-template-columns: 7.5rem 1fr; margin-top: 0.45rem; }
 .panel dt { color: var(--soft); grid-row: 1; }
@@ -245,27 +259,29 @@ body:has(.pop[open]) { overflow: hidden; }
 }
 .talk { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.45rem; }
 .talk > * { flex: none; } /* a long answer pushes the bubble up, it never squashes the rows below */
-.bubble { position: relative; align-self: flex-start; max-width: 100%; padding: 0.3rem 0.8rem; background: var(--chip); border-radius: 12px; }
-.bubble::before { content: ""; position: absolute; left: -8px; bottom: 9px; border: solid transparent; border-width: 5px 9px 5px 0; border-right-color: var(--chip); }
+.bubble { position: relative; align-self: flex-start; max-width: 100%; margin: 3px; padding: 0.15rem 0.7rem; background: var(--chip); box-shadow: var(--notch); }
+/* corners cut one pixel-art dot deep */
+.bubble { --notch: 3px 0 var(--chip), -3px 0 var(--chip), 0 3px var(--chip), 0 -3px var(--chip); }
+.bubble::before { content: ""; position: absolute; left: -9px; bottom: 6px; width: 6px; height: 9px; background: var(--chip); clip-path: polygon(100% 0, 50% 0, 50% 33%, 0 33%, 0 67%, 50% 67%, 50% 100%, 100% 100%); }
 .bubble p + p { margin: 0; }
 .asked { color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
 .said a { margin-left: 0.6rem; text-decoration: underline; text-underline-offset: 0.25em; }
 .said a:hover { color: var(--accent); }
 .said small { margin-left: 0.6rem; color: var(--soft); font-size: 0.6875rem; }
 .asks { display: flex; flex-wrap: wrap; gap: 0.4rem; height: 1.6rem; overflow: hidden; }
-.asks .name { display: inline-flex; align-items: center; height: 1.5rem; background: none; border: 1px solid var(--chip); border-radius: 0.8rem; padding: 0 0.65rem; font-size: 0.75rem; font-weight: 400; }
-.chat form { display: flex; }
-.chat input { flex: 1; min-width: 0; height: 40px; background: none; outline: none; caret-color: var(--accent); }
+.asks .name { display: inline-flex; align-items: center; height: 1.5rem; background: none; border: 1px solid var(--chip); padding: 0 0.65rem; font-size: 0.75rem; font-weight: 400; }
+.chat form { display: flex; margin-bottom: 0.45rem; border: 1px solid color-mix(in oklab, var(--soft) 75%, var(--bg)); background: var(--bg); }
+.chat form:focus-within { border-color: var(--accent); }
+.chat input { flex: 1; min-width: 0; height: 36px; padding-left: 0.7rem; background: none; outline: none; caret-color: var(--accent); }
 .chat input::placeholder { color: var(--soft); opacity: 1; }
-.chat form button { padding: 0 0.2rem 0 1rem; color: var(--soft); }
-.chat form button:hover, .chat form:focus-within button { color: var(--accent); }
-.chat:focus-within { border-color: var(--accent); }
+.chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
+.chat form button:hover, .chat form:focus-within button { background: var(--accent); color: var(--on-accent); }
 .dock { display: none; }
 @media (min-width: 641px) and (not (pointer: coarse)) {
   /* closed: one line. open: the bubble grows upwards, and he stays in view while the page moves */
   .chat:not(.open) .said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chat.open { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 1rem); }
-  .chat.open .bubble { box-shadow: 0 0 0 6px var(--bg); }
+  .chat.open .bubble { box-shadow: var(--notch), 0 0 0 8px var(--bg); }
   /* over an open panel, the art gives up some height so the bubble never covers the buttons */
   main:has(.panel:target):has(.chat.open) .stage > button { min-height: 72px; }
   main:has(.panel:target):has(.chat.open) .under { padding-bottom: 4.4rem; }
@@ -273,7 +289,7 @@ body:has(.pop[open]) { overflow: hidden; }
 }
 /* where an answer points */
 .spot { position: relative; }
-.spot::before { content: ""; position: absolute; inset: -0.45rem -0.7rem; border: 2px solid var(--accent); border-radius: 6px; pointer-events: none; }
+.spot::before { content: ""; position: absolute; inset: -0.45rem -0.7rem; border: 2px solid var(--accent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
   .spot::before { animation: spot 0.5s steps(2) 4 alternate; }
   @keyframes spot { from { opacity: 0.15; } }
@@ -297,19 +313,27 @@ body:has(.pop[open]) { overflow: hidden; }
 @media (max-height: 930px) and (min-width: 641px) and (not (pointer: coarse)) {
   .stage > button { min-height: 108px; }
   .asks { display: none; }
-  .chat { height: 5.6rem; }
-  .jeff { --tall: 5.5rem; }
+  .chat { height: 5.8rem; }
+  .jeff { --tall: 5.6rem; }
 }
-@media (max-height: 760px) and (min-width: 641px) and (not (pointer: coarse)) {
+/* a laptop with the browser bars showing */
+@media (max-height: 860px) and (min-width: 641px) and (not (pointer: coarse)) {
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
   .commits { margin-top: 0.5rem; }
-  .stage > button { min-height: 96px; }
-  .chat { height: 5.6rem; margin-top: 0.5rem; }
-  .jeff { --tall: 5.5rem; }
-  .asks { display: none; }
+  .stage > button { min-height: 84px; }
+  .chat { margin-top: 0.5rem; }
+  .facts > div + div { margin-top: 0.45rem; }
+  .shot img { height: 96px; }
+  .panel li a:not(.email) { padding-block: 0; }
+  main:has(.panel:target) .stage > button { min-height: 60px; }
+  main:has(.panel:target):has(.chat.open) .stage > button { min-height: 40px; }
+}
+/* big monitors: everything grows together */
+@media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
+  html { font-size: 125%; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
@@ -451,7 +475,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
   .asks .name { flex: none; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
-  .chat form button { padding: 0 0.6rem 0 1rem; color: var(--accent); font-weight: 500; }
   body:has(.chat.open) .panel { padding-bottom: 15rem; }
   /* after a question he comes along, above the tabs */
   .chat.open:not(:has(input:focus)) { position: fixed; z-index: 2; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); min-height: 0; margin: 0; padding: 0.8rem var(--edge) 0; background: var(--bg); border-top: 1px solid var(--chip); }
@@ -479,7 +502,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel p + p { margin-top: 0.75rem; }
   .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.6rem; margin-top: 1.4rem !important; }
   .links .name { min-height: 50px; justify-content: center; border-radius: 14px; }
-  .links .name:first-child { background: var(--accent); color: var(--on-accent); }
+  .panel:not(#contact) .links .name:first-child { background: var(--accent); color: var(--on-accent); }
   .links .name:active { opacity: 0.6; }
   .onward { justify-content: center; min-height: 50px; }
   .more { display: none; }
