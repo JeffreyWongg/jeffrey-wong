@@ -164,7 +164,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     lines: [
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents trade in a simulated market"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
@@ -305,7 +305,7 @@ export const projects: Entry[] = [
     year: "Mar 2026",
     oneLiner: "A simulated prediction market where the traders are AI agents.",
     description:
-      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
+      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
     notes: [
       { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
       { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
@@ -327,12 +327,12 @@ export const projects: Entry[] = [
     year: "Sep 2026",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
-      "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+      "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
       { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where each one starts, which way it goes and how wide it is. Built by a team of three." },
       { label: "how it works", text: "It floods outward from the aorta through bright, connected tissue and stops before it leaks. A watershed splits branches that touch, each one is traced, and a rule-based scorer keeps or drops it with a written reason. There's no trained model." },
-      { label: "my part", text: "The core pipeline: the geometry, finding and tracing each branch, the scorer, and the synthetic scans that test it." },
-      { label: "hard part", text: "The real scans came with no confirmed answers. So we built 32 synthetic ones where every branch is known exactly, and it reached 0.97 precision and 0.94 recall on those. That tests the geometry, not accuracy on patients." },
+      { label: "my part", text: "Reading the scans, the geometry of the aorta, the first version of the branch finder, the scorer, and the synthetic scans that test it all. A teammate rebuilt the finder as the flood fill we shipped, and another made the 3D and AR viewer." },
+      { label: "hard part", text: "The real scans came with no confirmed answers. So I built 32 synthetic ones where every branch is known exactly, and it reached 0.97 precision and 0.94 recall on those. That tests the geometry, not accuracy on patients." },
       { label: "speed", text: "8.3 seconds per scan on average, over 25 real CT scans." },
     ],
     result: "Won Community Choice at Battle of the Schools",
@@ -705,7 +705,7 @@ export const chat = {
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
+      say: "i own 7 backend modules in a live app, built the scoring for an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
       link: { label: "see it", href: "#work" },
       scene: "trophy",
     },
