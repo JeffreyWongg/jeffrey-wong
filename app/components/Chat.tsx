@@ -15,6 +15,8 @@ export default function Chat() {
   const [typed, setTyped] = useState(chat.hello.length);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const [open, setOpen] = useState(false); // the log opens upwards during a conversation
+  const boxRef = useRef<HTMLElement>(null);
   const [used, setUsed] = useState<string[]>([]);
   const logRef = useRef<HTMLDivElement>(null);
   const last = lines[lines.length - 1];
@@ -42,10 +44,13 @@ export default function Chat() {
     const q = question.trim().slice(0, 200);
     if (!q || waiting) return;
     const topic = answer(q, chat.topics);
+    // a longer question usually wants more than the scripted line, so that becomes the backup
+    const scripted = topic && (q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     setDraft("");
-    if (topic) {
+    setOpen(true);
+    if (topic && scripted) {
       const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
       setLines([...past, reply]);
       if (topic.ask) setUsed([...used, topic.ask]);
@@ -70,9 +75,11 @@ export default function Chat() {
     const reply: Line =
       typeof say === "string" && say
         ? { id: id + 2, who: "me", text: say, ai: true }
-        : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: "contact", href: "#contact" } };
+        : topic
+          ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
+          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: "contact", href: "#contact" } };
     setLines([...past, reply]);
-    speak(reply, null);
+    speak(reply, topic);
     setWaiting(false);
   };
 
@@ -86,14 +93,21 @@ export default function Chat() {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ask]") : null;
       if (el?.dataset.ask) void latest.current(el.dataset.ask);
     };
+    const onDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !boxRef.current?.contains(e.target)) setOpen(false);
+    };
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("click", onClick);
+      document.removeEventListener("pointerdown", onDown);
+    };
   }, []);
 
   const fresh = prompts.filter((t) => !used.includes(t.ask));
 
   return (
-    <section className="chat" aria-label="Chat with pixel Jeffrey">
+    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Chat with pixel Jeffrey">
       <div className="log" ref={logRef} tabIndex={0} role="group" aria-label="Messages">
         {lines.map((line) => {
           const now = line === last;

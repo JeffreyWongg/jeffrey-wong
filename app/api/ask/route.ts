@@ -1,8 +1,17 @@
-import { instructions, UNKNOWN } from "../../lib/facts";
+import { facts, instructions } from "../../lib/facts";
 
-const MODEL = "openai/gpt-oss-20b";
+const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
 const LONGEST = 200;
 const LONGEST_ANSWER = 260;
+
+const SHAPE = {
+  type: "object",
+  properties: { known: { type: "boolean" }, quotes: { type: "array", items: { type: "string" } }, say: { type: "string" } },
+  required: ["known", "quotes", "say"],
+  additionalProperties: false,
+};
+const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const KNOWN = plain(facts);
 
 // A soft limit per server, to keep costs down. The hard limit is the spend cap in the Groq console.
 const WINDOW = 10 * 60_000;
@@ -64,7 +73,8 @@ export async function POST(request: Request) {
         temperature: 0.3,
         reasoning_effort: "low",
         include_reasoning: false,
-        max_completion_tokens: 500,
+        max_completion_tokens: 700,
+        response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: SHAPE } },
       }),
       signal: AbortSignal.timeout(8000),
     });
@@ -73,9 +83,11 @@ export async function POST(request: Request) {
       return no(502);
     }
     const data = await res.json();
-    const raw: unknown = data?.choices?.[0]?.message?.content;
-    if (typeof raw !== "string" || !raw.trim() || raw.includes(UNKNOWN)) return Response.json({ say: null });
-    const say = raw.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
+    const reply = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
+    // no real quote from the facts, no answer
+    const backed = Array.isArray(reply.quotes) && reply.quotes.length > 0 && reply.quotes.every((quote: unknown) => typeof quote === "string" && plain(quote).length > 3 && KNOWN.includes(plain(quote)));
+    if (!reply.known || !backed || typeof reply.say !== "string" || !reply.say.trim()) return Response.json({ say: null });
+    const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
     return Response.json({ say: shorten(say) });
   } catch (error) {
     console.error("groq", error instanceof Error ? error.name : "failed");
