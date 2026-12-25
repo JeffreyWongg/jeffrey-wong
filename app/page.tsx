@@ -1,6 +1,7 @@
 import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
+import Drop from "./components/Drop";
 import Icon from "./components/Icon";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
@@ -81,9 +82,10 @@ export default function Home() {
                     </dt>
                     <dd>
                       {group.lines.map((parts, i) => (
-                        <div key={i} className={parts.includes(" ") ? "line items" : "line"}>
+                        <div key={i} className={`line${parts.includes(" ") ? " items" : ""}${group.drops ? " has-drop" : ""}`}>
                           <Sentence parts={parts} />
                           {group.label === "projects" ? <Quick parts={parts} /> : null}
+                          {group.drops?.[i] ? <Drop items={group.drops[i]} about={parts.length > 3 ? group.label : parts.map((part) => (typeof part === "string" ? "" : part.text)).join("")} /> : null}
                         </div>
                       ))}
                     </dd>
