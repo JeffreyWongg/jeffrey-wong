@@ -14,9 +14,11 @@ export type Entry = {
   year: string;
   status?: string;
   oneLiner: string;
-  /** Short note for the work list. */
+  /** For the work list: what a project does, or a job's title. */
   tag: string;
   description: string;
+  /** The longer version, for a job's own page. */
+  points?: string[];
   result?: string;
   stack: string[];
   links: Link[];
@@ -129,7 +131,11 @@ export const headline: Sentence[] = [
   ],
 ];
 
-export const story: { label: string; lines: Sentence[] }[] = [
+/** One description inside a "more" dropdown. */
+export type Drop = { title: string; note: string; text: string; href?: string };
+
+/** `drops` has one list per line. A string is the slug of a job below. */
+export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
   {
     label: "projects",
     lines: [
@@ -149,8 +155,9 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "jobs",
     lines: [
       [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
-      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is toronto's largest summer hackathon. i'm an exec"],
+      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is where i'm an engineering exec"],
     ],
+    drops: [["futurify"], ["hack-the-6ix"]],
   },
   {
     label: "past work",
@@ -165,6 +172,13 @@ export const story: { label: string; lines: Sentence[] }[] = [
         { text: "ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
       ],
     ],
+    drops: [
+      [
+        "formula-racing",
+        "ontario-tech",
+        { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
+      ],
+    ],
   },
   {
     label: "awards",
@@ -177,6 +191,14 @@ export const story: { label: string; lines: Sentence[] }[] = [
         { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
         " ",
         { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
+      ],
+    ],
+    drops: [
+      [
+        { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
+        { title: "Hack Western 13", note: "Canada Life, and MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
+        { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
+        { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
       ],
     ],
   },
@@ -203,7 +225,7 @@ export const projects: Entry[] = [
     slug: "sinatra",
     image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline" },
     icon: "/logos/sinatra.png",
-    tag: "Live, try it",
+    tag: "Turns your humming into real instruments",
     scene: "music",
     name: "Sinatra",
     year: "Feb 2026",
@@ -221,7 +243,7 @@ export const projects: Entry[] = [
     slug: "uncle",
     image: { src: "/work/uncle-demo.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset" },
     icon: "/logos/uncle-mono.png",
-    tag: "2 prizes, Hack Western 13",
+    tag: "Talk to your 70-year-old self in VR",
     scene: "future",
     name: "Uncle",
     year: "Nov 2026",
@@ -240,7 +262,7 @@ export const projects: Entry[] = [
     slug: "polymolt",
     image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
-    tag: "Live, try it",
+    tag: "AI agents betting on real events",
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
@@ -258,7 +280,7 @@ export const projects: Entry[] = [
     slug: "aortic-branch-detection",
     image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found" },
     icon: "heart",
-    tag: "Community Choice winner",
+    tag: "Finds artery branches in CT scans",
     scene: "artery",
     name: "Aortic Branch Detection",
     year: "Sep 2026",
@@ -275,7 +297,7 @@ export const projects: Entry[] = [
   {
     slug: "4ward",
     icon: "route",
-    tag: "Four agents, one trip",
+    tag: "Four AI agents plan your trip across Toronto",
     scene: "routes",
     name: "4WARD",
     year: "Oct 2026",
@@ -292,7 +314,7 @@ export const projects: Entry[] = [
     slug: "beavertrails",
     image: { src: "/work/beavertrails.webp", alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
     icon: "/logos/beavertrails.png",
-    tag: "Live, try it",
+    tag: "Plans your trip across Canada",
     scene: "globe",
     name: "BeaverTrails",
     year: "Mar 2026",
@@ -310,7 +332,7 @@ export const projects: Entry[] = [
     slug: "underground",
     image: { src: "/work/underground.webp", alt: "Underground showing a Mac as a dark 3D city, with districts for each kind of app" },
     icon: "city",
-    tag: "In progress",
+    tag: "Shows your Mac as a living 3D city",
     scene: "city",
     name: "Underground",
     year: "2026",
@@ -324,7 +346,7 @@ export const projects: Entry[] = [
   {
     slug: "fpga-stock-market",
     icon: "chip",
-    tag: "Verilog",
+    tag: "Out-trade a bot, built all in hardware",
     scene: "chart",
     name: "FPGA stock market game",
     year: "2026",
@@ -347,6 +369,13 @@ export const experience: Entry[] = [
     oneLiner: "7 backend modules in a production app.",
     description:
       "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
+    points: [
+      "I own 7 NestJS modules in a production ERP app, across dev, test and production.",
+      "Moved the backend from Supabase edge functions to NestJS, and shipped an OAuth 2.0 integration with the Jobber API that replaced mock data with live records.",
+      "Put the services in Docker and deployed them to AWS (ECS Fargate, ALB, ECR).",
+      "Built AI tooling that turns React frontends into NestJS backends: API specs, module specs and class diagrams, then deploys in dependency order.",
+      "Made a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review, and used Claude Agent SDK agents to test the app end to end.",
+    ],
     stack: ["NestJS", "Docker", "AWS", "OAuth 2.0"],
     links: [{ label: "futurify.io", href: "https://futurify.io", icon: "globe" }],
   },
@@ -372,6 +401,11 @@ export const experience: Entry[] = [
     oneLiner: "Ground detection, 10% more accurate.",
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
+    points: [
+      "Redesigned the LiDAR ground-segmentation algorithm in C++. Ground detection got 10% more accurate.",
+      "Cut the false positives that confused path planning.",
+      "Built live Foxglove views of the point clouds (cones, obstacles, track edges), so other teams could debug the hardware.",
+    ],
     stack: ["C++", "LiDAR", "Foxglove"],
     links: [{ label: "fsaeutoronto.ca", href: "https://fsaeutoronto.ca", icon: "globe" }],
   },
@@ -385,6 +419,11 @@ export const experience: Entry[] = [
     oneLiner: "Sending drones where they're needed.",
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
+    points: [
+      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+      "Built a React flight-logging app that joins drone telemetry with ArcGIS maps to plan routes, and simulated radio links over 10+ km.",
+      "Co-wrote a paper on the system for IEEE MobiWac 2026, and designed its two-stage model (YOLO and LSTM) for spotting violence in drone video.",
+    ],
     stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
     links: [
       { label: "the paper", href: "#paper", icon: "paper" },
@@ -396,7 +435,7 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   icon: "paper",
-  tag: "IEEE MobiWac 2026",
+  tag: "Drones that spot violent crime, IEEE 2026",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
   year: "2026",

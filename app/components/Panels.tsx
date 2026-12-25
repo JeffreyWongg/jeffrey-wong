@@ -41,7 +41,7 @@ const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
               <Icon name={e.icon} />
               {short(e)}
             </b>
-            <span>{e.tag}</span>
+            <span>{entries === experience ? `${e.tag}, ${e.year}` : e.tag}</span>
           </a>
         </li>
       ))}
@@ -60,7 +60,15 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
         </a>
       ) : null}
       <p className="lead">{e.oneLiner}</p>
-      <p>{e.description}</p>
+      {e.points ? (
+        <ul className="points">
+          {e.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>{e.description}</p>
+      )}
       {e.result ? (
         <p className="result">
           <Icon name="trophy" />
@@ -68,7 +76,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
         </p>
       ) : null}
       <p className="soft">
-        {job || e.tag === e.status ? `${e.tag}. ` : null}
+        {job ? `${e.tag}. ` : e.status ? `${e.status}. ` : null}
         {e.year}
         {e.stack.length ? `. ${e.stack.join(", ")}` : null}
       </p>

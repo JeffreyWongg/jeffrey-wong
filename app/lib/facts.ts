@@ -3,7 +3,7 @@ import { about, contact, experience, github, paper, projects } from "./content";
 /** Everything the AI in the chat is allowed to know, straight from content.ts. */
 export const facts = [
   ...about.map((group) => `${group.label}: ${group.lines.map((line) => line.text).join("; ")}`),
-  ...experience.map((e) => `job: ${e.tag} at ${e.name}, ${e.year}. ${e.description} Tools: ${e.stack.join(", ") || "not listed"}`),
+  ...experience.map((e) => `job: ${e.tag} at ${e.name}, ${e.year}. ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}`),
   ...[...projects, paper].map((e) => `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}`),
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
