@@ -2,7 +2,7 @@
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "scope" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -41,18 +41,172 @@ function sky(c: Ctx, w: number, h: number, top: number, bottom: number) {
   c.fillRect(0, 0, w, h);
 }
 
-const scope: Draw = (c, w, h, t) => {
-  for (let x = 0; x <= w; x += 20) line(c, ink(0.13), 1, [[x, 0], [x, h]]);
-  for (let y = 0; y <= h; y += 16) line(c, ink(0.13), 1, [[0, y], [w, y]]);
-  const wave = (f: (x: number) => number): [number, number][] =>
-    Array.from({ length: w + 1 }, (_, x) => [x, h / 2 + f(x)]);
-  const sq = (x: number) => (mod(x * 0.02 - t * 0.35, 1) < 0.5 ? -1 : 1) * h * 0.3;
-  line(c, ink(0.5), 2, wave(sq));
-  const sum = (x: number) => {
-    const a = (x * 0.02 - t * 0.35) * TAU;
-    return -(Math.sin(a) + Math.sin(3 * a) / 3 + Math.sin(5 * a) / 5) * h * 0.38;
+/** U of T: University College, Convocation Hall and Robarts, with the CN Tower behind. */
+const campus: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 112, w / 350);
+  const floor = h - Math.max(4, 10 * u);
+  const X = (x: number) => w / 2 + x * u;
+  const Y = (y: number) => floor - y * u;
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(X(x), Y(y + bh), bw * u, bh * u);
   };
-  line(c, hot(1), 2, wave(sum));
+  const shape = (fill: string, points: [number, number][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(X(x), Y(y)) : c.moveTo(X(x), Y(y))));
+    c.fill();
+  };
+  const arch = (x: number, y: number, aw: number, ah: number) => {
+    box(x, y, aw, ah - aw / 2, "#000");
+    dot(c, X(x + aw / 2), Y(y + ah - aw / 2), (aw / 2) * u, "#000");
+  };
+
+  // cn tower, far away
+  shape(ink(0.4), [[49, 0], [51.4, 66], [53.6, 66], [56, 0]]);
+  shape(ink(0.4), [[46, 68], [48, 64], [57, 64], [59, 68], [57, 72], [48, 72]]);
+  box(51.8, 72, 1.4, 21, ink(0.4));
+  if (mod(t, 1.6) < 0.8) dot(c, X(52.5), Y(93), Math.max(1.2, 1.4 * u), hot(1));
+
+  // university college
+  for (const x of [-172, -98]) {
+    box(x, 0, 52, 27, ink(0.72));
+    shape(ink(0.34), [[x - 2, 27], [x + 5, 41], [x + 47, 41], [x + 54, 27]]);
+    for (let i = 0; i < 5; i++) {
+      arch(x + 4 + i * 9.6, 4, 5, 9);
+      arch(x + 4 + i * 9.6, 16, 5, 8);
+    }
+  }
+  box(-122, 0, 26, 58, ink(0.95));
+  for (const x of [-124, -99]) {
+    box(x, 0, 5, 63, ink(0.8));
+    shape(ink(0.4), [[x - 1, 63], [x + 2.5, 73], [x + 6, 63]]);
+  }
+  shape(ink(0.4), [[-119, 58], [-109, 80], [-99, 58]]);
+  arch(-115, 0, 12, 18);
+  arch(-116, 25, 5, 13);
+  arch(-107, 25, 5, 13);
+  arch(-112, 43, 6, 11);
+  box(-109.6, 79, 1.2, 16, ink(0.9));
+  const wave = (k: number) => Math.sin(t * 4 - k * 1.4) * 1.6 * k;
+  shape(hot(1), [[-108.4, 95], [-101, 95 + wave(0.6)], [-94, 94 + wave(1)], [-94, 86 + wave(1)], [-101, 87 + wave(0.6)], [-108.4, 87]]);
+
+  // convocation hall
+  c.save();
+  c.beginPath();
+  c.rect(0, 0, w, Y(43));
+  c.clip();
+  c.translate(X(3), Y(43));
+  c.scale(1, 0.72);
+  dot(c, 0, 0, 33 * u, ink(0.6));
+  c.restore();
+  for (const k of [-0.75, -0.4, 0, 0.4, 0.75])
+    line(c, "#000", 1, Array.from({ length: 9 }, (_, i): [number, number] => {
+      const a = (i / 8) * (Math.PI / 2);
+      return [X(3 + 33 * k * Math.cos(a)), Y(43 + 23.5 * Math.sin(a))];
+    }));
+  box(-1, 66, 8, 6, ink(0.95));
+  shape(ink(0.95), [[-3, 72], [3, 78], [9, 72]]);
+  box(-32, 36, 70, 7, ink(0.95));
+  box(-36, 0, 78, 36, ink(0.3));
+  box(-39, 32, 84, 4, ink(1));
+  for (let i = 0; i < 10; i++) box(-36 + i * 8.2, 4, 4, 28, ink(1));
+  box(-41, 0, 88, 3.4, ink(0.85));
+
+  // robarts, the concrete one
+  shape(ink(0.78), [[74, 0], [74, 38], [66, 48], [66, 70], [84, 80], [142, 80], [160, 70], [160, 48], [152, 38], [152, 0]]);
+  for (let y = 50; y < 76; y += 7) box(70, y, 86, 2, "#000");
+  for (let i = 0; i < 9; i++) box(79 + i * 8.2, 8, 3, 32, "#000");
+  box(105, 0, 16, 90, ink(1));
+  for (let y = 10; y < 86; y += 9) box(111.5, y, 3, 5, "#000");
+  box(154, 0, 18, 42, ink(0.6));
+  for (let y = 6; y < 38; y += 8) box(157, y, 12, 2.5, "#000");
+
+  // the lawn, and people late for class
+  line(c, ink(0.9), 1, [[0, floor + 0.5], [w, floor + 0.5]]);
+  for (let x = 3; x < w; x += 7) if (rnd(x) > 0.45) {
+    c.fillStyle = ink(0.5);
+    c.fillRect(x, floor + 3 + rnd(x + 1) * (h - floor - 4), 2, 1);
+  }
+  for (let i = 0; i < 6; i++) {
+    const pace = (i % 2 ? 1 : -1) * (5 + rnd(i) * 6);
+    const x = mod(rnd(i + 4) * w + t * pace, w + 20) - 10;
+    const step = Math.sin(t * 9 + i) * 1.6;
+    const size = Math.max(1, 1.1 * u);
+    const shade = i === 2 ? hot(1) : ink(1);
+    c.fillStyle = "#000";
+    c.fillRect(x - 3 * size, floor - 10 * size, 6 * size, 10 * size);
+    dot(c, x, floor - 8 * size, 1.5 * size, shade);
+    line(c, shade, 2 * size, [[x, floor - 6.5 * size], [x, floor - 3 * size]]);
+    line(c, shade, size, [[x + step * size, floor], [x, floor - 3 * size], [x - step * size, floor]]);
+  }
+};
+
+/** A spinning globe with a trip drawn across it. */
+const globe: Draw = (c, w, h, t) => {
+  const r = h * 0.46;
+  const cx = w / 2;
+  const cy = h / 2;
+  dot(c, cx, cy, r, ink(0.12));
+  const at = (lat: number, lon: number): [number, number, number] => {
+    const y = Math.sin(lat);
+    const x = Math.cos(lat) * Math.sin(lon);
+    const z = Math.cos(lat) * Math.cos(lon);
+    return [cx + x * r, cy - (y * 0.94 + z * -0.34) * r * 0.99, z * 0.94 + y * 0.34];
+  };
+  const trace = (stroke: string, width: number, points: [number, number, number][]) => {
+    for (let i = 1; i < points.length; i++) if (points[i][2] > 0 && points[i - 1][2] > 0) line(c, stroke, width, [[points[i - 1][0], points[i - 1][1]], [points[i][0], points[i][1]]]);
+  };
+  const steps = Array.from({ length: 41 }, (_, i) => i / 40);
+  for (let i = 0; i < 12; i++) trace(ink(0.6), 1, steps.map((k) => at((k - 0.5) * Math.PI, (i / 12) * TAU + t * 0.25)));
+  for (let i = -2; i <= 2; i++) trace(ink(0.6), 1, steps.map((k) => at(i * 0.5, k * TAU)));
+  c.strokeStyle = ink(1);
+  c.lineWidth = 1.5;
+  c.beginPath();
+  c.arc(cx, cy, r, 0, TAU);
+  c.stroke();
+  const stops: [number, number][] = [[0.85, -0.95], [0.95, -0.5], [0.7, -0.1], [0.78, 0.35], [0.62, 0.8]];
+  const go = mod(t * 0.9, stops.length + 1);
+  stops.forEach(([lat, lon], i) => {
+    if (i > go) return;
+    const p = at(lat, lon);
+    if (i) {
+      const from = stops[i - 1];
+      trace(hot(1), 2, steps.map((k) => at(from[0] + (lat - from[0]) * k + Math.sin(k * Math.PI) * 0.12, from[1] + (lon - from[1]) * k)));
+    }
+    dot(c, p[0], p[1], 3, hot(1));
+  });
+};
+
+/** Four routes racing across the same map. */
+const routes: Draw = (c, w, h, t) => {
+  for (let x = 6; x < w; x += 22) line(c, ink(0.16), 1, [[x, 0], [x + h * 0.2, h]]);
+  for (let y = 6; y < h; y += 14) line(c, ink(0.16), 1, [[0, y], [w, y]]);
+  const x0 = w * 0.1;
+  const x1 = w * 0.9;
+  const mid = h / 2;
+  const paths: [number, number][][] = [
+    [[0, 0], [0.18, -0.38], [0.62, -0.38], [0.8, 0], [1, 0]],
+    [[0, 0], [0.3, -0.13], [0.55, -0.13], [0.72, 0], [1, 0]],
+    [[0, 0], [0.24, 0.16], [0.66, 0.16], [0.82, 0], [1, 0]],
+    [[0, 0], [0.12, 0.38], [0.5, 0.38], [0.76, 0], [1, 0]],
+  ];
+  const clock = mod(t * 0.28, 1.35);
+  paths.forEach((path, i) => {
+    const p = path.map(([x, y]): [number, number] => [x0 + (x1 - x0) * x, mid + y * h]);
+    line(c, i === 1 ? hot(1) : ink(0.75), i === 1 ? 2.5 : 1.5, p);
+    const x = Math.min(1, clock * (1 - Math.abs(i - 1) * 0.16));
+    const k = Math.max(1, path.findIndex((q) => q[0] >= x));
+    const f = (x - path[k - 1][0]) / (path[k][0] - path[k - 1][0]);
+    const px = p[k - 1][0] + (p[k][0] - p[k - 1][0]) * f;
+    const py = p[k - 1][1] + (p[k][1] - p[k - 1][1]) * f;
+    dot(c, px, py, 5, "#000");
+    dot(c, px, py, 3.5, i === 1 ? hot(1) : ink(1));
+  });
+  for (const x of [x0, x1]) {
+    dot(c, x, mid, 6, ink(1));
+    dot(c, x, mid, 3, "#000");
+  }
 };
 
 const modules: Draw = (c, w, h, t) => {
@@ -734,7 +888,7 @@ const airball: Draw = (c, w, h, t) => {
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  scope, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery,
+  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery,
 };
 
 /** Dribbles under the cursor. Click to shoot. */
