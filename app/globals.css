@@ -81,7 +81,7 @@ main p + p { margin-top: 0.4rem; }
 .quiet:has(.icon) { text-decoration: none; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 .quiet .icon { margin-right: 0.45em; }
-.gap { margin-right: 1.1em; }
+.gap { margin-right: 0.75em; }
 .name:has(.icon), .quiet:has(.icon) { white-space: nowrap; }
 .icon { display: inline-block; flex: none; vertical-align: -0.15em; object-fit: contain; }
 .name .icon, .panel li .icon, .result .icon { margin-right: 0.45em; }
@@ -105,7 +105,7 @@ main p + p { margin-top: 0.4rem; }
   color: var(--ink);
   caret-color: var(--accent);
 }
-@media (min-width: 641px) {
+@media (min-width: 641px) and (not (pointer: coarse)) {
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 13.9svh, 210px); }
@@ -224,8 +224,8 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li a:hover span, .panel li a:focus-visible span { color: inherit; }
 
 /* mini Jeffrey and his speech bubble */
-.chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 1.1rem; height: 7.6rem; margin-top: clamp(0.8rem, 2.2svh, 1.4rem); border-bottom: 1px solid var(--chip); }
-.jeff { --tall: 7.5rem; flex: none; width: var(--tall); height: var(--tall); background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
+.chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; height: 7.6rem; margin-top: clamp(0.8rem, 2.2svh, 1.4rem); border-bottom: 1px solid var(--chip); }
+.jeff { --tall: 7.5rem; flex: none; margin-left: calc(var(--tall) * -0.17); /* the art has a clear margin */ width: var(--tall); height: var(--tall); background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
 .jeff[data-mood="wake"] { background-image: url("/jeff/wake.webp"); }
 .jeff[data-mood="working"] { background-image: url("/jeff/working.webp"); }
 .jeff[data-mood="star"] { background-image: url("/jeff/star.webp"); }
@@ -253,7 +253,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat form button:hover, .chat form:focus-within button { color: var(--accent); }
 .chat:focus-within { border-color: var(--accent); }
 .dock { display: none; }
-@media (min-width: 641px) {
+@media (min-width: 641px) and (not (pointer: coarse)) {
   /* closed: one line. open: the bubble grows upwards, and he stays in view while the page moves */
   .chat:not(.open) .said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chat.open { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 1rem); }
@@ -286,13 +286,13 @@ body:has(.pop[open]) { overflow: hidden; }
 .days [data-level="4"] { background: var(--accent); }
 
 
-@media (max-height: 930px) and (min-width: 641px) {
+@media (max-height: 930px) and (min-width: 641px) and (not (pointer: coarse)) {
   .stage > button { min-height: 108px; }
   .asks { display: none; }
   .chat { height: 5.6rem; }
   .jeff { --tall: 5.5rem; }
 }
-@media (max-height: 760px) and (min-width: 641px) {
+@media (max-height: 760px) and (min-width: 641px) and (not (pointer: coarse)) {
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
@@ -333,12 +333,28 @@ body:has(.pop[open]) { overflow: hidden; }
 
 .tabs { display: none; }
 
-/* Phones: laid out like an app, with a tab bar, tappable rows and one screen per project */
-@media (max-width: 640px) {
+/* Phones, tablets and anything else used with a finger: laid out like an app, with a tab bar, tappable rows and
+   one screen per project. Everything tappable is at least 44px tall. */
+@media (max-width: 640px) or (pointer: coarse) {
   html { -webkit-tap-highlight-color: transparent; }
   body { font-size: 0.9375rem; line-height: 1.6; }
   a, button { touch-action: manipulation; }
-  .column { padding: 0.5rem 1.1rem calc(5.5rem + env(safe-area-inset-bottom)); }
+  /* --edge lines the page, the tab bar and mini Jeffrey up on wide screens */
+  :root { --edge: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), 50vw - 21rem); }
+  .column { max-width: none; padding: 0.5rem var(--edge) calc(5.5rem + env(safe-area-inset-bottom)); }
+
+  /* names in the first two lines become buttons */
+  main > p { line-height: 1.75; }
+  main > p :is(.name, .quiet) { position: relative; display: inline-flex; align-items: center; min-height: 34px; margin-block: 5px; padding: 0 0.5rem; vertical-align: middle; border-radius: 17px; background: var(--chip); font-weight: 500; line-height: 1.2; text-decoration: none; }
+  main > p :is(.name, .quiet)::after { content: ""; position: absolute; inset: -5px 0; }
+  @media (min-width: 641px) { main > p { font-size: 0.875rem; } }
+  /* a tap shouldn't leave the hover colour behind */
+  .name:hover { background: var(--chip); color: inherit; }
+  .quiet:hover, .menu a:hover, .theme:hover, .whole:hover, .onward:hover { color: inherit; }
+  .name:active, main > p :is(.name, .quiet):active { background: var(--accent); color: var(--on-accent); }
+  .under-art { gap: 1.9rem; height: 2.2rem; }
+  .music.replay::after { inset: -16px -15px; }
+  .stage > button { height: clamp(120px, 20svh, 260px); }
   main p + p { margin-top: 0.5rem; }
 
   .top { margin-bottom: 0.5rem; }
@@ -352,7 +368,7 @@ body:has(.pop[open]) { overflow: hidden; }
     z-index: 3;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
-    padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+    padding: 0.35rem max(0.4rem, var(--edge) - 0.7rem) calc(0.35rem + env(safe-area-inset-bottom));
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(14px);
     border-top: 1px solid var(--chip);
@@ -398,6 +414,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .has-drop > p, .has-drop.items > p { padding-right: 0; }
   .has-drop:not(.items) .icon { top: 1.1rem; }
   .has-drop:not(.items) .name::after { content: none; }
+  .has-drop:not(.items) .drop:not([open]) summary { height: auto; inset: 0; }
   .has-drop:not(.items) .drop summary { inset: 0 0 auto; z-index: 1; height: 58px; padding-right: 1rem; justify-content: flex-end; font-size: 0; }
   .items .drop summary { position: relative; height: 44px; padding-left: 0.2rem; font-size: 0.8125rem; width: max-content; }
   .drop summary::after { width: 8px; height: 8px; }
@@ -423,30 +440,36 @@ body:has(.pop[open]) { overflow: hidden; }
   /* mini Jeffrey */
   .chat { height: auto; min-height: 7.6rem; margin-top: 1.75rem; gap: 0.8rem; }
   .jeff { --tall: 6rem; }
-  .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: -1.1rem; }
-  .asks .name { flex: none; min-height: 40px; border-radius: 20px; padding: 0 0.9rem; font-size: 0.8125rem; }
+  .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
+  .asks .name { flex: none; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
   .chat form button { padding: 0 0.6rem 0 1rem; color: var(--accent); font-weight: 500; }
   body:has(.chat.open) .panel { padding-bottom: 15rem; }
   /* after a question he comes along, above the tabs */
-  .chat.open:not(:has(input:focus)) { position: fixed; z-index: 2; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); min-height: 0; margin: 0; padding: 0.8rem 1.1rem 0; background: var(--bg); border-top: 1px solid var(--chip); }
+  .chat.open:not(:has(input:focus)) { position: fixed; z-index: 2; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); min-height: 0; margin: 0; padding: 0.8rem var(--edge) 0; background: var(--bg); border-top: 1px solid var(--chip); }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }
   .chat.open:not(:has(input:focus)) .dock { display: flex; gap: 1.4rem; }
+  .chat.open:not(:has(input:focus)) .said { font-size: 0.8125rem; line-height: 1.45; }
   .dock button { min-height: 44px; color: var(--accent); }
   .dock button + button { color: var(--soft); }
 
   /* a panel takes the whole screen */
   body:has(.panel:target) :is(.top, .stage, .chat:not(.open), .story, main > p:not(.panel p)) { display: none; }
   .panel:target > * { animation: none; }
-  .panel header { position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 0.4rem; margin: 0 -1.1rem 0.8rem; padding: 0.3rem 1.1rem 0.3rem 0.4rem; background: var(--bg); border-bottom: 1px solid var(--chip); }
+  .panel header { position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 0.4rem; margin: 0 calc(var(--edge) * -1) 0.8rem; padding: 0.3rem var(--edge) 0.3rem calc(var(--edge) - 0.7rem); background: var(--bg); border-bottom: 1px solid var(--chip); }
   .panel h2 { font-size: 1.5rem; }
   .back { order: -1; width: 44px; justify-content: center; font-size: 0; color: var(--ink); }
   .back::before { width: 11px; height: 11px; margin: 0 0 0 5px; }
-  .shot { margin: -0.8rem -1.1rem 1rem; }
-  .shot img { height: 52vw; }
+  .shot { margin: -0.8rem calc(var(--edge) * -1) 1rem; }
+  .shot img { height: clamp(150px, 52vw, 40svh); }
+  /* pages without a picture show their pixel art instead */
+  body:has(.panel.bare:target) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
+  body:has(.panel.bare:target) .stage > button { height: 8.5rem; pointer-events: none; }
+  body:has(.panel.bare:target) .under-art { display: none; }
+  .panel.bare header { margin-bottom: 10.4rem; }
   .lead { font-size: 1.0625rem; line-height: 1.45; }
   .panel p + p { margin-top: 0.75rem; }
-  .links { display: grid; gap: 0.6rem; margin-top: 1.4rem !important; }
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.6rem; margin-top: 1.4rem !important; }
   .links .name { min-height: 50px; justify-content: center; border-radius: 14px; }
   .links .name:first-child { background: var(--accent); color: var(--on-accent); }
   .links .name:active { opacity: 0.6; }
@@ -468,12 +491,12 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .emails { margin: 1rem 0; }
   .panel .emails li { padding: 0.5rem 0.6rem 0.5rem 0.95rem; gap: 0.5rem; }
   .panel .emails li > .icon, .panel .emails li a::after { display: none; }
-  .panel .emails .email { font-size: 0.75rem; }
+  .panel .emails .email { flex: 1; display: flex; align-items: center; min-height: 44px; font-size: clamp(0.72rem, 3.2vw, 1rem); }
   .panel .emails .name .icon { display: none; }
-  .panel .emails .name { flex: none; display: flex; align-items: center; min-height: 40px; border-radius: 12px; }
+  .panel .emails .name { flex: none; display: flex; align-items: center; min-height: 44px; margin: 0; border-radius: 12px; }
   .lost .links { justify-items: start; }
 }
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+@media ((max-width: 640px) or (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
   .panel:target { animation: push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes push { from { opacity: 0; transform: translateX(28px); } }
 }

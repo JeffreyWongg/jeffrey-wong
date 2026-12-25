@@ -6,9 +6,9 @@ import Icon from "./Icon";
 const work = [...projects, paper];
 const short = (e: Entry) => (e.slug === "paper" ? "Drone paper" : e.name);
 
-function Panel({ id, title, icon, scene, children }: { id: string; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
+function Panel({ id, title, icon, scene, bare, children }: { id: string; bare?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="panel" tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
+    <section id={id} className={bare ? "panel bare" : "panel"} tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
       <header>
         <h2 id={`${id}-title`}>
           {icon ? <Icon name={icon} size={22} /> : null}
@@ -53,7 +53,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
   return (
-    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene}>
+    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image}>
       {e.image ? (
         <a href={e.links[0]?.href} target="_blank" rel="noopener noreferrer" className="shot">
           <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" />
