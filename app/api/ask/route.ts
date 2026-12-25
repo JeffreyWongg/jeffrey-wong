@@ -43,7 +43,7 @@ function shorten(say: string) {
   return end > 0 ? say.slice(0, end + 1) : `${say.slice(0, LONGEST_ANSWER).replace(/\s\S*$/, "")}...`;
 }
 
-/** Pixel Jeffrey's backup brain, for questions the script in content.ts can't answer. */
+/** The chat's backup, for questions the script in content.ts can't answer. */
 export async function POST(request: Request) {
   const key = process.env.GROQ_API_KEY;
   if (!key) return no(503);

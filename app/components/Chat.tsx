@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
-import { chat, type Link, type Topic } from "../lib/content";
+import { chat, contact, type Link, type Topic } from "../lib/content";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean };
 
@@ -77,7 +77,7 @@ export default function Chat() {
         ? { id: id + 2, who: "me", text: say, ai: true }
         : topic
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
-          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: "contact", href: "#contact" } };
+          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     setLines([...past, reply]);
     speak(reply, topic);
     setWaiting(false);
@@ -107,7 +107,7 @@ export default function Chat() {
   const fresh = prompts.filter((t) => !used.includes(t.ask));
 
   return (
-    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Chat with pixel Jeffrey">
+    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Chat with Jeffrey">
       <div className="log" ref={logRef} tabIndex={0} role="group" aria-label="Messages">
         {lines.map((line) => {
           const now = line === last;
@@ -136,7 +136,7 @@ export default function Chat() {
           void ask(draft);
         }}
       >
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask pixel Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
+        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
         <button type="submit">ask</button>
       </form>
     </section>

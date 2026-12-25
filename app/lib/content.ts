@@ -25,7 +25,7 @@ export type Entry = {
 /**
  * A highlighted name inside a sentence. Hovering it changes the pixel art.
  * `quiet` ones are plain text with an underline, so the names stand out.
- * It either links somewhere (`href`) or asks pixel Jeffrey a question (`ask`).
+ * It either links somewhere (`href`) or asks the chat a question (`ask`).
  */
 export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true } & (
   | { href: string; ask?: never }
@@ -376,18 +376,16 @@ export const paper: Entry = {
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
-/** What pixel Jeffrey can talk about. `keys` are words or phrases to listen for. */
+/** What the chat can talk about, in Jeffrey's voice. `keys` are words or phrases to listen for. */
 export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName };
 
 export const chat = {
-  hello: "hey, i'm the pixel version. ask me something",
+  hello: "hey, i'm jeffrey. what do you want to know?",
   placeholder: "ask me anything",
-  thinking: "thinking...",
+  thinking: "typing...",
   byAi: "ai answer",
-  lost: [
-    "nobody taught me that one yet. the real me would know:",
-    "that's above my pixel count. try the real me:",
-  ],
+  lost: ["good question. i'd rather answer that one myself:", "that one deserves a real answer from me:"],
+  send: "email it to me",
   topics: [
     { keys: ["hi", "hey", "hello", "yo", "sup"], say: "hey! ask me about my projects, my jobs, or whether i can hoop" },
     {
@@ -528,7 +526,7 @@ export const chat = {
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but judge the work, not the pixels",
+      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
       link: { label: "see it", href: "#work" },
       scene: "trophy",
     },
@@ -555,7 +553,8 @@ export const chat = {
     },
     {
       keys: ["real", "bot", "ai", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "half and half. jeffrey wrote most of my lines, and an ai fills in the rest from facts on this site. those answers are marked ai, so check anything important with the real one",
+      say: "this chat is automated, but i wrote most of it. when it runs out, an ai answers from what's on this site, and those are marked ai. to reach me directly, use",
+      link: { label: "my email", href: "#contact" },
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },
   ] as Topic[],
