@@ -7,7 +7,7 @@ export type Contributions = { total: number; days: Day[] };
 export async function getContributions(): Promise<Contributions | null> {
   try {
     const res = await fetch(`https://github.com/users/${github.user}/contributions`, {
-      next: { revalidate: 86400 },
+      next: { revalidate: 3600 },
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) return null;
