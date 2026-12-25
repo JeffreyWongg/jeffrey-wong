@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Jersey_10 } from "next/font/google";
 import localFont from "next/font/local";
 import { site } from "./lib/content";
@@ -32,7 +33,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint so a saved theme never flashes, and decides if the loading screen plays.
-const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t;if(!location.hash&&!sessionStorage.getItem("seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="on"}catch(e){}`;
+const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t;if(location.pathname==="/"&&!location.hash&&!sessionStorage.getItem("seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="on"}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -40,7 +41,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* visitor counts: no cookies, and only on Vercel */}
+        {process.env.VERCEL ? <Analytics /> : null}
+      </body>
     </html>
   );
 }
