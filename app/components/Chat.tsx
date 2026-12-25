@@ -3,11 +3,51 @@
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
+import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean };
 
 const SPEED = 18; // ms per letter
 const SHOWN = 3;
+const moods: Partial<Record<string, Mood>> = { trophy: "star", ball: "ball", gym: "ball" };
+
+/** Loads his other moods once someone looks like they might ask something. */
+let warmed = false;
+const warm = () => {
+  if (warmed) return;
+  warmed = true;
+  for (const mood of ["idle", "working", "star", "ball"]) new Image().src = `/jeff/${mood}.webp`;
+};
+
+/** Takes the visitor to what the answer is about: a panel, the resume, or a lit-up part of the front page. */
+function show(topic: Topic | null) {
+  const href = topic?.link?.href;
+  for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
+  if (href?.startsWith("#")) {
+    // opening a panel moves the cursor there, so put it back for the next question
+    const typing = document.activeElement;
+    location.hash = href;
+    if (typing instanceof HTMLInputElement) typing.focus({ preventScroll: true });
+    return;
+  }
+  if (href?.endsWith(".pdf")) {
+    document.querySelector<HTMLAnchorElement>(`main a[href="${href}"]`)?.click();
+    return;
+  }
+  const spot = topic?.at ? document.querySelector<HTMLElement>(`[data-kind="${topic.at}"]`) : null;
+  if (!spot) return;
+  if (location.hash.length > 1) location.hash = "";
+  const drop = topic?.unfold ? spot.querySelector("details") : null;
+  if (drop) drop.open = true;
+  spot.classList.remove("spot");
+  requestAnimationFrame(() => {
+    spot.classList.add("spot");
+    const box = spot.getBoundingClientRect();
+    if (box.top < 0 || box.bottom > innerHeight * 0.75) spot.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+  setTimeout(() => spot.classList.remove("spot"), 4000);
+}
+
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
 export default function Chat() {
@@ -15,10 +55,12 @@ export default function Chat() {
   const [typed, setTyped] = useState(chat.hello.length);
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
-  const [open, setOpen] = useState(false); // the log opens upwards during a conversation
+  const [open, setOpen] = useState(false); // the bubble grows upwards during a conversation
+  const [mood, setMood] = useState<Mood>("wake");
+  const rest = useRef(0);
   const boxRef = useRef<HTMLElement>(null);
   const [used, setUsed] = useState<string[]>([]);
-  const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -28,16 +70,21 @@ export default function Chat() {
     return () => clearTimeout(timer);
   }, [typing, typed]);
 
+  // he stretches when the page opens, then settles
   useEffect(() => {
-    const log = logRef.current;
-    if (log) log.scrollTop = log.scrollHeight;
-  }, [lines, typed]);
+    rest.current = window.setTimeout(() => setMood("idle"), 5000);
+    return () => clearTimeout(rest.current);
+  }, []);
 
   const speak = (reply: Line, topic: Topic | null) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
-    const seconds = (reply.text.length * SPEED) / 1000 + 1.6;
-    dispatchEvent(new CustomEvent("say", { detail: { scene: topic?.scene ?? "me", seconds: Math.max(seconds, topic?.scene ? 5 : 0) } }));
+    const seconds = Math.max((reply.text.length * SPEED) / 1000 + 1.6, 5);
+    if (topic?.scene) dispatchEvent(new CustomEvent("say", { detail: { scene: topic.scene, seconds } }));
+    setMood(moods[topic?.scene ?? ""] ?? "idle");
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
+    setTimeout(() => show(topic), still ? 0 : 650);
   };
 
   const ask = async (question: string) => {
@@ -50,6 +97,7 @@ export default function Chat() {
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     setDraft("");
     setOpen(true);
+    if (matchMedia("(max-width: 640px)").matches) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
       const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
       setLines([...past, reply]);
@@ -59,10 +107,13 @@ export default function Chat() {
     }
     // not in the script, so ask the backup brain; if that fails, point to the real Jeffrey
     setWaiting(true);
+    clearTimeout(rest.current);
+    setMood("working");
     setLines([...past, { id: id + 1, who: "me", text: chat.thinking }]);
     setTyped(chat.thinking.length);
     const before = lines.findLast((line) => line.who === "you")?.text;
     let say: unknown = null;
+    let place: unknown = null;
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
@@ -70,16 +121,19 @@ export default function Chat() {
         body: JSON.stringify({ question: q, before }),
         signal: AbortSignal.timeout(10000),
       });
-      if (res.ok) say = (await res.json()).say;
+      if (res.ok) ({ say, place } = await res.json());
     } catch {}
+    // an AI answer opens the project or job it came from
+    const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
+    const byAi = typeof say === "string" && say !== "";
     const reply: Line =
-      typeof say === "string" && say
-        ? { id: id + 2, who: "me", text: say, ai: true }
+      byAi
+        ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
         : topic
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
           : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     setLines([...past, reply]);
-    speak(reply, topic);
+    speak(reply, byAi ? { keys: [], say: "", link: source } : topic);
     setWaiting(false);
   };
 
@@ -106,39 +160,57 @@ export default function Chat() {
 
   const fresh = prompts.filter((t) => !used.includes(t.ask));
 
+  const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
+  const more = () => {
+    setOpen(false);
+    location.hash = "";
+    setTimeout(() => inputRef.current?.focus(), 60);
+  };
+
   return (
-    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Chat with Jeffrey">
-      <div className="log" ref={logRef} tabIndex={0} role="group" aria-label="Messages">
-        {lines.map((line) => {
-          const now = line === last;
-          return (
-            <p key={line.id} className={line.who}>
-              {now ? line.text.slice(0, typed) : line.text}
-              {line.link && !(now && typing) ? <a href={line.link.href} {...(/^http|pdf$/.test(line.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>{line.link.label}</a> : null}
-              {line.ai && !(now && typing) ? <small>{chat.byAi}</small> : null}
-            </p>
-          );
-        })}
-      </div>
-      <p className="sr-only" aria-live="polite">
-        {last.text}
-      </p>
-      <div className="asks">
-        {(fresh.length ? fresh : prompts).slice(0, SHOWN).map((t) => (
-          <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
-            {t.ask}
+    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Ask Jeffrey" onPointerEnter={warm} onFocus={warm}>
+      <MiniJeff mood={mood} talking={typing} />
+      <div className="talk">
+        <div className="bubble">
+          {asked ? <p className="asked">{asked}</p> : null}
+          <p className="said">
+            {last.text.slice(0, typed)}
+            {last.link && !typing ? (
+              <a href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+                {last.link.label}
+              </a>
+            ) : null}
+            {last.ai && !typing ? <small>{chat.byAi}</small> : null}
+          </p>
+        </div>
+        <p className="sr-only" aria-live="polite">
+          {last.text}
+        </p>
+        <div className="asks">
+          {(fresh.length ? fresh : prompts).slice(0, SHOWN).map((t) => (
+            <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
+              {t.ask}
+            </button>
+          ))}
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void ask(draft);
+          }}
+        >
+          <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
+          <button type="submit">ask</button>
+        </form>
+        <div className="dock">
+          <button type="button" onClick={more}>
+            {chat.again}
           </button>
-        ))}
+          <button type="button" onClick={() => setOpen(false)}>
+            {chat.shut}
+          </button>
+        </div>
       </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void ask(draft);
-        }}
-      >
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
-        <button type="submit">ask</button>
-      </form>
     </section>
   );
 }

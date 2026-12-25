@@ -447,14 +447,20 @@ export const paper: Entry = {
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
-/** What the chat can talk about, in Jeffrey's voice. `keys` are words or phrases to listen for. */
-export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName };
+/**
+ * What the chat can talk about, in Jeffrey's voice. An answer opens its `link`, or lights up the front page row named
+ * in `at` (`unfold` opens that row's "more"). `keys` are words or phrases to listen for.
+ */
+export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
 
 export const chat = {
   hello: "hey, i'm jeffrey. what do you want to know?",
   placeholder: "ask me anything",
   thinking: "typing...",
   byAi: "ai answer",
+  open: "see it",
+  again: "ask more",
+  shut: "close",
   lost: ["good question. i'd rather answer that one myself:", "that one deserves a real answer from me:"],
   send: "email it to me",
   topics: [
@@ -484,6 +490,7 @@ export const chat = {
       keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time"],
       say: "basketball and the gym are where i go when the laptop closes. click the hoop up there, i haven't missed yet",
       scene: "ball",
+      at: "hoop",
     },
     {
       ask: "what's your top skill?",
@@ -491,6 +498,7 @@ export const chat = {
       say: "according to my linkedin, hypixel bridge. yes, the minecraft one. my best winstreak is 109",
       link: { label: "proof", href: "https://hypixel.net/player/bulkshake" },
       scene: "bridge",
+      at: "hobbies",
     },
     {
       ask: "do you play chess?",
@@ -498,11 +506,13 @@ export const chat = {
       say: "yep, jeffreywongg on chess.com",
       link: { label: "my games", href: "https://www.chess.com/member/jeffreywongg" },
       scene: "chess",
+      at: "hobbies",
     },
     {
       keys: ["instagram", "insta", "ig"],
       say: "@jeffreywongg_",
       link: { label: "instagram", href: "https://www.instagram.com/jeffreywongg_/" },
+      at: "hobbies",
     },
     {
       ask: "what do you speak?",
@@ -519,6 +529,7 @@ export const chat = {
       keys: ["lift", "gym", "workout", "bench", "squat", "exercise", "fitness"],
       say: "yep, the gym is the other half of my time off",
       scene: "gym",
+      at: "hobbies",
     },
     {
       ask: "what scholarships do you have?",
@@ -532,6 +543,8 @@ export const chat = {
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
       say: "four so far: cursor (ai lawyers argue over a stock), hack western (uncle), stupid ideas (pokemon go, but with your friends) and battle of the schools (the artery finder)",
       scene: "trophy",
+      at: "awards",
+      unfold: true,
     },
     {
       ask: "what are you building now?",
@@ -630,6 +643,7 @@ export const chat = {
       ask: "what do you code in?",
       keys: ["code in", "language", "languages", "stack", "tech", "python", "typescript", "java", "c++", "react", "skills", "tools"],
       say: "python, typescript, c++ and java. react and next.js up front, nestjs or fastapi behind it, aws under that",
+      at: "projects",
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year"],

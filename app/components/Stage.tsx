@@ -202,7 +202,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     );
   }
   return (
-    <div className="stage">
+    <div className="stage" data-kind="hoop">
       <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
         <canvas ref={canvasRef} />
       </button>

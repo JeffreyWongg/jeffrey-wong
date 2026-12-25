@@ -50,7 +50,8 @@ export default function PanelKeys() {
       () => {
         const open = panel();
         if (open) {
-          open.focus({ preventScroll: true });
+          // keep typing if Jeffrey opened this from the chat
+          if (!document.activeElement?.closest(".chat")) open.focus({ preventScroll: true });
           scrollTo(0, 0);
           return;
         }
