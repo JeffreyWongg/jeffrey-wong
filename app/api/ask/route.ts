@@ -16,7 +16,10 @@ const KNOWN = plain(facts);
 // A soft limit per server, to keep costs down. The hard limit is the spend cap in the Groq console.
 const WINDOW = 10 * 60_000;
 const EACH = 8;
-const EVERYONE = 60;
+const EVERYONE = 40;
+const DAY = 24 * 60 * 60_000;
+const DAILY = 150;
+let today = { since: 0, count: 0 };
 const recent = new Map<string, number[]>();
 function allowed(who: string) {
   const since = Date.now() - WINDOW;
@@ -29,6 +32,9 @@ function allowed(who: string) {
   }
   const mine = recent.get(who) ?? [];
   if (mine.length >= EACH || total >= EVERYONE) return false;
+  if (Date.now() - today.since > DAY) today = { since: Date.now(), count: 0 };
+  if (today.count >= DAILY) return false;
+  today.count++;
   recent.set(who, [...mine, Date.now()]);
   return true;
 }
