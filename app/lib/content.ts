@@ -432,7 +432,7 @@ export const chat = {
     {
       ask: "how many hackathons have you won?",
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
-      say: "four so far. 1st at cursor with a courtroom where ai lawyers argue over a stock, 2 prizes at hack western for uncle, 2nd at stupid ideas with pokemon go but for your friends, and community choice at battle of the schools for the artery finder",
+      say: "four so far: cursor (ai lawyers argue over a stock), hack western (uncle), stupid ideas (pokemon go, but with your friends) and battle of the schools (the artery finder)",
       scene: "trophy",
     },
     {
