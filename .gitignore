@@ -39,3 +39,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# --- local agent files (never committed) ---
+CLAUDE.md
+AGENTS.md
+PLAN.md
+BUILD.md
+CONTENT.md
+DESIGN-RULES.md
+JOBS.md
+.claude/
+tools/
+docs/
