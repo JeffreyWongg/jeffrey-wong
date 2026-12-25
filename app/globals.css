@@ -254,6 +254,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel h3 { color: var(--soft); font-size: 0.75rem; }
 .panel ul + h3 { margin-top: 0.7rem; }
 .shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
+.shot:has(img + img) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: none; }
 .shot img { width: 100%; height: clamp(110px, 18.5svh, 220px); object-fit: cover; object-position: 50% 20%; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -261,6 +262,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel:has(.shot):target { display: flex; flex-direction: column; }
   .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
   .panel .shot img { position: absolute; inset: 0; height: 100%; }
+  .panel .shot:has(img + img) img { width: calc(50% - 2px); }
+  .panel .shot img + img { left: auto; }
 }
 .more { margin-left: auto; margin-right: 0.8rem; }
 .onward:hover { color: var(--accent); }

@@ -52,12 +52,18 @@ const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
 function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
+  const pictures = [e.image, e.beside].filter((p) => p !== undefined);
+  const shown = pictures.map((p) => (
+    <Image key={p.src} src={p.src} alt={p.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" style={p.focus ? { objectPosition: p.focus } : undefined} />
+  ));
   return (
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image}>
-      {e.image ? (
-        <a href={e.links[0]?.href} target="_blank" rel="noopener noreferrer" className="shot">
-          <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" style={e.image.focus ? { objectPosition: e.image.focus } : undefined} />
+      {shown.length && e.links[0] ? (
+        <a href={e.links[0].href} target="_blank" rel="noopener noreferrer" className="shot">
+          {shown}
         </a>
+      ) : shown.length ? (
+        <div className="shot">{shown}</div>
       ) : null}
       <p className="lead">{e.oneLiner}</p>
       {e.points ? (

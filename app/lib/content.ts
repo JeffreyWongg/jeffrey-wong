@@ -5,11 +5,15 @@ import type { SceneName } from "./scenes";
 export type Link = { label: string; href: string; icon?: IconName };
 
 /** Anything that opens in its own panel: a project, a job, the paper. */
+/** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
+type Picture = { src: string; alt: string; focus?: string };
+
 export type Entry = {
   slug: string;
   icon: IconName;
-  /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
-  image?: { src: string; alt: string; focus?: string };
+  image?: Picture;
+  /** A second picture, shown beside the first. */
+  beside?: Picture;
   scene: SceneName;
   name: string;
   year: string;
@@ -254,7 +258,8 @@ export const projects: Entry[] = [
   },
   {
     slug: "uncle",
-    image: { src: "/work/uncle-demo.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset" },
+    image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
+    beside: { src: "/work/uncle-headset.webp", alt: "Someone trying Uncle in a Meta Quest headset", focus: "50% 0%" },
     icon: "/logos/uncle-mono.png",
     tag: "Talk to your 70-year-old self in VR",
     scene: "future",
@@ -358,6 +363,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "fpga-stock-market",
+    image: { src: "/work/fpga-game.webp", alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%" },
     icon: "chip",
     tag: "Out-trade a bot, built all in hardware",
     scene: "chart",
@@ -401,7 +407,7 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    description: "I'm on the engineering team for Toronto's largest summer hackathon, working on the backend that runs it.",
+    description: "I'm on the engineering team for Toronto's largest summer hackathon. I'm building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
@@ -627,7 +633,7 @@ export const chat = {
     },
     {
       keys: ["6ix", "h6", "hack the 6ix", "organize"],
-      say: "it's toronto's largest summer hackathon, and i work on the backend",
+      say: "it's toronto's largest summer hackathon. i'm building the dashboard for a trading card game with puzzles in it, and fixing form validation",
       link: { label: "more", href: "#hack-the-6ix" },
       scene: "skyline",
     },
