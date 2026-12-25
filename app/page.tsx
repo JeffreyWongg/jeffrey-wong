@@ -9,8 +9,9 @@ import Panels from "./components/Panels";
 import ResumePop from "./components/ResumePop";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
-import ThemeToggle from "./components/ThemeToggle";
-import { contact, headline, nav, projects, site, story, type Sentence as Parts } from "./lib/content";
+import Tabs from "./components/Tabs";
+import Top from "./components/Top";
+import { contact, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
 
 /** Live site, code and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
@@ -50,24 +51,7 @@ export default function Home() {
       <Intro />
       <CourtLines />
       <div className="column">
-        <header className="top">
-          <h1>
-            <a href="#">{site.name}</a>
-          </h1>
-          <nav className="menu" aria-label="Main">
-            {nav.map((item) => (
-              <a key={item.label} href={item.href} className={item.href.endsWith("pdf") ? "word cv" : "word"} target={item.href.endsWith("pdf") ? "_blank" : undefined}>
-                {item.label}
-              </a>
-            ))}
-            {contact.links.map((item) => (
-              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="social" aria-label={item.label} title={item.label}>
-                <Icon name={item.icon ?? "globe"} />
-              </a>
-            ))}
-            <ThemeToggle />
-          </nav>
-        </header>
+        <Top />
         <main id="main" tabIndex={-1}>
           {headline.map((parts, i) => (
             <Sentence key={i} parts={parts} />
@@ -83,7 +67,7 @@ export default function Home() {
                     </dt>
                     <dd>
                       {group.lines.map((parts, i) => (
-                        <div key={i} className={`line${parts.includes(" ") ? " items" : ""}${group.drops ? " has-drop" : ""}`}>
+                        <div key={i} className={`line${parts.includes(" ") || parts.every((part) => typeof part === "string") ? " items" : ""}${group.drops ? " has-drop" : ""}`}>
                           <Sentence parts={parts} />
                           {group.label === "projects" ? <Quick parts={parts} /> : null}
                           {group.drops?.[i] ? <Drop items={group.drops[i]} about={parts.length > 3 ? group.label : parts.map((part) => (typeof part === "string" ? "" : part.text)).join("")} /> : null}
@@ -100,18 +84,7 @@ export default function Home() {
           <Chat />
         </main>
       </div>
-      <nav className="tabs" aria-label="Tabs">
-        <a href="#">
-          <Icon name="home" size={22} />
-          home
-        </a>
-        {nav.map((item) => (
-          <a key={item.label} href={item.href}>
-            <Icon name={item.icon ?? "folder"} size={22} />
-            {item.label}
-          </a>
-        ))}
-      </nav>
+      <Tabs />
       <PanelKeys />
       <ResumePop />
     </>

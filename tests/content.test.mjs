@@ -24,3 +24,13 @@ test("chat answers point at rows that exist", () => {
 test("pictures are described", () => {
   for (const entry of entries) if (entry.image) assert.ok(entry.image.alt.length > 20, entry.slug);
 });
+test("no demo links: the hosted demos ran on keys that expired", () => {
+  for (const project of content.projects) for (const link of project.links) assert.doesNotMatch(link.href, /vercel\.app/, project.slug);
+});
+test("every project with a picture has one for link previews", () => {
+  for (const entry of content.entries) if (entry.image) assert.ok(existsSync(new URL(`../public/work/share/${entry.slug}.jpg`, import.meta.url)), entry.slug);
+});
+test("rows that open a list name one that exists", () => {
+  const rows = new Set(content.story.map((group) => group.label));
+  for (const [, row] of source.matchAll(/\bopen: "([^"]+)", scene/g)) assert.ok(rows.has(row), row);
+});

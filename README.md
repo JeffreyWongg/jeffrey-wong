@@ -2,13 +2,13 @@
 
 ![Jeffrey Wong's name beside a pixel art basketball stadium](app/opengraph-image.png)
 
-A one-page portfolio with some basketball in it. The page sits on a pixel court, projects and jobs open in place, and a small pixel version of me answers questions.
+A one-page portfolio with some basketball in it. The page sits on a pixel court, projects and jobs open in place (each also has its own page to share), and a small pixel version of me answers questions.
 
 ## What's in it
 
 - **Pixel art drawn in code.** Hover over a project and the art changes to match. Every scene is drawn on a canvas and dithered down to dots.
 - **A ball you can shoot,** and a three-on-three game that plays itself behind the page.
-- **A stadium fly-in** while the page loads. Click, scroll or press a key to skip it.
+- **A stadium fly-in,** drawn in 3D. It never holds up the page: press "fly in" to see it.
 - **Mini Jeffrey.** Common questions get scripted answers. Anything else goes to an AI model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A live GitHub graph,** refreshed every hour, with the exact count for each day.
 - **Lo-fi music** made on the spot with Web Audio, with no audio files. It's off until you turn it on.
@@ -49,9 +49,10 @@ GROQ_API_KEY=your-key
 |---|---|
 | `app/lib/content.ts` | Almost all the words on the site |
 | `app/page.tsx` | The page |
+| `app/work/[slug]/page.tsx` | A page for each project and job, for sharing and search |
 | `app/components/` | The pieces of the page |
 | `app/lib/scenes.ts` | The pixel art scenes |
-| `app/lib/stadium.ts` | The 3D stadium in the intro |
+| `app/lib/stadium.ts` | The 3D stadium in the fly-in |
 | `app/lib/pickup.ts` | The three-on-three game |
 | `app/lib/lofi.ts` | The music |
 | `app/api/ask/route.ts` | The AI answers, with their limits and fact checks |
