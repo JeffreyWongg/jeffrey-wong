@@ -60,8 +60,8 @@ export const resume = {
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
-/** The loading screen. */
-export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press any key to skip" };
+/** The stadium fly-in, which plays when someone asks for it. */
+export const intro = { ready: "tip-off", skip: "tap or press any key to skip" };
 
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };

@@ -383,7 +383,7 @@ body:has(.pop[open]) { overflow: hidden; }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
 
-/* loading screen; shown only when the script in layout.tsx sets data-intro */
+/* the stadium fly-in; Intro.tsx sets data-intro while it plays */
 .intro { display: none; }
 [data-intro] .intro {
   display: block;
@@ -391,7 +391,6 @@ body:has(.pop[open]) { overflow: hidden; }
   inset: 0;
   z-index: 5;
   background: var(--bg);
-  animation: give-up 0s 9s forwards; /* if the script never arrives */
 }
 .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); caret-color: var(--accent); }
 .intro strong { position: absolute; inset: 9svh 0 auto; text-align: center; font: 400 clamp(3.5rem, 13vw, 9rem)/0.8 var(--font-jersey), monospace; }
@@ -400,7 +399,6 @@ body:has(.pop[open]) { overflow: hidden; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 [data-intro="out"] .column { animation: arrive 0.6s steps(6); }
-@keyframes give-up { to { visibility: hidden; } }
 @keyframes arrive { from { opacity: 0; } }
 
 /* 404 */
