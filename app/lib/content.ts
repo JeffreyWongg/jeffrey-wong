@@ -169,13 +169,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   {
     label: "projects",
     lines: [
-      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
       ],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
+      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [
         { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
@@ -255,28 +255,6 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
 
 export const projects: Entry[] = [
   {
-    slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
-    icon: "/logos/sinatra.png",
-    tag: "Turns your humming into real instruments",
-    scene: "music",
-    name: "Sinatra",
-    year: "Feb 2026",
-    oneLiner: "Hum something, get a song.",
-    description:
-      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
-    notes: [
-      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
-      { label: "how it works", text: "Basic Pitch turns the recording into notes. The app snaps them to your key and grid, then FluidSynth plays them as any General MIDI instrument." },
-      { label: "my part", text: "The chat assistant, on both ends. It gets the tracks and tempo with every message, and it can send commands back, so asking for a piano track adds one. I also built the Three.js visualizer, with five themes and video export, and worked on the Supabase accounts that save your songs." },
-    ],
-    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
-    links: [
-      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
-    ],
-  },
-  {
     slug: "uncle",
     image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
     beside: { src: "/work/uncle-headset.webp", alt: "Someone trying Uncle in a Meta Quest headset", focus: "50% 0%" },
@@ -303,28 +281,6 @@ export const projects: Entry[] = [
     ],
   },
   {
-    slug: "polymolt",
-    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
-    icon: "/logos/polymolt.png",
-    tag: "AI agents placing simulated bets on real events",
-    scene: "agents",
-    name: "Polymolt",
-    year: "Mar 2026",
-    oneLiner: "A simulated prediction market where the traders are AI agents.",
-    description:
-      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
-    notes: [
-      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
-      { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
-      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also built the Db2 schema for questions and agent runs, and the FastAPI services around it." },
-    ],
-    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
-    links: [
-      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
-    ],
-  },
-  {
     slug: "aortic-branch-detection",
     image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found" },
     icon: "heart",
@@ -347,6 +303,50 @@ export const projects: Entry[] = [
     links: [
       { label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/tung-tung-saharteries", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "polymolt",
+    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
+    icon: "/logos/polymolt.png",
+    tag: "AI agents placing simulated bets on real events",
+    scene: "agents",
+    name: "Polymolt",
+    year: "Mar 2026",
+    oneLiner: "A simulated prediction market where the traders are AI agents.",
+    description:
+      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
+    notes: [
+      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
+      { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
+      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also built the Db2 schema for questions and agent runs, and the FastAPI services around it." },
+    ],
+    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "sinatra",
+    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    icon: "/logos/sinatra.png",
+    tag: "Turns your humming into real instruments",
+    scene: "music",
+    name: "Sinatra",
+    year: "Feb 2026",
+    oneLiner: "Hum something, get a song.",
+    description:
+      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
+    notes: [
+      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
+      { label: "how it works", text: "Basic Pitch turns the recording into notes. The app snaps them to your key and grid, then FluidSynth plays them as any General MIDI instrument." },
+      { label: "my part", text: "The chat assistant, on both ends. It gets the tracks and tempo with every message, and it can send commands back, so asking for a piano track adds one. I also built the Three.js visualizer, with five themes and video export, and worked on the Supabase accounts that save your songs." },
+    ],
+    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
   },
   {
