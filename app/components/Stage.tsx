@@ -1,0 +1,174 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Ball, scenes, type SceneName } from "../lib/scenes";
+
+const PX = 2; // one art pixel = 2 CSS pixels
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
+const DISSOLVE = 0.4;
+const IDLE = "click to shoot";
+
+const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
+const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
+
+export default function Stage() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const captionRef = useRef<HTMLParagraphElement>(null);
+  const shootRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const caption = captionRef.current;
+    const out = canvas?.getContext("2d");
+    const buffer = document.createElement("canvas");
+    const pen = buffer.getContext("2d", { willReadFrequently: true });
+    if (!canvas || !caption || !out || !pen) return;
+
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const ball = new Ball();
+    let w = 0;
+    let h = 0;
+    let now: SceneName = "ball";
+    let before: SceneName = "ball";
+    let changed = -9;
+    let aim: number | null = null;
+    let frame = 0;
+    let last = 0;
+    let visible = true;
+    let leave = 0;
+
+    const seconds = () => performance.now() / 1000;
+
+    const shade = (name: SceneName, t: number) => {
+      pen.fillStyle = "#000";
+      pen.fillRect(0, 0, w, h);
+      if (name === "ball") ball.draw(pen, w, h, t, aim);
+      else scenes[name](pen, w, h, t);
+      return pen.getImageData(0, 0, w, h).data;
+    };
+
+    const paint = () => {
+      if (!w || !h) return;
+      const t = still.matches ? 4.3 : seconds();
+      const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
+      const a = shade(now, t);
+      const b = k < 1 ? shade(before, t) : a;
+      const style = getComputedStyle(canvas);
+      const ink = rgb(style.color);
+      const hot = rgb(style.caretColor);
+      const img = out.createImageData(w, h);
+      for (let y = 0, i = 0; y < h; y++)
+        for (let x = 0; x < w; x++, i += 4) {
+          const limit = BAYER[(y & 3) * 4 + (x & 3)];
+          // blocks of 4 art pixels flip from the old scene to the new one
+          const flip = BAYER[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255;
+          const src = flip < k ? a : b;
+          const accent = src[i + 1] > src[i];
+          if (Math.max(src[i], src[i + 1]) <= limit) continue;
+          const c = accent ? hot : ink;
+          img.data[i] = c[0];
+          img.data[i + 1] = c[1];
+          img.data[i + 2] = c[2];
+          img.data[i + 3] = 255;
+        }
+      out.putImageData(img, 0, 0);
+    };
+
+    const tick = (ms: number) => {
+      frame = requestAnimationFrame(tick);
+      if (ms - last < 30) return;
+      last = ms;
+      paint();
+      if (now === "ball" && caption.dataset.idle === "1") {
+        const text = ball.made ? `${ball.made} for ${ball.made}` : IDLE;
+        if (caption.textContent !== text) caption.textContent = text;
+      }
+    };
+    const run = () => {
+      cancelAnimationFrame(frame);
+      if (still.matches) paint();
+      else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+    };
+
+    const show = (name: SceneName, text: string | null) => {
+      if (name !== now) {
+        before = now;
+        now = name;
+        changed = seconds();
+      }
+      caption.dataset.idle = text === null ? "1" : "0";
+      caption.textContent = text ?? (ball.made ? `${ball.made} for ${ball.made}` : still.matches ? "" : IDLE);
+      if (still.matches) paint();
+    };
+    // an open project keeps its own scene
+    const rest = () => {
+      const panel = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      const scene = panel?.dataset.panelScene;
+      show(isScene(scene) ? scene : "ball", isScene(scene) ? "" : null);
+    };
+
+    const over = (e: Event) => {
+      const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
+      clearTimeout(leave);
+      if (!el) {
+        leave = window.setTimeout(rest, 250);
+        return;
+      }
+      const scene = el.dataset.scene;
+      show(isScene(scene) ? scene : now, el.dataset.caption ?? "");
+    };
+    const move = (e: PointerEvent) => {
+      const box = canvas.getBoundingClientRect();
+      const inside = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top - 40 && e.clientY < box.bottom + 40;
+      aim = inside ? (e.clientX - box.left) / PX : null;
+    };
+
+    const size = new ResizeObserver(([entry]) => {
+      w = Math.floor(entry.contentRect.width / PX);
+      h = Math.floor(entry.contentRect.height / PX);
+      canvas.width = buffer.width = w;
+      canvas.height = buffer.height = h;
+      paint();
+    });
+    const seen = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      run();
+    });
+    const theme = new MutationObserver(() => paint());
+
+    shootRef.current = () => {
+      if (now === "ball" && !still.matches) ball.shoot(seconds());
+    };
+    size.observe(canvas);
+    seen.observe(canvas);
+    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    const off = new AbortController();
+    const opts = { signal: off.signal, passive: true };
+    document.addEventListener("pointerover", over, opts);
+    document.addEventListener("focusin", over, opts);
+    document.addEventListener("pointermove", move, opts);
+    document.addEventListener("visibilitychange", run, opts);
+    window.addEventListener("hashchange", rest, opts);
+    still.addEventListener("change", run, opts);
+    rest();
+    run();
+
+    return () => {
+      off.abort();
+      size.disconnect();
+      seen.disconnect();
+      theme.disconnect();
+      clearTimeout(leave);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return (
+    <div className="stage">
+      <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
+        <canvas ref={canvasRef} />
+      </button>
+      <p ref={captionRef} aria-hidden="true" />
+    </div>
+  );
+}

@@ -1,13 +1,17 @@
-// Every word about Jeffrey lives here. Unknowns stay visible as "[TODO: ...]".
+// Every word about Jeffrey lives here.
+import type { SceneName } from "./scenes";
 
 export type Link = { label: string; href: string };
 
 export type Project = {
   slug: string;
+  scene: SceneName;
   name: string;
   year: string;
   status?: string;
   oneLiner: string;
+  /** Short note for the work list. */
+  tag: string;
   description: string;
   result?: string;
   stack: string[];
@@ -15,11 +19,17 @@ export type Project = {
 };
 
 export type Role = {
-  title: string;
   org: string;
+  href: string;
+  scene: SceneName;
+  title: string;
   dates: string;
-  summary: string;
 };
+
+/** A highlighted name inside a sentence. Hovering it changes the pixel art. */
+export type Mention = { text: string; href: string; scene: SceneName; caption: string; logo?: string };
+
+export const github = { user: "JeffreyWongg" };
 
 export const site = {
   name: "Jeffrey Wong",
@@ -27,25 +37,68 @@ export const site = {
     "Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
 };
 
+const email = "jeffrey.wong.businessmail@gmail.com";
+
 export const nav: Link[] = [
   { label: "work", href: "#work" },
-  { label: "experience", href: "#experience" },
-  { label: "contact", href: "#contact" },
+  { label: "email", href: `mailto:${email}` },
+  { label: "github", href: "https://github.com/JeffreyWongg" },
+  { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg" },
 ];
 
-export const hero = {
-  intro: "[TODO: one-line intro]",
-  status: "Open to Summer 2027 internships",
-  stats: [
-    { value: "4", label: "hackathon wins" },
-    { value: "1", label: "research paper" },
-    { value: "ECE", label: "@ UofT" },
+export const intro: (string | Mention)[][] = [
+  [
+    "electrical & computer engineering @ ",
+    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", logo: "/logos/uoft.png" },
+    ", in toronto",
   ],
-};
+  [
+    "looking for ",
+    { text: "summer 2027 internships", href: `mailto:${email}`, scene: "ball", caption: "email me" },
+  ],
+];
+
+export const story: (string | Mention)[][] = [
+  [
+    "ai engineer intern @ ",
+    { text: "Futurify", href: "https://futurify.io", scene: "modules", caption: "7 backend modules in a production app", logo: "/logos/futurify.svg" },
+    ", engineering @ ",
+    { text: "Hack the 6ix", href: "https://hackthe6ix.com", scene: "skyline", caption: "toronto's largest summer hackathon", logo: "/logos/hack-the-6ix.png" },
+  ],
+  [
+    "before that, lidar for driverless race cars @ ",
+    { text: "UofT Formula Racing", href: "https://github.com/UTFR", scene: "lidar", caption: "ground detection, 10% more accurate" },
+    " and drone research @ ",
+    { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", logo: "/logos/ontario-tech.png" },
+  ],
+  [
+    "made ",
+    { text: "uncle", href: "#uncle", scene: "voice", caption: "won 2 prizes at hack western 13" },
+    " to talk to your 70-year-old self, and ",
+    { text: "polymolt", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" },
+    ", a market where ai agents trade",
+  ],
+  [
+    "also ",
+    { text: "underground", href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
+    ", ",
+    { text: "an fpga trading game", href: "#fpga-stock-market", scene: "chart", caption: "64 days, you against a bot" },
+    " and ",
+    { text: "an artery finder", href: "#aortic-branch-detection", scene: "artery", caption: "8.3 seconds per ct scan" },
+  ],
+  [
+    "co-authored ",
+    { text: "a paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+    " on spotting violence from drones",
+  ],
+  ["4× hackathon winner. away from the screen: basketball and the gym"],
+];
 
 export const projects: Project[] = [
   {
     slug: "fpga-stock-market",
+    tag: "Verilog",
+    scene: "chart",
     name: "FPGA stock market game",
     year: "2026",
     oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
@@ -56,6 +109,8 @@ export const projects: Project[] = [
   },
   {
     slug: "underground",
+    tag: "In progress",
+    scene: "city",
     name: "Underground",
     year: "2026",
     status: "In progress",
@@ -67,6 +122,8 @@ export const projects: Project[] = [
   },
   {
     slug: "uncle",
+    tag: "2 prizes, Hack Western 13",
+    scene: "voice",
     name: "Uncle",
     year: "2026",
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
@@ -81,6 +138,8 @@ export const projects: Project[] = [
   },
   {
     slug: "aortic-branch-detection",
+    tag: "Community Choice winner",
+    scene: "artery",
     name: "Aortic Branch Detection",
     year: "2026",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
@@ -92,6 +151,8 @@ export const projects: Project[] = [
   },
   {
     slug: "polymolt",
+    tag: "Next.js, FastAPI",
+    scene: "agents",
     name: "Polymolt",
     year: "2026",
     oneLiner: "A prediction market where the traders are AI agents.",
@@ -107,49 +168,45 @@ export const projects: Project[] = [
 
 export const experience: Role[] = [
   {
-    title: "AI Engineer Intern",
     org: "Futurify",
-    dates: "May 2026 to present",
-    summary:
-      "I own 7 NestJS modules in a production ERP app, and built AI tooling that turns React frontends into NestJS backends.",
+    href: "https://futurify.io",
+    scene: "modules",
+    title: "AI Engineer Intern",
+    dates: "May 2026 to now",
   },
   {
-    title: "Engineering Executive",
     org: "Hack the 6ix",
-    dates: "Oct 2026 to present",
-    summary: "[TODO: one line on what you build or own]",
+    href: "https://hackthe6ix.com",
+    scene: "skyline",
+    title: "Engineering Executive",
+    dates: "Oct 2026 to now",
   },
   {
+    org: "UofT Formula Racing",
+    href: "https://github.com/UTFR",
+    scene: "lidar",
     title: "Driverless Perception Developer",
-    org: "University of Toronto Formula Racing",
     dates: "Sep 2025 to Apr 2026",
-    summary:
-      "Redesigned the LiDAR ground-segmentation algorithm in C++ and raised ground-detection accuracy by 10%.",
   },
   {
+    org: "Ontario Tech",
+    href: "https://ontariotechu.ca",
+    scene: "drone",
     title: "Research Intern",
-    org: "Ontario Tech University",
-    dates: "Jun 2025 to Aug 2025",
-    summary:
-      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+    dates: "Jun to Aug 2025",
   },
 ];
 
-export const research = {
-  title: "Secure Drone Framework for Violent Crime Monitoring",
-  venue: "Presented at IEEE MobiWac 2026",
-  role: "Co-author",
-  summary:
-    "Drones dispatched by crime signals on social media. I designed the two-stage model (YOLO and LSTM) that spots violence in drone video in near real time.",
-  link: "[TODO: paper link]",
-};
-
-export const contact = {
-  line: "Hiring for Summer 2027, or just want to talk? Email me.",
-  email: "jeffrey.wong.businessmail@gmail.com",
-  links: [
-    { label: "GitHub", href: "https://github.com/JeffreyWongg" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/jeffrey-wongg" },
-  ] satisfies Link[],
-  missing: ["[TODO: X link]", "[TODO: resume PDF]"],
+export const paper: Project = {
+  slug: "paper",
+  tag: "IEEE MobiWac 2026",
+  scene: "drone",
+  name: "Secure Drone Framework for Violent Crime Monitoring",
+  year: "2026",
+  oneLiner: "Drones sent out by crime signals on social media.",
+  description:
+    "Drones dispatched by crime signals on social media. I co-authored the paper and designed the two-stage model that spots violence in drone video in near real time.",
+  result: "Presented at IEEE MobiWac 2026",
+  stack: ["Python", "YOLO", "LSTM"],
+  links: [],
 };

@@ -1,27 +1,48 @@
-import Contact from "./sections/Contact";
-import Experience from "./sections/Experience";
-import Footer from "./sections/Footer";
-import Hero from "./sections/Hero";
-import Research from "./sections/Research";
-import TopBar from "./sections/TopBar";
-import Work from "./sections/Work";
+import CommitGraph from "./components/CommitGraph";
+import CourtLines from "./components/CourtLines";
+import PanelKeys from "./components/PanelKeys";
+import Panels from "./components/Panels";
+import Sentence from "./components/Sentence";
+import Stage from "./components/Stage";
+import ThemeToggle from "./components/ThemeToggle";
+import { intro, nav, site, story } from "./lib/content";
 
 export default function Home() {
   return (
     <>
-      <a href="#main" className="sr-only focus:not-sr-only">
+      <a href="#main" className="skip">
         Skip to content
       </a>
-      <span id="top" />
-      <TopBar />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-[760px] px-5">
-        <Hero />
-        <Work />
-        <Experience />
-        <Research />
-        <Contact />
-      </main>
-      <Footer />
+      <CourtLines />
+      <div className="column">
+        <header className="top">
+          <h1>{site.name}</h1>
+          <nav aria-label="Main">
+            {nav.map((item) => (
+              <a key={item.label} href={item.href} {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+                {item.label}
+              </a>
+            ))}
+            <ThemeToggle />
+          </nav>
+        </header>
+        <main id="main" tabIndex={-1}>
+          {intro.map((parts, i) => (
+            <Sentence key={i} parts={parts} />
+          ))}
+          <Stage />
+          <div className="under">
+            <div className="story">
+              {story.map((parts, i) => (
+                <Sentence key={i} parts={parts} />
+              ))}
+              <CommitGraph />
+            </div>
+            <Panels />
+          </div>
+        </main>
+      </div>
+      <PanelKeys />
     </>
   );
 }
