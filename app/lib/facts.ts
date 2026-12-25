@@ -1,10 +1,15 @@
 import { about, contact, experience, github, paper, projects } from "./content";
 
+const jobs = experience.map((e) => ({ slug: e.slug, text: `job: ${e.tag} at ${e.name}, ${e.year}. ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}` }));
+const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
+
+/** Which panel each of those facts lives in, so an answer can open it. */
+export const sources = [...jobs, ...works];
+
 /** Everything the AI in the chat is allowed to know, straight from content.ts. */
 export const facts = [
   ...about.map((group) => `${group.label}: ${group.lines.map((line) => line.text).join("; ")}`),
-  ...experience.map((e) => `job: ${e.tag} at ${e.name}, ${e.year}. ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}`),
-  ...[...projects, paper].map((e) => `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}`),
+  ...sources.map((source) => source.text),
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",

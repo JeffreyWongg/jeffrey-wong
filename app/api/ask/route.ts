@@ -1,4 +1,4 @@
-import { facts, instructions } from "../../lib/facts";
+import { facts, instructions, sources } from "../../lib/facts";
 
 const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
 const LONGEST = 200;
@@ -12,6 +12,7 @@ const SHAPE = {
 };
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const KNOWN = plain(facts);
+const PLACES = sources.map((source) => ({ slug: source.slug, text: plain(source.text) }));
 
 // A soft limit per server, to keep costs down. The hard limit is the spend cap in the Groq console.
 const WINDOW = 10 * 60_000;
@@ -94,7 +95,8 @@ export async function POST(request: Request) {
     const backed = Array.isArray(reply.quotes) && reply.quotes.length > 0 && reply.quotes.every((quote: unknown) => typeof quote === "string" && plain(quote).length > 3 && KNOWN.includes(plain(quote)));
     if (!reply.known || !backed || typeof reply.say !== "string" || !reply.say.trim()) return Response.json({ say: null });
     const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
-    return Response.json({ say: shorten(say) });
+    const place = PLACES.find((p) => reply.quotes.some((quote: string) => p.text.includes(plain(quote))));
+    return Response.json({ say: shorten(say), place: place?.slug });
   } catch (error) {
     console.error("groq", error instanceof Error ? error.name : "failed");
     return no(502);
