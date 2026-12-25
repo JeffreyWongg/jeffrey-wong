@@ -4,7 +4,7 @@
   color-scheme: light dark;
   --bg: light-dark(#f1f3f6, #0b0e14);
   --ink: light-dark(#12151c, #e6e9f0);
-  --soft: light-dark(#5a6170, #8f97a8);
+  --soft: light-dark(#4b5160, #a6aebd);
   --chip: light-dark(#dde1e8, #1f2531);
   --empty: light-dark(#dfe3ea, #171c26);
   --accent: light-dark(#c63f0a, #ff7a2f);
@@ -85,7 +85,7 @@ main p + p { margin-top: 0.4rem; }
 .act::before { content: "[" / ""; }
 .act::after { content: "]" / ""; }
 /* names stand out, the words around them step back */
-.line:not(.items) > p { color: var(--soft); }
+.line:not(.items, .plain) > p { color: var(--soft); }
 :where(.line > p :is(.name, .quiet)) { color: var(--ink); }
 .gap { margin-right: 0.75em; }
 .name:has(.icon), .quiet:has(.icon) { white-space: nowrap; }
@@ -125,7 +125,8 @@ main p + p { margin-top: 0.4rem; }
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 11svh, 210px); }
-  main:has(.panel) .stage > button { min-height: 82px; } /* an open page needs the room more */
+  main:has(.panel) .stage { flex: none; } /* an open page needs the room more */
+  main:has(.panel) .stage > button { min-height: 82px; }
   main:not(.lost) { justify-content: center; }
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
@@ -206,6 +207,7 @@ button.name { display: inline; line-height: 1.3; }
 
 /* pages open under the art */
 .under { min-width: 0; }
+.under:has(.panel) { flex: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .panel > * { animation: in 0.18s steps(3) backwards; }
   @keyframes in { from { opacity: 0; } }
@@ -245,16 +247,21 @@ body:has(.pop[open]) { overflow: hidden; }
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem !important; }
 .links .name { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 0.9em; }
 .panel h2 { display: flex; align-items: center; gap: 0.6rem; }
-.panel h3 { color: var(--soft); font-size: 0.75rem; }
+.panel h3 { color: var(--soft); font-size: 0.8125rem; }
+/* reading pages get bigger text than the front page, which has to fit one screen */
+.panel > p, .part, .points { font-size: 0.9375rem; line-height: 1.65; }
+.panel > .lead { font-size: 1.0625rem; }
+.part { display: grid; grid-template-columns: 7.5rem 1fr; margin-block: 0.9rem; }
+.part h3 { font-size: inherit; }
 .panel ul + h3 { margin-top: 0.7rem; }
-.shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
+.shot { display: block; margin-bottom: 0.7rem; flex: none; background: var(--chip); }
 .shot:has(img + img) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: none; }
 .shot img { width: 100%; height: clamp(110px, 18.5svh, 220px); object-fit: cover; object-position: 50% 20%; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the picture takes whatever height the page has spare, up to its full shape */
   .panel:has(.shot) { display: flex; flex-direction: column; }
-  .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
+  .panel .shot { position: relative; flex: 1 1 12rem; min-height: 12rem; max-height: 18.4rem; }
   .panel .shot img { position: absolute; inset: 0; height: 100%; }
   .panel .shot:has(img + img) img { width: calc(50% - 2px); }
   .panel .shot img + img { left: auto; }
@@ -357,12 +364,12 @@ body:has(.pop[open]) { overflow: hidden; }
   .facts > div + div { margin-top: clamp(1rem, 1.9svh, 1.6rem); }
 }
 /* a laptop with the browser bars showing */
-@media (max-height: 892px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (max-height: 919px) and (min-width: 720px) and (not (pointer: coarse)) {
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
-  .commits { margin-top: 0.5rem; }
+  .commits { margin-top: 0.35rem; }
   .stage > button { min-height: 84px; }
   .chat { margin-top: 0.5rem; }
   .facts > div + div { margin-top: 0.45rem; }
@@ -405,12 +412,12 @@ body:has(.pop[open]) { overflow: hidden; }
 /* Phones, tablets and anything else used with a finger: laid out like an app, with a tab bar, tappable rows and
    one screen per project. Everything tappable is at least 44px tall. */
 @media (max-width: 719px) or (pointer: coarse) {
-  html { -webkit-tap-highlight-color: transparent; }
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); } /* keyboard focus and jumps stop above the tab bar */
   body { font-size: 0.9375rem; line-height: 1.6; }
   a, button { touch-action: manipulation; }
   /* --edge lines the page, the tab bar and mini Jeffrey up on wide screens */
   :root { --edge: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), 50vw - 21rem); }
-  .column { max-width: none; padding: 0.5rem var(--edge) calc(5.5rem + env(safe-area-inset-bottom)); }
+  .column { max-width: none; padding: 0.5rem var(--edge) calc(6.5rem + env(safe-area-inset-bottom)); }
 
   /* names in the first two lines become buttons */
   main > p { line-height: 1.75; }
@@ -441,8 +448,7 @@ body:has(.pop[open]) { overflow: hidden; }
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 0.35rem max(0.4rem, var(--edge) - 0.7rem) calc(0.35rem + env(safe-area-inset-bottom));
-    background: color-mix(in srgb, var(--bg) 95%, transparent);
-    backdrop-filter: blur(14px);
+    background: var(--bg);
     border-top: 1px solid var(--chip);
     color: var(--soft);
   }
@@ -470,6 +476,11 @@ body:has(.pop[open]) { overflow: hidden; }
     border-width: 2px 2px 0 0;
     rotate: 45deg;
   }
+  .line.plain:not(.items) { min-height: 0; padding-inline: 1rem; }
+  .line.plain:not(.items)::after { content: none; }
+  .line.plain:not(.items) p { color: var(--ink); }
+  .part { display: block; margin-block: 1.4rem; }
+  .panel .part h3 { padding: 0 0 0.3rem; }
   .line:not(.items):active, .panel li a:active { background: var(--chip); }
   .line .name, .line .name:hover { background: none; color: inherit; padding: 0; font-weight: 500; white-space: normal; }
   .line:not(.items) .name::after, .line:not(.items) .quiet:has(.icon)::after { content: ""; position: absolute; inset: 0; }
@@ -517,7 +528,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
   .asks .name { flex: none; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
-  body:has(.chat.open) .panel { padding-bottom: 15rem; }
+  body:has(.chat.open) :is(.panel, .story) { padding-bottom: 15rem; }
   /* after a question he comes along, above the tabs */
   .chat.open:not(:has(input:focus)) { position: fixed; z-index: 2; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); min-height: 0; margin: 0; padding: 0.8rem var(--edge) 0; background: var(--bg); border-top: 1px solid var(--chip); }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }

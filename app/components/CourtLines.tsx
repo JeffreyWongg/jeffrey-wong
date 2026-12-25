@@ -107,7 +107,7 @@ export default function CourtLines() {
     const run = () => {
       cancelAnimationFrame(frame);
       players();
-      if (roomy && !still.matches && !document.hidden) frame = requestAnimationFrame(tick);
+      if (roomy && !still.matches && !document.hidden && !document.querySelector(".panel")) frame = requestAnimationFrame(tick);
     };
 
     const layout = () => {
@@ -151,6 +151,7 @@ export default function CourtLines() {
     addEventListener("resize", layout, opts);
     document.addEventListener("visibilitychange", run, opts);
     still.addEventListener("change", run, opts);
+    addEventListener("page", run, opts); // the game pauses while someone reads a page
     addEventListener(
       "swish",
       (e) => {
