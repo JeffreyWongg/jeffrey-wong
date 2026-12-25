@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { about, contact, experience, paper, projects, type Entry, type Link } from "../lib/content";
-import CopyEmail from "./CopyEmail";
+import { about, contact, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
+import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
 const work = [...projects, paper];
@@ -119,12 +119,18 @@ export default function Panels() {
               <a href={`mailto:${email.address}`} className="email">
                 {email.address}
               </a>
-              <CopyEmail email={email.address} note={email.note} />
+              <CopyButton text={email.address} name={`${email.note} email`} />
             </li>
           ))}
+          <li>
+            <Icon name="paper" />
+            <a href={resume.file} target="_blank" rel="noopener noreferrer" className="email">
+              resume
+            </a>
+            <CopyButton text={resume.file} name="resume link" label="copy link" />
+          </li>
         </ul>
         <div className="links">
-          <Go label="resume" href="/resume.pdf" icon="paper" />
           {contact.links.map((link) => (
             <Go key={link.href} {...link} />
           ))}

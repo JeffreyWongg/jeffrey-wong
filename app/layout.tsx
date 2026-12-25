@@ -17,10 +17,10 @@ const jersey = Jersey_10({ subsets: ["latin"], weight: "400", variable: "--font-
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: site.name,
+  title: site.title,
   description: site.description,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", url: "/", siteName: site.name, title: site.name, description: site.description },
+  openGraph: { type: "website", url: "/", siteName: site.name, title: site.title, description: site.description },
   twitter: { card: "summary_large_image" },
 };
 

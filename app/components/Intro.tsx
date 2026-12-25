@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { BAYER, CELL, clearOf } from "../lib/court";
-import { intro } from "../lib/content";
+import { intro, site } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
 const FILL = 0.9; // the quickest the arena can light up, in seconds
@@ -136,6 +136,7 @@ export default function Intro() {
   return (
     <div className="intro" aria-hidden="true">
       <canvas ref={canvasRef} />
+      <strong>{site.name}</strong>
       <p>
         <span ref={textRef}>{intro.loading}</span>
       </p>

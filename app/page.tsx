@@ -5,6 +5,7 @@ import Icon from "./components/Icon";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
+import ResumePop from "./components/ResumePop";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
@@ -26,12 +27,24 @@ function Quick({ parts }: { parts: Parts }) {
   );
 }
 
+/** Tells search engines who this page is about. All of it is hard-coded in content.ts. */
+const person = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: site.name,
+  url: site.url,
+  description: site.description,
+  affiliation: { "@type": "CollegeOrUniversity", name: "University of Toronto" },
+  sameAs: contact.links.map((link) => link.href),
+});
+
 export default function Home() {
   return (
     <>
       <a href="#main" className="skip">
         Skip to content
       </a>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person }} />
       <Intro />
       <CourtLines />
       <div className="column">
@@ -70,7 +83,7 @@ export default function Home() {
                       {group.lines.map((parts, i) => (
                         <div key={i} className={parts.includes(" ") ? "line items" : "line"}>
                           <Sentence parts={parts} />
-                          {group.label === "built" ? <Quick parts={parts} /> : null}
+                          {group.label === "projects" ? <Quick parts={parts} /> : null}
                         </div>
                       ))}
                     </dd>
@@ -97,6 +110,7 @@ export default function Home() {
         ))}
       </nav>
       <PanelKeys />
+      <ResumePop />
     </>
   );
 }

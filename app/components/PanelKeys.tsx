@@ -41,7 +41,7 @@ export default function PanelKeys() {
     document.addEventListener(
       "keydown",
       (e) => {
-        if (e.key === "Escape" && panel()) location.hash = "";
+        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) location.hash = "";
       },
       opts,
     );
