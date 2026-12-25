@@ -72,9 +72,9 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
   {
     label: "hackathons",
     lines: [
-      { text: "1st place, Cursor", icon: "/logos/cursor.png" },
+      { text: "1st place, Cursor (Stock Defender)", icon: "/logos/cursor.png" },
       { text: "2 prizes, Hack Western 13", icon: "/logos/hack-western.png" },
-      { text: "2nd overall, Stupid Ideas", icon: "bulb" },
+      { text: "2nd overall, Stupid Ideas (Chud GO)", icon: "bulb" },
       { text: "Community Choice, Battle of the Schools", icon: "medal" },
     ],
   },
@@ -169,11 +169,11 @@ export const story: { label: string; lines: Sentence[] }[] = [
     label: "won",
     lines: [
       [
-        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "1st place, cursor hackathon" },
+        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
         " ",
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
-        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "2nd overall, stupid ideas hackathon" },
+        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
       ],
       [
         { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
@@ -431,8 +431,8 @@ export const chat = {
     },
     {
       ask: "how many hackathons have you won?",
-      keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas"],
-      say: "four so far: 1st at cursor, 2 prizes at hack western 13, 2nd at stupid ideas, and community choice at battle of the schools",
+      keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
+      say: "four so far. 1st at cursor with a courtroom where ai lawyers argue over a stock, 2 prizes at hack western for uncle, 2nd at stupid ideas with pokemon go but for your friends, and community choice at battle of the schools for the artery finder",
       scene: "trophy",
     },
     {
