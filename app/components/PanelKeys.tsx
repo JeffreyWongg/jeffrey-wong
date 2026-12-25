@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-/** Panels open with plain #links. This adds Esc to close, and moves keyboard focus in and back out. */
+/** Panels open with plain #links. This adds Esc and click-again to close, and moves keyboard focus in and back out. */
 export default function PanelKeys() {
   useEffect(() => {
     let opener: Element | null = null;
@@ -13,7 +13,11 @@ export default function PanelKeys() {
       "click",
       (e) => {
         const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
-        if (link && !link.closest(".panel")) opener = link;
+        if (!link) return;
+        if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
+          e.preventDefault();
+          location.hash = "";
+        } else if (!link.closest(".panel, h1")) opener = link;
       },
       opts,
     );

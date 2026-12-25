@@ -3,7 +3,8 @@ import type { SceneName } from "./scenes";
 
 export type Link = { label: string; href: string };
 
-export type Project = {
+/** Anything that opens in its own panel: a project, a job, the paper. */
+export type Entry = {
   slug: string;
   scene: SceneName;
   name: string;
@@ -18,14 +19,6 @@ export type Project = {
   links: Link[];
 };
 
-export type Role = {
-  org: string;
-  href: string;
-  scene: SceneName;
-  title: string;
-  dates: string;
-};
-
 /** A highlighted name inside a sentence. Hovering it changes the pixel art. */
 export type Mention = { text: string; href: string; scene: SceneName; caption: string; logo?: string };
 
@@ -37,13 +30,49 @@ export const site = {
     "Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
 };
 
-const email = "jeffrey.wong.businessmail@gmail.com";
-
 export const nav: Link[] = [
   { label: "work", href: "#work" },
-  { label: "email", href: `mailto:${email}` },
-  { label: "github", href: "https://github.com/JeffreyWongg" },
-  { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg" },
+  { label: "about", href: "#about" },
+  { label: "contact", href: "#contact" },
+];
+
+export const contact = {
+  line: "Hiring for summer 2027, or just want to talk? Say hi.",
+  email: "jeffrey.wong.businessmail@gmail.com",
+  links: [
+    { label: "github", href: "https://github.com/JeffreyWongg" },
+    { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg" },
+    { label: "x", href: "https://x.com/jeffreyywongg" },
+  ] satisfies Link[],
+};
+
+export const about: { label: string; lines: string[] }[] = [
+  {
+    label: "school",
+    lines: ["BASc in Computer Engineering + PEY Co-op, University of Toronto, class of 2030"],
+  },
+  {
+    label: "hackathons",
+    lines: [
+      "1st place, Cursor",
+      "2 prizes, Hack Western 13",
+      "2nd overall, Stupid Ideas",
+      "Community Choice, Battle of the Schools",
+    ],
+  },
+  {
+    label: "awards",
+    lines: [
+      "Edward S. Rogers Sr. Admission Scholarship",
+      "University of Toronto Scholarship",
+      "Verma Family Scholarship",
+      "CCC Senior School Champion",
+    ],
+  },
+  {
+    label: "also",
+    lines: ["First-year ECE class rep, 2025 to 2026", "Web/tech exec at JAMHacks, 2024 to 2025"],
+  },
 ];
 
 export const intro: (string | Mention)[][] = [
@@ -54,7 +83,7 @@ export const intro: (string | Mention)[][] = [
   ],
   [
     "looking for ",
-    { text: "summer 2027 internships", href: `mailto:${email}`, scene: "ball", caption: "email me" },
+    { text: "summer 2027 internships", href: "#contact", scene: "ball", caption: "say hi" },
   ],
 ];
 
@@ -94,7 +123,7 @@ export const story: (string | Mention)[][] = [
   ["4× hackathon winner. away from the screen: basketball and the gym"],
 ];
 
-export const projects: Project[] = [
+export const projects: Entry[] = [
   {
     slug: "fpga-stock-market",
     tag: "Verilog",
@@ -166,47 +195,69 @@ export const projects: Project[] = [
   },
 ];
 
-export const experience: Role[] = [
+export const experience: Entry[] = [
   {
-    org: "Futurify",
-    href: "https://futurify.io",
+    slug: "futurify",
+    tag: "AI Engineer Intern",
     scene: "modules",
-    title: "AI Engineer Intern",
-    dates: "May 2026 to now",
+    name: "Futurify",
+    year: "May 2026 to now",
+    oneLiner: "7 backend modules in a production app.",
+    description:
+      "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
+    stack: ["NestJS", "Docker", "AWS", "OAuth 2.0"],
+    links: [{ label: "futurify.io", href: "https://futurify.io" }],
   },
   {
-    org: "Hack the 6ix",
-    href: "https://hackthe6ix.com",
+    slug: "hack-the-6ix",
+    tag: "Engineering Executive",
     scene: "skyline",
-    title: "Engineering Executive",
-    dates: "Oct 2026 to now",
+    name: "Hack the 6ix",
+    year: "Oct 2026 to now",
+    oneLiner: "Toronto's largest summer hackathon.",
+    description: "I'm on the engineering team for Toronto's largest summer hackathon.",
+    stack: [],
+    links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com" }],
   },
   {
-    org: "UofT Formula Racing",
-    href: "https://github.com/UTFR",
+    slug: "formula-racing",
+    tag: "Driverless Perception",
     scene: "lidar",
-    title: "Driverless Perception Developer",
-    dates: "Sep 2025 to Apr 2026",
+    name: "UofT Formula Racing",
+    year: "Sep 2025 to Apr 2026",
+    oneLiner: "Ground detection, 10% more accurate.",
+    description:
+      "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
+    stack: ["C++", "LiDAR", "Foxglove"],
+    links: [{ label: "team github", href: "https://github.com/UTFR" }],
   },
   {
-    org: "Ontario Tech",
-    href: "https://ontariotechu.ca",
+    slug: "ontario-tech",
+    tag: "Research Intern",
     scene: "drone",
-    title: "Research Intern",
-    dates: "Jun to Aug 2025",
+    name: "Ontario Tech",
+    year: "Jun to Aug 2025",
+    oneLiner: "Sending drones where they're needed.",
+    description:
+      "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
+    stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
+    links: [
+      { label: "the paper", href: "#paper" },
+      { label: "ontariotechu.ca", href: "https://ontariotechu.ca" },
+    ],
   },
 ];
 
-export const paper: Project = {
+export const paper: Entry = {
   slug: "paper",
   tag: "IEEE MobiWac 2026",
   scene: "drone",
-  name: "Secure Drone Framework for Violent Crime Monitoring",
+  name: "From Social Media Signals to Aerial Response",
   year: "2026",
   oneLiner: "Drones sent out by crime signals on social media.",
   description:
-    "Drones dispatched by crime signals on social media. I co-authored the paper and designed the two-stage model that spots violence in drone video in near real time.",
+    "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
-  links: [],
+  links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view" }],
 };

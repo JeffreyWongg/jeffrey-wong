@@ -1,69 +1,86 @@
-import { experience, paper, projects, type Project } from "../lib/content";
+import CopyEmail from "./CopyEmail";
+import { about, contact, experience, paper, projects, type Entry, type Link } from "../lib/content";
 
-const Close = () => (
-  <a href="#" className="close">
-    close
-  </a>
-);
+const work = [...projects, paper];
 
-function Detail({ project }: { project: Project }) {
+function Panel({ id, title, scene, children }: { id: string; title: string; scene?: string; children: React.ReactNode }) {
   return (
-    <section id={project.slug} className="panel" tabIndex={-1} data-panel-scene={project.scene} aria-labelledby={`${project.slug}-title`}>
+    <section id={id} className="panel" tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
       <header>
-        <h2 id={`${project.slug}-title`}>{project.name}</h2>
-        <Close />
-      </header>
-      <p>{project.description}</p>
-      {project.result ? <p className="result">{project.result}</p> : null}
-      <p className="soft">
-        {project.year}. {project.status ? `${project.status}. ` : null}
-        {project.stack.join(", ")}
-      </p>
-      <p className="links">
-        {project.links.map((link) => (
-          <a key={link.href} className="name" href={link.href} target="_blank" rel="noopener noreferrer">
-            {link.label.toLowerCase()}
-          </a>
-        ))}
-        <a className="name" href="#work">
-          all work
+        <h2 id={`${id}-title`}>{title}</h2>
+        <a href="#" className="back">
+          back
         </a>
-      </p>
+      </header>
+      {children}
     </section>
   );
 }
 
+const Go = ({ label, href }: Link) => (
+  <a className="name" href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+    {label.toLowerCase()}
+  </a>
+);
+
+const Rows = ({ entries }: { entries: Entry[] }) => (
+  <ul>
+    {entries.map((e) => (
+      <li key={e.slug}>
+        <a href={`#${e.slug}`} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
+          <b>{e.slug === "paper" ? "Drone paper" : e.name}</b>
+          <span>{e.tag}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+);
+
 export default function Panels() {
   return (
     <>
-      <section id="work" className="panel" tabIndex={-1} aria-labelledby="work-title">
-        <header>
-          <h2 id="work-title">Work</h2>
-          <Close />
-        </header>
-        <ul>
-          {[...projects, paper].map((p) => (
-            <li key={p.slug}>
-              <a href={`#${p.slug}`} data-scene={p.scene} data-caption={p.oneLiner.toLowerCase().replace(/\.$/, "")}>
-                <b>{p.slug === "paper" ? "Drone paper" : p.name}</b>
-                <span>{p.tag}</span>
-              </a>
-            </li>
+      <Panel id="work" title="Work">
+        <Rows entries={work} />
+        <Rows entries={experience} />
+      </Panel>
+      <Panel id="about" title="About">
+        <dl>
+          {about.map((group) => (
+            <div key={group.label}>
+              <dt>{group.label}</dt>
+              {group.lines.map((line) => (
+                <dd key={line}>{line}</dd>
+              ))}
+            </div>
           ))}
-        </ul>
-        <ul>
-          {experience.map((r) => (
-            <li key={r.org}>
-              <a href={r.href} target="_blank" rel="noopener noreferrer" data-scene={r.scene} data-caption={r.dates.toLowerCase()}>
-                <b>{r.org}</b>
-                <span>{r.title}</span>
-              </a>
-            </li>
+        </dl>
+      </Panel>
+      <Panel id="contact" title="Contact">
+        <p>{contact.line}</p>
+        <p className="email">{contact.email}</p>
+        <div className="links">
+          <CopyEmail email={contact.email} />
+          {contact.links.map((link) => (
+            <Go key={link.href} {...link} />
           ))}
-        </ul>
-      </section>
-      {[...projects, paper].map((p) => (
-        <Detail key={p.slug} project={p} />
+        </div>
+      </Panel>
+      {[...work, ...experience].map((e) => (
+        <Panel key={e.slug} id={e.slug} title={e.name} scene={e.scene}>
+          <p>{e.description}</p>
+          {e.result ? <p className="result">{e.result}</p> : null}
+          <p className="soft">
+            {e.tag === e.status || experience.includes(e) ? `${e.tag}. ` : null}
+            {e.year}
+            {e.stack.length ? `. ${e.stack.join(", ")}` : null}
+          </p>
+          <div className="links">
+            {e.links.map((link) => (
+              <Go key={link.href} {...link} />
+            ))}
+            <Go label="all work" href="#work" />
+          </div>
+        </Panel>
       ))}
     </>
   );

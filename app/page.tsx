@@ -5,7 +5,7 @@ import Panels from "./components/Panels";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
-import { intro, nav, site, story } from "./lib/content";
+import { contact, intro, nav, site, story } from "./lib/content";
 
 export default function Home() {
   return (
@@ -16,10 +16,17 @@ export default function Home() {
       <CourtLines />
       <div className="column">
         <header className="top">
-          <h1>{site.name}</h1>
+          <h1>
+            <a href="#">{site.name}</a>
+          </h1>
           <nav aria-label="Main">
             {nav.map((item) => (
-              <a key={item.label} href={item.href} {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+              <a key={item.label} href={item.href}>
+                {item.label}
+              </a>
+            ))}
+            {contact.links.map((item) => (
+              <a key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" className="social">
                 {item.label}
               </a>
             ))}
