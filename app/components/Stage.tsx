@@ -8,7 +8,7 @@ import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
 const PX = 2; // one art pixel = 2 CSS pixels
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
 const DISSOLVE = 0.4;
-const IDLE = "click to shoot";
+const TURN = 4500; // ms per scene when they play by themselves
 
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
@@ -28,6 +28,8 @@ export default function Stage({ only }: { only?: SceneName }) {
     if (!canvas || !caption || !out || !pen) return;
 
     const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const touch = matchMedia("(pointer: coarse)");
+    const IDLE = touch.matches ? "tap to shoot" : "click to shoot";
     const ball = new Ball();
     // tell the court behind the page, so it can celebrate
     ball.onScore = (x, y) => {
@@ -45,6 +47,8 @@ export default function Stage({ only }: { only?: SceneName }) {
     let visible = true;
     let leave = 0;
     let done = 0;
+    let turn = 0;
+    let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
 
     const seconds = () => performance.now() / 1000;
@@ -131,6 +135,20 @@ export default function Stage({ only }: { only?: SceneName }) {
       const scene = el.dataset.scene;
       show(isScene(scene) ? scene : now, el.dataset.caption ?? "");
     };
+    // Fingers can't hover, so on touch screens the front page's scenes take turns, each with its name.
+    const tour = window.setInterval(() => {
+      if (!touch.matches || only || still.matches || !visible || document.hidden || location.hash.length > 1) return;
+      if (document.documentElement.dataset.intro || seconds() < quiet || (hold && seconds() < hold.until)) return;
+      const sights = new Map<SceneName, string>();
+      for (const el of document.querySelectorAll<HTMLElement>("main > p [data-scene], .story [data-scene]")) {
+        const scene = el.dataset.scene;
+        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, el.textContent.trim());
+      }
+      const stops = [...sights];
+      turn = (turn + 1) % (stops.length + 1);
+      if (turn) show(...stops[turn - 1]);
+      else show("ball", null);
+    }, TURN);
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
       const inside = e.clientX > box.left && e.clientX < box.right && e.clientY > box.top - 40 && e.clientY < box.bottom + 40;
@@ -151,6 +169,12 @@ export default function Stage({ only }: { only?: SceneName }) {
     const theme = new MutationObserver(() => paint());
 
     shootRef.current = () => {
+      quiet = seconds() + 9;
+      if (touch.matches && now !== "ball" && location.hash.length < 2) {
+        turn = 0;
+        clearTimeout(leave);
+        show("ball", null);
+      }
       if (now === "ball" && !still.matches) ball.shoot(seconds());
     };
     size.observe(canvas);
@@ -187,6 +211,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       theme.disconnect();
       clearTimeout(leave);
       clearTimeout(done);
+      clearInterval(tour);
       cancelAnimationFrame(frame);
     };
   }, [only]);
