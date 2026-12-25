@@ -56,6 +56,7 @@ export default function Chat() {
   const [draft, setDraft] = useState("");
   const [waiting, setWaiting] = useState(false);
   const [open, setOpen] = useState(false); // the bubble grows upwards during a conversation
+  const here = useRef(false);
   const [mood, setMood] = useState<Mood>("wake");
   const rest = useRef(0);
   const boxRef = useRef<HTMLElement>(null);
@@ -76,7 +77,8 @@ export default function Chat() {
     return () => clearTimeout(rest.current);
   }, []);
 
-  const speak = (reply: Line, topic: Topic | null) => {
+  // `lead` is false if the visitor clicked away while waiting, so they stay where they went
+  const speak = (reply: Line, topic: Topic | null, lead = true) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
     const seconds = Math.max((reply.text.length * SPEED) / 1000 + 1.6, 5);
@@ -84,7 +86,7 @@ export default function Chat() {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    setTimeout(() => show(topic), still ? 0 : 650);
+    if (lead) setTimeout(() => show(topic), still ? 0 : 650);
   };
 
   const ask = async (question: string) => {
@@ -97,7 +99,8 @@ export default function Chat() {
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     setDraft("");
     setOpen(true);
-    if (matchMedia("(max-width: 640px)").matches) inputRef.current?.blur(); // put the keyboard away
+    here.current = true;
+    if (matchMedia("(max-width: 640px) or (pointer: coarse)").matches) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
       const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
       setLines([...past, reply]);
@@ -133,7 +136,8 @@ export default function Chat() {
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
           : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     setLines([...past, reply]);
-    speak(reply, byAi ? { keys: [], say: "", link: source } : topic);
+    speak(reply, byAi ? { keys: [], say: "", link: source } : topic, here.current);
+    setOpen(true);
     setWaiting(false);
   };
 
@@ -148,7 +152,10 @@ export default function Chat() {
       if (el?.dataset.ask) void latest.current(el.dataset.ask);
     };
     const onDown = (e: PointerEvent) => {
-      if (e.target instanceof Node && !boxRef.current?.contains(e.target)) setOpen(false);
+      if (e.target instanceof Node && !boxRef.current?.contains(e.target)) {
+        setOpen(false);
+        here.current = false;
+      }
     };
     document.addEventListener("click", onClick);
     document.addEventListener("pointerdown", onDown);
@@ -169,18 +176,18 @@ export default function Chat() {
 
   return (
     <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Ask Jeffrey" onPointerEnter={warm} onFocus={warm}>
-      <MiniJeff mood={mood} talking={typing} />
+      <MiniJeff mood={mood} talking={open && typing} />
       <div className="talk">
         <div className="bubble">
           {asked ? <p className="asked">{asked}</p> : null}
           <p className="said">
-            {last.text.slice(0, typed)}
-            {last.link && !typing ? (
+            {open ? last.text.slice(0, typed) : chat.hello}
+            {open && last.link && !typing ? (
               <a href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
             ) : null}
-            {last.ai && !typing ? <small>{chat.byAi}</small> : null}
+            {open && last.ai && !typing ? <small>{chat.byAi}</small> : null}
           </p>
         </div>
         <p className="sr-only" aria-live="polite">

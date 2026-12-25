@@ -488,7 +488,7 @@ export const chat = {
     {
       ask: "can you hoop?",
       keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time"],
-      say: "basketball and the gym are where i go when the laptop closes. click the hoop up there, i haven't missed yet",
+      say: "basketball and the gym are where i go when the laptop closes. go take a shot up there, i haven't missed yet",
       scene: "ball",
       at: "hoop",
     },
