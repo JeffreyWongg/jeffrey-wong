@@ -1,7 +1,7 @@
 import { about, contact, experience, github, paper, projects } from "./content";
 
 const jobs = experience.map((e) => ({ slug: e.slug, text: `job: ${e.tag} at ${e.name}, ${e.year}. ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}` }));
-const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
+const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.sections?.map((section) => section.text).join(" ") ?? ""} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
 
 /** Which panel each of those facts lives in, so an answer can open it. */
 export const sources = [...jobs, ...works];
@@ -15,7 +15,7 @@ export const facts = [
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",
   `looking for: summer 2027 internships in software, AI/ML or forward-deployed roles. Contact: ${contact.email}. GitHub: ${github.user}`,
-  "built this site: one page, built with Next.js, TypeScript and hand-written canvas pixel art",
+  "built this site, with Next.js, TypeScript and hand-written canvas pixel art",
 ].join("\n");
 
 export const instructions = `You write replies for the chat on Jeffrey Wong's portfolio site, in his voice and in first person.

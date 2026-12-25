@@ -82,6 +82,12 @@ export function Detail({ entry: e }: { entry: Entry }) {
       ) : (
         <p>{e.description}</p>
       )}
+      {e.sections?.map((section) => (
+        <section key={section.title} className="part">
+          <h3>{section.title}</h3>
+          <p>{section.text}</p>
+        </section>
+      ))}
       {e.result ? (
         <p className="result">
           <Icon name="trophy" />

@@ -28,6 +28,8 @@ export type Entry = {
   brief?: string;
   /** The longer version, for a job's own page. */
   points?: string[];
+  /** Project pages: who did what, how it works, what was hard and what was measured. */
+  sections?: { title: string; text: string }[];
   result?: string;
   stack: string[];
   links: Link[];
@@ -84,7 +86,7 @@ export const nav: Link[] = [
 ];
 
 export const contact = {
-  line: "Hiring for summer 2027, or just want to talk? Say hi.",
+  line: "Hiring for summer 2027, or just want to talk? I'm in Toronto. Say hi.",
   email: "jeffrey.wong.businessmail@gmail.com",
   /** Only on the contact page, not in the header. */
   more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
@@ -102,7 +104,7 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
   },
   {
     label: "school",
-    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030", icon: "/logos/uoft.png" }],
+    lines: [{ text: "Computer Engineering at U of T. The degree includes a PEY Co-op placement, so I graduate in May 2030", icon: "/logos/uoft.png" }],
   },
   {
     label: "skills",
@@ -147,7 +149,7 @@ export const headline: Sentence[] = [
   [
     "studying computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
-    " in toronto, class of 2030",
+    " in toronto (pey co-op, grad 2030)",
   ],
   [
     "open to ",
@@ -164,17 +166,21 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   {
     label: "projects",
     lines: [
-      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "/work/sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "/work/uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "/work/polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet simulated money on real questions"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "/work/polymolt", scene: "agents", caption: "ai agents, trading simulated money" }, " lets ai agents bet simulated money"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "/work/aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
       ],
+      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "/work/sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [
         { text: "all my projects", quiet: true, icon: "folder", href: "/work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
     ],
+  },
+  {
+    label: "stack",
+    lines: [["TypeScript, Python, C++, React, NestJS, FastAPI, Docker, AWS"]],
   },
   {
     label: "work",
@@ -246,23 +252,6 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
 
 export const projects: Entry[] = [
   {
-    slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
-    icon: "/logos/sinatra.png",
-    tag: "Turns your humming into real instruments",
-    scene: "music",
-    name: "Sinatra",
-    year: "Feb 2026",
-    oneLiner: "Hum something, get a song.",
-    description:
-      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
-    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
-    links: [
-      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
-    ],
-  },
-  {
     slug: "uncle",
     image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
     beside: { src: "/work/uncle-headset.webp", alt: "Someone trying Uncle in a Meta Quest headset", focus: "50% 0%" },
@@ -274,6 +263,12 @@ export const projects: Entry[] = [
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
+    sections: [
+      { title: "my part", text: "The voice loop and voice cloning, the interview that Gemini reads into the simulation's fields, the training data and LoRA run for the final fine-tuned model, and the check that blocks invented numbers. My teammates built the Monte Carlo engine and the 3D head made from a video." },
+      { title: "how it works", text: "The headset streams your microphone over a WebSocket. ElevenLabs turns it into text, a model writes the reply, code checks it, and your cloned voice says it after a filter ages the sound. The model never writes a number: it writes a placeholder, and code fills in the value from the simulation." },
+      { title: "the tricky part", text: "Speed. The fine-tuned model took about 2.5 times as long as Gemini to write a reply, so I streamed it one checked sentence at a time. That cut the typical wait from 2.8 to 2.3 seconds, still short of our 1.2 second goal. By the end of the weekend, Gemini wrote replies by default." },
+      { title: "by the numbers", text: "0 invented numbers in 200 test replies, after training on 1,400 generated examples. Gemini read 126 of 126 stated answers correctly in 20 scripted interviews. We wrote those interviews and tuned on them, so that's a smoke test." },
+    ],
     result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
     stack: ["Node.js", "WebSockets", "Python", "Gemini", "vLLM", "ElevenLabs"],
     links: [
@@ -286,13 +281,13 @@ export const projects: Entry[] = [
     slug: "polymolt",
     image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
-    tag: "AI agents betting simulated money on real questions",
+    tag: "AI agents betting simulated money",
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
     oneLiner: "A prediction market where the traders are AI agents, and the money is simulated.",
     description:
-      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
+      "Co-built by a team of four. Ask a yes or no question about a real place, and GPT-4o mini and Gemini agents research it, then trade simulated money on the answer. I built the two layers of retrieval, one regional and one by subject, plus the Db2 tables for questions and agent runs and the Toronto map.",
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
       { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
@@ -309,12 +304,41 @@ export const projects: Entry[] = [
     year: "Sep 2026",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
-      "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+      "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans we tested on. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+    sections: [
+      { title: "my part", text: "Loading and cleaning up the scans, the aorta's centreline and surface, the first version of branch finding and tracing, the scorer, and a generator for synthetic scans with known answers. One teammate replaced my branch finder with the flood fill we shipped, and another built the 3D and AR viewer." },
+      { title: "how it works", text: "The flood fill spreads from the aorta through bright, connected voxels and stops before it leaks into other tissue. What it reaches is split into branches, and each one is traced for its opening, direction and radius. About 27 named measurements then feed a weighted score. There's no trained model, so every yes or no comes with its reasons." },
+      { title: "the tricky part", text: "The real scans had no answer key. I generated scans where the right answer is known exactly, including nasty ones: fused branches, a vein that looks like an artery, a mask that stops halfway. One case still beats us: a dim branch running into an organ just as bright." },
+      { title: "by the numbers", text: "0.97 precision and 0.94 recall on 32 synthetic scans, and 8.3 seconds per scan on average across 25 real ones. The synthetic score shows the geometry is right. It isn't an accuracy claim for patients." },
+    ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
     links: [
       { label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/tung-tung-saharteries", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "sinatra",
+    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    icon: "/logos/sinatra.png",
+    tag: "Turns your humming into real instruments",
+    scene: "music",
+    name: "Sinatra",
+    year: "Feb 2026",
+    oneLiner: "Hum something, get a song.",
+    description:
+      "A team project: a music studio in your browser that turns your voice into any instrument. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
+    sections: [
+      { title: "my part", text: "The first working version of Frank, the chat assistant, in React and FastAPI. The 3D visualizer and its video export. Later, I moved accounts and saved songs from the browser to Supabase. My two teammates built the voice-to-instrument pipeline, the timeline and most of the interface." },
+      { title: "how it works", text: "Basic Pitch turns a recording into notes, the backend snaps them to a key and a beat, and FluidSynth plays them back as an instrument. Frank gets the state of your project with every message. Gemini answers with text plus small JSON actions, like adding a track or setting the tempo, and the editor carries them out." },
+      { title: "the tricky part", text: "Exporting a video without a server. The browser decodes every clip, schedules them all on one clock, feeds the mix to an analyser that moves the Three.js scene, and records the canvas and the sound together." },
+      { title: "by the numbers", text: "5 visualizer themes, each with its own 3D scene, and 8 kinds of action Frank can take in the editor (I built the first 4)." },
+    ],
+    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
   },
   {
@@ -469,7 +493,13 @@ export const paper: Entry = {
   year: "2026",
   oneLiner: "A Secure Drone Framework for Rapid Violent Crime Monitoring.",
   description:
-    "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
+    "I co-authored this paper with two researchers at Ontario Tech. It proposes a drone system for police that picks up reports of violent crime on social media, sends a drone to look, and works through how someone could attack each part. I designed its two-stage video model.",
+  sections: [
+    { title: "my part", text: "Second of three authors. I designed the two-stage model for spotting violence in drone video, during my research internship at Ontario Tech." },
+    { title: "how it works", text: "Posts are filtered by sentiment and keywords, then placed on a map, and a drone takes the closest patrol route. A light model on the drone flags anything suspicious, and a slower, more accurate one on the ground checks the full clip before an officer is sent." },
+    { title: "the tricky part", text: "Trusting the inputs. Posts can be faked and GPS can be spoofed, so the paper covers threats and defences for the drones, the radio link and the ground station." },
+    { title: "where it stands", text: "It's a system design, so the paper reports no accuracy numbers for the video model." },
+  ],
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
@@ -654,7 +684,7 @@ export const chat = {
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
+      say: "i own 7 backend modules in a live app, wrote the scoring and the test suite for an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
       link: { label: "see it", href: "/work" },
       scene: "trophy",
     },
@@ -734,7 +764,7 @@ export const chat = {
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year are you in", "grad"],
-      say: "computer engineering at u of t, class of 2030",
+      say: "computer engineering at u of t, graduating in may 2030. that includes the pey co-op placement",
       scene: "campus",
     },
     {
