@@ -17,7 +17,7 @@ export const generateStaticParams = () => entries.map(({ slug }) => ({ slug }));
 
 export async function generateMetadata(props: Props) {
   const entry = await find(props);
-  return describe(pathTo(entry.slug), { title: entry.name, description: `${entry.oneLiner} ${entry.brief ?? entry.description}` });
+  return describe(pathTo(entry.slug), { title: entry.name, description: `${entry.oneLiner} ${entry.brief ?? entry.description}`, ownPicture: true });
 }
 
 export default async function Page(props: Props) {
