@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { BAYER, CELL, clearOf, courtScale, LINES, STROKES } from "../lib/court";
 import { FRAMES, Pickup } from "../lib/pickup";
 
-const CELL = 4;
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
 const LIGHT = 190;
 const RIPPLE = 1.6; // seconds
 const PLAYER = 3; // CSS pixels per sprite pixel
@@ -33,8 +32,7 @@ export default function CourtLines() {
     let half = 316;
     let roomy = false;
 
-    // 0 beside the reading column, 1 out in the open
-    const fade = (x: number) => Math.min(1, Math.max(0, (Math.abs(x - innerWidth / 2) - half) / 150));
+    const fade = (x: number) => clearOf(x, innerWidth, half);
     const lit = (x: number, y: number) => Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / LIGHT);
 
     const paint = () => {
@@ -124,40 +122,17 @@ export default function CourtLines() {
       off.height = h;
       const p = off.getContext("2d");
       if (!p) return;
-      // an NBA court is 94 by 50 feet; it always covers the window
-      const s = Math.max(w / 98, h / 54);
+      const s = courtScale(w, h);
       feet = s * CELL;
-      const draw = (width: number, color: string) => {
-        p.strokeStyle = color;
+      p.setTransform(s, 0, 0, s, w / 2, h / 2);
+      p.lineJoin = "round";
+      for (const [width, bright] of STROKES) {
+        p.strokeStyle = `rgb(255 255 255 / ${bright})`;
         p.lineWidth = width / s;
         p.beginPath();
-        p.rect(-47, -25, 94, 50);
-        p.moveTo(0, -25);
-        p.lineTo(0, 25);
-        p.moveTo(6, 0);
-        p.arc(0, 0, 6, 0, 7);
-        for (const e of [-1, 1]) {
-          const hoop = e * 41.75;
-          p.moveTo(e * 47, -8);
-          p.lineTo(e * 28, -8);
-          p.lineTo(e * 28, 8);
-          p.lineTo(e * 47, 8);
-          p.moveTo(e * 28 + 6, 0);
-          p.arc(e * 28, 0, 6, 0, 7);
-          const a = Math.asin(22 / 23.75);
-          p.moveTo(e * 47, -22);
-          p.lineTo(hoop - e * Math.cos(a) * 23.75, -22);
-          p.arc(hoop, 0, 23.75, e > 0 ? Math.PI + a : -a, e > 0 ? Math.PI - a : a, e > 0);
-          p.lineTo(e * 47, 22);
-          p.moveTo(hoop + 0.75, 0);
-          p.arc(hoop, 0, 0.75, 0, 7);
-        }
+        for (const points of LINES) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
         p.stroke();
-      };
-      p.setTransform(s, 0, 0, s, w / 2, h / 2);
-      draw(16, "rgb(255 255 255 / 0.12)");
-      draw(7, "rgb(255 255 255 / 0.16)");
-      draw(1.6, "rgb(255 255 255 / 0.8)");
+      }
       const data = p.getImageData(0, 0, w, h).data;
       dots = [];
       for (let y = 0; y < h; y++)

@@ -1,0 +1,45 @@
+// The court, in feet, with the middle at 0,0. The page background and the loading screen both draw this one.
+export const CELL = 4; // one dot every 4 CSS pixels
+export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
+
+/** Dots per foot. An NBA court is 94 by 50 feet, and it always covers the window. */
+export const courtScale = (w: number, h: number) => Math.max(w / 98, h / 54);
+
+/** 0 beside the reading column, 1 out in the open. */
+export const clearOf = (x: number, width: number, half: number) => Math.min(1, Math.max(0, (Math.abs(x - width / 2) - half) / 150));
+
+/** Line width in dots, and how bright: two soft glows, then the line itself. */
+export const STROKES: [number, number][] = [[16, 0.12], [7, 0.16], [1.6, 0.8]];
+
+type Point = [number, number];
+const arc = (x: number, y: number, r: number, from: number, to: number): Point[] => {
+  const n = Math.max(8, Math.ceil((Math.abs(to - from) * r) / 1.5));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const a = from + ((to - from) * i) / n;
+    return [x + Math.cos(a) * r, y + Math.sin(a) * r];
+  });
+};
+/** Straight lines get points along them too, so they bend right in perspective. */
+const path = (...corners: Point[]): Point[] =>
+  corners.flatMap((b, i) => {
+    if (!i) return [b];
+    const a = corners[i - 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
+    return Array.from({ length: n }, (_, k): Point => [a[0] + ((b[0] - a[0]) * (k + 1)) / n, a[1] + ((b[1] - a[1]) * (k + 1)) / n]);
+  });
+
+const bend = Math.asin(22 / 23.75);
+export const LINES: Point[][] = [
+  path([0, -25], [0, 25]),
+  arc(0, 0, 6, 0, Math.PI * 2),
+  path([-47, -25], [47, -25], [47, 25], [-47, 25], [-47, -25]),
+  ...[-1, 1].flatMap((e) => {
+    const flip = (points: Point[]): Point[] => points.map(([x, y]) => [x * e, y]);
+    return [
+      path([47 * e, -8], [28 * e, -8], [28 * e, 8], [47 * e, 8]),
+      arc(28 * e, 0, 6, 0, Math.PI * 2),
+      flip([...path([47, -22], [41.75 - Math.cos(bend) * 23.75, -22]), ...arc(41.75, 0, 23.75, Math.PI + bend, Math.PI - bend), ...path([41.75 - Math.cos(bend) * 23.75, 22], [47, 22])]),
+      arc(41.75 * e, 0, 0.75, 0, Math.PI * 2),
+    ];
+  }),
+];
