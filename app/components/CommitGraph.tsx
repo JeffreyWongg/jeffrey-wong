@@ -1,27 +1,9 @@
 import { github } from "../lib/content";
-import { getContributions, type Day } from "../lib/github";
+import { getContributions } from "../lib/github";
 import DayTip from "./DayTip";
 
 const month = new Intl.DateTimeFormat("en-CA", { month: "short", timeZone: "UTC" });
 const full = new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-/** What each shade stands for, read from the real counts: GitHub picks the cut-offs from the busiest day. */
-function scale(days: Day[]) {
-  const shades = [1, 2, 3, 4].flatMap((level) => {
-    const counts = days.filter((day) => day.level === level).map((day) => day.count);
-    return counts.length ? [{ level, low: Math.min(...counts), high: Math.max(...counts) }] : [];
-  });
-  return [
-    { level: 0, label: "0" },
-    ...shades.map(({ level, low, high }, i) => {
-      const next = shades[i + 1];
-      if (!next) return { level, label: `${low}+` };
-      // up to the next shade, unless a shade in between has no days yet
-      const top = next.level === level + 1 ? next.low - 1 : high;
-      return { level, label: top > low ? `${low}-${top}` : `${low}` };
-    }),
-  ];
-}
 
 export default async function CommitGraph() {
   const data = await getContributions();
@@ -63,14 +45,14 @@ export default async function CommitGraph() {
           in the last year
         </a>
         <p className="scale">
-          <span className="sr-only">Contributions a day, from lightest to darkest: </span>
-          {scale(data.days).map(({ level, label }) => (
-            <span key={level}>
-              <i data-level={level} />
-              {label}
-            </span>
-          ))}
-          <span aria-hidden="true">a day</span>
+          <span className="sr-only">Darker squares are busier days, from </span>0
+          <span className="ramp" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((level) => (
+              <i key={level} data-level={level} />
+            ))}
+          </span>
+          <span className="sr-only"> to </span>
+          {Math.max(...data.days.map((day) => day.count))} a day
         </p>
       </div>
     </div>

@@ -319,21 +319,23 @@ body:has(.pop[open]) { overflow: hidden; }
 .total { color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total b { color: var(--ink); font-weight: 500; }
 .total a:hover { color: var(--accent); }
-/* what each shade means, in contributions a day */
-.scale { display: flex; align-items: flex-end; gap: 0.45rem; margin-top: 0.3rem; font-size: 0.6875rem; line-height: 1.2; white-space: nowrap; }
-.scale > span:not(.sr-only) { display: grid; justify-items: center; gap: 0.15rem; }
-.scale i { width: 9px; height: 9px; }
+/* from a quiet day to the busiest one */
+.scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; white-space: nowrap; }
+.ramp { display: flex; gap: 2px; }
+.ramp i { width: 0.625rem; height: 0.625rem; }
 .tip { position: absolute; z-index: 2; translate: -50% 0; padding: 0.1rem 0.5rem; background: var(--ink); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
 .months, .days { display: grid; }
 .months { font-size: 0.6875rem; line-height: 1.5; color: var(--soft); }
 .months span { width: 0; white-space: nowrap; }
 .days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); touch-action: pan-y; cursor: crosshair; }
 .days i { aspect-ratio: 1; background: var(--empty); border: 1px solid var(--bg); }
-.scale [data-level="0"] { background: var(--empty); }
-:is(.days, .scale) [data-level="1"] { background: color-mix(in oklab, var(--accent) 32%, var(--empty)); }
-:is(.days, .scale) [data-level="2"] { background: color-mix(in oklab, var(--accent) 54%, var(--empty)); }
-:is(.days, .scale) [data-level="3"] { background: color-mix(in oklab, var(--accent) 77%, var(--empty)); }
-:is(.days, .scale) [data-level="4"] { background: var(--accent); }
+/* the ball's orange, from a faint glow to full */
+:root { --day1: light-dark(#f8cdb4, #4b2413); --day2: light-dark(#f09c6e, #8a3f18); --day3: light-dark(#df6830, #c65c20); }
+.ramp [data-level="0"] { background: var(--empty); }
+:is(.days, .ramp) [data-level="1"] { background: var(--day1); }
+:is(.days, .ramp) [data-level="2"] { background: var(--day2); }
+:is(.days, .ramp) [data-level="3"] { background: var(--day3); }
+:is(.days, .ramp) [data-level="4"] { background: var(--accent); }
 .days [data-lit] { outline: 2px solid var(--ink); outline-offset: -1px; }
 
 
