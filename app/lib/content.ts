@@ -36,9 +36,17 @@ export const github = { user: "JeffreyWongg" };
 
 export const site = {
   name: "Jeffrey Wong",
+  title: "Jeffrey Wong, computer engineering at U of T",
   url: "https://jeffreywong.vercel.app",
   description:
     "4x hackathon winner. Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
+};
+
+export const resume = {
+  file: "/resume.pdf",
+  saveAs: "Jeffrey-Wong-Resume.pdf",
+  image: "/work/resume.webp",
+  alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
 /** The loading screen. */
@@ -63,7 +71,7 @@ export const contact = {
   links: [
     { label: "github", href: "https://github.com/JeffreyWongg", icon: "github" },
     { label: "linkedin", href: "https://www.linkedin.com/in/jeffrey-wongg", icon: "linkedin" },
-    { label: "x", href: "https://x.com/jeffreyywongg", icon: "x" },
+    { label: "x/twitter", href: "https://x.com/jeffreyywongg", icon: "x" },
   ] satisfies Link[],
 };
 
@@ -112,7 +120,7 @@ export const headline: Sentence[] = [
   [
     { text: "4x hackathon winner", quiet: true, ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " studying computer engineering @ ",
-    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", icon: "/logos/uoft.png" },
+    { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
   ],
   [
     "looking for ",
@@ -123,21 +131,7 @@ export const headline: Sentence[] = [
 
 export const story: { label: string; lines: Sentence[] }[] = [
   {
-    label: "now",
-    lines: [
-      [
-        "ai engineer intern @ ",
-        { text: "Futurify", href: "#futurify", scene: "modules", caption: "toronto, may 2026 to now", icon: "/logos/futurify-mono.svg" },
-        ", owning 7 live backend modules",
-      ],
-      [
-        "engineering exec @ ",
-        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon", icon: "/logos/hack-the-6ix.png" },
-      ],
-    ],
-  },
-  {
-    label: "built",
+    label: "projects",
     lines: [
       [{ text: "sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " sits you down with yourself at 70, in vr"],
@@ -147,12 +141,33 @@ export const story: { label: string; lines: Sentence[] }[] = [
         " reads ct scans in seconds",
       ],
       [
-        { text: "see all my work", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
+        { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
     ],
   },
   {
-    label: "won",
+    label: "jobs",
+    lines: [
+      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
+      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is toronto's largest summer hackathon. i'm an exec"],
+    ],
+  },
+  {
+    label: "past work",
+    lines: [
+      [
+        { text: "UofT Racing", quiet: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
+        " ",
+        { text: "Ontario Tech", quiet: true, icon: "/logos/ontario-tech.png", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
+        " ",
+        { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
+        " ",
+        { text: "ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
+      ],
+    ],
+  },
+  {
+    label: "awards",
     lines: [
       [
         { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
@@ -160,35 +175,13 @@ export const story: { label: string; lines: Sentence[] }[] = [
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
         { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
-      ],
-      [
-        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
-        { text: "3 scholarships", quiet: true, icon: "cap", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
+        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
       ],
     ],
   },
   {
-    label: "before",
-    lines: [
-      [
-        "lidar for a driverless race car @ ",
-        { text: "UofT Racing", icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "helping the car tell ground from everything else" },
-      ],
-      [
-        "drone research @ ",
-        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
-        " that became ",
-        { text: "an ieee paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
-      ],
-      [
-        "web/tech exec @ ",
-        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
-      ],
-    ],
-  },
-  {
-    label: "offline",
+    label: "hobbies",
     lines: [
       [
         { text: "basketball", quiet: true, icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
@@ -221,6 +214,7 @@ export const projects: Entry[] = [
     links: [
       { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
   },
   {
@@ -239,6 +233,7 @@ export const projects: Entry[] = [
     links: [
       { label: "Code", href: "https://github.com/e-yang6/uncle", icon: "github" },
       { label: "Demo video", href: "https://www.youtube.com/watch?v=54cPOywvbCI", icon: "play" },
+      { label: "Devpost", href: "https://devpost.com/software/uncle-2q4ax3", icon: "devpost" },
     ],
   },
   {
@@ -272,7 +267,44 @@ export const projects: Entry[] = [
       "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
-    links: [{ label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" }],
+    links: [
+      { label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/tung-tung-saharteries", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "4ward",
+    icon: "route",
+    tag: "Four agents, one trip",
+    scene: "routes",
+    name: "4WARD",
+    year: "Oct 2026",
+    oneLiner: "Four AI agents race to plan your trip across Toronto.",
+    description:
+      "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
+    stack: ["Python", "FastAPI", "Next.js", "Gemini", "Playwright", "TimescaleDB"],
+    links: [
+      { label: "Code", href: "https://github.com/m-abdulwahid/4WARD", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/4ward-ajlg51", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "beavertrails",
+    image: { src: "/work/beavertrails.webp", alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
+    icon: "/logos/beavertrails.png",
+    tag: "Live, try it",
+    scene: "globe",
+    name: "BeaverTrails",
+    year: "Mar 2026",
+    oneLiner: "Plans your trip across Canada, then lets you look around first.",
+    description:
+      "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
+    stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
+    links: [
+      { label: "Live site", href: "https://beavertrail.vercel.app", icon: "globe" },
+      { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
+    ],
   },
   {
     slug: "underground",
@@ -491,6 +523,20 @@ export const chat = {
       scene: "chart",
     },
     {
+      ask: "what's 4ward?",
+      keys: ["4ward", "forward", "ttc", "transit", "commute", "bus", "subway"],
+      say: "four ai agents plan the same toronto trip at once: cheapest, fastest, greenest and most reliable. team project",
+      link: { label: "see it", href: "#4ward" },
+      scene: "routes",
+    },
+    {
+      ask: "what's beavertrails?",
+      keys: ["beavertrails", "beavertrail", "beaver", "travel", "canada", "trip"],
+      say: "a trip planner for canada. it builds your route, then lets you look around in 360 before you go. team project",
+      link: { label: "see it", href: "#beavertrails" },
+      scene: "globe",
+    },
+    {
       ask: "what's the artery finder?",
       keys: ["artery", "arteries", "aortic", "aorta", "ct", "scan", "medical", "health"],
       say: "it finds the arteries branching off the aorta in a ct scan, in about 8 seconds, and explains every decision it makes",
@@ -549,7 +595,7 @@ export const chat = {
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year"],
       say: "computer engineering at u of t, class of 2030",
-      scene: "scope",
+      scene: "campus",
     },
     {
       keys: ["real", "bot", "ai", "chatgpt", "gpt", "robot", "human", "script"],
