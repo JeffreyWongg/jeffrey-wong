@@ -164,7 +164,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     lines: [
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents place simulated bets on real events"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
