@@ -2,7 +2,7 @@
 
 ![Jeffrey Wong's name beside a pixel art basketball stadium](app/opengraph-image.png)
 
-A one-page portfolio with some basketball in it. The page sits on a pixel court, projects and jobs open in place, and a small pixel version of me answers questions.
+A portfolio with some basketball in it. It sits on a pixel court, every project and job has its own page, and a small pixel version of me answers questions.
 
 ## What's in it
 
@@ -48,7 +48,9 @@ GROQ_API_KEY=your-key
 | Path | What |
 |---|---|
 | `app/lib/content.ts` | Almost all the words on the site |
-| `app/page.tsx` | The page |
+| `app/(site)/layout.tsx` | What stays put on every page: header, art, chat and tab bar |
+| `app/(site)/page.tsx` | The front page |
+| `app/(site)/work/[slug]/` | A page for each project and job, with its link preview picture |
 | `app/components/` | The pieces of the page |
 | `app/lib/scenes.ts` | The pixel art scenes |
 | `app/lib/stadium.ts` | The 3D stadium in the intro |
