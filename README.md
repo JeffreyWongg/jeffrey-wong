@@ -41,6 +41,7 @@ GROQ_API_KEY=your-key
 | `npm run build` | Builds it for production |
 | `npm run start` | Runs the production build |
 | `npm run lint` | Checks the code |
+| `npm test` | Checks the chat's answers, and that every link and picture exists |
 
 ## Where things are
 

@@ -56,7 +56,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image}>
       {e.image ? (
         <a href={e.links[0]?.href} target="_blank" rel="noopener noreferrer" className="shot">
-          <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" />
+          <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" style={e.image.focus ? { objectPosition: e.image.focus } : undefined} />
         </a>
       ) : null}
       <p className="lead">{e.oneLiner}</p>

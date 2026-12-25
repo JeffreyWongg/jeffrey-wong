@@ -1,0 +1,26 @@
+// Catches broken links, missing pictures and leftover placeholders in content.ts.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import * as content from "../app/lib/content.ts";
+
+const source = readFileSync(new URL("../app/lib/content.ts", import.meta.url), "utf8");
+const entries = [...content.projects, ...content.experience, content.paper];
+const pages = new Set(["work", "about", "contact", ...entries.map((entry) => entry.slug)]);
+
+test("every #link opens a real page", () => {
+  for (const [, slug] of source.matchAll(/href: "#([^"]*)"/g)) assert.ok(pages.has(slug), `#${slug}`);
+});
+test("page names are unique", () => assert.equal(pages.size, entries.length + 3));
+test("every file it points to exists", () => {
+  for (const [, path] of source.matchAll(/"(\/[\w-]+(?:\/[\w-]+)*\.\w+)"/g)) assert.ok(existsSync(new URL(`../public${path}`, import.meta.url)), path);
+});
+test("outside links use https", () => assert.doesNotMatch(source, /href: "http:/));
+test("no placeholders or em dashes", () => assert.doesNotMatch(source, /\[TODO|lorem|—/i));
+test("chat answers point at rows that exist", () => {
+  const rows = new Set([...content.story.map((group) => group.label), "hoop"]);
+  for (const topic of content.chat.topics) if (topic.at) assert.ok(rows.has(topic.at), topic.at);
+});
+test("pictures are described", () => {
+  for (const entry of entries) if (entry.image) assert.ok(entry.image.alt.length > 20, entry.slug);
+});

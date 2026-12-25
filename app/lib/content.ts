@@ -8,7 +8,8 @@ export type Link = { label: string; href: string; icon?: IconName };
 export type Entry = {
   slug: string;
   icon: IconName;
-  image?: { src: string; alt: string };
+  /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
+  image?: { src: string; alt: string; focus?: string };
   scene: SceneName;
   name: string;
   year: string;
@@ -235,7 +236,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
 export const projects: Entry[] = [
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline" },
+    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
     tag: "Turns your humming into real instruments",
     scene: "music",
@@ -483,7 +484,7 @@ export const chat = {
     { keys: ["hi", "hey", "hello", "yo", "sup"], say: "hey! ask me about my projects, my jobs, or whether i can hoop" },
     {
       ask: "what do you do?",
-      keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently"],
+      keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
       say: "i study computer engineering at u of t, work as an ai engineer intern at futurify, and do engineering for hack the 6ix",
       link: { label: "about", href: "#about" },
     },
@@ -496,7 +497,7 @@ export const chat = {
     },
     {
       ask: "what's sinatra?",
-      keys: ["sinatra", "music", "song", "sing", "hum", "daw", "instrument", "frank"],
+      keys: ["sinatra", "music", "song", "sing", "hum", "daw", "frank", "instrument"],
       say: "a music studio in your browser. hum a tune and it becomes any instrument, or ask for chords and it writes them. i built the assistant and the visualizer",
       link: { label: "more", href: "#sinatra" },
       scene: "music",
@@ -535,7 +536,7 @@ export const chat = {
       say: "english and cantonese, plus some mandarin",
     },
     {
-      keys: ["kumon", "police", "policing", "first job", "volunteer"],
+      keys: ["kumon", "police", "policing", "first job", "volunteer", "durham"],
       say: "before all this: two years at kumon, and youth in policing with durham regional police",
       link: { label: "about", href: "#about" },
     },
@@ -591,7 +592,7 @@ export const chat = {
     },
     {
       ask: "what's 4ward?",
-      keys: ["4ward", "forward", "ttc", "transit", "commute", "bus", "subway"],
+      keys: ["4ward", "4 ward", "ttc", "transit", "commute", "bus", "subway"],
       say: "four ai agents plan the same toronto trip at once: cheapest, fastest, greenest and most reliable. team project",
       link: { label: "see it", href: "#4ward" },
       scene: "routes",
@@ -612,14 +613,14 @@ export const chat = {
     },
     {
       ask: "you wrote a paper?",
-      keys: ["paper", "research", "drone", "drones", "publication", "ieee", "ontario tech", "police"],
+      keys: ["paper", "research", "drone", "drones", "publication", "ieee", "drone paper", "your paper"],
       say: "co-wrote one! it's about sending drones to violent crime faster. i designed the part that spots violence in the video",
       link: { label: "more", href: "#paper" },
       scene: "drone",
     },
     {
       ask: "what's futurify like?",
-      keys: ["futurify", "job", "intern", "work", "company"],
+      keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
       say: "i own 7 backend modules in a production app there, and build ai tools that write backend code from react frontends",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
@@ -632,7 +633,7 @@ export const chat = {
     },
     {
       ask: "are you free next summer?",
-      keys: ["hire", "hiring", "free", "summer", "internship", "internships", "available", "2027", "recruiter", "job offer"],
+      keys: ["hire", "hiring", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
       say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
       link: { label: "contact me", href: "#contact" },
     },
@@ -645,29 +646,86 @@ export const chat = {
     },
     {
       ask: "got a resume?",
-      keys: ["resume", "cv"],
+      keys: ["resume", "cv", "your resume", "a resume", "a cv", "your cv"],
       say: "yep, one page",
       link: { label: "resume", href: "/resume.pdf" },
     },
     {
-      keys: ["contact", "email", "reach", "linkedin", "twitter", "talk to the real", "message"],
+      keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you"],
       say: "easiest is email",
       link: { label: "contact", href: "#contact" },
     },
     {
+      keys: ["phone", "phone number", "your number", "call you", "text you"],
+      say: "i keep my number off the site, but email works",
+      link: { label: "contact", href: "#contact" },
+    },
+    {
+      keys: ["github", "your code", "source code", "repo", "repos"],
+      say: "it's all on my github, and most project pages link straight to their code",
+      link: { label: "github", href: "https://github.com/JeffreyWongg" },
+    },
+    {
+      keys: ["linkedin", "your linkedin", "connect"],
+      say: "sure, let's connect",
+      link: { label: "linkedin", href: "https://www.linkedin.com/in/jeffrey-wongg" },
+    },
+    {
+      keys: ["this site", "this website", "this portfolio", "the site", "website"],
+      say: "next.js and typescript, with all the pixel art drawn in code. the source is on github",
+      link: { label: "the code", href: "https://github.com/JeffreyWongg/jeffrey-wong" },
+    },
+    {
+      keys: ["this music", "music is this", "this song", "song is this", "lofi", "lo-fi", "lo fi", "the beat"],
+      say: "a lo-fi beat that your browser makes up as it goes. there's no recording",
+    },
+    {
+      keys: ["know ai", "llm", "llms", "machine learning", "ml", "experience with ai", "ai experience", "fine tune", "fine tuned", "deep learning"],
+      say: "a lot of my work is ai: agents that trade in polymolt, a fine-tuned model in uncle, and tools at futurify that write backends",
+      link: { label: "see it", href: "#work" },
+      scene: "agents",
+    },
+    {
+      keys: ["frontend", "backend", "front end", "back end", "full stack", "fullstack"],
+      say: "both. i built sinatra's chat assistant on both ends, and at futurify i own backend modules",
+      link: { label: "see it", href: "#work" },
+    },
+    {
+      keys: ["aws", "docker", "cloud", "devops", "kubernetes"],
+      say: "docker and aws. at futurify i put the services in containers and deployed them to ecs fargate",
+      link: { label: "more", href: "#futurify" },
+      scene: "modules",
+    },
+    {
+      keys: ["ontario tech", "at ontario tech", "research intern"],
+      say: "i wrote the pipeline that sends drones out using live posts from x, and a flight-logging app. it turned into a paper",
+      link: { label: "more", href: "#ontario-tech" },
+      scene: "drone",
+    },
+    {
+      keys: ["jamhacks", "jam hacks"],
+      say: "canada's largest high school hackathon. i was a web/tech exec there from 2024 to 2025",
+      at: "past work",
+    },
+    {
+      keys: ["based", "where are you", "live", "located", "location", "city are you in"],
+      say: "toronto",
+      scene: "skyline",
+    },
+    {
       ask: "what do you code in?",
-      keys: ["code in", "language", "languages", "stack", "tech", "python", "typescript", "java", "c++", "react", "skills", "tools"],
+      keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "python", "typescript", "java", "c++", "react", "skills", "tools"],
       say: "python, typescript, c++ and java. react and next.js up front, nestjs or fastapi behind it, aws under that",
       link: { label: "about", href: "#about" },
     },
     {
-      keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year"],
+      keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year", "year are you in", "grad"],
       say: "computer engineering at u of t, class of 2030",
       scene: "campus",
     },
     {
-      keys: ["real", "bot", "ai", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "this chat is automated, but i wrote most of it. when it runs out, an ai answers from what's on this site, and those are marked ai. to reach me directly, send an email",
+      keys: ["real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "chatgpt", "gpt", "robot", "human", "script"],
+      say: "this chat is automated. common questions have set answers, and an ai handles the rest using only what's on this site. those are marked ai. to reach me directly, send an email",
       link: { label: "my email", href: "#contact" },
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },
