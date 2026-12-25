@@ -107,9 +107,9 @@ main p + p { margin-top: 0.4rem; }
 
 @media (hover: hover) and (min-width: 720px) {
   /* logos change with the text when their tag turns orange */
-  .name:hover .icon[src*="-mono"] { filter: brightness(0) invert(1); }
-  [data-theme="away"] .name:hover .icon[src*="-mono"] { filter: brightness(0); }
-  @media (prefers-color-scheme: dark) { html:not([data-theme]) .name:hover .icon[src*="-mono"] { filter: brightness(0); } }
+  .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0) invert(1); }
+  [data-theme="away"] .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); }
+  @media (prefers-color-scheme: dark) { html:not([data-theme]) .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); } }
 }
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
@@ -360,7 +360,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .facts > div + div { margin-top: clamp(1rem, 1.9svh, 1.6rem); }
 }
 /* a laptop with the browser bars showing */
-@media (max-height: 885px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (max-height: 892px) and (min-width: 720px) and (not (pointer: coarse)) {
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }

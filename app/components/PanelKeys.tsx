@@ -28,7 +28,10 @@ export default function PanelKeys() {
       const name = open?.querySelector("h2")?.textContent;
       document.title = name ? `${name}, ${site.name}` : site.title;
     };
-    const panel = () => (location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null);
+    const panel = () => {
+      const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      return el?.classList.contains("panel") ? el : null;
+    };
     document.addEventListener(
       "click",
       (e) => {
@@ -73,6 +76,7 @@ export default function PanelKeys() {
     addEventListener(
       "hashchange",
       () => {
+        if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
         const open = panel();
         entitle(open);
         if (open) {

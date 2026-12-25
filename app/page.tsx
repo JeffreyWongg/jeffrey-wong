@@ -18,9 +18,10 @@ function Quick({ parts }: { parts: Parts }) {
   const project = typeof first === "object" ? projects.find((p) => first.href === `#${p.slug}`) : null;
   if (!project) return null;
   return (
-    <span className="quick">
+    // a mouse shortcut: the same links are on the project's own page, so the keyboard skips them
+    <span className="quick" aria-hidden="true">
       {project.links.map((link) => (
-        <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${project.name}: ${link.label}`} title={link.label.toLowerCase()} data-scene={project.scene} data-caption={`${project.name}, ${link.label}`.toLowerCase()}>
+        <a key={link.href} href={link.href} tabIndex={-1} target="_blank" rel="noopener noreferrer" title={link.label.toLowerCase()} data-scene={project.scene} data-caption={`${project.name}, ${link.label}`.toLowerCase()}>
           <Icon name={link.icon ?? "globe"} />
         </a>
       ))}
