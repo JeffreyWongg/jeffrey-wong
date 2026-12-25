@@ -1,20 +1,26 @@
 import Image from "next/image";
-import { about, contact, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
+import { about, contact, entries, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
 const work = [...projects, paper];
-const short = (e: Entry) => (e.slug === "paper" ? "Drone paper" : e.name);
+const short = (e: Entry) => (e.slug === "paper" ? "IEEE paper" : e.name);
 
-function Panel({ id, title, icon, scene, bare, children }: { id: string; bare?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
+/** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
+const to = (hash: string, solo?: boolean) => {
+  if (!solo || !hash.startsWith("#")) return hash;
+  return entries.some((e) => hash === `#${e.slug}`) ? `/work/${hash.slice(1)}` : `/${hash}`;
+};
+
+function Panel({ id, title, icon, scene, bare, solo, children }: { id: string; bare?: boolean; solo?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className={bare ? "panel bare" : "panel"} tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
+    <section id={id} className={`panel${bare ? " bare" : ""}${solo ? " solo" : ""}`} tabIndex={-1} data-panel-scene={scene} aria-labelledby={`${id}-title`}>
       <header>
         <h2 id={`${id}-title`}>
           {icon ? <Icon name={icon} size={22} /> : null}
           {title}
         </h2>
-        <a href="#" className="back">
+        <a href={to("#work", solo).replace(/^#work$/, "#")} className="back">
           back
         </a>
       </header>
@@ -49,7 +55,9 @@ const Rows = ({ title, entries }: { title: string; entries: Entry[] }) => (
   </>
 );
 
-function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
+/** One project or job. `solo` is its own page, at /work/slug. */
+export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
+  const list = experience.includes(e) ? experience : work;
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
@@ -57,7 +65,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
     <Image key={p.src} src={p.src} alt={p.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" style={p.focus ? { objectPosition: p.focus } : undefined} />
   ));
   return (
-    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image}>
+    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>
       {shown.length && e.links[0] ? (
         <a href={e.links[0].href} target="_blank" rel="noopener noreferrer" className="shot">
           {shown}
@@ -72,6 +80,15 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
             <li key={point}>{point}</li>
           ))}
         </ul>
+      ) : e.notes ? (
+        <dl className="notes">
+          {e.notes.map((note) => (
+            <div key={note.label}>
+              <dt>{note.label}</dt>
+              <dd>{note.text}</dd>
+            </div>
+          ))}
+        </dl>
       ) : (
         <p>{e.description}</p>
       )}
@@ -88,12 +105,13 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
       </p>
       <div className="links">
         {e.links.map((link) => (
-          <Go key={link.href} {...link} />
+          <Go key={link.href} {...link} href={to(link.href, solo)} />
         ))}
-        <a className="onward more" href="#work">
+        <CopyButton text={`/work/${e.slug}`} name={`link to ${short(e)}`} label="copy link" />
+        <a className="onward more" href={to("#work", solo)}>
           more work
         </a>
-        <a className="onward" href={`#${next.slug}`} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
+        <a className="onward" href={to(`#${next.slug}`, solo)} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
           next<span className="sr-only">: {short(next)}</span>
           <Icon name="next" size={14} />
         </a>
@@ -126,6 +144,7 @@ export default function Panels() {
       </Panel>
       <Panel id="contact" title="Contact">
         <p>{contact.line}</p>
+        <p>{contact.timeline}</p>
         <ul className="emails">
           {contact.emails.map((email) => (
             <li key={email.address}>
@@ -150,11 +169,8 @@ export default function Panels() {
           ))}
         </div>
       </Panel>
-      {work.map((e) => (
-        <Detail key={e.slug} entry={e} list={work} />
-      ))}
-      {experience.map((e) => (
-        <Detail key={e.slug} entry={e} list={experience} />
+      {entries.map((e) => (
+        <Detail key={e.slug} entry={e} />
       ))}
     </>
   );

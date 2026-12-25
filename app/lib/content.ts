@@ -28,6 +28,8 @@ export type Entry = {
   brief?: string;
   /** The longer version, for a job's own page. */
   points?: string[];
+  /** The engineering, for a project's own page: a short label and a few sentences each. */
+  notes?: { label: string; text: string }[];
   result?: string;
   stack: string[];
   links: Link[];
@@ -36,11 +38,12 @@ export type Entry = {
 /**
  * A highlighted name inside a sentence. Hovering it changes the pixel art.
  * `quiet` ones are plain text with an underline, so the names stand out.
- * It either links somewhere (`href`) or asks the chat a question (`ask`).
+ * It links somewhere (`href`), asks the chat a question (`ask`), or opens a list on the front page (`open`).
  */
 export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true } & (
-  | { href: string; ask?: never }
-  | { ask: string; href?: never }
+  | { href: string; ask?: never; open?: never }
+  | { ask: string; href?: never; open?: never }
+  | { open: string; href?: never; ask?: never }
 );
 
 export const github = { user: "JeffreyWongg" };
@@ -74,10 +77,11 @@ export const nav: Link[] = [
 ];
 
 export const contact = {
-  line: "Hiring for summer 2027, or just want to talk? Say hi.",
+  line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
+  /** Why the graduation year and the internship year are so far apart. */
+  timeline: "Summer 2027 is the summer after my second year. I graduate in 2030 because my degree adds a PEY Co-op year, 12 to 16 months of full-time work after third year.",
   emails: [
-    { address: "jeffrey.wong.businessmail@gmail.com", note: "work", icon: "mail" },
-    { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
+    { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
   ] satisfies { address: string; note: string; icon: IconName }[],
   /** Only on the contact page, not in the header. */
   more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
@@ -95,13 +99,14 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
   },
   {
     label: "school",
-    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030", icon: "/logos/uoft.png" }],
+    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030. That's four years of classes plus a co-op year after third year.", icon: "/logos/uoft.png" }],
   },
   {
     label: "skills",
     lines: [
       { text: "Python, TypeScript, JavaScript, Java, C++, C, SQL", icon: "code" },
       { text: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS", icon: "blocks" },
+      { text: "PyTorch, LoRA fine-tuning, RAG, multi-agent systems, Claude Agent SDK", icon: "chip" },
     ],
   },
   {
@@ -133,12 +138,12 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", icon: "trophy", ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    { text: "4x hackathon winner", icon: "trophy", open: "hackathons", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " and ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
   [
-    "studying computer engineering @ ",
+    "studying computer engineering + co-op @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
     " in toronto, class of 2030",
   ],
@@ -159,7 +164,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     lines: [
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents place simulated bets on real events"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
@@ -187,7 +192,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
+        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -195,7 +200,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "Drones sent out by crime signals on social media.", href: "#paper" },
+        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
       ],
     ],
   },
@@ -203,13 +208,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     label: "hackathons",
     lines: [
       [
-        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
+        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", open: "hackathons", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
         " ",
         { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
-        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
+        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", open: "hackathons", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
       ],
     ],
     drops: [
@@ -220,6 +225,10 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
       ],
     ],
+  },
+  {
+    label: "skills",
+    lines: [["Python, TypeScript, C++, React, Next.js, NestJS, PyTorch, AWS"]],
   },
   {
     label: "hobbies",
@@ -248,10 +257,14 @@ export const projects: Entry[] = [
     year: "Feb 2026",
     oneLiner: "Hum something, get a song.",
     description:
-      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
+      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
+    notes: [
+      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
+      { label: "how it works", text: "Basic Pitch turns the recording into notes. The app snaps them to your key and grid, then FluidSynth plays them as any General MIDI instrument." },
+      { label: "my part", text: "The chat assistant, on both ends. It gets the tracks and tempo with every message, and it can send commands back, so asking for a piano track adds one. I also built the Three.js visualizer, with five themes and video export, and worked on the Supabase accounts that save your songs." },
+    ],
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
-      { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
@@ -268,6 +281,12 @@ export const projects: Entry[] = [
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
+    notes: [
+      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice, about your money and health. Built in 36 hours by a team of three." },
+      { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes each reply with placeholders where the numbers go. A simulation of 5,000 possible lives fills them in, so the model can't invent one: 0 made-up numbers in 200 test chats." },
+      { label: "my part", text: "The live voice loop: speech-to-text, the reply, then your cloned voice, aged by our own filter, all over one WebSocket. I also fine-tuned the model with LoRA on 1,400 generated examples. My teammates built the simulation and the 3D head." },
+      { label: "hard part", text: "The wait before it speaks. Sending the reply sentence by sentence cut the median from 2.8 to 2.3 seconds over 10 live questions. The goal was 1.2, so there's more to do." },
+    ],
     result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
     stack: ["Node.js", "WebSockets", "Python", "Gemini", "vLLM", "ElevenLabs"],
     links: [
@@ -280,16 +299,20 @@ export const projects: Entry[] = [
     slug: "polymolt",
     image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
-    tag: "AI agents betting on real events",
+    tag: "AI agents placing simulated bets on real events",
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
-    oneLiner: "A prediction market where the traders are AI agents.",
+    oneLiner: "A simulated prediction market where the traders are AI agents.",
     description:
-      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
+      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
+    notes: [
+      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
+      { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
+      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also built the Db2 schema for questions and agent runs, and the FastAPI services around it." },
+    ],
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
-      { label: "Live site", href: "https://polymolt.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
     ],
@@ -305,6 +328,13 @@ export const projects: Entry[] = [
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
       "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+    notes: [
+      { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where each one starts, which way it goes and how wide it is. Built by a team of three." },
+      { label: "how it works", text: "It floods outward from the aorta through bright, connected tissue and stops before it leaks. A watershed splits branches that touch, each one is traced, and a rule-based scorer keeps or drops it with a written reason. There's no trained model." },
+      { label: "my part", text: "The core pipeline: the geometry, finding and tracing each branch, the scorer, and the synthetic scans that test it." },
+      { label: "hard part", text: "The real scans came with no confirmed answers. So we built 32 synthetic ones where every branch is known exactly, and it reached 0.97 precision and 0.94 recall on those. That tests the geometry, not accuracy on patients." },
+      { label: "speed", text: "8.3 seconds per scan on average, over 25 real CT scans." },
+    ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
     links: [
@@ -341,7 +371,6 @@ export const projects: Entry[] = [
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
-      { label: "Live site", href: "https://beavertrail.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
@@ -407,7 +436,8 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    description: "I'm on the engineering team for Toronto's largest summer hackathon. I'm building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
+    brief: "On the engineering team for Toronto's largest summer hackathon, building the dashboard for a trading card game with puzzles in it.",
+    description: "I'm on the engineering team, building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
@@ -458,17 +488,26 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   icon: "paper",
-  tag: "Drones that spot violent crime, IEEE 2026",
+  tag: "From Social Media Signals to Aerial Response",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
   year: "2026",
-  oneLiner: "Drones sent out by crime signals on social media.",
+  oneLiner: "A secure drone framework for rapid violent crime monitoring.",
   description:
-    "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
+    "It proposes a system that finds reports of violent crime in public social media posts, then sends a drone to check. I co-authored it and designed the two-stage model that looks for violence in drone video in near real time.",
+  notes: [
+    { label: "what it is", text: "A proposed system that helps police check reports of violence before sending officers. It finds reports in public social media posts, then sends the closest drone." },
+    { label: "how it works", text: "Posts are filtered by sentiment and keywords, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
+    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and designed the two-stage video model (YOLO and LSTM). A light model flags possible violence quickly and tries not to miss any. A slower, more accurate one checks the full clip." },
+    { label: "limits", text: "It's a design, so it has no field results yet. The paper goes through how each part could be attacked and defended. It leaves privacy as future work, starting with blurred faces and deleting footage on a schedule." },
+  ],
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
+
+/** Everything with a page of its own, at /work/slug. */
+export const entries: Entry[] = [...projects, paper, ...experience];
 
 /**
  * What the chat can talk about, in Jeffrey's voice. An answer opens its `link`, or lights up the front page row named
@@ -585,7 +624,7 @@ export const chat = {
     {
       ask: "what's polymolt?",
       keys: ["polymolt", "market", "agents", "prediction", "trade"],
-      say: "a prediction market where the traders are ai agents. they research live events, then bet on what happens",
+      say: "a simulated prediction market where the traders are ai agents. they research real events, then bet on what happens. no real money",
       link: { label: "more", href: "#polymolt" },
       scene: "agents",
     },
@@ -620,7 +659,7 @@ export const chat = {
     {
       ask: "you wrote a paper?",
       keys: ["paper", "research", "drone", "drones", "publication", "ieee", "drone paper", "your paper"],
-      say: "co-wrote one! it's about sending drones to violent crime faster. i designed the part that spots violence in the video",
+      say: "co-wrote one! it proposes drones that check reports of violence from social media. i designed the two-stage video model",
       link: { label: "more", href: "#paper" },
       scene: "drone",
     },
@@ -726,7 +765,7 @@ export const chat = {
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year are you in", "grad"],
-      say: "computer engineering at u of t, class of 2030",
+      say: "computer engineering at u of t. i'm in second year, and class of 2030 because there's a full co-op year after third year",
       scene: "campus",
     },
     {

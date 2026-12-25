@@ -1,7 +1,7 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
 import Icon from "./Icon";
 
-function Name({ text, href, ask, scene, caption, icon, quiet }: Mention) {
+function Name({ text, href, ask, open, scene, caption, icon, quiet }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
   const look = quiet ? "quiet" : "name";
   const inside = (
@@ -10,9 +10,9 @@ function Name({ text, href, ask, scene, caption, icon, quiet }: Mention) {
       {text}
     </>
   );
-  if (ask) {
+  if (ask || open) {
     return (
-      <button type="button" className={look} data-ask={ask} {...hover}>
+      <button type="button" className={look} data-ask={ask} data-open={open} {...hover}>
         {inside}
       </button>
     );

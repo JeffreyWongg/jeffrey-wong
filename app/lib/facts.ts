@@ -1,7 +1,7 @@
 import { about, contact, experience, github, paper, projects } from "./content";
 
-const jobs = experience.map((e) => ({ slug: e.slug, text: `job: ${e.tag} at ${e.name}, ${e.year}. ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}` }));
-const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
+const jobs = experience.map((e) => ({ slug: e.slug, text: `job: ${e.tag} at ${e.name}, ${e.year}. ${e.oneLiner} ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}` }));
+const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.notes?.map((note) => note.text).join(" ") ?? e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
 
 /** Which panel each of those facts lives in, so an answer can open it. */
 export const sources = [...jobs, ...works];
