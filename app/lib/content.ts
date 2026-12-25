@@ -44,6 +44,9 @@ export const site = {
 /** The loading screen. */
 export const intro = { loading: "loading", ready: "tip-off", skip: "click to skip" };
 
+/** The 404 page. */
+export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
+
 export const nav: Link[] = [
   { label: "work", href: "#work", icon: "folder" },
   { label: "about", href: "#about", icon: "user" },
@@ -59,7 +62,7 @@ export const contact = {
   ] satisfies { address: string; note: string; icon: IconName }[],
   links: [
     { label: "github", href: "https://github.com/JeffreyWongg", icon: "github" },
-    { label: "linkedin", href: "https://linkedin.com/in/jeffrey-wongg", icon: "linkedin" },
+    { label: "linkedin", href: "https://www.linkedin.com/in/jeffrey-wongg", icon: "linkedin" },
     { label: "x", href: "https://x.com/jeffreyywongg", icon: "x" },
   ] satisfies Link[],
 };
@@ -204,7 +207,7 @@ export const story: { label: string; lines: Sentence[] }[] = [
 export const projects: Entry[] = [
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra.webp", alt: "Sinatra's home page: Fly your music to the moon" },
+    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline" },
     icon: "/logos/sinatra.png",
     tag: "Live, try it",
     scene: "music",
@@ -256,6 +259,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "aortic-branch-detection",
+    image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found" },
     icon: "heart",
     tag: "Community Choice winner",
     scene: "artery",
@@ -376,6 +380,8 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 export const chat = {
   hello: "hey, i'm the pixel version. ask me something",
   placeholder: "ask me anything",
+  thinking: "thinking...",
+  byAi: "ai answer",
   lost: [
     "nobody taught me that one yet. the real me would know:",
     "that's above my pixel count. try the real me:",
@@ -540,7 +546,7 @@ export const chat = {
     },
     {
       keys: ["real", "bot", "ai", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "nope, not an ai. just a small script in an orange jersey with a good memory",
+      say: "half and half. jeffrey wrote most of my lines, and an ai fills in the rest from facts on this site. those answers are marked ai, so check anything important with the real one",
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },
   ] as Topic[],

@@ -40,8 +40,9 @@ button { cursor: pointer; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: clamp(0.25rem, 2svh, 1.25rem); }
 h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
-h1 a { display: inline-flex; align-items: center; min-height: 44px; }
-h1 a:hover { color: var(--accent); }
+.brand { font: 400 1.75rem/1 var(--font-jersey), monospace; }
+.brand, h1 a { display: inline-flex; align-items: center; min-height: 44px; }
+.brand:hover, h1 a:hover { color: var(--accent); }
 nav { display: flex; align-items: center; gap: 1rem; color: var(--soft); }
 nav a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
 nav a:hover, .theme:hover { color: var(--ink); }
@@ -90,7 +91,7 @@ main p + p { margin-top: 0.4rem; }
 }
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
-.stage > button { display: block; position: relative; width: 100%; height: clamp(108px, 13.9svh, 210px); }
+.stage > button, .art { display: block; position: relative; width: 100%; height: clamp(108px, 13.9svh, 210px); }
 .stage canvas {
   position: absolute;
   inset: 0;
@@ -114,6 +115,8 @@ main p + p { margin-top: 0.4rem; }
   .music[aria-pressed="true"] b:nth-child(3) { animation-duration: 0.66s; }
   @keyframes level { from { height: 2px; } to { height: 10px; } }
 }
+.replay { color: var(--soft); }
+@media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .facts > div { display: grid; grid-template-columns: 5rem 1fr; }
@@ -186,6 +189,7 @@ button.name { display: inline; line-height: 1.3; }
 .log .you { align-self: flex-end; background: var(--chip); padding: 0.1rem 0.6rem; overflow-wrap: anywhere; }
 .log .me::before { content: "jeffrey"; margin-right: 0.7rem; color: var(--accent); }
 .log a { text-decoration: underline; text-underline-offset: 0.25em; margin-left: 0.6rem; }
+.log small { margin-left: 0.7rem; color: var(--soft); font-size: 0.6875rem; }
 .log a:hover { color: var(--accent); }
 .asks { display: flex; gap: 0.4rem; padding: 0 0.8rem 0.5rem; overflow: hidden; flex-wrap: wrap; height: 2.1rem; }
 .asks .name { font-size: 0.8125rem; font-weight: 400; }
@@ -273,3 +277,8 @@ button.name { display: inline; line-height: 1.3; }
 [data-intro="out"] .column { animation: arrive 0.6s steps(6); }
 @keyframes give-up { to { visibility: hidden; } }
 @keyframes arrive { from { opacity: 0; } }
+
+/* 404 */
+.lost { justify-content: center; padding-bottom: 14svh; }
+.lost .art { height: clamp(150px, 30svh, 300px); }
+.lost h1 { font-size: 4rem; margin-block: 1rem 0.5rem; }
