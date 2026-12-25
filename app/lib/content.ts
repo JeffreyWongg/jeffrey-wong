@@ -1,147 +1,155 @@
-// ✏️ EDIT ME — every [bracketed] value is a placeholder for your real content.
-// Everything on the site reads from this file.
+// Every word about Jeffrey lives here. Unknowns stay visible as "[TODO: ...]".
 
-export type StationId = "home" | "about" | "food" | "projects" | "experience" | "contact";
+export type Link = { label: string; href: string };
 
-export const STATIONS: { id: StationId; label: string; country: string }[] = [
-  { id: "home", label: "home", country: "Hoop Land" },
-  { id: "about", label: "about", country: "Home Sweet Home" },
-  { id: "food", label: "food", country: "Snack Town" },
-  { id: "projects", label: "projects", country: "Tech Valley" },
-  { id: "experience", label: "experience", country: "Scoreboard City" },
-  { id: "contact", label: "contact", country: "Mailbox Bay" },
-];
-
-/* ───────── home / hero ───────── */
-export const HERO = {
-  name: "Jeffrey Wong",
-  tagline: "i build things for the web, mostly around basketball, food and tech.",
-  interests: ["basketball", "food", "technology"],
-  status: "[open to internships — summer 2027]", // ← your availability
-  resumeHref: "/resume.pdf", // ← drop your PDF in /public/resume.pdf
-  // basketball "box score" shown under the hero
-  boxScore: [
-    { label: "pos", value: "[PG]" },
-    { label: "fav player", value: "[Player]" },
-    { label: "team", value: "[Team]" },
-    { label: "ppg", value: "[--]" },
-  ],
-};
-
-/* ───────── about ───────── */
-export const ABOUT = {
-  bio: "[Two or three sentences about you — what you study, what you build, what gets you out of bed.]",
-  photo: "", // ← e.g. "/me.jpg" (put it in /public). Leave empty to show the sketch frame.
-  facts: [
-    { label: "based in", value: "[City]" },
-    { label: "studying", value: "[Major, School]" },
-    { label: "currently", value: "[building / learning / reading …]" },
-    { label: "fun fact", value: "[Something memorable]" },
-  ],
-};
-
-/* ───────── food ───────── */
-export const FOOD = {
-  intro: "[One line on your relationship with food — cook, eater, or both?]",
-  favourites: [
-    { name: "[Dish #1]", note: "[Where / why it's the best]" },
-    { name: "[Dish #2]", note: "[Where / why it's the best]" },
-    { name: "[Dish #3]", note: "[Where / why it's the best]" },
-  ],
-  craving: "[What you're craving right now]",
-};
-
-/* ───────── projects ───────── */
-export type ProjectEntry = {
+export type Project = {
   slug: string;
   name: string;
-  tagline: string;
   year: string;
+  status?: string;
+  oneLiner: string;
   description: string;
-  image: string; // ← e.g. "/projects/courtvision.png" (in /public). Empty = sketch placeholder
+  result?: string;
   stack: string[];
-  highlights: string[];
-  links: { label: string; href: string }[];
+  links: Link[];
 };
 
-export const PROJECTS: ProjectEntry[] = [
+export type Role = {
+  title: string;
+  org: string;
+  dates: string;
+  summary: string;
+};
+
+export const site = {
+  name: "Jeffrey Wong",
+  description:
+    "Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
+};
+
+export const nav: Link[] = [
+  { label: "work", href: "#work" },
+  { label: "experience", href: "#experience" },
+  { label: "contact", href: "#contact" },
+];
+
+export const hero = {
+  intro: "[TODO: one-line intro]",
+  status: "Open to Summer 2027 internships",
+  stats: [
+    { value: "4", label: "hackathon wins" },
+    { value: "1", label: "research paper" },
+    { value: "ECE", label: "@ UofT" },
+  ],
+};
+
+export const projects: Project[] = [
   {
-    slug: "courtvision",
-    name: "CourtVision",
-    tagline: "Real-time AI overlay for basketball analytics.",
-    year: "[2025]",
-    description: "[2–3 sentences: the problem, what you built, what's interesting about it.]",
-    image: "",
-    stack: ["Python", "OpenCV", "React", "WebSockets"],
-    highlights: ["[A result or metric]", "[Something technically hard you solved]"],
+    slug: "fpga-stock-market",
+    name: "FPGA stock market game",
+    year: "2026",
+    oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
+    description:
+      "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input.",
+    stack: ["Verilog", "DE1-SoC", "VGA", "PS/2"],
+    links: [],
+  },
+  {
+    slug: "underground",
+    name: "Underground",
+    year: "2026",
+    status: "In progress",
+    oneLiner: "Your Mac as a living 3D city.",
+    description:
+      "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
+    stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
+    links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground" }],
+  },
+  {
+    slug: "uncle",
+    name: "Uncle",
+    year: "2026",
+    oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
+    description:
+      "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
+    result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
+    stack: ["Node.js", "WebSockets", "Python", "Gemini", "vLLM", "ElevenLabs"],
     links: [
-      { label: "demo", href: "#" },
-      { label: "code", href: "#" },
+      { label: "Code", href: "https://github.com/e-yang6/uncle" },
+      { label: "Demo video", href: "https://www.youtube.com/watch?v=54cPOywvbCI" },
     ],
+  },
+  {
+    slug: "aortic-branch-detection",
+    name: "Aortic Branch Detection",
+    year: "2026",
+    oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
+    description:
+      "The pipeline detects each branch and fits its opening, direction and radius in 8.3 seconds per scan on average. A rule-based scorer explains every decision. On 32 synthetic scans it reached 0.97 precision and 0.94 recall.",
+    result: "Won Community Choice at Battle of the Schools",
+    stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
+    links: [{ label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries" }],
   },
   {
     slug: "polymolt",
     name: "Polymolt",
-    tagline: "High-performance multiplayer game engine.",
-    year: "[2024]",
-    description: "[2–3 sentences: the problem, what you built, what's interesting about it.]",
-    image: "",
-    stack: ["Rust", "WebAssembly", "Three.js"],
-    highlights: ["[A result or metric]", "[Something technically hard you solved]"],
-    links: [{ label: "code", href: "#" }],
+    year: "2026",
+    oneLiner: "A prediction market where the traders are AI agents.",
+    description:
+      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
+    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
+    links: [
+      { label: "Live site", href: "https://polymolt.vercel.app" },
+      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt" },
+    ],
+  },
+];
+
+export const experience: Role[] = [
+  {
+    title: "AI Engineer Intern",
+    org: "Futurify",
+    dates: "May 2026 to present",
+    summary:
+      "I own 7 NestJS modules in a production ERP app, and built AI tooling that turns React frontends into NestJS backends.",
   },
   {
-    slug: "beavertrails",
-    name: "BeaverTrails",
-    tagline: "Crowdsourced trail conditions and navigation.",
-    year: "[2024]",
-    description: "[2–3 sentences: the problem, what you built, what's interesting about it.]",
-    image: "",
-    stack: ["Next.js", "Supabase", "Mapbox GL"],
-    highlights: ["[A result or metric]", "[Something technically hard you solved]"],
-    links: [{ label: "demo", href: "#" }],
+    title: "Engineering Executive",
+    org: "Hack the 6ix",
+    dates: "Oct 2026 to present",
+    summary: "[TODO: one line on what you build or own]",
+  },
+  {
+    title: "Driverless Perception Developer",
+    org: "University of Toronto Formula Racing",
+    dates: "Sep 2025 to Apr 2026",
+    summary:
+      "Redesigned the LiDAR ground-segmentation algorithm in C++ and raised ground-detection accuracy by 10%.",
+  },
+  {
+    title: "Research Intern",
+    org: "Ontario Tech University",
+    dates: "Jun 2025 to Aug 2025",
+    summary:
+      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
   },
 ];
 
-export const SKILLS: { group: string; items: string[] }[] = [
-  { group: "languages", items: ["[Lang]", "[Lang]", "[Lang]"] },
-  { group: "frameworks", items: ["[Framework]", "[Framework]"] },
-  { group: "tools", items: ["[Tool]", "[Tool]", "[Tool]"] },
-];
-
-/* ───────── experience ───────── */
-export type ExperienceEntry = {
-  role: string;
-  org: string;
-  period: string;
-  bullets: string[];
+export const research = {
+  title: "Secure Drone Framework for Violent Crime Monitoring",
+  venue: "Presented at IEEE MobiWac 2026",
+  role: "Co-author",
+  summary:
+    "Drones dispatched by crime signals on social media. I designed the two-stage model (YOLO and LSTM) that spots violence in drone video in near real time.",
+  link: "[TODO: paper link]",
 };
 
-export const EXPERIENCE: ExperienceEntry[] = [
-  {
-    role: "[Role title]",
-    org: "[Company name]",
-    period: "[2025]",
-    bullets: ["[What you did, in one specific sentence.]", "[An outcome or metric.]"],
-  },
-  {
-    role: "[Role title]",
-    org: "[Company name]",
-    period: "[2024]",
-    bullets: ["[What you did, in one specific sentence.]"],
-  },
-  {
-    role: "[Degree]",
-    org: "[School name]",
-    period: "[2022 — now]",
-    bullets: ["[Coursework, honors, or activities.]"],
-  },
-];
-
-/* ───────── contact ───────── */
-export const CONTACT = {
-  note: "[A friendly line: what you'd love to hear about.]",
-  email: "[you@example.com]",
-  github: "github.com/JeffreyWongg",
-  linkedin: "linkedin.com/in/[handle]",
+export const contact = {
+  line: "Hiring for Summer 2027, or just want to talk? Email me.",
+  email: "jeffrey.wong.businessmail@gmail.com",
+  links: [
+    { label: "GitHub", href: "https://github.com/JeffreyWongg" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/jeffrey-wongg" },
+  ] satisfies Link[],
+  missing: ["[TODO: X link]", "[TODO: resume PDF]"],
 };
