@@ -85,9 +85,9 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
     label: "awards",
     lines: [
       { text: "Edward S. Rogers Sr. Admission Scholarship", icon: "cap" },
-      { text: "University of Toronto and Verma Family Scholarships", icon: "cap" },
-      { text: "Schulich Leader nominee", icon: "medal" },
-      { text: "Principal's Honour Roll and 12 subject awards", icon: "medal" },
+      { text: "University of Toronto Scholarship", icon: "/logos/uoft.png" },
+      { text: "Dr. Mradula Verma and Mr. Pawas Verma Family Scholarship", icon: "cap" },
+      { text: "Schulich Leader nominee", icon: "/logos/schulich.svg" },
     ],
   },
   {
@@ -110,7 +110,7 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", quiet: true, icon: "trophy", ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    { text: "4x hackathon winner", quiet: true, ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " studying computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "scope", caption: "class of 2030", icon: "/logos/uoft.png" },
   ],
@@ -179,11 +179,11 @@ export const story: { label: string; lines: Sentence[] }[] = [
         "drone research @ ",
         { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         " that became ",
-        { text: "an ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+        { text: "an ieee paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
       ],
       [
         "web/tech exec @ ",
-        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "https://www.jamhacks.ca", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
+        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
       ],
     ],
   },
@@ -192,10 +192,9 @@ export const story: { label: string; lines: Sentence[] }[] = [
     lines: [
       [
         { text: "basketball", quiet: true, icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
-        " and ",
-        { text: "the gym", quiet: true, icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
-      ],
-      [
+        " ",
+        { text: "gym", quiet: true, icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
+        " ",
         { text: "chess", quiet: true, icon: "pawn", href: "https://www.chess.com/member/jeffreywongg", scene: "chess", caption: "jeffreywongg on chess.com" },
         " ",
         { text: "minecraft", quiet: true, icon: "pickaxe", href: "https://hypixel.net/player/bulkshake", scene: "bridge", caption: "bulkshake on hypixel. best bridge winstreak: 109" },
@@ -226,7 +225,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "uncle",
-    image: { src: "/work/uncle.webp", alt: "The Uncle demo: a 3D version of someone, with the person in a headset in the corner" },
+    image: { src: "/work/uncle-demo.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset" },
     icon: "/logos/uncle-mono.png",
     tag: "2 prizes, Hack Western 13",
     scene: "future",
@@ -524,6 +523,13 @@ export const chat = {
       keys: ["hire", "hiring", "free", "summer", "internship", "internships", "available", "2027", "recruiter", "job offer"],
       say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
       link: { label: "contact me", href: "#contact" },
+    },
+    {
+      ask: "why should we hire you?",
+      keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
+      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but judge the work, not the pixels",
+      link: { label: "see it", href: "#work" },
+      scene: "trophy",
     },
     {
       ask: "got a resume?",
