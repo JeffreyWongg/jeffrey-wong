@@ -127,6 +127,7 @@ main p + p { margin-top: 0.4rem; }
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
   .stage > button { flex: 1; height: auto; min-height: clamp(108px, 11svh, 210px); }
+  main:has(.solo) .stage { flex: none; } /* nothing below it to fill the window with */
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 82px; } /* an open page needs the room more */
   main:not(.lost) { justify-content: center; }
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
