@@ -1,24 +1,22 @@
-import type { Metadata } from "next";
-import { Gochi_Hand, Patrick_Hand } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-const gochi = Gochi_Hand({ subsets: ["latin"], weight: "400", variable: "--font-display" });
-const patrick = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-body" });
-
 export const metadata: Metadata = {
-  title: "Jeffrey's World",
-  description: "Jeffrey Wong's portfolio — a tiny hand-drawn planet of basketball, food and tech.",
+  title: "Jeffrey Wong",
+  description: "Jeffrey Wong's portfolio.",
 };
 
-export const viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: "#f4efe2",
+export const viewport: Viewport = {
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F4F1EA" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E0F11" },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${gochi.variable} ${patrick.variable}`}>
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

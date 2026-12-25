@@ -1,5 +1,7 @@
-import Portfolio from "./components/Portfolio";
-
 export default function Home() {
-  return <Portfolio />;
+  return (
+    <main>
+      <h1>Jeffrey Wong</h1>
+    </main>
+  );
 }
