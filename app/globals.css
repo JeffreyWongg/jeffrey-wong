@@ -226,6 +226,9 @@ body:has(.pop[open]) { overflow: hidden; }
 /* mini Jeffrey and his speech bubble */
 .chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; height: 7.6rem; margin-top: clamp(0.8rem, 2.2svh, 1.4rem); border-bottom: 1px solid var(--chip); }
 .jeff { --tall: 7.5rem; flex: none; margin-left: calc(var(--tall) * -0.17); /* the art has a clear margin */ width: var(--tall); height: var(--tall); background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
+/* his hair is black, so on the dark page he gets a thin light edge */
+:root { --rim: light-dark(transparent, #56607a); }
+.jeff { filter: drop-shadow(1px 0 var(--rim)) drop-shadow(-1px 0 var(--rim)) drop-shadow(0 -1px var(--rim)); }
 .jeff[data-mood="wake"] { background-image: url("/jeff/wake.webp"); }
 .jeff[data-mood="working"] { background-image: url("/jeff/working.webp"); }
 .jeff[data-mood="star"] { background-image: url("/jeff/star.webp"); }
