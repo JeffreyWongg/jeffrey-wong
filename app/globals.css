@@ -78,7 +78,7 @@ main p + p { margin-top: 0.4rem; }
   -webkit-box-decoration-break: clone;
   transition: background-color 0.12s, color 0.12s;
 }
-.name:hover, .name:focus-visible, .days i:hover { background: var(--accent); color: var(--on-accent); }
+.name:hover, .name:focus-visible { background: var(--accent); color: var(--on-accent); }
 .quiet { display: inline; text-decoration: underline; text-decoration-color: color-mix(in oklab, var(--soft) 45%, transparent); text-underline-offset: 0.35em; transition: color 0.12s; }
 .quiet:has(.icon) { text-decoration: none; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
@@ -315,18 +315,26 @@ body:has(.pop[open]) { overflow: hidden; }
 }
 
 .commits { display: flex; align-items: flex-end; gap: 1.25rem; margin-top: clamp(0.7rem, 2svh, 1.25rem); }
-.year { flex: 0 1 29rem; min-width: 0; }
+.year { display: block; position: relative; flex: 0 1 29rem; min-width: 0; }
 .total { color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total b { color: var(--ink); font-weight: 500; }
+.total a:hover { color: var(--accent); }
+/* what each shade means, in contributions a day */
+.scale { display: flex; align-items: flex-end; gap: 0.45rem; margin-top: 0.3rem; font-size: 0.6875rem; line-height: 1.2; white-space: nowrap; }
+.scale > span:not(.sr-only) { display: grid; justify-items: center; gap: 0.15rem; }
+.scale i { width: 9px; height: 9px; }
+.tip { position: absolute; z-index: 2; translate: -50% 0; padding: 0.1rem 0.5rem; background: var(--ink); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
 .months, .days { display: grid; }
 .months { font-size: 0.6875rem; line-height: 1.5; color: var(--soft); }
 .months span { width: 0; white-space: nowrap; }
-.days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
+.days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); touch-action: pan-y; cursor: crosshair; }
 .days i { aspect-ratio: 1; background: var(--empty); border: 1px solid var(--bg); }
-.days [data-level="1"] { background: color-mix(in oklab, var(--accent) 40%, var(--empty)); }
-.days [data-level="2"] { background: color-mix(in oklab, var(--accent) 60%, var(--empty)); }
-.days [data-level="3"] { background: color-mix(in oklab, var(--accent) 80%, var(--empty)); }
-.days [data-level="4"] { background: var(--accent); }
+.scale [data-level="0"] { background: var(--empty); }
+:is(.days, .scale) [data-level="1"] { background: color-mix(in oklab, var(--accent) 32%, var(--empty)); }
+:is(.days, .scale) [data-level="2"] { background: color-mix(in oklab, var(--accent) 54%, var(--empty)); }
+:is(.days, .scale) [data-level="3"] { background: color-mix(in oklab, var(--accent) 77%, var(--empty)); }
+:is(.days, .scale) [data-level="4"] { background: var(--accent); }
+.days [data-lit] { outline: 2px solid var(--ink); outline-offset: -1px; }
 
 
 @media (max-height: 930px) and (min-width: 641px) and (not (pointer: coarse)) {
@@ -493,6 +501,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .commits { display: block; margin-top: 1.75rem; }
   .total { margin-top: 0.3rem; }
   .total br { display: none; }
+  .total a { display: inline-flex; align-items: center; gap: 0.5ch; min-height: 44px; }
+  .scale { margin-top: 0; }
 
   /* mini Jeffrey */
   .chat { height: auto; min-height: 7.6rem; margin-top: 1.75rem; gap: 0.8rem; }
