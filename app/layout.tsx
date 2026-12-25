@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { site } from "./lib/content";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Jeffrey Wong",
-  description: "Jeffrey Wong's portfolio.",
+  title: site.name,
+  description: site.description,
 };
 
 export const viewport: Viewport = {
