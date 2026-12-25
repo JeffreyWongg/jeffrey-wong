@@ -5,7 +5,7 @@ import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
-type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean };
+type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
 
 const SPEED = 18; // ms per letter
 const SHOWN = 3;
@@ -18,6 +18,9 @@ const warm = () => {
   warmed = true;
   for (const mood of ["idle", "working", "star", "ball"]) new Image().src = `/jeff/${mood}.webp`;
 };
+
+/** Panels and the resume open by themselves, so those answers need no link. */
+const led = (href: string) => href.startsWith("#") || href.endsWith(".pdf");
 
 /** Takes the visitor to what the answer is about: a panel, the resume, or a lit-up part of the front page. */
 function show(topic: Topic | null) {
@@ -135,6 +138,7 @@ export default function Chat() {
         : topic
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
           : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+    reply.stayed = !here.current;
     setLines([...past, reply]);
     speak(reply, byAi ? { keys: [], say: "", link: source } : topic, here.current);
     setOpen(true);
@@ -182,7 +186,7 @@ export default function Chat() {
           {asked ? <p className="asked">{asked}</p> : null}
           <p className="said">
             {open ? last.text.slice(0, typed) : chat.hello}
-            {open && last.link && !typing ? (
+            {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
               <a href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
