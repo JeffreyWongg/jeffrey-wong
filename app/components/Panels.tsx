@@ -59,6 +59,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
           <Image src={e.image.src} alt={e.image.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" />
         </a>
       ) : null}
+      <p className="lead">{e.oneLiner}</p>
       <p>{e.description}</p>
       {e.result ? (
         <p className="result">

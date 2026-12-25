@@ -66,11 +66,6 @@ export default function Home() {
                   <div key={group.label}>
                     <dt>
                       {group.label}
-                      {group.label === "built" ? (
-                        <a href="#work" data-scene="city" data-caption="a mac that's a city, a game on a chip, and more">
-                          see all
-                        </a>
-                      ) : null}
                     </dt>
                     <dd>
                       {group.lines.map((parts, i) => (

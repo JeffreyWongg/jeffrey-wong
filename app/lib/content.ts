@@ -42,7 +42,7 @@ export const site = {
 };
 
 /** The loading screen. */
-export const intro = { loading: "loading", ready: "tip-off", skip: "click to skip" };
+export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press any key to skip" };
 
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
@@ -127,32 +127,12 @@ export const story: { label: string; lines: Sentence[] }[] = [
     lines: [
       [
         "ai engineer intern @ ",
-        { text: "Futurify", href: "https://futurify.io", scene: "modules", caption: "toronto, may 2026 to now", icon: "/logos/futurify-mono.svg" },
-        ", owning ",
-        { text: "7 backend modules", quiet: true, icon: "blocks", href: "#futurify", scene: "modules", caption: "live in a production app" },
+        { text: "Futurify", href: "#futurify", scene: "modules", caption: "toronto, may 2026 to now", icon: "/logos/futurify-mono.svg" },
+        ", owning 7 live backend modules",
       ],
       [
         "engineering exec @ ",
-        { text: "Hack the 6ix", href: "https://hackthe6ix.com", scene: "skyline", caption: "toronto's largest summer hackathon", icon: "/logos/hack-the-6ix.png" },
-      ],
-    ],
-  },
-  {
-    label: "before",
-    lines: [
-      [
-        "lidar for a driverless race car @ ",
-        { text: "UofT Racing", icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "helping the car tell ground from everything else" },
-      ],
-      [
-        "drone research @ ",
-        { text: "Ontario Tech", href: "https://ontariotechu.ca", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
-        " that became ",
-        { text: "an ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
-      ],
-      [
-        "web/tech exec @ ",
-        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "https://www.jamhacks.ca", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
+        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon", icon: "/logos/hack-the-6ix.png" },
       ],
     ],
   },
@@ -163,8 +143,11 @@ export const story: { label: string; lines: Sentence[] }[] = [
       [{ text: "uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " sits you down with yourself at 70, in vr"],
       [{ text: "polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
       [
-        { text: "artery finder", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-        " reads a ct scan in ~8 seconds",
+        { text: "aortic branch detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+        " reads ct scans in seconds",
+      ],
+      [
+        { text: "see all my work", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
     ],
   },
@@ -182,6 +165,25 @@ export const story: { label: string; lines: Sentence[] }[] = [
         { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
         { text: "3 scholarships", quiet: true, icon: "cap", ask: "what scholarships do you have?", scene: "trophy", caption: "edward s. rogers sr. admission, university of toronto, verma family" },
+      ],
+    ],
+  },
+  {
+    label: "before",
+    lines: [
+      [
+        "lidar for a driverless race car @ ",
+        { text: "UofT Racing", icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "helping the car tell ground from everything else" },
+      ],
+      [
+        "drone research @ ",
+        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
+        " that became ",
+        { text: "an ieee paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+      ],
+      [
+        "web/tech exec @ ",
+        { text: "JAMHacks", icon: "/logos/jamhacks.png", href: "https://www.jamhacks.ca", scene: "skyline", caption: "canada's largest high school hackathon, 2024 to 2025" },
       ],
     ],
   },
@@ -215,7 +217,7 @@ export const projects: Entry[] = [
     year: "Feb 2026",
     oneLiner: "Hum something, get a song.",
     description:
-      "A music studio in your browser. Sing or hum, and it turns your voice into any instrument in real time. It was a team project: I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
+      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
       { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
@@ -229,7 +231,7 @@ export const projects: Entry[] = [
     tag: "2 prizes, Hack Western 13",
     scene: "future",
     name: "Uncle",
-    year: "2026",
+    year: "Nov 2026",
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
@@ -244,10 +246,10 @@ export const projects: Entry[] = [
     slug: "polymolt",
     image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
-    tag: "Next.js, FastAPI",
+    tag: "Live, try it",
     scene: "agents",
     name: "Polymolt",
-    year: "2026",
+    year: "Mar 2026",
     oneLiner: "A prediction market where the traders are AI agents.",
     description:
       "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
@@ -264,10 +266,10 @@ export const projects: Entry[] = [
     tag: "Community Choice winner",
     scene: "artery",
     name: "Aortic Branch Detection",
-    year: "2026",
+    year: "Sep 2026",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
-      "The pipeline detects each branch and fits its opening, direction and radius in 8.3 seconds per scan on average. A rule-based scorer explains every decision. On 32 synthetic scans it reached 0.97 precision and 0.94 recall.",
+      "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
     links: [{ label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" }],

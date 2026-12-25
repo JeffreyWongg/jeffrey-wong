@@ -5,9 +5,9 @@ import { BAYER, CELL, clearOf } from "../lib/court";
 import { intro } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
-const FILL = 1.3; // the quickest the arena can light up, in seconds
+const FILL = 0.9; // the quickest the arena can light up, in seconds
 const WAIT = 4; // never hold anyone longer than this
-const FLIGHT = 2.5;
+const FLIGHT = 2.1;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 
 /**

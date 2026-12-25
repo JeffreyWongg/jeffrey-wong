@@ -21,8 +21,8 @@ export default async function CommitGraph() {
     .map((day, i) => ({ day, col: Math.floor(i / 7) + 1 }))
     .filter(({ day, col }) => day.date.endsWith("-01") && col < weeks - 1);
   return (
-    <a className="commits" href={href} target="_blank" rel="noopener noreferrer" aria-label={`${data.total} GitHub contributions in the last year`}>
-      <span className="year">
+    <a className="commits" href={href} target="_blank" rel="noopener noreferrer">
+      <span className="year" aria-hidden="true">
       <span className="months" style={{ gridTemplateColumns: `repeat(${weeks}, 1fr)` }}>
         {months.map(({ day, col }) => (
           <span key={day.date} style={{ gridColumnStart: col }}>
@@ -37,7 +37,7 @@ export default async function CommitGraph() {
       </span>
       </span>
       <span className="total">
-        <b>{data.total}</b> contributions{" "}
+        <b>{data.total}</b> <span className="sr-only">GitHub </span>contributions{" "}
         <br />
         in the last year
       </span>
