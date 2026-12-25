@@ -496,11 +496,11 @@ export const experience: Entry[] = [
     name: "Ontario Tech",
     year: "Jun to Aug 2025",
     oneLiner: "Sending drones where they're needed.",
-    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
     description:
-      "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
+      "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
-      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
       "Built a React flight-logging app that joins drone telemetry with ArcGIS maps to plan routes, and simulated radio links over 10+ km.",
       "Co-wrote a paper on the system for IEEE MobiWac 2026, and designed its two-stage model (YOLO and LSTM) for spotting violence in drone video.",
     ],
@@ -770,7 +770,7 @@ export const chat = {
     },
     {
       keys: ["ontario tech", "at ontario tech", "research intern"],
-      say: "I wrote the pipeline that sends drones out using live posts from X, and a flight-logging app. It turned into a paper, which was super cool.",
+      say: "I wrote the pipeline that sends drones out using live posts from Bluesky, and a flight-logging app. It turned into a paper, which was super cool.",
       link: { label: "more", href: "#ontario-tech" },
       scene: "drone",
     },
