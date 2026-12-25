@@ -80,7 +80,7 @@ function Detail({ entry: e, list }: { entry: Entry; list: Entry[] }) {
           more work
         </a>
         <a className="onward" href={`#${next.slug}`} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
-          next: {short(next).toLowerCase()}
+          next<span className="sr-only">: {short(next)}</span>
           <Icon name="next" size={14} />
         </a>
       </div>
