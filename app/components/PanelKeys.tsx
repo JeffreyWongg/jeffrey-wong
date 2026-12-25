@@ -8,6 +8,7 @@ import { useEffect } from "react";
 export default function PanelKeys() {
   useEffect(() => {
     let opener: Element | null = null;
+    let place = 0; // where the page was before a panel opened, so phones can return to it
     const off = new AbortController();
     const opts = { signal: off.signal };
     // Phones open the Instagram, LinkedIn or YouTube app from an ordinary link, but a new-tab link can get
@@ -30,7 +31,10 @@ export default function PanelKeys() {
         if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
           e.preventDefault();
           location.hash = "";
-        } else if (!link.closest(".panel, h1")) opener = link;
+        } else if (!link.closest(".panel, h1")) {
+          opener = link;
+          if (!panel()) place = scrollY;
+        }
       },
       opts,
     );
@@ -45,8 +49,13 @@ export default function PanelKeys() {
       "hashchange",
       () => {
         const open = panel();
-        if (open) open.focus({ preventScroll: true });
-        else if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+        if (open) {
+          open.focus({ preventScroll: true });
+          scrollTo(0, 0);
+          return;
+        }
+        if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+        if (!opener?.closest(".tabs")) scrollTo(0, place);
       },
       opts,
     );

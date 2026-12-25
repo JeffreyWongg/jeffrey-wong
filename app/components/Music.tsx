@@ -45,13 +45,13 @@ export default function Music() {
   };
 
   return (
-    <button type="button" className="music" aria-pressed={on} onClick={toggle}>
+    <button type="button" className={on ? "music on" : "music"} aria-label={on ? "Pause music" : "Play music"} onClick={toggle}>
       <i aria-hidden="true">
         <b />
         <b />
         <b />
       </i>
-      {on ? "pause music" : "play music"}
+      {on ? "pause" : "music"}
     </button>
   );
 }

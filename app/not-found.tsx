@@ -16,7 +16,7 @@ export default function NotFound() {
           <a href="/" className="brand">
             {site.name}
           </a>
-          <nav aria-label="Main">
+          <nav className="menu" aria-label="Main">
             <ThemeToggle />
           </nav>
         </header>

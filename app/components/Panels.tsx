@@ -116,7 +116,9 @@ export default function Panels() {
           {contact.emails.map((email) => (
             <li key={email.address}>
               <Icon name={email.icon} />
-              <span className="email">{email.address}</span>
+              <a href={`mailto:${email.address}`} className="email">
+                {email.address}
+              </a>
               <CopyEmail email={email.address} note={email.note} />
             </li>
           ))}

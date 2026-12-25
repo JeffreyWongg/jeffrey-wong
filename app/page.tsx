@@ -39,10 +39,9 @@ export default function Home() {
           <h1>
             <a href="#">{site.name}</a>
           </h1>
-          <nav aria-label="Main">
+          <nav className="menu" aria-label="Main">
             {nav.map((item) => (
-              <a key={item.label} href={item.href} target={item.href.endsWith("pdf") ? "_blank" : undefined}>
-                {item.icon ? <Icon name={item.icon} /> : null}
+              <a key={item.label} href={item.href} className="word" target={item.href.endsWith("pdf") ? "_blank" : undefined}>
                 {item.label}
               </a>
             ))}
@@ -63,13 +62,13 @@ export default function Home() {
             <div className="story">
               <dl className="facts">
                 {story.map((group) => (
-                  <div key={group.label}>
+                  <div key={group.label} data-kind={group.label}>
                     <dt>
                       {group.label}
                     </dt>
                     <dd>
                       {group.lines.map((parts, i) => (
-                        <div key={i} className="line">
+                        <div key={i} className={parts.includes(" ") ? "line items" : "line"}>
                           <Sentence parts={parts} />
                           {group.label === "built" ? <Quick parts={parts} /> : null}
                         </div>
@@ -85,6 +84,18 @@ export default function Home() {
           <Chat />
         </main>
       </div>
+      <nav className="tabs" aria-label="Tabs">
+        <a href="#">
+          <Icon name="home" size={22} />
+          home
+        </a>
+        {nav.map((item) => (
+          <a key={item.label} href={item.href}>
+            <Icon name={item.icon ?? "folder"} size={22} />
+            {item.label}
+          </a>
+        ))}
+      </nav>
       <PanelKeys />
     </>
   );
