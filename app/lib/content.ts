@@ -90,6 +90,7 @@ export const contact = {
   timeline: "Summer 2027 is the summer after my second year. I graduate in 2030 because my degree adds a PEY Co-op year, 12 to 16 months of full-time work after third year.",
   emails: [
     { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
+    { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
   ] satisfies { address: string; note: string; icon: IconName }[],
   /** Only on the contact page, not in the header. */
   more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
