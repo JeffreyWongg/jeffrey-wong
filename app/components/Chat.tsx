@@ -191,7 +191,7 @@ export default function Chat() {
       take();
       if (!tight()) return;
       setOpen(false); // there's no room for both
-      setSide("auto");
+      setSide("down");
     };
     // the moment someone scrolls or clicks for themselves, he lets go
     const take = () => {

@@ -685,6 +685,10 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat { right: 0; left: 0; bottom: calc(61px + env(safe-area-inset-bottom)); padding-inline: var(--edge); gap: 0; transition: translate 0.2s ease-out; }
   .jeff { --tall: 5.4rem; }
   .tag { top: 1.4rem; padding-block: 0.15rem; font-size: 0.8125rem; }
+  /* after he waves, or at the first touch, he ducks behind the tab bar so only his head shows and the rows are clear */
+  .chat { --duck: 2.9rem; }
+  .chat[data-side="down"]:not(.open) .me { translate: 0 var(--duck); }
+  .chat[data-side="down"] .tag { display: none; }
   body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px + env(safe-area-inset-bottom)); }
   .chat:is(.open, [data-side="up"]) { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--ink); pointer-events: auto; }
   .chat.open { border-color: var(--accent); }
@@ -782,8 +786,17 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .emails .name:not([data-state="failed"]) .swap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lost .links { justify-items: start; grid-template-columns: auto; }
 }
+@media ((max-width: 719px) or (pointer: coarse)) and (prefers-reduced-motion: reduce) {
+  .chat:not(.open, [data-side="up"]) .me { translate: 0 var(--duck); }
+  .tag { display: none; }
+}
 @media ((max-width: 719px) or (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
   .tabs { transition: translate 0.2s ease-out; }
+  .me { transition: translate 0.2s steps(5); }
+  .chat[data-side="auto"]:not(.open) .me { animation: hop 0.45s steps(6) 0.5s backwards, duck 0.25s steps(5) 5s forwards; }
+  .chat[data-side="auto"] .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.2s 4.8s forwards; }
+  .chat:not([data-side="auto"]) .me { animation: none; }
+  @keyframes duck { to { translate: 0 var(--duck); } }
   :is(.panel:target, .solo) { animation: push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes push { from { opacity: 0; transform: translateX(28px); } }
 }
