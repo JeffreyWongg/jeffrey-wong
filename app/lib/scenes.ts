@@ -2050,6 +2050,45 @@ export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
 };
 
 /** Dribbles under the cursor. Click to shoot. */
+/** Where the big ball bounces: an empty arena before the game, lit from above. */
+function arena(c: Ctx, w: number, h: number, back: number, rim: { x: number; y: number; half: number }) {
+  // three tiers of seats, darker the higher they go, with a clean dark gap between them
+  const tiers = [[0.3, 0.05], [0.56, 0.12], [0.84, 0.21]];
+  tiers.forEach(([to, v], n) => {
+    const from = n ? tiers[n - 1][0] + 0.05 : 0;
+    const g = c.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, ink(v * 0.3));
+    g.addColorStop(0.5, ink(v * 1.5));
+    g.addColorStop(1, ink(v * 0.3));
+    c.fillStyle = g;
+    c.fillRect(0, Math.round(back * from), w, Math.round(back * (to - from)));
+  });
+  // a row of lamps
+  for (let i = 0; i < 9; i++) {
+    c.fillStyle = tone(1);
+    c.fillRect(Math.round((w * (i + 0.5)) / 9) - 4, 4, 8, 2);
+  }
+  dot(c, rim.x, rim.y + rim.half * 0.4, rim.half * 1.35, "#000"); // clear air behind the net
+  // the boards along the floor
+  c.fillStyle = "#000";
+  c.fillRect(0, back - 6, w, 6);
+  c.fillStyle = ink(0.75);
+  c.fillRect(0, back - 6, w, 1);
+  // hardwood: brightest under the lamps, planks running away from us
+  const deep = h - back;
+  for (let y = 0; y < deep; y++)
+    for (let x = 0; x < w; x += 2) {
+      const off = Math.hypot((x / w - 0.5) * 1.5, (y / deep - 0.45) * 0.55);
+      const plank = Math.floor(((x - w / 2) / (0.55 + (y / deep) * 0.6) + 2000) / 13);
+      c.fillStyle = tone(1.02 - off * 0.75 - rnd(plank) * 0.12);
+      c.fillRect(x, back + y, 2, 1);
+    }
+  // the lane under the hoop
+  const flat = (x: number, k: number): [number, number] => [w / 2 + (x - w / 2) * (0.92 + k * 0.16), back + deep * k];
+  const end = rim.x + rim.half + 9;
+  line(c, tone(0.25), 1, [flat(end, 0.2), flat(end - w * 0.24, 0.2), flat(end - w * 0.24, 0.8), flat(end, 0.8)]);
+}
+
 export class Ball {
   made = 0;
   onScore: ((x: number, y: number) => void) | null = null;
@@ -2085,7 +2124,7 @@ export class Ball {
     this.last = t;
     const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
     const r = u * 0.2;
-    const floor = h - 5;
+    const floor = this.wild === null ? h - Math.max(6, Math.round(h * 0.13)) : h - 5;
     const half = r * 1.25;
     const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
     if (this.x < 0) this.x = w * 0.28;
@@ -2124,16 +2163,19 @@ export class Ball {
       this.y = floor - r - this.up;
     }
 
-    // floor and shadow
-    line(c, ink(0.55), 1, [[0, floor + 1.5], [w, floor + 1.5]]);
+    if (this.wild === null) arena(c, w, h, Math.round(floor - h * 0.13), rim);
+    else line(c, ink(0.55), 1, [[0, floor + 1.5], [w, floor + 1.5]]);
     const near = 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
-    c.fillStyle = ink(0.45);
-    c.fillRect(this.x - r * near, floor + 3, r * 2 * near, 2);
+    c.fillStyle = this.wild === null ? tone(0.12) : ink(0.45);
+    c.fillRect(this.x - r * near, floor + 1, r * 2 * near, 2);
 
+    if (this.wild === null) {
+      dot(c, this.x, this.y, r + 3, "#000");
+    }
     // backboard, pole, back of the rim
-    c.fillStyle = ink(0.25);
+    c.fillStyle = tone(0.3);
     c.fillRect(rim.x + rim.half + 9, rim.y - u * 0.02, 4, floor - rim.y);
-    c.fillStyle = ink(1);
+    c.fillStyle = tone(1);
     c.fillRect(rim.x + rim.half + 5, rim.y - u * 0.31, 4, u * 0.37);
     c.fillStyle = hot(1);
     c.fillRect(rim.x + rim.half, rim.y - 1, 6, 2);
