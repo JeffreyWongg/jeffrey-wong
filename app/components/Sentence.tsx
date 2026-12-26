@@ -1,12 +1,24 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
 import Icon from "./Icon";
 
-function Name({ text, href, ask, open, scene, caption, icon, quiet, page }: Mention) {
+function Name({ text, href, ask, open, scene, caption, icon, quiet, page, cups }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
   const look = quiet ? (page ? "quiet page" : "quiet") : "name";
   const inside = (
     <>
       {icon ? <Icon name={icon} /> : null}
+      {cups ? (
+        <>
+          <span className="sr-only">{cups.say}: </span>
+          <span className="cups">
+            {cups.colours.map((colour, i) => (
+              <span key={i} className={colour}>
+                <Icon name="trophy" size={13} />
+              </span>
+            ))}
+          </span>
+        </>
+      ) : null}
       {text}
     </>
   );

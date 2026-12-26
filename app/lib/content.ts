@@ -40,8 +40,10 @@ export type Entry = {
  * `quiet` ones are plain text with an underline, so the names stand out.
  * It links somewhere (`href`), asks the chat a question (`ask`), or opens a list on the front page (`open`).
  */
+/** A win: its trophies, and the same thing in words for anyone who can't see the colours. */
+export type Cups = { colours: ("gold" | "silver" | "bronze")[]; say: string };
 /** `page` marks a quiet name that has a page of its own, so it gets the grey box that says so. */
-export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true; page?: true } & (
+export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true; page?: true; cups?: Cups } & (
   | { href: string; ask?: never; open?: never }
   | { ask: string; href?: never; open?: never }
   | { open: string; href?: never; ask?: never }
@@ -183,13 +185,13 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
     label: "wins",
     lines: [
       [
-        { text: "Cursor", quiet: true, icon: "/logos/cursor.png", open: "wins", scene: "trophy", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
+        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "trophy", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
         " ",
-        { text: "Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "2 prizes: canada life, and mlh best use of entire" },
+        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "trophy", caption: "1st in two tracks: canada life, and mlh best use of entire" },
         " ",
-        { text: "Stupid Ideas", quiet: true, icon: "bulb", open: "wins", scene: "trophy", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
+        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "trophy", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         " ",
-        { text: "Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "community choice, for the artery finder" },
+        { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "trophy", caption: "community choice, for the artery finder" },
       ],
     ],
     drops: [

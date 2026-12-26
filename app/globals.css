@@ -91,6 +91,12 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 .quiet:has(.icon) { text-decoration: none; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 .quiet .icon { margin-right: 0.45em; }
+/* a trophy for each win, in the colour of the place */
+.cups { display: inline-flex; gap: 1px; margin-right: 0.25em; }
+.quiet .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; padding: 0; }
+.gold { color: light-dark(#a87b00, #f6c945); }
+.silver { color: light-dark(#76808f, #c6cdd9); }
+.bronze { color: light-dark(#9a5426, #c27c48); }
 /* the grey box means "this opens a page" */
 .items .quiet.page { background: var(--chip); color: var(--ink); }
 .items .quiet.page:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
@@ -148,10 +154,8 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   .items .told { top: auto; bottom: calc(100% + 0.2rem); } /* the lower rows open upwards, clear of lil jeff */
   /* at least 24px to click on, everywhere */
   .items > p { line-height: 1.5rem; }
-  /* the wins are a plain list, so all of them fit on the line */
-  [data-kind="wins"] .quiet .icon { display: none; }
-  [data-kind="wins"] .gap { margin-right: 0; }
-  [data-kind="wins"] .gap::before { content: ","; }
+  [data-kind="wins"] .has-drop.items > p { padding-right: 2.8rem; }
+  [data-kind="wins"] .gap { margin-right: 0.1em; } /* so all of them fit on the line */
   .line .quiet { padding-block: 3px; }
   .line .quiet.page { padding: 0.1em 0.35em; border: solid transparent; border-width: 2px 0; background-clip: padding-box; margin-inline: -0.35em; } /* the box takes its room from the gaps, so the row stays one line */
   .line .quiet.page:first-child { margin-left: 0; }
@@ -187,7 +191,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.facts > div { display: grid; grid-template-columns: 5.8rem 1fr; }
+.facts > div { display: grid; grid-template-columns: 5.6rem 1fr; }
 .facts dd { position: relative; }
 /* "more" sits in the same place in every section */
 .all { position: absolute; top: 0; right: 0; z-index: 1; display: flex; align-items: center; height: 1.5rem; color: var(--soft); font-size: 0.75rem; }
@@ -634,6 +638,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .items > p { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .items + .items { margin-top: 0.5rem; }
   .items .gap { display: none; }
+  .quiet .cups .icon { width: 0.9rem; height: 0.9rem; }
   .items .quiet { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0.3rem 0.95rem; border: 1px solid var(--chip); background: var(--glass); font-size: 0.8125rem; line-height: 1.3; white-space: normal; }
   .items .quiet:active { background: var(--chip); }
 
