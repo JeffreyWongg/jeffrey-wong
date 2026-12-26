@@ -4,7 +4,7 @@ import { letter } from "./floor";
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -454,96 +454,65 @@ const drone: Draw = (c, w, h, t) => {
   }
 };
 
-/** One of the two people in the Uncle scene: 0 is you in a headset, 1 is you at 70. */
-function person(c: Ctx, x: number, floor: number, u: number, t: number, who: 0 | 1, talk: number, waves: boolean) {
-  const nod = Math.sin(t * 1.6 + who * 2) * 0.8 - talk * 0.8;
-  const P = (px: number, py: number): [number, number] => [x + px * u, floor + (py + nod) * u];
-  const box = (px: number, py: number, bw: number, bh: number, fill: string) => {
-    c.fillStyle = fill;
-    const [a, b] = P(px, py);
-    c.fillRect(a, b, bw * u, bh * u);
-  };
-  const oval = (px: number, py: number, rx: number, ry: number, fill: string, from = 0, to = TAU) => {
+/** A VR headset seen from the front. */
+function headset(c: Ctx, x: number, y: number, u: number, t: number) {
+  const block = (px: number, py: number, bw: number, bh: number, r: number, fill: string | CanvasGradient) => {
     c.fillStyle = fill;
     c.beginPath();
-    c.ellipse(...P(px, py), rx * u, ry * u, 0, from, to);
+    c.roundRect(x + px * u, y + py * u, bw * u, bh * u, r * u);
     c.fill();
   };
-  const [skin, hair, edge] = [tone(who ? 0.72 : 0.97), tone(who ? 1 : 0.26), tone(0)];
-  // shoulders, and a hand that waves while he talks
-  c.fillStyle = who ? hot(1) : tone(0.5);
-  c.beginPath();
-  c.ellipse(x, floor + 2 * u, 19 * u, 14 * u, 0, Math.PI, TAU);
-  c.fill();
-  if (waves) {
-    const side = who ? 1 : -1;
-    const wave = Math.sin(t * 9) * 2.5;
-    line(c, who ? hot(1) : tone(0.5), 5 * u, [[x + side * 15 * u, floor - 3 * u], [x + side * (22 + wave * 0.4) * u, floor - 13 * u]]);
-    oval(side * (22.6 + wave * 0.6), -16 - nod, 4.1, 4.1, edge);
-    oval(side * (22.6 + wave * 0.6), -16 - nod, 3.4, 3.4, skin);
-  }
-  // head and ears
-  oval(0, -27, 17.2, 16.2, edge);
+  block(-34, -7, 68, 12, 3, "#000");
+  block(-33, -6, 66, 10, 2, ink(0.55));
+  block(-25, -14, 50, 27, 9, "#000");
+  const shell = c.createLinearGradient(0, y - 13 * u, 0, y + 12 * u);
+  shell.addColorStop(0, ink(1));
+  shell.addColorStop(0.5, ink(0.92));
+  shell.addColorStop(1, ink(0.45));
+  block(-23.5, -12.5, 47, 24, 8, shell);
+  block(-17, -5, 34, 8, 3, "#000");
+  // a light runs along the visor
+  block(-14.5, -2.6, 29, 3.2, 1, hot(1));
+  block(-14.5 + mod(t * 16, 24), -2.6, 5, 3.2, 1, ink(1));
+}
+
+/** You at 70: only the parts you'd recognise. Brows, round glasses and a moustache, hanging in the air. */
+function elder(c: Ctx, x: number, y: number, u: number, t: number, talk: number, moustache = hot(1)) {
+  const blink = mod(t, 3.7) < 0.13;
   for (const d of [-1, 1]) {
-    oval(d * 15.6, -25, 4, 4.6, edge);
-    oval(d * 15.6, -25, 3.2, 3.8, skin);
+    c.fillStyle = ink(1);
+    c.beginPath();
+    c.ellipse(x + d * 10.5 * u, y - (17 + talk * 1.5) * u, 8 * u, 2.6 * u, d * 0.16, 0, TAU);
+    c.fill();
+    c.strokeStyle = ink(1);
+    c.lineWidth = Math.max(1.5, 2.4 * u);
+    c.beginPath();
+    c.arc(x + d * 10.5 * u, y - 4 * u, 8.2 * u, 0, TAU);
+    c.stroke();
+    c.fillStyle = ink(1);
+    const look = Math.sin(t * 0.9) * 2;
+    c.fillRect(x + (d * 10.5 - 1.8 + look) * u, y - (blink ? 4 : 6.4) * u, 3.6 * u, (blink ? 1 : 5) * u);
   }
-  if (who) for (const d of [-1, 1]) oval(d * 14, -32, 5.5, 7, hair); // it only grows at the sides now
-  oval(0, -26.6, 15.6, 14.6, skin);
-  if (who) {
-    oval(0, -40, 4.6, 2.6, hair); // and one tuft on top
-    oval(3, -42, 2.6, 2.4, hair);
-  } else {
-    oval(0, -29.4, 16.2, 13.6, hair, Math.PI, TAU);
-    for (const [px, wide] of [[-15.6, 9], [-7, 8], [1, 8], [8, 7.6]]) {
-      c.fillStyle = hair;
-      c.beginPath();
-      c.moveTo(...P(px, -30));
-      c.lineTo(...P(px + wide, -30));
-      c.lineTo(...P(px + wide * 0.35, -26));
-      c.fill();
-    }
+  c.fillStyle = ink(1);
+  c.fillRect(x - 2.8 * u, y - 5 * u, 5.6 * u, Math.max(1, 1.8 * u));
+  const lip = y + (9 - talk * 1.6) * u;
+  c.fillStyle = moustache;
+  for (const d of [-1, 1]) {
+    c.beginPath();
+    c.moveTo(x, lip);
+    c.bezierCurveTo(x + d * 7 * u, lip - 4 * u, x + d * 15 * u, lip, x + d * 21 * u, lip - 3 * u);
+    c.bezierCurveTo(x + d * 19 * u, lip + 8 * u, x + d * 8 * u, lip + 10 * u, x, lip + 4.5 * u);
+    c.fill();
   }
-  // cheeks
-  if (who) for (const d of [-1, 1]) oval(d * 10.6, -20.4, 2.3, 1.5, hot(0.6));
-  const blink = mod(t + who, 3.7) < 0.13;
-  if (who) {
-    // round glasses, bushy brows, kind eyes
-    for (const d of [-1, 1]) {
-      c.strokeStyle = edge;
-      c.lineWidth = Math.max(1, 1.3 * u);
-      c.beginPath();
-      c.ellipse(...P(d * 6.4, -26), 4.9 * u, 4.7 * u, 0, 0, TAU);
-      c.stroke();
-      box(d * 6.4 - 1.2, blink ? -25.6 : -27.4, 2.4, blink ? 1 : 3.2, edge);
-      box(d * 6.6 - 3.6, -34.4 - talk, 7.2, 1.9, hair);
-    }
-    box(-1.6, -26.8, 3.2, 1.2, edge);
-  } else {
-    // the headset, with a light along the front
-    box(-17, -29.6, 34, 3.4, edge);
-    box(-13.6, -32.6, 27.2, 12.4, edge);
-    box(-12.4, -31.4, 24.8, 10, tone(0.62));
-    box(-10.4, -27.8, 20.8, 2.6, hot(1));
-    box(-10.4 + mod(t * 14, 17), -27.8, 3.6, 2.6, ink(1));
-  }
-  // mouth, then the mustache over it
-  const open = 1.2 + talk * 3;
-  oval(0, -17.4, 4.2, open + 1.2, edge, 0, Math.PI);
-  if (who) {
-    for (const d of [-1, 1]) {
-      oval(d * 4.2, -18.8 - talk * 0.6, 5.2, 2.9, edge);
-      oval(d * 4.2, -19 - talk * 0.6, 4.6, 2.2, hair);
-      oval(d * 8.6, -20.2 - talk * 0.6, 1.7, 1.5, hair);
-    }
-    oval(0, -22, 1.9, 1.5, edge);
+  if (talk > 0.25) {
+    c.fillStyle = ink(0.8);
+    c.fillRect(x - 3.5 * u, lip + 9 * u, 7 * u, talk * 3.5 * u);
   }
 }
 
-/** Uncle: you in a headset, and the you it shows you, 50 years on. Same face, white hair, and a mustache. */
+/** Uncle: a headset, and who it shows you: yourself, 50 years on. */
 const future: Draw = (c, w, h, t) => {
   const u = Math.min(h / 60, w / 175);
-  const floor = h;
   const you = w / 2 - Math.min(w * 0.28, 82 * u);
   const old = w / 2 + Math.min(w * 0.28, 82 * u);
   const turn = mod(t / 2.2, 2);
@@ -567,8 +536,8 @@ const future: Draw = (c, w, h, t) => {
     for (const [y, dy] of [[top + 1, 1], [h - 1, -1]]) line(c, hot(1), Math.max(1.5, 1.6 * u), [[x, y + dy * k], [x, y], [x + dx * k, y]]);
 
   const talk = Math.abs(Math.sin(t * 8));
-  person(c, you, floor, u, t, 0, says(0) ? talk : 0, says(0));
-  person(c, old, floor, u, t, 1, says(1) ? talk : 0, says(1));
+  headset(c, you, h - 27 * u + Math.sin(t * 1.6) * 1.5 * u, u * 0.95, t);
+  elder(c, old, h - 27 * u + Math.sin(t * 1.6 + 2) * 1.5 * u, u * 0.98, t, says(1) ? talk : 0);
 
   // what they say to each other
   const mine = says(0);
@@ -993,58 +962,6 @@ const gym: Draw = (c, w, h, t) => {
     const pop = done && Math.floor(t * 8) % 2 ? 1 : 0;
     box(58, 48 - i * 8 - pop, 11, 5, i < count ? hot(1) : ink(0.25));
   }
-};
-
-/** lil jeff, for the chat. */
-const me: Draw = (c, w, h, t) => {
-  const r = Math.min(h, w * 0.42) * 0.27;
-  const x = w / 2;
-  const y = h - r * 2.35 + Math.sin(t * 1.8) * r * 0.04;
-  const shape = (fill: string, pts: number[][]) => {
-    c.fillStyle = fill;
-    c.beginPath();
-    pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py)));
-    c.fill();
-  };
-  c.save();
-  c.translate(x, y);
-  c.scale(r, r);
-  // shoulders, then the jersey over them
-  shape(tone(0.72), [[-0.35, 0.8], [0.35, 0.8], [0.45, 1.3], [1.35, 1.55], [1.7, 2.2], [1.75, 4], [-1.75, 4], [-1.7, 2.2], [-1.35, 1.55], [-0.45, 1.3]]);
-  shape(tone(0), [[-0.36, 0.92], [0.36, 0.92], [0.4, 1.08], [-0.4, 1.08]]);
-  shape(hot(1), [[-1.02, 1.42], [-0.55, 1.33], [0, 1.85], [0.55, 1.33], [1.02, 1.42], [1.12, 2.2], [1.2, 4], [-1.2, 4], [-1.12, 2.2]]);
-  shape(tone(0), [[-0.62, 1.34], [-0.48, 1.32], [0, 1.72], [0.48, 1.32], [0.62, 1.34], [0, 1.95]]);
-  // head
-  shape(tone(0.82), [[-0.72, -0.6], [0.72, -0.6], [0.8, 0.1], [0.6, 0.72], [0.22, 1.02], [-0.22, 1.02], [-0.6, 0.72], [-0.8, 0.1]]);
-  shape(tone(0.6), [[-0.95, -0.05], [-0.78, -0.12], [-0.76, 0.32], [-0.9, 0.26]]);
-  shape(tone(0.6), [[0.95, -0.05], [0.78, -0.12], [0.76, 0.32], [0.9, 0.26]]);
-  // hair: a dark shape with a light rim, so it reads on either theme
-  const hair = [[-0.86, 0.02], [-0.98, -0.55], [-0.78, -1.05], [-0.2, -1.3], [0.4, -1.26], [0.86, -0.98], [0.98, -0.5], [0.86, 0.02], [0.72, -0.38], [0.5, -0.62], [0.32, -0.36], [0.1, -0.62], [-0.14, -0.34], [-0.36, -0.62], [-0.6, -0.36]];
-  shape(tone(0.25), hair);
-  c.strokeStyle = tone(0.9);
-  c.lineWidth = 0.06;
-  c.beginPath();
-  c.moveTo(-0.98, -0.5);
-  [[-0.78, -1.05], [-0.2, -1.3], [0.4, -1.26], [0.86, -0.98], [0.98, -0.5]].forEach(([px, py]) => c.lineTo(px, py));
-  c.stroke();
-  // brows, eyes, nose, mouth
-  const shut = mod(t, 3.4) < 0.13;
-  c.fillStyle = tone(0);
-  for (const s of [-1, 1]) {
-    c.fillRect(s * 0.36 - 0.17, -0.2, 0.34, 0.07);
-    c.fillRect(s * 0.36 - 0.1, shut ? 0.1 : 0, 0.2, shut ? 0.06 : 0.24);
-  }
-  c.fillRect(-0.05, 0.36, 0.14, 0.06);
-  const open = Math.abs(Math.sin(t * 10) * Math.sin(t * 4.3)) * 0.2;
-  c.fillRect(-0.24, 0.62 - open / 2, 0.48, 0.08 + open);
-  c.restore();
-  // chatter on both sides
-  for (let i = 0; i < 9; i++)
-    for (const s of [-1, 1]) {
-      const a = r * (0.08 + 0.5 * Math.abs(Math.sin(t * 6 - i * 0.8)) * (1 - i / 9));
-      c.fillStyle = hot(1);
-      c.fillRect(x + s * (r * 2.3 + i * 6) - 1.5, y + r * 0.5 - a, 3, a * 2);
-    }
 };
 
 /** Polymolt: a yes or no question, and AI agents betting on it. Every bet moves the price. */
@@ -1897,7 +1814,7 @@ const western: Draw = (c, w, h, t) => {
     c.fillStyle = i % 2 ? hot(0.9) : ink(0.9);
     c.fillRect(rnd(i + 20) * w + Math.sin(t * 2 + i) * 4, mod(rnd(i) * h + t * (9 + rnd(i + 5) * 14), h + 6) - 3, 2, 2);
   }
-  person(c, w / 2, h, u, t, 1, Math.abs(Math.sin(t * 5)) * (mod(t, 4) < 2 ? 1 : 0), false);
+  elder(c, w / 2, h / 2 + 3 * u + lift, u * 1.15, t, Math.abs(Math.sin(t * 5)) * (mod(t, 4) < 2 ? 1 : 0));
   const small = w < 260;
   const side = small ? w * 0.29 : Math.min(w * 0.31, 122 * u);
   const labels = [["1ST", "CANADA LIFE"], ["1ST", "MLH BEST USE", "OF ENTIRE"]];
@@ -2024,7 +1941,7 @@ const crowd: Draw = (c, w, h, t) => {
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd,
+  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd,
 };
 
 /** Dribbles under the cursor. Click to shoot. */
