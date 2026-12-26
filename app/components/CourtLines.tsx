@@ -14,6 +14,7 @@ const PLAYER = 3; // CSS pixels per sprite pixel
 type Paint = Dot & { hot?: boolean; bold?: boolean };
 type Fan = { x: number; y: number; home: boolean; beat: number };
 const CHEER = 2400; // ms
+const SPLASH = 1700; // ms the word stays up after a basket in the background game
 const SHINE = 1500; // ms the lights stay up after a made shot
 
 /**
@@ -162,6 +163,37 @@ export default function CourtLines() {
       g.fillRect(x - 3, y - 6, 6, 12);
       g.fillRect(x - 6, y - 3, 12, 6);
       g.fillRect(x - 5, y - 5, 10, 10);
+      splash(at, now);
+    };
+
+    /** SPLASH! over the hoop someone just scored on: the letters jump up one after another, and drops fly off. */
+    const splash = (at: (x: number, y: number) => number[], now: number) => {
+      const age = now - basket.at;
+      if (age > SPLASH) return;
+      const word = "SPLASH!";
+      const pixel = roomy ? 3 : 4;
+      const wide = (word.length * 6 - 1) * pixel;
+      const [hx, hy] = at(basket.home ? 41.75 : -41.75, 0);
+      const left = Math.max(8, Math.min(field.width - wide - 8, Math.round(hx - wide / 2)));
+      const top = Math.max(60, Math.min(field.height - 160, Math.round(hy - 78)));
+      const fading = Math.min(1, (SPLASH - age) / 400);
+      g.fillStyle = getComputedStyle(field).caretColor;
+      g.globalAlpha = fading * (roomy ? 0.95 : 0.28);
+      [...word].forEach((char, i) => {
+        const k = (age - i * 55) / 260;
+        if (k < 0) return;
+        const jump = k < 1 ? Math.sin(k * Math.PI) * 14 - (1 - k) * 10 : Math.sin(now / 130 + i) * 1.5;
+        for (const [a, b] of letter(char).cells) g.fillRect(left + (i * 6 + a) * pixel, Math.round(top - jump) + b * pixel, pixel, pixel);
+      });
+      for (let i = 0; i < 12; i++) {
+        const s = age / 800;
+        if (s > 1) break;
+        const angle = Math.PI * (1.08 + (i / 11) * 0.84);
+        const far = 26 + s * (46 + (i % 3) * 16);
+        const size = i % 2 ? pixel : pixel * 2;
+        g.globalAlpha = (1 - s) * (roomy ? 0.95 : 0.28);
+        g.fillRect(Math.round(hx + Math.cos(angle) * far), Math.round(hy - 8 + Math.sin(angle) * far * 0.8 + s * s * 60), size, size);
+      }
     };
 
     const tick = (ms: number) => {
