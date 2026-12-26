@@ -57,7 +57,6 @@ export default function Home() {
             <Sentence key={i} parts={parts} />
           ))}
           <Stage />
-          <Chat />
           <div className="under">
             <div className="story">
               <dl className="facts">
@@ -82,6 +81,7 @@ export default function Home() {
             </div>
             <Panels />
           </div>
+          <Chat />
         </main>
       </div>
       <Tabs />

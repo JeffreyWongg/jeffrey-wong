@@ -32,7 +32,9 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   /** The part of the window he isn't standing on. */
   const room = () => {
     const dock = document.querySelector(".chat.open")?.getBoundingClientRect();
-    return dock && dock.top > innerHeight * 0.3 ? dock.top : innerHeight;
+    const page = document.querySelector(".column")?.getBoundingClientRect();
+    const over = dock && page && dock.left < page.right - 40; // on a wide window he stands beside the page
+    return over && dock.top > innerHeight * 0.3 ? dock.top : innerHeight;
   };
   const reach = async (el: HTMLElement) => {
     const box = el.getBoundingClientRect();

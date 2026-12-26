@@ -41,6 +41,9 @@ function unfold(at: string) {
 }
 
 const small = () => matchMedia("(max-width: 719px) or (pointer: coarse)").matches;
+/** Without open court beside the page, he keeps to the corner until someone wants him. */
+const tight = () => matchMedia("(max-width: 1239px) or (pointer: coarse)").matches;
+const NUDGE = 8000;
 
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
@@ -59,6 +62,9 @@ export default function Chat() {
   const handRef = useRef<HTMLDivElement>(null);
   const tour = useRef<AbortController | null>(null); // while he is showing someone around
   const [steps, setSteps] = useState<string[]>([]);
+  const talkRef = useRef<HTMLDivElement>(null);
+  const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
+  const [nudge, setNudge] = useState(-1);
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -73,6 +79,14 @@ export default function Chat() {
     rest.current = window.setTimeout(() => setMood("idle"), 5000);
     return () => clearTimeout(rest.current);
   }, []);
+
+  // until someone asks, he runs through a few lines and then goes quiet
+  const alone = !open && side === "auto" && !draft && lines.length === 1;
+  useEffect(() => {
+    if (!alone || nudge >= chat.nudges.length - 1) return;
+    const timer = setTimeout(() => setNudge(nudge + 1), NUDGE);
+    return () => clearTimeout(timer);
+  }, [alone, nudge]);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
   const speak = (reply: Line, topic: Topic | null, question: string, lead = true) => {
@@ -175,7 +189,9 @@ export default function Chat() {
     const onDown = (e: PointerEvent) => {
       if (!(e.target instanceof Node) || boxRef.current?.contains(e.target)) return;
       take();
-      if (small()) setOpen(false); // there's no room for both on a phone
+      if (!tight()) return;
+      setOpen(false); // there's no room for both
+      setSide("auto");
     };
     // the moment someone scrolls or clicks for themselves, he lets go
     const take = () => {
@@ -204,31 +220,48 @@ export default function Chat() {
   };
   const more = () => {
     shut();
-    location.hash = "";
+    setSide("up");
     setTimeout(() => inputRef.current?.focus(), 60);
   };
+  const leave = () => {
+    if (open && !tight()) return shut(); // back to hello
+    shut();
+    setSide("down");
+  };
+  const poke = () => {
+    warm();
+    if (!talkRef.current?.checkVisibility()) return more();
+    // he likes the attention
+    const tricks: Mood[] = ["star", "ball", "wake"];
+    setMood((now) => tricks[(tricks.indexOf(now) + 1) % tricks.length]);
+    clearTimeout(rest.current);
+    rest.current = window.setTimeout(() => setMood("idle"), 5000);
+  };
+  const hello = nudge < 0 ? chat.hello : chat.nudges[nudge];
 
   return (
-    <div className="seat">
-    <section
-      ref={boxRef}
-      className={open ? "chat open" : "chat"}
-      aria-label="Ask Jeffrey"
-      onPointerEnter={warm}
-      onFocus={warm}
-      onKeyDown={(e) => {
-        if (e.key !== "Escape" || !open) return;
-        e.preventDefault();
-        shut();
-      }}
-    >
-      <MiniJeff mood={mood} talking={open && typing} />
-      <div className="talk">
-        <div className="bubble">
+    <>
+      <section
+        ref={boxRef}
+        className={open ? "chat open" : "chat"}
+        data-side={side}
+        aria-label="Ask Jeffrey"
+        onPointerEnter={warm}
+        onFocus={warm}
+        onKeyDown={(e) => {
+          if (e.key !== "Escape" || (!open && side !== "up")) return;
+          e.preventDefault();
+          leave();
+        }}
+      >
+        <div ref={talkRef} className="talk">
+          <button type="button" className="leave act" onClick={leave}>
+            {open ? chat.shut : chat.hide}
+          </button>
           {asked ? <p className="asked">{asked}</p> : null}
-          <p className="said">
-            {open ? last.text.slice(0, typed) : chat.hello}
-            {/* the rest holds its place, so the bubble opens at its full size */}
+          <p className="said" key={open ? "answer" : nudge}>
+            {open ? last.text.slice(0, typed) : hello}
+            {/* the rest holds its place, so the box opens at its full size */}
             {open && typing ? <span className="unsaid" aria-hidden="true">{last.text.slice(typed)}</span> : null}
             {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
               <a className="act" href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
@@ -244,39 +277,38 @@ export default function Chat() {
               ))}
             </ol>
           ) : null}
-        </div>
-        <p className="sr-only" aria-live="polite">
-          {last.text}
-        </p>
-        <div className="asks">
-          {(fresh.length ? fresh : prompts).slice(0, SHOWN).map((t) => (
-            <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
-              {t.ask}
+          <p className="sr-only" aria-live="polite">
+            {open ? last.text : null}
+          </p>
+          <div className="asks">
+            {(fresh.length ? fresh : prompts).slice(0, SHOWN).map((t) => (
+              <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
+                {t.ask}
+              </button>
+            ))}
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void ask(draft);
+            }}
+          >
+            <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
+            <button type="submit">ask</button>
+          </form>
+          <div className="dock">
+            <button type="button" onClick={more}>
+              {chat.again}
             </button>
-          ))}
+          </div>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void ask(draft);
-          }}
-        >
-          <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
-          <button type="submit">ask</button>
-        </form>
-        <div className="dock">
-          <button type="button" onClick={more}>
-            {chat.again}
-          </button>
-          <button type="button" onClick={shut}>
-            {chat.shut}
-          </button>
-        </div>
-      </div>
-      <button type="button" className="leave act" onClick={shut}>
-        {chat.shut}
-      </button>
-    </section>
+        <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
+          <span className="tag" aria-hidden="true">
+            {chat.tag}
+          </span>
+          <MiniJeff mood={mood} talking={open && typing} />
+        </button>
+      </section>
     <div ref={handRef} className="hand" aria-hidden="true">
       <svg viewBox="0 0 11 16" width="22" height="32" shapeRendering="crispEdges">
         <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />
@@ -284,6 +316,6 @@ export default function Chat() {
       </svg>
       <span>{chat.cursor}</span>
     </div>
-    </div>
+    </>
   );
 }

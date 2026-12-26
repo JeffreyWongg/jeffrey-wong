@@ -9,6 +9,7 @@
   --empty: light-dark(#dfe3ea, #171c26);
   --accent: light-dark(#c63f0a, #ff7a2f);
   --on-accent: light-dark(#ffffff, #0b0e14);
+  --glass: color-mix(in oklab, var(--bg) 55%, transparent);
 }
 [data-theme="home"] { color-scheme: light; }
 [data-theme="away"] { color-scheme: dark; }
@@ -29,7 +30,7 @@ button { cursor: pointer; }
 .skip { position: absolute; left: -999px; z-index: 2; background: var(--bg); padding: 0.5rem; }
 .skip:focus { left: 0.5rem; top: 0.5rem; }
 
-.court { position: fixed; inset: 0; z-index: -1; color: var(--ink); caret-color: var(--accent); pointer-events: none; }
+.court { position: fixed; top: 0; left: 0; width: 100%; height: 100lvh; /* a phone's address bar comes and goes */ z-index: -1; color: var(--ink); caret-color: var(--accent); pointer-events: none; }
 
 .column {
   display: flex;
@@ -68,6 +69,13 @@ body:has(#contact:is(:target, .solo)) .menu [href$="contact"] { color: var(--acc
 
 main { flex: 1; display: flex; flex-direction: column; }
 main p + p { margin-top: 0.4rem; }
+/* the first lines read as sentences: only the names are bright, and the first line leads */
+main:not(.lost) > p { color: var(--soft); }
+main:not(.lost) > p :is(.name, .quiet) { color: var(--ink); }
+main:not(.lost) > p .name:not(:hover, :focus-visible) { background: none; }
+main:not(.lost) > p .name { padding-inline: 0.3em; margin-inline: -0.3em; }
+main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); }
+.items .quiet:not(:hover, :focus-visible), .items > p { color: var(--soft); }
 
 /* highlighted names inside the sentences */
 .name {
@@ -280,9 +288,12 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li a:hover, .panel li a:focus-visible { background: var(--accent); color: var(--on-accent); }
 .panel li a:hover span, .panel li a:focus-visible span { color: inherit; }
 
-/* mini Jeffrey and his speech bubble */
-.chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; height: 7.6rem; border-bottom: 1px solid var(--chip); }
-.jeff { --tall: 7.5rem; flex: none; margin-left: calc(var(--tall) * -0.17); /* the art has a clear margin */ width: var(--tall); height: var(--tall); background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
+/* Mini Jeffrey stands on the sideline, on the open court beside the page, and talks through a box above his head. */
+.chat { position: fixed; z-index: 3; right: 0.75rem; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; pointer-events: none; }
+.chat > * { pointer-events: auto; }
+.jeff { --tall: 6.5rem; width: var(--tall); height: var(--tall); margin-inline: calc(var(--tall) * -0.17); /* the art has a clear margin */ background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
+.me { position: relative; display: block; }
+.tag { position: absolute; right: calc(100% - 0.2rem); top: 1.1rem; padding: 0.05rem 0.55rem; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 500; white-space: nowrap; box-shadow: 2px 0 var(--accent), -2px 0 var(--accent); }
 /* his hair is black, so on the dark page he gets a thin light edge */
 :root { --rim: light-dark(transparent, #56607a); }
 .jeff { filter: drop-shadow(1px 0 var(--rim)) drop-shadow(-1px 0 var(--rim)) drop-shadow(0 -1px var(--rim)); }
@@ -296,29 +307,31 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes frames { from { background-position: 0 0; } to { background-position: 100% 0; } }
   @keyframes bob { 50% { translate: 0 -3px; } }
 }
-.talk { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 0.45rem; }
-.talk > * { flex: none; } /* a long answer pushes the bubble up, it never squashes the rows below */
-.bubble { position: relative; align-self: flex-start; max-width: 100%; margin: 3px; padding: 0.15rem 0.7rem; background: var(--chip); box-shadow: var(--notch); }
-/* corners cut one pixel-art dot deep */
-.bubble { --notch: 3px 0 var(--chip), -3px 0 var(--chip), 0 3px var(--chip), 0 -3px var(--chip); }
-.bubble::before { content: ""; position: absolute; left: -9px; bottom: 6px; width: 6px; height: 9px; background: var(--chip); clip-path: polygon(100% 0, 50% 0, 50% 33%, 0 33%, 0 67%, 50% 67%, 50% 100%, 100% 100%); }
-.bubble p + p { margin: 0; }
+/* a dialog box, like in an old game: its corners are cut one pixel-art dot deep */
+.talk { --line: var(--ink); position: relative; display: none; width: min(20rem, 100vw - 2rem); padding: 0.7rem 0.8rem 0.8rem; background: var(--bg); box-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line); }
+.talk::after { content: ""; position: absolute; right: 3.2rem; top: calc(100% + 3px); width: 15px; height: 9px; background: var(--line); clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 33%, 0 33%); }
+.chat.open .talk { --line: var(--accent); }
+.chat:is(.open, [data-side="up"]) .talk { display: block; }
+.chat:is(.open, [data-side="up"]) .tag { display: none; }
+.said { font-size: 0.8125rem; line-height: 1.55; }
+.leave { float: right; margin: -0.1rem 0 0 0.8rem; min-height: 24px; color: var(--soft); font-size: 0.75rem; }
+.leave:hover { color: var(--accent); }
 .asked { color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
 .unsaid { visibility: hidden; }
 .said a { margin-left: 0.6rem; white-space: nowrap; }
 .said a:hover { color: var(--accent); }
 .said small { margin-left: 0.6rem; color: var(--soft); font-size: 0.6875rem; }
-.asks { display: flex; flex-wrap: wrap; gap: 0.4rem; height: 1.6rem; overflow: hidden; }
+.asks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
 .asks .name { display: inline-flex; align-items: center; height: 1.5rem; background: none; border: 1px solid var(--chip); padding: 0 0.65rem; font-size: 0.75rem; font-weight: 400; }
 .asks .name:focus-visible { background: var(--accent); border-color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .asks .name:hover { background: var(--accent); border-color: var(--accent); } }
-.chat form { display: flex; margin-bottom: 0.45rem; border: 1px solid color-mix(in oklab, var(--soft) 75%, var(--bg)); background: var(--bg); }
+.chat form { display: flex; margin-top: 0.6rem; border: 1px solid color-mix(in oklab, var(--soft) 75%, var(--bg)); background: var(--bg); }
 .chat form:focus-within { border-color: var(--accent); }
 .chat input { flex: 1; min-width: 0; height: 36px; padding-left: 0.7rem; background: none; outline: none; caret-color: var(--accent); }
 .chat input::placeholder { color: var(--soft); opacity: 1; }
 .chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
 .chat form button:hover, .chat form:focus-within button { background: var(--accent); color: var(--on-accent); }
-.dock, .leave { display: none; }
+.dock { display: none; }
 /* what he did to get there, so the next person can do it too */
 .steps { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-block: 0.15rem 0.1rem; color: var(--soft); font-size: 0.75rem; }
 .steps li + li::before { content: ">"; margin-right: 0.5rem; }
@@ -340,29 +353,28 @@ body:has(.pop[open]) { overflow: hidden; }
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
-@media (min-width: 720px) and (not (pointer: coarse)) {
-  /* closed: one line. open: the bubble grows upwards, and he stays in view while the page moves */
-  .chat:not(.open) .said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* once someone asks, he steps forward: bigger, along the bottom, and he stays while the page moves above him */
-  .chat.open { --tall: 10.5rem; position: fixed; z-index: 3; bottom: 0; left: 50%; translate: -50% 0; width: min(47rem, 100vw - 2rem); height: auto; min-height: 9rem; margin: 0; padding: 0.9rem 1.1rem 0.6rem 0.6rem; border: 2px solid var(--accent); border-bottom: 0; background: var(--bg); }
-  .chat.open .jeff { --tall: 10.5rem; margin-block: -3.2rem -0.6rem; align-self: flex-end; }
-  .chat.open .talk { height: auto; gap: 0.6rem; }
-  .chat.open .asks { display: flex; }
-  .chat.open .said { min-height: 1.6em; }
-  .chat.open .leave { display: block; position: absolute; top: 0.5rem; right: 0.8rem; min-height: 24px; font-size: 0.75rem; }
-  .chat.open .bubble { margin-right: 4rem; }
-  .column:has(.chat.open) { padding-bottom: 17rem; }
-  .seat { flex: none; height: 7.6rem; margin-block: clamp(0.3rem, 0.8svh, 0.8rem) 0.75rem; }
-  .seat:has(.chat.open) { height: 0; margin-block: 0 0.75rem; } /* the page closes up behind him */
-  /* beside an open page he waits underneath it */
-  main:has(.panel:target) .seat { order: 9; }
-  main:has(.panel:target) .seat:has(.chat.open) { height: 0; margin: 0; }
+/* with open court beside the page there's room to say hello, and to stand tall */
+@media (min-width: 1240px) and (not (pointer: coarse)) {
+  .chat { left: calc(50% + 22rem + 1.1rem); right: 1.1rem; align-items: center; }
+  .chat[data-side="auto"] .talk { display: block; }
+  .chat[data-side="auto"] .tag { display: none; }
+  .talk { width: min(21rem, 100%); }
+  .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
+  .talk::after { right: calc(50% - 7px); }
+  .jeff { --tall: clamp(8.5rem, 21svh, 12rem); }
+  .chat:not(.open) .said { min-height: 3.1em; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .seat { transition: height 0.3s ease-out, margin 0.3s ease-out; }
-  .chat.open .jeff { animation: hop 0.35s steps(5), frames 5s steps(30, jump-none) infinite alternate; }
-  .chat.open .jeff.talking { animation: hop 0.35s steps(5), frames 5s steps(30, jump-none) infinite alternate, bob 0.36s steps(2) infinite; }
-  @keyframes hop { from { transform: translateY(45%); } }
+  .me { animation: hop 0.45s steps(6) 0.5s backwards; }
+  .talk { animation: pop 0.25s steps(4) backwards; }
+  .chat:not(.open)[data-side="auto"] .talk { animation-delay: 1s; }
+  .chat:not(.open) .said { animation: in 0.3s steps(3) backwards; }
+  .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.3s 7s forwards; } /* he waves you over, then keeps quiet */
+  @keyframes off { to { opacity: 0; visibility: hidden; } }
+  .me:active .jeff { translate: 0 -6px; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+  @keyframes nod { to { translate: 0 -4px; } }
+  @keyframes hop { from { transform: translateY(100%); } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
@@ -393,11 +405,6 @@ body:has(.pop[open]) { overflow: hidden; }
 
 @media (max-height: 962px) and (min-width: 720px) and (not (pointer: coarse)) {
   .stage > button { min-height: 90px; }
-  .asks { display: none; }
-  .chat { height: 5.8rem; }
-  .jeff { --tall: 5.6rem; }
-  .seat { height: 5.8rem; }
-  .seat:has(.chat.open) { height: 0; }
 }
 /* room to breathe between the sections */
 @media (min-height: 963px) and (min-width: 720px) and (not (pointer: coarse)) {
@@ -411,8 +418,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .stage { margin-block: 0.4rem 0.15rem; }
   .commits { margin-top: 0.5rem; }
   .stage > button { min-height: 70px; }
-  .seat { margin-block: 0 0.45rem; }
-  .chat.open .asks { display: none; }
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 60px; }
@@ -426,6 +431,20 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel .emails .email:focus-visible { background: var(--accent); color: var(--on-accent); }
 @media (min-width: 720px) and (not (pointer: coarse)) { .panel .emails .email:hover { color: var(--on-accent); } }
 
+/* the page arrives in order, top to bottom, so there's one thing to look at at a time */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-arrived]) :is(main > .stage, .facts > div, .commits) { animation: settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  html:not([data-arrived]) main > .stage { animation-delay: 0.1s; }
+  html:not([data-arrived]) .facts > div { animation-delay: calc(0.2s + var(--i, 0) * 0.08s); }
+  .facts > div:nth-child(2) { --i: 1; }
+  .facts > div:nth-child(3) { --i: 2; }
+  .facts > div:nth-child(4) { --i: 3; }
+  .facts > div:nth-child(5) { --i: 4; }
+  .facts > div:nth-child(6) { --i: 5; }
+  html:not([data-arrived]) .commits { animation-delay: 0.7s; }
+  @keyframes settle { from { opacity: 0; translate: 0 8px; } }
+}
+
 /* the stadium fly-in; Intro.tsx sets data-intro while it plays */
 .intro { display: none; }
 [data-intro] .intro {
@@ -436,10 +455,11 @@ body:has(.pop[open]) { overflow: hidden; }
   background: var(--bg);
 }
 .intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); caret-color: var(--accent); }
-.intro strong { position: absolute; inset: 9svh 0 auto; text-align: center; font: 400 clamp(3.5rem, 13vw, 9rem)/0.8 var(--font-jersey), monospace; }
-.intro p { position: absolute; inset: 74% 0 auto; text-align: center; font: 400 2rem/1 var(--font-jersey), monospace; }
+.intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
 .intro small { position: absolute; inset: auto 0 1.5rem; text-align: center; font-size: 0.75rem; color: var(--soft); }
 [data-intro="on"] { overflow: hidden; }
+[data-intro="on"] .intro small { animation: off 0.3s 1.8s forwards; }
+
 [data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 [data-intro="out"] .column { animation: arrive 0.6s steps(6); }
 @keyframes arrive { from { opacity: 0; } }
@@ -463,9 +483,9 @@ body:has(.pop[open]) { overflow: hidden; }
 
   /* names in the first two lines become buttons */
   main > p { line-height: 1.75; }
-  main > p :is(.name, .quiet) { position: relative; display: inline-flex; align-items: center; min-height: 34px; margin-block: 5px; padding: 0 0.5rem; vertical-align: middle; border-radius: 17px; background: var(--chip); font-weight: 500; line-height: 1.2; text-decoration: none; }
+  main > p :is(.name, .quiet) { position: relative; display: inline-flex; align-items: center; min-height: 30px; margin-block: 0; padding: 0 0.5rem; vertical-align: middle; border-radius: 17px; background: var(--chip); font-weight: 500; line-height: 1.2; text-decoration: none; }
   main > p :is(.name, .quiet):has(.icon) { white-space: normal; text-align: left; }
-  main > p :is(.name, .quiet)::after { content: ""; position: absolute; inset: -5px 0; }
+  main > p :is(.name, .quiet)::after { content: ""; position: absolute; inset: -7px 0; }
   @media (min-width: 720px) { main > p { font-size: 0.875rem; } }
   /* a tap shouldn't leave the hover colour behind */
   .name:hover { background: var(--chip); color: inherit; }
@@ -510,7 +530,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .facts > div { display: block; }
   .facts > div + div { margin-top: 1.5rem; }
   .facts dt, .panel h3, .panel dt { padding: 0 0 0.5rem 0.2rem; font-size: 0.8125rem; color: var(--soft); }
-  .facts dd:not(:has(.items)), .panel ul { border: 1px solid var(--chip); border-radius: 14px; background: var(--bg); overflow: hidden; }
+  .facts dd:not(:has(.items)), .panel ul { border: 1px solid var(--chip); border-radius: 14px; background: var(--glass); overflow: hidden; }
   .line:not(.items) { position: relative; display: block; min-height: 58px; padding: 0.75rem 2.4rem 0.75rem 3.7rem; margin: 0; }
   .line:not(.items) + .line, .panel li + li { border-top: 1px solid var(--chip); }
   .line:not(.items)::after, .panel li a::after {
@@ -556,7 +576,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .items > p { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .items + .items { margin-top: 0.5rem; }
   .items .gap { display: none; }
-  .items .quiet { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0.3rem 0.95rem; border: 1px solid var(--chip); border-radius: 22px; background: var(--bg); font-size: 0.8125rem; line-height: 1.3; white-space: normal; }
+  .items .quiet { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0.3rem 0.95rem; border: 1px solid var(--chip); border-radius: 22px; background: var(--glass); font-size: 0.8125rem; line-height: 1.3; white-space: normal; }
   .items .quiet:active { background: var(--chip); }
 
   .commits { display: block; margin-top: 1.75rem; }
@@ -566,23 +586,28 @@ body:has(.pop[open]) { overflow: hidden; }
   .scale { margin-top: 0; }
 
   /* mini Jeffrey */
-  .chat { height: auto; min-height: 7.6rem; margin-block: 1rem 1.75rem; gap: 0.8rem; }
-  body:not(:has(.panel:target)) .seat:has(.chat.open) { min-height: 11rem; }
-  .jeff { --tall: 6rem; }
-  .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
-  .asks .name { flex: none; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }
+  /* he stands on the tab bar, and steps down with it when someone scrolls to read */
+  .chat { right: 0; left: 0; bottom: calc(61px + env(safe-area-inset-bottom)); padding-inline: var(--edge); gap: 0; transition: translate 0.2s ease-out; }
+  .jeff { --tall: 5.4rem; }
+  .tag { top: 1.4rem; padding-block: 0.15rem; border-radius: 0; font-size: 0.8125rem; }
+  body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px); }
+  .chat:is(.open, [data-side="up"]) { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--ink); pointer-events: auto; }
+  .chat.open { border-color: var(--accent); }
+  .chat:is(.open, [data-side="up"]) .talk { flex: 1; min-width: 0; width: auto; padding: 0 0 0.7rem; box-shadow: none; }
+  .chat:is(.open, [data-side="up"]) .me { flex: none; }
+  .talk::after { content: none; }
+  .leave { margin: -0.7rem -0.4rem -0.7rem 0.4rem; min-height: 44px; padding-inline: 0.4rem; }
+  .asks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
+  .asks .name { flex: none; height: auto; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
+  .chat:has(input:focus) { bottom: 0; }
   body:has(.chat.open) .panel { padding-bottom: 15rem; }
-  /* after a question he comes along, above the tabs */
-  .chat.open:not(:has(input:focus)) { position: fixed; z-index: 2; inset: auto 0 calc(61px + env(safe-area-inset-bottom)); min-height: 0; margin: 0; padding: 0.8rem var(--edge) 0; background: var(--bg); border-top: 1px solid var(--chip); }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }
-  .chat.open:not(:has(input:focus)) .dock { display: flex; gap: 1.4rem; }
-  .chat.open:not(:has(input:focus)) .said { font-size: 0.8125rem; line-height: 1.45; }
+  .chat.open:not(:has(input:focus)) .dock { display: flex; }
   .dock button { min-height: 44px; color: var(--accent); }
-  .dock button + button { color: var(--soft); }
 
   /* a panel takes the whole screen */
-  body:has(:is(.panel:target, .solo)) :is(.menu, .stage, .chat:not(.open), .story, main > p:not(.panel p)) { display: none; }
+  body:has(:is(.panel:target, .solo)) :is(.menu, .stage, .chat:not(.open, [data-side="up"]), .story, main > p:not(.panel p)) { display: none; }
   /* his name stays for screen readers */
   body:has(:is(.panel:target, .solo)) .top { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   :is(.panel:target, .solo) > * { animation: none; }

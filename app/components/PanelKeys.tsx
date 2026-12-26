@@ -77,6 +77,7 @@ export default function PanelKeys() {
     addEventListener(
       "hashchange",
       () => {
+        document.documentElement.dataset.arrived = ""; // the front page makes its entrance once
         if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
         const open = panel();
         entitle(open);
