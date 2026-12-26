@@ -703,7 +703,6 @@ body:has(.pop[open]) { overflow: hidden; }
   /* a panel takes the whole screen */
   body:has(:is(.panel:target, .solo)) :is(.menu, .stage, .chat:not(.open, [data-side="up"]), .story, main > p:not(.panel p)) { display: none; }
   /* nothing runs behind the words: an open page is plain, and so are the lists on the front page */
-  body:has(:is(.panel:target, .solo)) .court { visibility: hidden; } /* it still needs its size to draw */
   main > p, .facts dd:not(:has(.items)), .items .quiet { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */

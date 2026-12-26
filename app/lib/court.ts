@@ -8,8 +8,11 @@ export const upright = (w: number, h: number) => h > w * 1.1;
 /** Dots per foot. An NBA court is 94 by 50 feet, with room around it for what's painted on the sidelines. */
 export const courtScale = (w: number, h: number) => (upright(w, h) ? Math.min(h / 104, w / 54) : Math.min(w / 104, h / 60));
 
-/** 0 beside the reading column, 1 out in the open. */
-const clearOf = (x: number, width: number, half: number) => Math.min(1, Math.max(0, (Math.abs(x - width / 2) - half) / 150));
+const BEHIND = 0.4; // how much of the court still shows behind the reading column
+/** Fainter behind the reading column, 1 out in the open. */
+const clearOf = (x: number, width: number, half: number) => BEHIND + (1 - BEHIND) * open(x, width, half);
+/** 0 behind the words, 1 out in the open. */
+export const open = (x: number, width: number, half: number) => Math.min(1, Math.max(0, (Math.abs(x - width / 2) - half) / 150));
 
 /** Is there open court beside the page? */
 export const isRoomy = (width: number, half: number) => width / 2 - half > 200;

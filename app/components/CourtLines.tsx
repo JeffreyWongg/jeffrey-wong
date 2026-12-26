@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { floor } from "../lib/content";
-import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, shows, STROKES, upright } from "../lib/court";
+import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
 import { FRAMES, Pickup } from "../lib/pickup";
 
@@ -57,6 +57,8 @@ export default function CourtLines() {
     let roomy = false;
 
     const fade = (x: number) => shows(x, innerWidth, half);
+    /** Behind the words nothing lights up as much, so they stay easy to read. */
+    const calm = (x: number) => (roomy ? 0.2 + 0.8 * open(x, innerWidth, half) : 1);
     const lit = (x: number, y: number) => Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / LIGHT);
 
     const paint = () => {
@@ -76,7 +78,8 @@ export default function CourtLines() {
           glow = Math.max(glow, Math.max(0, 1 - off / 110) * (1 - age / RIPPLE));
         }
         c.fillStyle = d.hot ? hot : ink;
-        c.globalAlpha = Math.min(1, (d.bold ? strong : faint) + glow * 0.75);
+        const hush = calm(d.x);
+        c.globalAlpha = Math.min(1, ((d.bold ? strong : faint - up * 0.3 * (1 - hush)) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
         c.fillRect(d.x, d.y, d.bold ? 3 : 2, d.bold ? 3 : 2);
       }
       // There are no court dots behind the words, so a pressed button brings its own: a ring that starts at the cursor.
@@ -109,6 +112,9 @@ export default function CourtLines() {
       const cheer = ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
+      // the game runs the whole width of the page, and is quieter behind the words
+      const clear = (x: number) => open(x, innerWidth, half);
+      const seen = (x: number) => 0.55 + 0.45 * clear(x); // any brighter and grey text on top gets hard to read
       const now = performance.now();
       const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
         art.forEach((row, j) => {
@@ -126,19 +132,17 @@ export default function CourtLines() {
         const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
         const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
         const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
-        g.globalAlpha = fade(f.x) * Math.min(1, (up ? 0.6 : 0.24 + lit(f.x, f.y) * 0.4) + lights * 0.35);
+        g.globalAlpha = open(f.x, innerWidth, half) * Math.min(1, (up ? 0.6 : 0.24 + lit(f.x, f.y) * 0.4) + lights * 0.35);
         sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
       }
       if (roomy) {
         const [x, y] = at(game.ref.x, game.ref.y);
-        g.globalAlpha = fade(x) * (0.42 + lights * 0.4);
+        g.globalAlpha = seen(x) * (0.36 + (0.06 + lights * 0.4) * clear(x));
         const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
         sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
       }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
         const [x, y] = at(p.x, p.y);
-        const seen = fade(x);
-        if (seen <= 0) continue;
         const step = Math.floor(p.stride * 2.4) % 2;
         const hopped = performance.now() - (hops.get(game.players.indexOf(p)) ?? -9999);
         const happy = cheer || hopped < 900;
@@ -146,12 +150,12 @@ export default function CourtLines() {
         const hop = happy ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
         const left = Math.round(x - (9 * PLAYER) / 2);
         const top = Math.round(y - art.length * PLAYER - hop);
-        g.globalAlpha = roomy ? seen * Math.min(1, 0.36 + lit(x, y) * 0.5 + lights * 0.5) : 0.2;
+        g.globalAlpha = roomy ? seen(x) * Math.min(1, 0.36 + (lit(x, y) * 0.5 + lights * 0.5) * clear(x)) : 0.2;
         // away jerseys are hollow, so the teams read apart in one colour
         sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }
       const [bx, by] = at(game.ball.x, game.ball.y);
-      g.globalAlpha = roomy ? fade(bx) * (0.7 + lights * 0.3) : 0.4;
+      g.globalAlpha = roomy ? seen(bx) * (0.55 + (0.15 + lights * 0.3) * clear(bx)) : 0.4;
       g.fillStyle = accent;
       const y = Math.round(by - 4 - game.ball.z * 6);
       const x = Math.round(bx);
@@ -278,7 +282,7 @@ export default function CourtLines() {
         for (let x = left + 16, i = 0; x < W - left; x += 38, i++) {
           const jitter = Math.sin(i * 127.1) * 43758.5;
           const odd = jitter - Math.floor(jitter);
-          if (fade(x) > 0.05) fans.push({ x: Math.round(x + odd * 10 - 5), y: Math.round(line - 7 - odd * 5), home: odd > 0.45, beat: odd * 6 });
+          if (open(x, innerWidth, half) > 0.05) fans.push({ x: Math.round(x + odd * 10 - 5), y: Math.round(line - 7 - odd * 5), home: odd > 0.45, beat: odd * 6 });
         }
       const data = p.getImageData(0, 0, w, h).data;
       lines = [];
