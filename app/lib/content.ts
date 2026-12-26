@@ -162,8 +162,8 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
     lines: [
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " is a vr chat with you at 70, won 2 prizes"],
       [
-        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "finds arteries in ct scans, tested on 32 synthetic ones" },
-        " hits 0.97 precision in tests",
+        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+        " finds arteries in ct scans",
       ],
       [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
