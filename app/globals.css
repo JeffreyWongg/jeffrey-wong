@@ -179,7 +179,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   body:has(.drop[open]) .foot { opacity: 0.3; }
   .line:has(.drop[open]) + .line { visibility: hidden; } /* the card covers it */
 }
-.under-art { display: flex; justify-content: space-between; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
+.under-art { position: relative; display: flex; justify-content: flex-end; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
 .music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
 .music::after { content: ""; position: absolute; inset: -11px -8px; } /* bigger tap area */
 .music:hover, .music.on { color: var(--accent); }
@@ -195,7 +195,13 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 }
 .replay { color: var(--soft); }
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
-.stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage p { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* what you're pointing at: a tag on the floor line, over the buttons if it needs the room */
+.stage p[data-idle="0"]:not(:empty) { position: absolute; z-index: 1; left: 0; top: 0; max-width: 100%; padding: 0 0.6em; background: var(--accent); color: var(--on-accent); line-height: 1.6rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage p[data-idle="0"]:not(:empty) { animation: tag 0.16s steps(4); }
+  @keyframes tag { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+}
 
 .facts > div { display: grid; grid-template-columns: 5.6rem 1fr; }
 .facts dd { position: relative; }
