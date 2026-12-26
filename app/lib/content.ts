@@ -178,7 +178,7 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
       [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, on ai tools and backends"],
       [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],
       [{ text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" }, " research intern, summer 2025"],
-      [{ text: "JAMHacks", href: "#about", scene: "skyline", caption: "canada's largest high school hackathon", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
+      [{ text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
     ],
   },
   {
@@ -788,7 +788,8 @@ export const chat = {
     },
     {
       keys: ["jamhacks", "jam hacks"],
-      say: "Canada's largest high school hackathon. I was a web/tech exec there from 2024 to 2025.",
+      say: "Canada's largest high school hackathon, at the University of Waterloo. I was a web/tech exec there from 2024 to 2025.",
+      scene: "waterloo",
       at: "work",
     },
     {

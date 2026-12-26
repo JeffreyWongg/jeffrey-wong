@@ -3,7 +3,7 @@ import { ballShade } from "./ball";
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail" | "waterloo";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -1326,8 +1326,108 @@ const mail: Draw = (c, w, h, t) => {
   c.restore();
 };
 
+/** University of Waterloo, where JAMHacks happens: Dana Porter Library, the Quantum-Nano Centre, the Math building, and geese. */
+const waterloo: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 76, w / 200);
+  const floor = h - 7 * u;
+  const X = (x: number) => w / 2 + x * u;
+  const Y = (y: number) => floor - y * u;
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(X(x), Y(y + bh), bw * u, bh * u);
+  };
+  const lamp = (n: number) => rnd(n + Math.floor(t * 0.35 + rnd(n) * 9) * 17) > 0.42;
+
+  // geese go over in a V, behind the buildings
+  const lead = mod(t * 17 + 60, w / u + 90) - w / u / 2 - 20;
+  for (let i = -3; i <= 3; i++) {
+    const x = lead - Math.abs(i) * 7;
+    const y = 58 + i * 2.2 + Math.sin(t * 1.4) * 1.5;
+    const flap = Math.sin(t * 9 + i) * 2.4;
+    const bird: [number, number][] = [[X(x - 3), Y(y + flap)], [X(x), Y(y)], [X(x + 3), Y(y + flap)]];
+    line(c, "#000", 3.4 * u, bird);
+    line(c, ink(1), Math.max(1, 1.2 * u), bird);
+  }
+
+  // the Math building: long, heavy, all concrete bands
+  box(-96, 0, 58, 26, ink(0.42));
+  box(-88, 26, 34, 8, ink(0.42));
+  for (let row = 0; row < 4; row++) {
+    box(-96, 4 + row * 6, 58, 3, "#000");
+    for (let i = 0; i < 11; i++) if (lamp(row * 20 + i)) box(-94.5 + i * 5.2, 4.6 + row * 6, 3.6, 1.8, ink(0.95));
+  }
+  box(-96, 26, 58, 1.4, ink(1));
+  box(-88, 34, 34, 1.4, ink(1));
+
+  // Dana Porter: a cube on a smaller foot, with tall thin windows
+  box(-24, 0, 48, 5, ink(0.9));
+  box(-17, 5, 34, 7, "#000");
+  for (let i = 0; i < 9; i++) box(-17 + i * 4.1, 5, 1.4, 7, ink(0.8));
+  box(-24, 12, 48, 48, ink(0.95));
+  for (let row = 0; row < 7; row++)
+    for (let i = 0; i < 11; i++) {
+      const [x, y] = [-22 + i * 4.1, 14 + row * 6.4];
+      box(x, y, 2.2, 4.8, "#000");
+      if (lamp(200 + row * 20 + i)) box(x + 0.3, y + 0.4, 1.6, 4, hot(0.95));
+    }
+  box(-9, 60, 18, 4, ink(0.7));
+
+  // the Quantum-Nano Centre: glass behind a honeycomb
+  box(38, 0, 58, 32, ink(0.16));
+  c.save();
+  c.beginPath();
+  c.rect(X(38), Y(32), 58 * u, 32 * u);
+  c.clip();
+  const r = 5;
+  for (let row = 0; row < 6; row++)
+    for (let i = -1; i < 8; i++) {
+      const [x, y] = [40 + (i + (row % 2) / 2) * r * 1.732, 2 + row * r * 1.5];
+      const cell = Array.from({ length: 7 }, (_, k): [number, number] => {
+        const a = (k * TAU) / 6 + Math.PI / 6;
+        return [X(x + Math.cos(a) * r), Y(y + Math.sin(a) * r)];
+      });
+      // a light wanders through the cells
+      const near = 1 - Math.hypot(x - 67 - Math.sin(t * 0.9) * 26, y - 16 - Math.cos(t * 1.3) * 11) / 11;
+      if (near > 0) {
+        c.fillStyle = hot(0.3 + near * 0.7);
+        c.beginPath();
+        cell.forEach(([a, b], k) => (k ? c.lineTo(a, b) : c.moveTo(a, b)));
+        c.fill();
+      }
+      line(c, ink(0.95), Math.max(1, 0.8 * u), cell);
+    }
+  c.restore();
+  box(38, 32, 58, 1.6, ink(1));
+
+  c.fillStyle = ink(0.75);
+  c.fillRect(0, floor, w, 1);
+
+  // and one crosses the lawn with its goslings, because it owns the place
+  const walk = mod(t * 6, w / u + 60) - w / u / 2 - 15;
+  const goose = (x: number, s: number) => {
+    const bob = Math.abs(Math.sin(t * 6 + x * 0.1)) * 0.7 * s;
+    const oval = (gx: number, gy: number, rx: number, ry: number, fill: string) => {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.ellipse(X(x + gx * s), Y(gy * s + bob), rx * s * u, ry * s * u, 0, 0, TAU);
+      c.fill();
+    };
+    const neck: [number, number][] = [[X(x + 4 * s), Y(6 * s + bob)], [X(x + 6 * s), Y(13 * s + bob)]];
+    oval(0, 5.6, 7.4, 4.6, "#000");
+    line(c, "#000", 4.4 * s * u, neck);
+    oval(6.8, 13.6, 3.6, 3, "#000");
+    for (const d of [-1, 1]) line(c, hot(1), Math.max(1, s * u), [[X(x), Y(3 * s)], [X(x + Math.sin(t * 6 + x * 0.1) * 2 * d * s), Y(0)]]);
+    oval(0, 5.6, 6.2, 3.5, ink(0.9));
+    line(c, ink(0.9), 2.4 * s * u, neck);
+    oval(6.8, 13.6, 2.5, 1.9, ink(1));
+    line(c, hot(1), 1.5 * s * u, [[X(x + 8.6 * s), Y(13.3 * s + bob)], [X(x + 11.6 * s), Y(12.9 * s + bob)]]);
+  };
+  goose(walk, 1);
+  for (const i of [1, 2, 3]) goose(walk - 6 - i * 8, 0.42);
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail,
+  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail, waterloo,
 };
 
 /** Dribbles under the cursor. Click to shoot. */
