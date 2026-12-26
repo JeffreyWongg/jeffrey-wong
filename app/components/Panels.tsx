@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { about, aboutLine, contact, entries, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
+import { about, aboutLine, contact, entries, experience, paper, projects, resume, tiles, type Entry, type Link } from "../lib/content";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
+import Tiles from "./Tiles";
 
 const work = [...projects, paper];
-const MAIN = 4; // the projects on the front page lead here too
 const short = (e: Entry) => (e.slug === "paper" ? "IEEE Paper" : e.name);
 
 /** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
@@ -37,9 +37,9 @@ const Go = ({ label, href, icon }: Link) => (
   </a>
 );
 
-/** A labelled group of the work list. `small` keeps only the names on desktop; pointing at one shows what it is under the art. */
-const Rows = ({ title, entries, small, solo }: { title: string; entries: Entry[]; small?: boolean; solo?: boolean }) => (
-  <div className={small ? "rows small" : "rows"}>
+/** A labelled group of the work list. */
+const Rows = ({ title, entries, solo }: { title: string; entries: Entry[]; solo?: boolean }) => (
+  <div className="rows">
     <h3>{title}</h3>
     <ul>
       {entries.map((e) => (
@@ -50,7 +50,7 @@ const Rows = ({ title, entries, small, solo }: { title: string; entries: Entry[]
               {e.short ?? short(e)}
             </b>
             <span>{e.tag}</span>
-            {entries === experience ? <time>{e.year}</time> : null}
+            <time>{e.year}</time>
           </a>
         </li>
       ))}
@@ -135,9 +135,9 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
 /** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
 export const Work = ({ solo }: { solo?: boolean }) => (
   <Panel id="work" title="work" scene="reel" solo={solo}>
-    <Rows title="projects" entries={work.slice(0, MAIN)} solo={solo} />
-    <Rows title="more" entries={work.slice(MAIN)} small solo={solo} />
+    <Tiles items={tiles} solo={solo} />
     <Rows title="jobs" entries={experience} solo={solo} />
+    <Rows title="paper" entries={[paper]} solo={solo} />
   </Panel>
 );
 export const About = ({ solo }: { solo?: boolean }) => (

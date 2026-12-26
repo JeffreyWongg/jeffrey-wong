@@ -10,7 +10,7 @@ import ResumePop from "./components/ResumePop";
 import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import Tabs from "./components/Tabs";
-import Tile from "./components/Tile";
+import Tiles from "./components/Tiles";
 import Top from "./components/Top";
 import { contact, headline, site, story, tiles } from "./lib/content";
 
@@ -49,17 +49,7 @@ export default function Home() {
           <Stage />
           <div className="under">
             <div className="story">
-              <ul className="tiles">
-                {tiles.map((tile) => (
-                  <li key={tile.slug}>
-                    <a href={`#${tile.slug}`} className="tile" data-scene={tile.scene} data-caption={tile.caption}>
-                      <Tile still={tile.still} />
-                      <b>{tile.name}</b>
-                      <span>{tile.line}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+              <Tiles items={tiles.slice(0, 4)} />
               {story.map((group) => (
                 <div key={group.label} className="lines" data-kind={group.label}>
                   {group.lines.map((parts, i) => (
