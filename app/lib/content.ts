@@ -53,7 +53,7 @@ export const site = {
   title: "Jeffrey Wong",
   url: "https://jeffreywong.vercel.app",
   description:
-    "4x hackathon winner. Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
+    "4x hackathon winner. Jeffrey Wong studies computer engineering at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
 };
 
 export const resume = {
@@ -348,7 +348,7 @@ export const projects: Entry[] = [
     description:
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
     notes: [
-      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable." },
+      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. Built by a team of three." },
       { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini. A routing engine built on real transit schedules works out every time and fare, so none of the numbers come from the AI." },
       { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
     ],
@@ -377,7 +377,6 @@ export const projects: Entry[] = [
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
   },
   {
@@ -563,7 +562,7 @@ export const chat = {
     home: "went home",
     shoot: "took a shot",
   },
-  lost: ["Honestly, I don't have a good answer for that one. Email is the best way to ask me:", "I don't want to guess on that one. You can ask the real Jeffrey by email:"],
+  lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
   send: "email it to me",
   topics: [
     { keys: ["hi", "hey", "hello", "yo", "sup", "help", "what can i ask"], say: "Hey! Ask me about my projects, my jobs, or whether I can hoop." },
@@ -702,6 +701,17 @@ export const chat = {
       say: "Yep, I co-wrote one! It proposes drones that check reports of violence from social media, and it was presented at IEEE MobiWac 2026. I designed the two-stage video model.",
       link: { label: "more", href: "#paper" },
       scene: "drone",
+    },
+    {
+      keys: ["something interesting", "something cool", "fun fact", "surprise me", "impress me"],
+      say: "I helped build a stock market game with no software in it. It's all hardware, and you trade against a bot for 64 days.",
+      link: { label: "more", href: "#fpga-stock-market" },
+    },
+    {
+      keys: ["futurify tools", "tools at futurify", "tools do you use at futurify", "tools did you use at futurify", "tech at futurify", "stack at futurify", "futurify stack", "use at futurify"],
+      say: "At Futurify it's NestJS, Docker, AWS and OAuth 2.0. My page on it has the details.",
+      link: { label: "more", href: "#futurify" },
+      scene: "modules",
     },
     {
       ask: "what's futurify like?",
