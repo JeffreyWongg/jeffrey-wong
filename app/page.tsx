@@ -11,7 +11,7 @@ import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import Tabs from "./components/Tabs";
 import Top from "./components/Top";
-import { contact, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
+import { contact, footer, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
 
 /** Live site, code and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
@@ -78,6 +78,12 @@ export default function Home() {
                 ))}
               </dl>
               <CommitGraph />
+              <footer className="foot">
+                <span>{footer.mine}</span>
+                <span>
+                  {footer.updated} {process.env.BUILT}
+                </span>
+              </footer>
             </div>
             <Panels />
           </div>

@@ -50,7 +50,7 @@ export const github = { user: "JeffreyWongg" };
 
 export const site = {
   name: "Jeffrey Wong",
-  title: "Jeffrey Wong, computer engineering at U of T",
+  title: "Jeffrey Wong",
   url: "https://jeffreywong.vercel.app",
   description:
     "4x hackathon winner. Jeffrey Wong studies ECE at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
@@ -195,7 +195,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
+        { text: "IEEE Paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -203,7 +203,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
+        { title: "IEEE Paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
       ],
     ],
   },
@@ -253,7 +253,7 @@ export const projects: Entry[] = [
   {
     slug: "uncle",
     image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
-    beside: { src: "/work/uncle-headset.webp", alt: "Someone trying Uncle in a Meta Quest headset", focus: "50% 0%" },
+    beside: { src: "/work/uncle-table.webp", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop" },
     icon: "/logos/uncle-mono.png",
     tag: "Talk to your 70-year-old self in VR",
     scene: "future",
@@ -414,7 +414,7 @@ export const projects: Entry[] = [
     icon: "chip",
     tag: "Out-trade a bot, built all in hardware",
     scene: "chart",
-    name: "FPGA stock market game",
+    name: "FPGA Stock Market Game",
     year: "2026",
     oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
     description:
@@ -529,18 +529,11 @@ export const paper: Entry = {
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
-/** What's painted around the court behind the page. The sponsors are projects, and clicking one opens it. */
-export const floor = {
-  ends: ["JEFFREY WONG", "TORONTO"],
-  sponsors: [
-    { text: "UNCLE", slug: "uncle" },
-    { text: "SINATRA", slug: "sinatra" },
-    { text: "POLYMOLT", slug: "polymolt" },
-    { text: "4WARD", slug: "4ward" },
-    { text: "UNDERGROUND", slug: "underground" },
-  ],
-  teams: ["HOME", "AWAY"],
-};
+/** What's painted around the court behind the page. The scoreboard keeps the score of the game being played on it. */
+export const floor = { ends: ["JEFFREY WONG", "4X WINNER"], teams: ["HOME", "AWAY"] };
+
+/** The line under everything. The date is the day the site was last built (next.config.ts). */
+export const footer = { mine: "© 2026 jeffrey wong", updated: "last updated" };
 
 /** Everything with a page of its own, at /work/slug. */
 export const entries: Entry[] = [...projects, paper, ...experience];

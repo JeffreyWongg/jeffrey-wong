@@ -153,7 +153,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   .told .soft { font-size: 0.75rem; }
   .facts > div, .commits, .stage { transition: opacity 0.15s; }
   main:has(.drop[open]):not(:has(.chat.open)) .stage { opacity: 0.3; }
-  .story:has(.drop[open]) :is(.facts > div:not(:has(.drop[open])), .commits) { opacity: 0.3; }
+  .story:has(.drop[open]) :is(.facts > div:not(:has(.drop[open])), .commits, .foot) { opacity: 0.3; }
   .line:has(.drop[open]) + .line { visibility: hidden; } /* the card covers it */
 }
 .under-art { display: flex; justify-content: space-between; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
@@ -268,7 +268,8 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel h3 { color: var(--soft); font-size: 0.75rem; }
 .panel ul + h3 { margin-top: 0.7rem; }
 .shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
-.shot:has(img + img) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: none; }
+/* two pictures: the second is a photo and shows whole, the first fills what's left */
+.shot:has(img + img) { display: grid; grid-template-columns: 38fr 62fr; gap: 4px; background: none; }
 .shot img { width: 100%; height: clamp(110px, 18.5svh, 220px); object-fit: cover; object-position: 50% 20%; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -277,8 +278,10 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
   .panel:has(.notes) .shot { min-height: 11rem; } /* these pages scroll, so the picture needn't shrink */
   .panel .shot img { position: absolute; inset: 0; height: 100%; }
-  .panel .shot:has(img + img) img { width: calc(50% - 2px); }
-  .panel .shot img + img { left: auto; }
+  .panel .shot:has(img + img) { flex: none; min-height: 0; max-height: none; }
+  .panel .shot:has(img + img) img { position: static; height: 100%; min-height: 0; }
+  .panel .shot:has(img + img) img:first-child { height: 0; min-height: 100%; } /* as tall as the photo, no taller */
+  .panel .shot img + img { height: auto; }
 }
 .more { margin-left: auto; margin-right: 0.8rem; }
 .onward:hover { color: var(--accent); }
@@ -287,6 +290,9 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li span { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel li a:hover, .panel li a:focus-visible { background: var(--accent); color: var(--on-accent); }
 .panel li a:hover span, .panel li a:focus-visible span { color: inherit; }
+
+/* names are capitalised, sentences are sentences, and every short line is lowercase, like the front page */
+#work li a > span, .told p > .soft { text-transform: lowercase; }
 
 /* Mini Jeffrey stands on the sideline, on the open court beside the page, and talks through a box above his head. */
 .chat { position: fixed; z-index: 3; right: 0.75rem; bottom: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 0.9rem; pointer-events: none; }
@@ -380,6 +386,7 @@ body:has(.pop[open]) { overflow: hidden; }
 
 .commits { display: flex; align-items: flex-end; gap: 1.25rem; margin-top: clamp(0.7rem, 2svh, 1.25rem); }
 .year { display: block; position: relative; flex: 0 1 29rem; min-width: 0; }
+.foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: clamp(0.5rem, 1.6svh, 1.1rem); padding-top: clamp(0.3rem, 0.9svh, 0.6rem); border-top: 1px solid var(--chip); color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total { color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total b { color: var(--ink); font-weight: 500; }
 .total a:hover { color: var(--accent); }
@@ -422,6 +429,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 60px; }
 }
+@media (max-height: 740px) and (min-width: 720px) and (not (pointer: coarse)) {
+  .stage > button { min-height: 66px; }
+}
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
   html { font-size: 125%; }
@@ -433,7 +443,7 @@ body:has(.pop[open]) { overflow: hidden; }
 
 /* the page arrives in order, top to bottom, so there's one thing to look at at a time */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-arrived]) :is(main > .stage, .facts > div, .commits) { animation: settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  html:not([data-arrived]) :is(main > .stage, .facts > div, .commits, .foot) { animation: settle 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   html:not([data-arrived]) main > .stage { animation-delay: 0.1s; }
   html:not([data-arrived]) .facts > div { animation-delay: calc(0.2s + var(--i, 0) * 0.08s); }
   .facts > div:nth-child(2) { --i: 1; }
@@ -441,7 +451,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .facts > div:nth-child(4) { --i: 3; }
   .facts > div:nth-child(5) { --i: 4; }
   .facts > div:nth-child(6) { --i: 5; }
-  html:not([data-arrived]) .commits { animation-delay: 0.7s; }
+  html:not([data-arrived]) :is(.commits, .foot) { animation-delay: 0.7s; }
   @keyframes settle { from { opacity: 0; translate: 0 8px; } }
 }
 
@@ -580,6 +590,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .items .quiet:active { background: var(--chip); }
 
   .commits { display: block; margin-top: 1.75rem; }
+  .foot { display: grid; gap: 0.1rem; margin-top: 1.5rem; padding-top: 0.8rem; } /* one under the other: mini Jeffrey stands on the right */
   .total { margin-top: 0.3rem; }
   .total br { display: none; }
   .total a { display: inline-flex; align-items: center; gap: 0.5ch; min-height: 44px; }
@@ -617,6 +628,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .back::before { width: 11px; height: 11px; margin: 0 0 0 5px; }
   .shot { margin: -0.8rem calc(var(--edge) * -1) 1rem; }
   .shot img { height: clamp(150px, 52vw, 40svh); }
+  .shot:has(img + img) { grid-template-columns: 1fr; }
+  .shot:has(img + img) img { height: 34vw; }
+  .shot img + img { height: auto !important; }
   /* pages without a picture show their pixel art instead */
   body:has(:is(.panel.bare:target, .bare.solo)) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
   body:has(:is(.panel.bare:target, .bare.solo)) .stage > :is(button, .art) { height: 8.5rem; pointer-events: none; }

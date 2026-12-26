@@ -3,7 +3,7 @@ import Solo from "../components/Solo";
 import { pages } from "../lib/content";
 import { meta } from "../lib/meta";
 
-export const metadata = meta({ name: "Contact", line: pages.contact, path: "/contact" });
+export const metadata = meta({ name: "contact", line: pages.contact, path: "/contact" });
 
 export default function Page() {
   return (

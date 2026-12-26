@@ -4,7 +4,7 @@ import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
 const work = [...projects, paper];
-const short = (e: Entry) => (e.slug === "paper" ? "IEEE paper" : e.name);
+const short = (e: Entry) => (e.slug === "paper" ? "IEEE Paper" : e.name);
 
 /** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
 const to = (hash: string, solo?: boolean) => {
@@ -122,13 +122,13 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
 
 /** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
 export const Work = ({ solo }: { solo?: boolean }) => (
-  <Panel id="work" title="Work" solo={solo}>
+  <Panel id="work" title="work" solo={solo}>
     <Rows title="projects" entries={work} solo={solo} />
     <Rows title="jobs and teams" entries={experience} solo={solo} />
   </Panel>
 );
 export const About = ({ solo }: { solo?: boolean }) => (
-  <Panel id="about" title="About" solo={solo}>
+  <Panel id="about" title="about" solo={solo}>
     <dl>
       {about.map((group) => (
         <div key={group.label}>
@@ -145,7 +145,7 @@ export const About = ({ solo }: { solo?: boolean }) => (
   </Panel>
 );
 export const Contact = ({ solo }: { solo?: boolean }) => (
-  <Panel id="contact" title="Contact" solo={solo}>
+  <Panel id="contact" title="contact" solo={solo}>
     <p>{contact.line}</p>
     <p>{contact.timeline}</p>
     <ul className="emails">

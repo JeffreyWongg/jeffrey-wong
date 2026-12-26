@@ -18,6 +18,7 @@ const csp = [
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  env: { BUILT: new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "America/Toronto" }).format(new Date()).toLowerCase() },
   poweredByHeader: false,
   async headers() {
     return [
