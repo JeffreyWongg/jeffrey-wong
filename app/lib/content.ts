@@ -543,13 +543,24 @@ export const entries: Entry[] = [...projects, paper, ...experience];
 export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
 
 export const chat = {
-  hello: "Hey, I'm Jeffrey! Ask me about my projects, my job or basketball.",
+  hello: "Hey, I'm Jeffrey! Ask me something and I'll show you around.",
   placeholder: "try \"what's uncle?\"",
   thinking: "typing...",
   byAi: "ai answer",
   open: "see it",
   again: "ask more",
   shut: "close",
+  /** The name on his cursor, and what he says he's doing with it. */
+  cursor: "mini jeffrey",
+  steps: {
+    click: (name: string) => `clicked ${name}`,
+    open: (name: string) => `opened ${name}`,
+    more: (name: string) => `opened ${name}`,
+    read: (name: string) => `read "${name}"`,
+    found: "found it",
+    home: "went home",
+    shoot: "took a shot",
+  },
   lost: ["Honestly, I don't have a good answer for that one. Email is the best way to ask me:", "I don't want to guess on that one. You can ask the real Jeffrey by email:"],
   send: "email it to me",
   topics: [

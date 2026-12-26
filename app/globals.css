@@ -147,7 +147,6 @@ main p + p { margin-top: 0.4rem; }
   main:has(.drop[open]):not(:has(.chat.open)) .stage { opacity: 0.3; }
   .story:has(.drop[open]) :is(.facts > div:not(:has(.drop[open])), .commits) { opacity: 0.3; }
   .line:has(.drop[open]) + .line { visibility: hidden; } /* the card covers it */
-  .spot:has(.drop[open])::before { content: none; }
 }
 .under-art { display: flex; justify-content: space-between; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
 .music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
@@ -282,7 +281,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li a:hover span, .panel li a:focus-visible span { color: inherit; }
 
 /* mini Jeffrey and his speech bubble */
-.chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; height: 7.6rem; margin-top: clamp(0.8rem, 2.2svh, 1.4rem); border-bottom: 1px solid var(--chip); }
+.chat { position: relative; z-index: 1; flex: none; display: flex; align-items: flex-end; gap: 0.9rem; height: 7.6rem; border-bottom: 1px solid var(--chip); }
 .jeff { --tall: 7.5rem; flex: none; margin-left: calc(var(--tall) * -0.17); /* the art has a clear margin */ width: var(--tall); height: var(--tall); background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
 /* his hair is black, so on the dark page he gets a thin light edge */
 :root { --rim: light-dark(transparent, #56607a); }
@@ -319,22 +318,51 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat input::placeholder { color: var(--soft); opacity: 1; }
 .chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
 .chat form button:hover, .chat form:focus-within button { background: var(--accent); color: var(--on-accent); }
-.dock { display: none; }
+.dock, .leave { display: none; }
+/* what he did to get there, so the next person can do it too */
+.steps { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-block: 0.15rem 0.1rem; color: var(--soft); font-size: 0.75rem; }
+.steps li + li::before { content: ">"; margin-right: 0.5rem; }
+.steps li:last-child { color: var(--ink); }
+/* his cursor */
+.hand { position: fixed; z-index: 4; top: 0; left: 0; display: flex; align-items: flex-end; pointer-events: none; opacity: 0; transition: translate 0.6s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.2s; }
+.hand[data-on] { opacity: 1; }
+.hand svg { flex: none; transition: scale 0.1s; transform-origin: 0 0; }
+.hand .edge { fill: var(--bg); }
+.hand .fill { fill: var(--accent); }
+.hand span { margin: 0 0 -0.6rem -0.2rem; padding: 0 0.4rem; background: var(--accent); color: var(--on-accent); font-size: 0.6875rem; line-height: 1.5; white-space: nowrap; }
+.hand::before { content: ""; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 2px solid var(--accent); opacity: 0; }
+.hand[data-press] svg { scale: 0.8; }
+.hand[data-press]::before { animation: tap 0.3s steps(4); }
+@keyframes tap { from { opacity: 1; scale: 0.3; } to { opacity: 0; scale: 2; } }
+@media (prefers-reduced-motion: reduce) { .hand { display: none; } }
+.touched:not(.stage *) { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* the part that answers the question */
+.lit { position: relative; }
+.lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* closed: one line. open: the bubble grows upwards, and he stays in view while the page moves */
   .chat:not(.open) .said { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .chat.open { position: sticky; bottom: 0; background: linear-gradient(transparent, var(--bg) 1rem); }
-  .chat.open .bubble { box-shadow: var(--notch), 0 0 0 8px var(--bg); }
-  /* over an open panel, the art gives up some height so the bubble never covers the buttons */
-  main:has(:is(.panel:target, .solo)):has(.chat.open) .stage > button { min-height: 72px; }
-  main:has(:is(.panel:target, .solo)):has(.chat.open) .under { padding-bottom: 8rem; }
-  main:has(:is(.panel:target, .solo)) .asked { display: none; }
+  /* once someone asks, he steps forward: bigger, along the bottom, and he stays while the page moves above him */
+  .chat.open { --tall: 10.5rem; position: fixed; z-index: 3; bottom: 0; left: 50%; translate: -50% 0; width: min(47rem, 100vw - 2rem); height: auto; min-height: 9rem; margin: 0; padding: 0.9rem 1.1rem 0.6rem 0.6rem; border: 2px solid var(--accent); border-bottom: 0; background: var(--bg); }
+  .chat.open .jeff { --tall: 10.5rem; margin-block: -3.2rem -0.6rem; align-self: flex-end; }
+  .chat.open .talk { height: auto; gap: 0.6rem; }
+  .chat.open .asks { display: flex; }
+  .chat.open .said { min-height: 1.6em; }
+  .chat.open .leave { display: block; position: absolute; top: 0.5rem; right: 0.8rem; min-height: 24px; font-size: 0.75rem; }
+  .chat.open .bubble { margin-right: 4rem; }
+  .column:has(.chat.open) { padding-bottom: 17rem; }
+  .seat { flex: none; height: 7.6rem; margin-block: clamp(0.3rem, 0.8svh, 0.8rem) 0.75rem; }
+  .seat:has(.chat.open) { height: 0; margin-block: 0 0.75rem; } /* the page closes up behind him */
+  /* beside an open page he waits underneath it */
+  main:has(.panel:target) .seat { order: 9; }
+  main:has(.panel:target) .seat:has(.chat.open) { height: 0; margin: 0; }
 }
-/* where an answer points */
-.spot { position: relative; }
-.spot::before { content: ""; position: absolute; inset: -0.45rem -0.7rem; border: 2px solid var(--accent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .spot::before { animation: spot 0.5s steps(2) 4 alternate; }
+  .seat { transition: height 0.3s ease-out, margin 0.3s ease-out; }
+  .chat.open .jeff { animation: hop 0.35s steps(5), frames 5s steps(30, jump-none) infinite alternate; }
+  .chat.open .jeff.talking { animation: hop 0.35s steps(5), frames 5s steps(30, jump-none) infinite alternate, bob 0.36s steps(2) infinite; }
+  @keyframes hop { from { transform: translateY(45%); } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
@@ -363,14 +391,16 @@ body:has(.pop[open]) { overflow: hidden; }
 .days [data-lit] { outline: 2px solid var(--ink); outline-offset: -1px; }
 
 
-@media (max-height: 955px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (max-height: 962px) and (min-width: 720px) and (not (pointer: coarse)) {
   .stage > button { min-height: 90px; }
   .asks { display: none; }
   .chat { height: 5.8rem; }
   .jeff { --tall: 5.6rem; }
+  .seat { height: 5.8rem; }
+  .seat:has(.chat.open) { height: 0; }
 }
 /* room to breathe between the sections */
-@media (min-height: 956px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (min-height: 963px) and (min-width: 720px) and (not (pointer: coarse)) {
   .facts > div + div { margin-top: clamp(1rem, 1.9svh, 1.6rem); }
 }
 /* a laptop with the browser bars showing */
@@ -381,11 +411,11 @@ body:has(.pop[open]) { overflow: hidden; }
   .stage { margin-block: 0.4rem 0.15rem; }
   .commits { margin-top: 0.5rem; }
   .stage > button { min-height: 70px; }
-  .chat { margin-top: 0.5rem; }
+  .seat { margin-block: 0 0.45rem; }
+  .chat.open .asks { display: none; }
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 60px; }
-  main:has(:is(.panel:target, .solo)):has(.chat.open) .stage > button { min-height: 40px; }
 }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
@@ -536,7 +566,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .scale { margin-top: 0; }
 
   /* mini Jeffrey */
-  .chat { height: auto; min-height: 7.6rem; margin-top: 1.75rem; gap: 0.8rem; }
+  .chat { height: auto; min-height: 7.6rem; margin-block: 1rem 1.75rem; gap: 0.8rem; }
+  body:not(:has(.panel:target)) .seat:has(.chat.open) { min-height: 11rem; }
   .jeff { --tall: 6rem; }
   .asks { flex-wrap: nowrap; height: auto; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
   .asks .name { flex: none; min-height: 44px; border-radius: 22px; padding: 0 0.9rem; font-size: 0.8125rem; }

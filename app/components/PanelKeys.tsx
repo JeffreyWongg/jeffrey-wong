@@ -63,6 +63,7 @@ export default function PanelKeys() {
     document.addEventListener(
       "keydown",
       (e) => {
+        if (e.defaultPrevented) return; // the chat used it
         const drop = card();
         if (e.key === "Escape" && drop && !document.querySelector("dialog[open]")) {
           drop.open = false;
@@ -87,7 +88,7 @@ export default function PanelKeys() {
           scrollTo(0, 0);
           return;
         }
-        if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+        if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });
         if (!opener?.closest(".tabs")) scrollTo(0, place);
       },
       opts,

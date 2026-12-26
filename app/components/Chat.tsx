@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
+import { guide, unlight } from "../lib/guide";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
@@ -28,34 +29,18 @@ const wordEnd = (text: string, from: number) => {
   return space < 0 ? text.length : space;
 };
 
-/** Takes the visitor to what the answer is about: a panel, the resume, or a lit-up part of the front page. */
-function show(topic: Pick<Topic, "link" | "at" | "unfold"> | null) {
-  const href = topic?.link?.href;
-  for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
-  if (href?.startsWith("#")) {
-    // opening a panel moves the cursor there, so put it back for the next question
-    const typing = document.activeElement;
-    location.hash = href;
-    if (typing instanceof HTMLInputElement) typing.focus({ preventScroll: true });
-    return;
-  }
-  if (href?.endsWith(".pdf")) {
-    document.querySelector<HTMLAnchorElement>(`main a[href="${href}"]`)?.click();
-    return;
-  }
-  const spot = topic?.at ? document.querySelector<HTMLElement>(`[data-kind="${topic.at}"]`) : null;
-  if (!spot) return;
+/** Opens a list on the front page, with nothing on top of it. */
+function unfold(at: string) {
+  const drop = document.querySelector<HTMLDetailsElement>(`[data-kind="${at}"] details`);
+  if (!drop) return;
   if (location.hash.length > 1) location.hash = "";
-  const drop = topic?.unfold ? spot.querySelector("details") : null;
-  if (drop) drop.open = true;
-  spot.classList.remove("spot");
-  requestAnimationFrame(() => {
-    spot.classList.add("spot");
-    const box = spot.getBoundingClientRect();
-    if (box.top < 0 || box.bottom > innerHeight * 0.75) spot.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  });
-  setTimeout(() => spot.classList.remove("spot"), 4000);
+  for (const other of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) other.open = false;
+  drop.open = true;
+  const box = drop.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight * 0.75) drop.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
+
+const small = () => matchMedia("(max-width: 719px) or (pointer: coarse)").matches;
 
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
@@ -71,6 +56,9 @@ export default function Chat() {
   const boxRef = useRef<HTMLElement>(null);
   const [used, setUsed] = useState<string[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+  const handRef = useRef<HTMLDivElement>(null);
+  const tour = useRef<AbortController | null>(null); // while he is showing someone around
+  const [steps, setSteps] = useState<string[]>([]);
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -87,7 +75,7 @@ export default function Chat() {
   }, []);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
-  const speak = (reply: Line, topic: Topic | null, lead = true) => {
+  const speak = (reply: Line, topic: Topic | null, question: string, lead = true) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
     const seconds = Math.max((reply.text.split(" ").length * PACE) / 1000 + 1.6, 5);
@@ -95,7 +83,21 @@ export default function Chat() {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    if (lead) setTimeout(() => show(topic), still ? 0 : 650);
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}` };
+    const hand = handRef.current;
+    if (!lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return;
+    const run = new AbortController();
+    tour.current = run;
+    const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
+    setTimeout(
+      () =>
+        guide(goal, hand, run.signal, (step) => setSteps((all) => [...all, step]))
+          .catch(stopped) // someone took over, so leave them a link instead
+          .finally(() => {
+            if (tour.current === run) tour.current = null;
+          }),
+      still ? 0 : 500,
+    );
   };
 
   const ask = async (question: string) => {
@@ -106,15 +108,19 @@ export default function Chat() {
     const scripted = topic && (q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
+    tour.current?.abort();
+    unlight();
+    setSteps([]);
+    for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
     setDraft("");
     setOpen(true);
     here.current = true;
-    if (matchMedia("(max-width: 719px) or (pointer: coarse)").matches) inputRef.current?.blur(); // put the keyboard away
+    if (small()) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
       const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
       setLines([...past, reply]);
       if (topic.ask) setUsed([...used, topic.ask]);
-      speak(reply, topic);
+      speak(reply, topic, q);
       return;
     }
     // not in the script, so ask the backup brain; if that fails, point to the real Jeffrey
@@ -148,7 +154,8 @@ export default function Chat() {
           : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     reply.stayed = !here.current;
     setLines([...past, reply]);
-    speak(reply, byAi ? { keys: [], say: "", link: source } : passed ? null : topic, here.current);
+    // facts like hackathons have no page, so he goes where the scripted answer would
+    speak(reply, byAi && source ? { keys: [], say: "", link: source } : passed ? null : topic, q, here.current);
     setOpen(true);
     setWaiting(false);
   };
@@ -162,19 +169,26 @@ export default function Chat() {
     const onClick = (e: MouseEvent) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ask]") : null;
       if (el?.dataset.ask) void latest.current(el.dataset.ask);
-      // these only open the list they name, with nothing on top of it
       const list = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-open]")?.dataset.open : null;
-      if (list) show({ at: list, unfold: true });
+      if (list) unfold(list);
     };
     const onDown = (e: PointerEvent) => {
-      if (e.target instanceof Node && !boxRef.current?.contains(e.target)) {
-        setOpen(false);
-        here.current = false;
-      }
+      if (!(e.target instanceof Node) || boxRef.current?.contains(e.target)) return;
+      take();
+      if (small()) setOpen(false); // there's no room for both on a phone
+    };
+    // the moment someone scrolls or clicks for themselves, he lets go
+    const take = () => {
+      here.current = false;
+      tour.current?.abort();
     };
     document.addEventListener("click", onClick);
     document.addEventListener("pointerdown", onDown);
+    document.addEventListener("wheel", take, { passive: true });
+    document.addEventListener("touchmove", take, { passive: true });
     return () => {
+      document.removeEventListener("wheel", take);
+      document.removeEventListener("touchmove", take);
       document.removeEventListener("click", onClick);
       document.removeEventListener("pointerdown", onDown);
     };
@@ -183,14 +197,31 @@ export default function Chat() {
   const fresh = prompts.filter((t) => !used.includes(t.ask));
 
   const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
-  const more = () => {
+  const shut = () => {
+    tour.current?.abort();
+    unlight();
     setOpen(false);
+  };
+  const more = () => {
+    shut();
     location.hash = "";
     setTimeout(() => inputRef.current?.focus(), 60);
   };
 
   return (
-    <section ref={boxRef} className={open ? "chat open" : "chat"} aria-label="Ask Jeffrey" onPointerEnter={warm} onFocus={warm}>
+    <div className="seat">
+    <section
+      ref={boxRef}
+      className={open ? "chat open" : "chat"}
+      aria-label="Ask Jeffrey"
+      onPointerEnter={warm}
+      onFocus={warm}
+      onKeyDown={(e) => {
+        if (e.key !== "Escape" || !open) return;
+        e.preventDefault();
+        shut();
+      }}
+    >
       <MiniJeff mood={mood} talking={open && typing} />
       <div className="talk">
         <div className="bubble">
@@ -206,6 +237,13 @@ export default function Chat() {
             ) : null}
             {open && last.ai && !typing ? <small>{chat.byAi}</small> : null}
           </p>
+          {open && steps.length ? (
+            <ol className="steps">
+              {steps.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
+          ) : null}
         </div>
         <p className="sr-only" aria-live="polite">
           {last.text}
@@ -230,11 +268,22 @@ export default function Chat() {
           <button type="button" onClick={more}>
             {chat.again}
           </button>
-          <button type="button" onClick={() => setOpen(false)}>
+          <button type="button" onClick={shut}>
             {chat.shut}
           </button>
         </div>
       </div>
+      <button type="button" className="leave act" onClick={shut}>
+        {chat.shut}
+      </button>
     </section>
+    <div ref={handRef} className="hand" aria-hidden="true">
+      <svg viewBox="0 0 11 16" width="22" height="32" shapeRendering="crispEdges">
+        <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />
+        <path className="fill" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2h1v1H7v-1H6v-2H5v-2H4v1H3v1H2v1H1z" />
+      </svg>
+      <span>{chat.cursor}</span>
+    </div>
+    </div>
   );
 }
