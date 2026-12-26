@@ -20,6 +20,11 @@ function Name({ text, href, ask, open, scene, caption, icon, quiet, page, cups }
         </>
       ) : null}
       {text}
+      {cups ? (
+        <span className="place" aria-hidden="true">
+          {cups.say.toLowerCase()}
+        </span>
+      ) : null}
     </>
   );
   if (ask || open) {
