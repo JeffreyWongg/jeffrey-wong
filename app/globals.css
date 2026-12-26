@@ -187,7 +187,13 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.facts > div { display: grid; grid-template-columns: 8rem 1fr; }
+.facts > div { display: grid; grid-template-columns: 5.8rem 1fr; }
+.facts dd { position: relative; }
+/* "more" sits in the same place in every section */
+.all { position: absolute; top: 0; right: 0; z-index: 1; display: flex; align-items: center; height: 1.5rem; color: var(--soft); font-size: 0.75rem; }
+.all:hover { color: var(--accent); }
+.all + .line { padding-right: 3.2rem; }
+.all + .line .quick { position: absolute; top: 0; right: 3.2rem; height: 1.5rem; align-items: center; background: var(--bg); } /* only there on hover, so the words get its room */
 .facts > div + div { margin-top: clamp(0.5rem, 1.35svh, 1rem); }
 .facts dt { color: var(--soft); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
@@ -195,7 +201,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 /* "more": descriptions that open under a line */
 .has-drop { position: relative; display: block; }
 .has-drop > p { padding-right: 3rem; }
-.has-drop.items > p { padding-right: 3.6rem; }
+.has-drop.items > p { padding-right: 3.2rem; }
 .drop summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 0.5rem; height: 1.5rem; list-style: none; color: var(--soft); font-size: 0.75rem; cursor: pointer; }
 .drop summary::-webkit-details-marker { display: none; }
 .drop summary::before { content: ""; position: absolute; inset: -1px -8px; } /* bigger tap area */
@@ -597,6 +603,11 @@ body:has(.pop[open]) { overflow: hidden; }
   .line:not(.items) p { color: var(--soft); }
   .line:not(.items) p a { color: var(--ink); }
   .quick { display: none; }
+  /* beside the section's name, above the box */
+  .facts dd { position: static; }
+  .facts > div { position: relative; }
+  .all { top: -0.7rem; height: 44px; padding-inline: 0.8rem 0.2rem; font-size: 0.8125rem; }
+  .all + .line:not(.items) { padding-right: 2.4rem; }
 
   /* on phones the whole row opens and closes, and "full page" leads on */
   .line.has-drop:not(.items)::after { content: none; }
@@ -606,7 +617,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .has-drop:not(.items) > p .name { display: block; } /* the name on its own line, like the projects */
   .has-drop:not(.items) .drop:not([open]) summary { height: auto; inset: 0; }
   .has-drop:not(.items) .drop summary { inset: 0 0 auto; z-index: 1; height: 58px; padding-right: 1rem; justify-content: flex-end; font-size: 0; }
-  .items .drop summary { position: relative; height: 44px; padding-left: 0.2rem; font-size: 0.8125rem; width: max-content; }
+  .has-drop.items { position: static; }
+  .items .drop summary { top: -0.7rem; right: 0; height: 44px; padding-inline: 0.8rem 0.2rem; font-size: 0.8125rem; }
   .drop summary::after { width: 8px; height: 8px; }
   .has-drop:not(.items):active { background: none; }
   .has-drop:not(.items) .told b { display: none; } /* the row above already says it */

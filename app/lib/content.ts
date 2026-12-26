@@ -154,10 +154,11 @@ export const headline: Sentence[] = [
 /** One description inside a "more" dropdown. */
 export type Drop = { title: string; note: string; text: string; href?: string };
 
-/** `drops` has one list per line. A string is the slug of a job below. `count` puts the length of the list on its button. */
-export const story: { label: string; count?: true; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
+/** `drops` has one list per line. A string is the slug of a job below. `more` leads to the page with the rest. */
+export const story: { label: string; more?: { href: string; scene: SceneName; caption: string }; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
   {
     label: "projects",
+    more: { href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
     lines: [
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " is a vr chat with you at 70, won 2 prizes"],
       [
@@ -166,19 +167,16 @@ export const story: { label: string; count?: true; lines: Sentence[]; drops?: (s
       ],
       [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
-      [
-        { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
-      ],
     ],
   },
   {
     label: "work",
+    more: { href: "#work", scene: "city", caption: "a race car, a paper on drones, and more" },
     lines: [
-      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, building ai tools and backends"],
+      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, on ai tools and backends"],
       [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],
       [{ text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" }, " research intern, summer 2025"],
       [{ text: "JAMHacks", href: "#about", scene: "skyline", caption: "canada's largest high school hackathon", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
-      [{ text: "all my work", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a race car, a paper on drones, and more" }],
     ],
   },
   {
@@ -191,7 +189,7 @@ export const story: { label: string; count?: true; lines: Sentence[]; drops?: (s
         " ",
         { text: "Stupid Ideas", quiet: true, icon: "bulb", open: "wins", scene: "trophy", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         " ",
-        { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
+        { text: "Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "community choice, for the artery finder" },
       ],
     ],
     drops: [

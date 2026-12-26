@@ -67,6 +67,11 @@ export default function Home() {
                       {group.label}
                     </dt>
                     <dd>
+                      {group.more ? (
+                        <a href={group.more.href} className="act all" data-scene={group.more.scene} data-caption={group.more.caption}>
+                          more<span className="sr-only"> {group.label}</span>
+                        </a>
+                      ) : null}
                       {group.lines.map((parts, i) => (
                         <div key={i} className={`line${parts.includes(" ") || parts.every((part) => typeof part === "string") ? " items" : ""}${group.drops ? " has-drop" : ""}`}>
                           <Sentence parts={parts} />
