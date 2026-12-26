@@ -101,24 +101,33 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : (
         <p>{e.description}</p>
       )}
-      <p className="soft">
-        {/* a short line, so lowercase; the tools keep their names */}
-        {[job ? e.tag : e.status, e.year].filter(Boolean).join(", ").toLowerCase()}
-        {e.stack.length ? `. ${e.stack.join(", ")}` : null}
-      </p>
-      <div className="links">
-        {e.links.map((link) => (
-          <Go key={link.href} {...link} href={to(link.href, solo)} />
-        ))}
-        <CopyButton text={`/work/${e.slug}`} name={`link to ${short(e)}`} label="copy link" />
-        <a className="onward more" href={to("#work", solo)}>
-          more work
-        </a>
-        <a className="onward" href={to(`#${next.slug}`, solo)} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
-          next<span className="sr-only">: {short(next)}</span>
-          <Icon name="next" size={14} />
-        </a>
-      </div>
+      <dl className="notes end">
+        <div>
+          <dt>when</dt>
+          {/* a short line, so lowercase; the tools keep their names */}
+          <dd>{[job ? e.tag : e.status, e.year].filter(Boolean).join(", ").toLowerCase()}</dd>
+        </div>
+        {e.stack.length ? (
+          <div>
+            <dt>{job ? "tools" : "built with"}</dt>
+            <dd>{e.stack.join(", ")}</dd>
+          </div>
+        ) : null}
+        {e.links.length ? (
+          <div>
+            <dt>{e.links.length > 1 ? "links" : "link"}</dt>
+            <dd className="out">
+              {e.links.map((link) => (
+                <Go key={link.href} {...link} href={to(link.href, solo)} />
+              ))}
+            </dd>
+          </div>
+        ) : null}
+      </dl>
+      <a className="onward" href={to(`#${next.slug}`, solo)} data-scene={next.scene} data-caption={next.oneLiner.toLowerCase().replace(/\.$/, "")}>
+        next: {next.short ?? short(next)}
+        <Icon name="next" size={14} />
+      </a>
     </Panel>
   );
 }

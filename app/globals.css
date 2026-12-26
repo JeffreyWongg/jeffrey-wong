@@ -244,7 +244,12 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 .panel .notes > div { margin-top: 0.7rem; }
 .panel .notes dd { display: block; }
 .panel > p, .notes dd, .points li { font-size: 0.9375rem; line-height: 1.6; }
-.panel .notes + :is(.result, .soft) { margin-top: 0.9rem; }
+.panel .notes + .result { margin-top: 0.9rem; }
+/* the small print: when, with what, and where to see it */
+.panel .end { margin-top: 1rem; }
+.panel .end > div { margin-top: 0.15rem; }
+.panel .end dd { color: var(--soft); }
+.panel .end .out { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
 .points li { position: relative; padding-left: 1.2rem; }
 .points li + li { margin-top: 0.25rem; }
 .points li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; background: var(--accent); }
@@ -330,8 +335,15 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .shot:has(img + img) img:first-child { height: 0; min-height: 100%; } /* as tall as the photo, no taller */
   .panel .shot img + img { height: auto; }
 }
-.more { margin-left: auto; margin-right: 0.8rem; }
 .onward:hover { color: var(--accent); }
+@media (min-width: 720px) and (not (pointer: coarse)) {
+  /* the links are part of the list, so they read as text; the way on sits at the end of their line */
+  .panel .end .out .name { display: inline-flex; align-items: center; min-height: 1.75rem; }
+  .panel .end .out .name:not(:hover, :focus-visible) { background: none; }
+  .panel .end .out .name { padding-inline: 0.35em; margin-inline: -0.35em; }
+  .panel > .onward { display: flex; width: fit-content; min-height: 1.75rem; margin: -1.75rem 0 0 auto; }
+  .panel:is(:not(:has(.out)), :has(.out .name:nth-child(3))) > .onward { margin-top: 0; } /* three links need the whole line */
+}
 .panel li a:not(.email) { display: flex; gap: 0.7rem; padding: 0.14rem 0.4rem; margin-inline: -0.4rem; }
 .panel li b { font-weight: 500; white-space: nowrap; }
 .panel li span { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -718,11 +730,15 @@ body:has(.pop[open]) { overflow: hidden; }
   /* the main link takes the full width, the rest sit two by two */
   .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.4rem !important; }
   .links .name { min-height: 50px; justify-content: center; }
-  .panel:not(#contact) .links .name:first-child, .panel .links button.name:nth-child(even), .onward { grid-column: 1 / -1; }
-  .panel:not(#contact) .links .name:first-child { background: var(--accent); color: var(--on-accent); }
-  .links .name:active { opacity: 0.6; }
-  .onward { justify-content: center; min-height: 50px; }
-  .more { display: none; }
+  /* a project's links are buttons a thumb can hit, and the first is the one to press */
+  .panel .end > div:has(.out) { margin-top: 1rem; }
+  .panel .end > div:has(.out) dt { display: none; }
+  .panel .end .out { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .panel .end .out .name { display: flex; align-items: center; justify-content: center; min-height: 50px; }
+  .panel .end .out .name:first-child { background: var(--accent); color: var(--on-accent); }
+  .panel .end .out .name:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+  .links .name:active, .out .name:active { opacity: 0.6; }
+  .onward { display: flex; justify-content: center; min-height: 50px; margin-top: 0.6rem; border: 1px solid var(--chip); }
 
   .rows + .rows { margin-top: 1.5rem; }
   .panel li a:not(.email) { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
@@ -752,6 +768,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .notes dt { padding: 0 0 0.15rem; }
   .panel .notes dd { padding: 0; }
   .panel dd .icon { flex: none; width: 20px; height: 20px; align-self: flex-start; margin-top: 0.15rem; }
+  .panel .out .icon { align-self: center; margin-top: 0; }
 
   .panel .emails { margin: 1rem 0; }
   .panel .emails li { padding: 0.5rem 0.6rem 0.5rem 0.95rem; gap: 0.5rem; }
