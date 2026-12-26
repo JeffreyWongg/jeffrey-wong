@@ -12,6 +12,7 @@ import Stage from "./components/Stage";
 import Tabs from "./components/Tabs";
 import Top from "./components/Top";
 import { contact, footer, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
+import { getVisits } from "./lib/visits";
 
 /** Live site, code and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
@@ -41,7 +42,8 @@ const person = JSON.stringify({
   sameAs: contact.links.map((link) => link.href),
 });
 
-export default function Home() {
+export default async function Home() {
+  const visits = await getVisits();
   return (
     <>
       <a href="#main" className="skip">
@@ -80,6 +82,7 @@ export default function Home() {
               <CommitGraph />
               <footer className="foot">
                 <span>{footer.mine}</span>
+                {visits ? <span>{footer.visits(visits)}</span> : null}
                 <span>
                   {footer.updated} {process.env.BUILT}
                 </span>

@@ -533,7 +533,10 @@ export const paper: Entry = {
 export const floor = { ends: ["JEFFREY WONG", "4X WINNER"], teams: ["HOME", "AWAY"] };
 
 /** The line under everything. The date is the day the site was last built (next.config.ts). */
-export const footer = { mine: "© 2026 jeffrey wong", updated: "last updated" };
+export const footer = { mine: "© 2026 jeffrey wong", visits: (n: number) => `${n.toLocaleString("en-US")} visit${n === 1 ? "" : "s"}`, updated: "last updated" };
+
+/** Where the visit count comes from: the project and team names on Vercel. Not secret; the token is (ANALYTICS_TOKEN). */
+export const analytics = { project: "jeffrey-wong", team: "jeffrey-wongs-projects-3f1caf4f" };
 
 /** Everything with a page of its own, at /work/slug. */
 export const entries: Entry[] = [...projects, paper, ...experience];

@@ -29,10 +29,11 @@ npm run dev
 
 Then open [localhost:3000](http://localhost:3000).
 
-The AI answers need a Groq API key in `.env.local`. Without one, everything else still works and the chat sticks to its scripted answers.
+The AI answers need a Groq API key in `.env.local`. Without one, everything else still works and the chat sticks to its scripted answers. The visit count in the footer needs a Vercel access token in `ANALYTICS_TOKEN`; without it, the footer leaves the number out.
 
 ```bash
 GROQ_API_KEY=your-key
+ANALYTICS_TOKEN=your-token
 ```
 
 | Command | What it does |
