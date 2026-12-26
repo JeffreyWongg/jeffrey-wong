@@ -101,13 +101,15 @@ export const contact = {
 
 export const aboutLine = "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.";
 
-/** One row each: a name, what it was, and when. */
-export const about: { label: string; lines: { name?: string; note: string; when?: string; icon?: IconName }[] }[] = [
+/** One row each: a name, what it was, and when. `under` shares the icon of the row above. */
+export const about: { label: string; lines: { name?: string; note?: string; when?: string; icon?: IconName; under?: boolean }[] }[] = [
   { label: "school", lines: [{ name: "U of T", note: "computer engineering + co-op", when: "class of 2030", icon: "/logos/uoft.png" }] },
   {
     label: "awards",
     lines: [
-      { name: "3 U of T scholarships", note: "Rogers, Verma Family, U of T", icon: "/logos/uoft.png" },
+      { name: "Edward S. Rogers Sr. Admission Scholarship", icon: "/logos/uoft.png" },
+      { name: "University of Toronto Scholarship", under: true },
+      { name: "Dr. Mradula Verma and Mr. Pawas Verma Family Scholarship", under: true },
       { name: "Schulich Leader", note: "nominee", icon: "/logos/schulich.svg" },
     ],
   },

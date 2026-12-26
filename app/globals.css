@@ -262,6 +262,7 @@ body:has(.pop[open]) { overflow: hidden; }
 #about dl > div { margin-top: 0.9rem; }
 #about dd :is(span, time) { color: var(--soft); }
 #about dd b { font-weight: 500; white-space: nowrap; }
+#about .under { padding-left: calc(16px + 0.6rem); }
 #about dd time { margin-left: auto; white-space: nowrap; }
 .soft { color: var(--soft); }
 .result { color: var(--accent); }
@@ -668,6 +669,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel dl > div { display: block; margin-top: 1.4rem; }
   .panel dd { padding: 0.45rem 0.2rem; }
   #about dd { display: grid; grid-template-columns: auto 1fr auto; gap: 0 0.7rem; }
+  #about .under { grid-template-columns: 1fr; padding-left: calc(20px + 0.9rem); }
+  #about dd b { white-space: normal; }
   #about dd span { grid-column: 2 / -1; grid-row: 2; }
   #about dd:not(:has(b)) span { grid-area: 1 / 1 / auto / -1; }
   .panel .notes > div { margin-top: 1.1rem; }

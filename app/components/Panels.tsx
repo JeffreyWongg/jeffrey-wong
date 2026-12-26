@@ -139,10 +139,10 @@ export const About = ({ solo }: { solo?: boolean }) => (
         <div key={group.label}>
           <dt>{group.label}</dt>
           {group.lines.map((line) => (
-            <dd key={line.note}>
+            <dd key={line.name ?? line.note} className={line.under ? "under" : undefined}>
               {line.icon ? <Icon name={line.icon} /> : null}
               {line.name ? <b>{line.name}</b> : null}
-              <span>{line.note}</span>
+              {line.note ? <span>{line.note}</span> : null}
               {line.when ? <time>{line.when}</time> : null}
             </dd>
           ))}
