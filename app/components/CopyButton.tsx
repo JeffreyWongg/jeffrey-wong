@@ -20,7 +20,7 @@ export default function CopyButton({ text, name, label: idle = "copy" }: { text:
       <Icon name="copy" />
       {/* a hidden label holds the width, so the button doesn't move when it changes */}
       <span className="swap">
-        <span aria-hidden="true">{idle.length < 6 ? "copied" : idle}</span>
+        <span aria-hidden="true">{idle}</span>
         <span aria-live="polite">{label}</span>
       </span>
     </button>
