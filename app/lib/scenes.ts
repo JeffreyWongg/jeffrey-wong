@@ -4,7 +4,7 @@ import { letter } from "./floor";
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -1424,117 +1424,188 @@ const reel: Draw = (c, w, h, t) => {
     });
 };
 
-/** About: the three things he does in a day. Build, hoop, lift. */
-const day: Draw = (c, w, h, t) => {
-  const u = Math.min(h / 62, w / 200);
-  const down = h - 62 * u; // they stand on the floor, however tall the window is
-  const floor = 57;
-  let at = 0; // the middle of the act being drawn
-  const P = (x: number, y: number): [number, number] => [at + x * u, down + y * u];
+/** About: his room at night, with his things in it. Nobody's home, but the code is still typing and the ball still goes in. */
+const room: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 60, w / 215);
+  const base = h - 4 * u;
+  let mid = 0; // the middle of the thing being drawn
+  const P = (x: number, y: number): [number, number] => [mid + x * u, base - y * u];
   const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
     c.fillStyle = fill;
-    c.fillRect(at + x * u, down + y * u, bw * u, bh * u);
+    const [a, b] = P(x, y);
+    c.fillRect(a, b, bw * u, bh * u);
   };
-  const limb = (fill: string, width: number, ...points: [number, number][]) => line(c, fill, width * u, points.map(([x, y]) => P(x, y)));
-  const head = (x: number, y: number, look: number) => {
-    dot(c, ...P(x, y), 5.4 * u, tone(0.95));
-    // black hair, and glasses
-    c.fillStyle = tone(0.3);
+  const shape = (fill: string, points: [number, number][]) => {
+    c.fillStyle = fill;
     c.beginPath();
-    c.arc(...P(x - look * 0.8, y - 1), 5.9 * u, Math.PI * 0.98, TAU * 1.01);
+    points.forEach(([x, y]) => c.lineTo(...P(x, y)));
     c.fill();
-    box(x + (look > 0 ? 0 : -4.6), y - 0.4, 4.6, 2.4, tone(0));
   };
-  const shoe = (x: number, y: number) => box(x - 1.6, y - 1.6, 5, 2, ink(1));
+  const cord = (fill: string, width: number, ...points: [number, number][]) => line(c, fill, Math.max(1, width * u), points.map(([x, y]) => P(x, y)));
+  const disc = (x: number, y: number, r: number, fill: string) => dot(c, ...P(x, y), r * u, fill);
 
-  const build = () => {
-    const tap = Math.sin(t * 16);
-    // the desk and its screen
-    box(-4, 38, 36, 2, ink(1));
-    box(0, 40, 1.8, 17, ink(0.7));
-    box(28, 40, 1.8, 17, ink(0.7));
-    box(17, 32, 3, 6, ink(0.8));
-    box(6, 9, 27, 23, ink(1));
-    box(7.4, 10.4, 24.2, 20.2, "#000");
-    const typed = mod(t * 9, 60);
-    for (let i = 0; i < 6; i++) {
-      const long = 8 + rnd(i + 4) * 9;
-      const shown = Math.min(long, Math.max(0, typed - i * 8) * 2);
-      box(9 + (i % 3) * 2, 12.4 + i * 3, shown, 1.5, i % 3 === 1 ? hot(1) : ink(0.9));
-    }
-    // the chair and him
-    box(-25, 30, 2, 15, ink(0.6));
-    box(-25, 44, 16, 2, ink(0.6));
-    box(-18, 46, 2, 11, ink(0.6));
-    limb(tone(0.6), 4, [-17, 42], [-5, 43], [-4, 55]);
-    shoe(-4, 57);
-    limb(hot(1), 9, [-17, 43], [-15, 26]);
-    limb(tone(0.9), 2.6, [-14, 28], [-8, 36], [0, 35.4 + tap * 0.8]);
-    head(-13, 17, 1);
-  };
+  // the floor, with a skirting board
+  c.fillStyle = ink(0.8);
+  c.fillRect(0, base, w, Math.max(1, 1.2 * u));
+  c.fillStyle = ink(0.22);
+  c.fillRect(0, base - 3 * u, w, 2 * u);
 
-  const hoop = () => {
-    const k = mod(t, 2.6) / 2.6;
-    const jump = k < 0.2 ? -Math.sin((k / 0.2) * Math.PI) * 2.5 : k < 0.55 ? Math.sin(((k - 0.2) / 0.35) * Math.PI) * 11 : 0;
-    const y = -jump;
-    const up = clamp01((k - 0.12) / 0.16) * (1 - clamp01((k - 0.75) / 0.15));
-    const bent = Math.max(0, -jump);
-    const foot = floor - Math.max(0, jump);
-    limb(tone(0.6), 3.6, [-15, 41 + y], [-12 + bent, 48 + y / 2 - bent / 2], [-16, foot]);
-    limb(tone(0.6), 3.6, [-13, 41 + y], [-8 + bent, 48 + y / 2 - bent / 2], [-10, foot]);
-    shoe(-16, foot);
-    shoe(-10, foot);
-    limb(hot(1), 8, [-14, 42 + y], [-14, 26 + y]);
-    const hand: [number, number] = [-5 + up * 0.5, 31 + y - up * 21];
-    limb(tone(0.9), 2.6, [-13, 27 + y], [-7, 31 + y - up * 10], hand);
-    head(-13, 17 + y, 1);
-    // the hoop
-    box(29, 5, 2, 18, ink(1));
-    box(31, 14, 1.6, 43, ink(0.6));
-    const swish = k > 0.78 && k < 0.94 ? Math.sin(k * 90) * 1.2 : 0;
-    for (const x of [17, 20.5, 24, 27.5]) limb(ink(0.75), 0.8, [x, 20], [22.3 + (x - 22.3) * 0.55 + swish, 29]);
-    // the ball: in his hands, through the air, through the net, back
-    let ball: [number, number] = [hand[0] + 2, hand[1] - 3];
-    if (k > 0.36) {
-      const f = clamp01((k - 0.36) / 0.4);
-      const start: [number, number] = [-2.5, -4];
-      ball = [start[0] + (22.3 - start[0]) * f, start[1] + (20 - start[1]) * f + 24 * f * (f - 1) * 0.9];
-      ball[1] = Math.max(4.4, ball[1]);
-      if (k > 0.76) ball = [22.3, 20 + clamp01((k - 0.76) / 0.16) ** 1.6 * 33];
-      if (k > 0.92) ball = [22.3 - ((k - 0.92) / 0.08) * 25, 53 - Math.sin(((k - 0.92) / 0.08) * Math.PI) * 6 - ((k - 0.92) / 0.08) * 25];
-    }
-    dot(c, ...P(...ball), 4.2 * u, "#000");
-    dot(c, ...P(...ball), 3.6 * u, hot(1));
-    box(16, 19, 13, 1.7, hot(1));
-  };
+  // the window: Toronto after dark
+  mid = w * 0.56;
+  const [wx, wy, ww, wh] = [-24, 51, 48, 34];
+  box(wx - 2, wy + 2, ww + 4, wh + 4, ink(1));
+  box(wx, wy, ww, wh, "#000");
+  c.save();
+  c.beginPath();
+  c.rect(...P(wx, wy), ww * u, wh * u);
+  c.clip();
+  for (let i = 0; i < 16; i++) if (Math.sin(t * (1 + rnd(i)) + i * 5) > -0.6) box(wx + rnd(i + 2) * ww, wy - rnd(i + 30) * 17, 0.9, 0.9, ink(1));
+  disc(15, 43, 4, ink(0.95));
+  disc(17, 44.2, 3.6, "#000");
+  for (let i = 0; i < 9; i++) {
+    const x = wx + i * 5.6 - 1;
+    const tall = 6 + rnd(i + 12) * 10;
+    box(x, 17 + tall, 5, tall, ink(0.34));
+    for (let a = 0; a < 2; a++) for (let b = 0; b < tall / 3 - 1; b++) if (rnd(i * 31 + a * 7 + b + Math.floor(t * 0.3 + rnd(i + b)) * 3) > 0.45) box(x + 0.9 + a * 2, 16 + tall - b * 3, 1.1, 1.3, hot(1));
+  }
+  // the tower
+  shape(ink(1), [[-9.4, 17], [-8.3, 38], [-7.7, 38], [-6.6, 17]]);
+  box(-10.8, 39.4, 5.6, 2.4, ink(1));
+  box(-9.6, 41, 3.2, 1.4, ink(1));
+  box(-8.4, 48.6, 0.9, 8, ink(1));
+  if (mod(t, 1.6) < 0.8) disc(-8, 48.8, 1, hot(1));
+  // a plane crosses now and then
+  const plane = mod(t * 6, 90) - 30;
+  if (mod(t, 0.7) < 0.45) box(plane, 46 - plane * 0.04, 1.2, 1.2, hot(1));
+  c.restore();
+  box(-0.8, wy, 1.6, wh, ink(1));
+  box(wx - 4, wy - wh - 2 + 0.6, ww + 8, 2, ink(1));
 
-  const lift = () => {
-    const k = (1 - Math.cos(t * 2.4)) / 2;
-    const bar = 27 - k * 19;
+  // the dumbbells under it
+  for (const [x, r] of [[-13, 4.6], [11, 3.6]]) {
+    box(x - r * 1.4, r + 0.8, r * 2.8, 1.6, ink(0.9));
     for (const d of [-1, 1]) {
-      limb(tone(0.6), 3.8, [d * 2.6, 41], [d * 6, 48], [d * 6, floor]);
-      box(d * 6 - 2.6, floor - 1.8, 5.2, 2, ink(1));
+      box(x + d * r * 1.5 - 1.5, r * 2, 3, r * 2, ink(1));
+      box(x + d * r * 2.15 - 0.9, r * 1.6, 1.8, r * 1.2, ink(0.6));
     }
-    limb(hot(1), 10, [0, 42], [0, 26]);
-    head(0, 17.5, 1);
-    box(-4.4, 17.1, 9, 2.2, tone(0));
-    for (const d of [-1, 1]) limb(tone(0.9), 2.8, [d * 5, 27], [d * (13 - k * 2), 30 - k * 11], [d * 11, bar]);
-    limb(ink(1), 1.4, [-29, bar], [29, bar]);
-    for (const d of [-1, 1])
-      for (const [x, tall] of [[20, 17], [23.6, 17], [27, 10]]) {
-        box(d * x - 1.9, bar - tall / 2 - 0.6, 3.8, tall + 1.2, "#000");
-        box(d * x - 1.4, bar - tall / 2, 2.8, tall, ink(x === 23.6 ? 0.6 : 1));
-      }
-  };
+  }
 
-  c.lineJoin = "round";
-  c.fillStyle = ink(0.6);
-  c.fillRect(0, down + floor * u, w, 1);
-  [build, hoop, lift].forEach((act, i) => {
-    at = w * (0.17 + i * 0.33);
-    act();
+  // the trophies: one for every first, second and third
+  mid = w * 0.295;
+  box(-24, 31, 48, 1.8, ink(1));
+  for (const d of [-1, 1]) shape(ink(0.6), [[d * 18, 29.4], [d * 18, 25], [d * 13.5, 29.4]]);
+  (["bronze", "gold", "gold", "gold", "silver"] as const).forEach((metal, i) => {
+    const [x, y] = P((i - 2) * 9.6, 31);
+    cup(c, x, y, (i === 2 ? 13 : 10) * u, metal, t + i * 0.6);
   });
-  c.lineJoin = "miter";
+  // a small chess table below, mid-game
+  box(-12, 15, 24, 2, ink(1));
+  for (let i = 0; i < 6; i++) box(-12 + i * 4, 15, 4, 1.4, i % 2 ? "#000" : ink(1));
+  cord(ink(0.7), 1.6, [-9, 13], [-7, 0]);
+  cord(ink(0.7), 1.6, [9, 13], [7, 0]);
+  for (const [x, tall, fill] of [[-7, 5, ink(1)], [-1, 8, hot(1)], [6, 5, ink(1)]] as const) {
+    shape(fill, [[x - 2, 15], [x - 0.7, 15 + tall * 0.6], [x + 0.7, 15 + tall * 0.6], [x + 2, 15]]);
+    disc(x, 15 + tall * 0.78, tall > 6 ? 1.5 : 1.7, fill);
+    if (tall > 6) for (const d of [-1.5, 0, 1.5]) box(x + d - 0.5, 15 + tall + 1.4, 1, 2, fill);
+  }
+
+  // the desk
+  mid = w * 0.835;
+  shape(ink(0.13), [[16.5, 40], [23, 38], [28, 23], [8, 23]]); // lamplight
+  box(-25, 21, 50, 2, ink(1));
+  box(-23, 19, 2, 19, ink(0.6));
+  box(21, 19, 2, 19, ink(0.6));
+  box(7, 19, 14, 10, ink(0.32));
+  box(12, 16.6, 4, 1, ink(1));
+  box(12, 11.8, 4, 1, ink(1));
+  // the monitor, with code that writes itself and then runs
+  box(-3, 25, 4, 4, ink(0.7));
+  box(-7, 22, 12, 1.4, ink(1));
+  box(-18, 48, 34, 24, ink(1));
+  box(-16.6, 46.6, 31.2, 21.2, "#000");
+  const typed = mod(t, 9);
+  const long = [11, 17, 13, 20, 9, 15];
+  let left = typed * 16;
+  let caret: [number, number] = [-14.6, 44.8];
+  long.forEach((size, i) => {
+    const inset = [0, 2.5, 5, 5, 2.5, 0][i];
+    const shown = Math.min(size, Math.max(0, left));
+    left -= size;
+    if (shown <= 0) return;
+    const y = 44.8 - i * 2.9;
+    const first = Math.min(shown, size * 0.35);
+    box(-14.6 + inset, y, first, 1.5, hot(1));
+    if (shown > first + 1) box(-14.6 + inset + first + 1, y, shown - first - 1, 1.5, ink(0.95));
+    caret = [-14.6 + inset + shown + 1, y];
+  });
+  if (typed < 6.2) {
+    if (mod(t, 0.6) < 0.38) box(caret[0], caret[1] + 0.3, 1.3, 2.1, ink(1));
+  } else {
+    // it passes
+    const k = clamp01((typed - 6.2) / 0.9);
+    box(-14.6, 27.4, 27 * k, 1.2, hot(1));
+    if (k === 1) cord(hot(1), 1.6, [6.4, 41], [8.6, 38.6], [12.6, 44]);
+  }
+  // keyboard, mug, lamp
+  box(-13, 22.4, 17, 1.4, ink(0.8));
+  box(9, 25.4, 4.4, 4.4, hot(1));
+  box(13.2, 24.6, 1.6, 2.4, hot(1));
+  for (let i = 0; i < 2; i++) {
+    const steam: [number, number][] = [];
+    for (let k = 0; k < 4; k++) steam.push([10.2 + i * 2 + Math.sin(t * 2.4 + k * 1.3 + i) * 0.8, 26.4 + k * 1.5]);
+    cord(ink(0.7), 0.8, ...steam);
+  }
+  box(18, 22.2, 7, 1.2, ink(1));
+  cord(ink(1), 1.2, [22, 22], [25, 32], [21, 40]);
+  shape(ink(1), [[17, 39.6], [20, 43], [23.4, 41.4], [23, 37.4]]);
+  // the chair, pushed back
+  box(-20, 24, 2.4, 13, ink(0.55));
+  box(-20, 12.4, 14, 2.4, ink(0.55));
+  box(-13.6, 10, 1.8, 6.4, ink(0.55));
+  box(-19, 3.6, 13, 1.4, ink(0.55));
+  for (const x of [-18, -7.4]) disc(x, 1.4, 1.4, ink(0.8));
+
+  // the mini hoop, and a ball that never misses
+  mid = w * 0.1;
+  const rim = { x: -4, y: 38 };
+  box(-13, 54, 3, 19, ink(1));
+  box(-10, 38.6, 2, 1.6, hot(1));
+  const k = mod(t, 3.6) / 3.6;
+  // floor to rim, through the net, two bounces, and up again
+  const hops: [number, number, number, number, number][] = [
+    // from, to (in time), start x, end x, height
+    [0.34, 0.6, -4, 4, 12],
+    [0.6, 0.78, 4, 9, 6],
+    [0.78, 0.9, 9, 12, 2.4],
+  ];
+  let [bx, by] = [12, 4];
+  if (k < 0.24) {
+    const f = k / 0.24;
+    bx = 12 + (rim.x - 12) * f;
+    by = 4 + (rim.y - 4) * f + 4 * 13 * f * (1 - f);
+  } else if (k < 0.34) {
+    const f = (k - 0.24) / 0.1;
+    bx = rim.x;
+    by = rim.y - (rim.y - 4) * f * f;
+  } else
+    for (const [a, b, x0, x1, tall] of hops)
+      if (k >= a && k < b) {
+        const f = (k - a) / (b - a);
+        bx = x0 + (x1 - x0) * f;
+        by = 4 + 4 * tall * f * (1 - f);
+      }
+  if (k > 0.94) by = 4 - Math.sin(((k - 0.94) / 0.06) * Math.PI) * 0.8;
+  disc(bx, by, 4.6, "#000");
+  disc(bx, by, 4, hot(1));
+  cord("#000", 0.8, [bx - 3.6, by], [bx + 3.6, by]);
+  cord("#000", 0.8, [bx, by - 3.8], [bx, by + 3.8]);
+  const pull = k > 0.24 && k < 0.42 ? Math.sin(((k - 0.24) / 0.18) * Math.PI) * 3 : 0;
+  for (let i = 0; i < 4; i++) {
+    const x = rim.x - 5.4 + i * 3.6;
+    cord(ink(0.95), 0.8, [x, rim.y], [rim.x + (x - rim.x) * 0.55 + 0.8, rim.y - 8 - pull]);
+    cord(ink(0.95), 0.8, [x, rim.y], [rim.x + (x - rim.x) * 0.55 - 0.8, rim.y - 8 - pull]);
+  }
+  box(rim.x - 6, rim.y + 0.8, 12, 1.6, hot(1));
 };
 
 /** Contact: a message leaves the phone as a paper plane, does a loop, and lands in the mailbox. An answer comes back. */
@@ -1975,7 +2046,7 @@ const crowd: Draw = (c, w, h, t) => {
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail, waterloo, cursor, western, chud, crowd,
+  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd,
 };
 
 /** Dribbles under the cursor. Click to shoot. */

@@ -141,7 +141,7 @@ export const Work = ({ solo }: { solo?: boolean }) => (
   </Panel>
 );
 export const About = ({ solo }: { solo?: boolean }) => (
-  <Panel id="about" title="about" scene="day" solo={solo}>
+  <Panel id="about" title="about" scene="room" solo={solo}>
     <p>{aboutLine}</p>
     <dl>
       {about.map((group) => (
