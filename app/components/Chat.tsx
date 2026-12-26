@@ -245,7 +245,7 @@ export default function Chat() {
         ref={boxRef}
         className={open ? "chat open" : "chat"}
         data-side={side}
-        aria-label="Ask Jeffrey"
+        aria-label="Ask lil jeff"
         onPointerEnter={warm}
         onFocus={warm}
         onMouseDown={(e) => {
@@ -297,7 +297,7 @@ export default function Chat() {
               void ask(draft);
             }}
           >
-            <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask Jeffrey a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
+            <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask lil jeff a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
             <button type="submit">ask</button>
           </form>
           <div className="dock">

@@ -540,11 +540,11 @@ export const entries: Entry[] = [...projects, paper, ...experience];
 export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
 
 export const chat = {
-  hello: "Hey, I'm Jeffrey! Ask me something and I'll show you around.",
+  hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   /** What he says while nobody has asked yet, one after the other. */
   nudges: ["Not sure where to start? Ask me about Uncle.", "Ask about any project and I'll take you right to it.", "Or take a shot up there. I haven't missed yet."],
   tag: "ask me!",
-  poke: "Ask me! Talk to mini Jeffrey",
+  poke: "Ask me! Talk to lil jeff",
   hide: "hide",
   placeholder: "try \"what's uncle?\"",
   thinking: "typing...",
@@ -553,7 +553,7 @@ export const chat = {
   again: "ask more",
   shut: "close",
   /** The name on his cursor, and what he says he's doing with it. */
-  cursor: "mini jeffrey",
+  cursor: "lil jeff",
   steps: {
     click: (name: string) => `clicked ${name}`,
     open: (name: string) => `opened ${name}`,
@@ -570,7 +570,7 @@ export const chat = {
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
-      say: "I'm Jeffrey! I study computer engineering at U of T, and I'm an AI Engineer Intern at Futurify. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
+      say: "I'm lil jeff, the small version of Jeffrey! I study computer engineering at U of T, and I'm an AI Engineer Intern at Futurify. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
       link: { label: "about", href: "#about" },
     },
     {
@@ -820,8 +820,8 @@ export const chat = {
       scene: "campus",
     },
     {
-      keys: ["real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "an ai", "a chatbot", "chatbot", "a robot", "a real person", "real person", "talking to jeffrey", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "I'm a little chatbot version of Jeffrey, yeah. Common questions have set answers, and an AI handles the rest from what's on this site. The real one answers email.",
+      keys: ["lil jeff", "who is lil jeff", "whos lil jeff", "real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "an ai", "a chatbot", "chatbot", "a robot", "a real person", "real person", "talking to jeffrey", "chatgpt", "gpt", "robot", "human", "script"],
+      say: "I'm lil jeff, a little chatbot version of Jeffrey. Common questions have set answers, and an AI handles the rest from what's on this site. The real one answers email.",
       link: { label: "my email", href: "#contact" },
     },
     {

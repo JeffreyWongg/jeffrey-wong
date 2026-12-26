@@ -1,4 +1,4 @@
-// What mini Jeffrey says to the questions people are likely to ask. Runs with `npm test`.
+// What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { answer, closest } from "../app/lib/answer.ts";
@@ -54,6 +54,7 @@ const cases = [
   ["can we schedule a call?", /email/i],
   ["help", /ask me/i],
   ["are you a bot?", /chatbot version/i],
+  ["who is lil jeff?", /chatbot version/i],
   ["is this the real jeffrey?", /chatbot version/i],
   ["did you win anything?", /four so far/i],
   ["what is stock defender?", /four so far/i],
