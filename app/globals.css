@@ -696,8 +696,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat:is(.open, [data-side="up"]) .me { flex: none; }
   .talk::after { content: none; }
   .leave { margin: -0.7rem -0.4rem -0.7rem 0.4rem; min-height: 44px; padding-inline: 0.4rem; }
-  .asks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: calc(var(--edge) * -1); padding-right: var(--edge); }
-  .asks .name { flex: none; height: auto; min-height: 44px; padding: 0 0.9rem; font-size: 0.8125rem; }
+  /* the row fades out on the right, so it looks like there is more to swipe to */
+  .asks { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-right: 2rem; mask-image: linear-gradient(to left, transparent, #000 2rem); }
+  .asks .name { flex: none; height: auto; min-height: 44px; padding: 0 0.6rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
   .chat:has(input:focus) { bottom: 0; }
   /* iPhones float their own buttons between this and the keyboard, so its background carries on behind them */
