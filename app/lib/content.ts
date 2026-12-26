@@ -144,14 +144,15 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", icon: "trophy", open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
-    ", ai engineer intern @ ",
+    "ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
     ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
-    " in toronto, class of 2030. open to ",
+  ],
+  [
+    { text: "4x hackathon winner", icon: "trophy", open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    ", open to ",
     { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "mail", caption: "say hi" },
-    ".",
   ],
 ];
 

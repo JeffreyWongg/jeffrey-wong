@@ -151,6 +151,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   :root { --spare: 73svh - 538px; }
   .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
   main { position: relative; }
+  main > p + p { margin-top: 0 !important; }
   main:has(.solo) { padding-top: 2lh; }
   /* a page's title takes the two lines of the introduction */
   .panel > header { position: absolute; inset: 0 0 auto; height: 2lh; margin: 0; }
