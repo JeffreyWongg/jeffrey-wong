@@ -76,6 +76,12 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : shown.length ? (
         <div className="shot">{shown}</div>
       ) : null}
+      {e.result ? (
+        <p className="result">
+          <Icon name="trophy" />
+          {e.result}
+        </p>
+      ) : null}
       <p className="lead">{e.oneLiner}</p>
       {e.points ? (
         <ul className="points">
@@ -95,12 +101,6 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : (
         <p>{e.description}</p>
       )}
-      {e.result ? (
-        <p className="result">
-          <Icon name="trophy" />
-          {e.result}
-        </p>
-      ) : null}
       <p className="soft">
         {/* a short line, so lowercase; the tools keep their names */}
         {[job ? e.tag : e.status, e.year].filter(Boolean).join(", ").toLowerCase()}

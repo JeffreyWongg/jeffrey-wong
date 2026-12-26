@@ -266,7 +266,7 @@ body:has(.pop[open]) { overflow: hidden; }
 #about .under { padding-left: calc(16px + 0.6rem); }
 #about dd time { margin-left: auto; white-space: nowrap; }
 .soft { color: var(--soft); }
-.result { color: var(--accent); }
+.result { color: var(--accent); font-weight: 500; }
 .lead { font-weight: 500; }
 .links { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem !important; }
 .links .name { min-height: 44px; display: inline-flex; align-items: center; padding-inline: 0.9em; }
@@ -643,9 +643,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .back::before { width: 11px; height: 11px; margin: 0 0 0 5px; }
   .shot { margin: -0.8rem calc(var(--edge) * -1) 1rem; }
   .shot img { height: clamp(150px, 52vw, 40svh); }
-  .shot:has(img + img) { grid-template-columns: 1fr; }
-  .shot:has(img + img) img { height: 34vw; }
-  .shot img + img { height: auto !important; }
+  .shot:has(img + img) img:first-child { height: 0; min-height: 100%; }
+  .shot img + img { height: auto; }
   /* pages without a picture show their pixel art instead */
   body:has(:is(.panel.bare:target, .bare.solo)) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
   body:has(:is(.panel.bare:target, .bare.solo)) .stage > :is(button, .art) { height: 8.5rem; pointer-events: none; }
@@ -656,7 +655,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* the main link takes the full width, the rest sit two by two */
   .links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-top: 1.4rem !important; }
   .links .name { min-height: 50px; justify-content: center; }
-  .panel:not(#contact) .links .name:first-child, .panel:not(#contact) .links .name:nth-child(2):nth-last-child(3), .onward { grid-column: 1 / -1; }
+  .panel:not(#contact) .links .name:first-child, .panel .links button.name:nth-child(even), .onward { grid-column: 1 / -1; }
   .panel:not(#contact) .links .name:first-child { background: var(--accent); color: var(--on-accent); }
   .links .name:active { opacity: 0.6; }
   .onward { justify-content: center; min-height: 50px; }
