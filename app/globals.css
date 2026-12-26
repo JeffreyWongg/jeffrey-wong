@@ -706,7 +706,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .jeff { --tall: 5.4rem; }
   .tag { top: 1.4rem; padding-block: 0.15rem; font-size: 0.8125rem; }
   /* after he waves, or at the first touch, he ducks behind the tab bar so only his head shows and the rows are clear */
-  .chat { --duck: 2.9rem; }
+  .chat { --duck: 3.3rem; }
   .chat[data-side="down"]:not(.open) .me { translate: 0 var(--duck); }
   .chat[data-side="down"] .tag { display: none; }
   body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px + env(safe-area-inset-bottom)); }
