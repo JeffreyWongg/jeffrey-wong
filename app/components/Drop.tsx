@@ -6,7 +6,7 @@ export default function Drop({ items, about }: { items: (string | Item)[]; about
   const list = items.flatMap((item): Item[] => {
     if (typeof item !== "string") return [item];
     const job = experience.find((e) => e.slug === item);
-    return job ? [{ title: job.short ?? job.name, note: `${job.tag}, ${job.year}`, text: job.brief ?? job.description, href: `#${job.slug}` }] : [];
+    return job ? [{ title: job.short ?? job.name, note: `${job.tag}, ${job.year}`.toLowerCase(), text: job.brief ?? job.description, href: `#${job.slug}` }] : [];
   });
   return (
     <details className="drop" name="story">

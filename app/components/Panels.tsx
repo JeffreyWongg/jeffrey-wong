@@ -102,8 +102,8 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
         </p>
       ) : null}
       <p className="soft">
-        {job ? `${e.tag}. ` : e.status ? `${e.status}. ` : null}
-        {e.year}
+        {/* a short line, so lowercase; the tools keep their names */}
+        {[job ? e.tag : e.status, e.year].filter(Boolean).join(", ").toLowerCase()}
         {e.stack.length ? `. ${e.stack.join(", ")}` : null}
       </p>
       <div className="links">

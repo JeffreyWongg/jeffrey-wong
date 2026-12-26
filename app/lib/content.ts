@@ -195,8 +195,8 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
       [
         "formula-racing",
         "ontario-tech",
-        { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE Paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
+        { title: "JAMHacks", note: "web/tech executive, aug 2024 to aug 2025", text: "Canada's largest high school hackathon." },
+        { title: "IEEE Paper", note: "co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
       ],
     ],
   },
