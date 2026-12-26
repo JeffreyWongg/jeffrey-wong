@@ -144,6 +144,9 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 .panel .tiles li b { font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .panel .tiles li span { white-space: normal; }
 .panel .tiles li a.tile:is(:hover, :focus-visible) span { color: var(--soft); }
+.panel .tiles li a::after { content: none; }
+.panel ul.tiles { border: 0; background: none; overflow: visible; }
+.panel .tiles li + li { border: 0; }
 .panel .tiles + .rows { margin-top: 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
