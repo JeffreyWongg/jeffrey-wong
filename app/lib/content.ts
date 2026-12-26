@@ -556,7 +556,7 @@ export const chat = {
   /** What he says while nobody has asked yet, one after the other. */
   nudges: ["Not sure where to start? Ask me about Uncle.", "Ask about any project and I'll take you right to it.", "Or take a shot up there. I haven't missed yet."],
   tag: "ask me!",
-  poke: "Talk to mini Jeffrey",
+  poke: "Ask me! Talk to mini Jeffrey",
   hide: "hide",
   placeholder: "try \"what's uncle?\"",
   thinking: "typing...",
