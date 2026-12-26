@@ -4,14 +4,12 @@ import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
 import { pageBall } from "../lib/ball";
+import { GRID, inks, print, PX } from "../lib/dither";
 import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
 
-const PX = 2; // one art pixel = 2 CSS pixels
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => ((n + 0.5) / 16) * 255);
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
 
-const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
 
 /** The pixel art. `only` pins it to one scene, with no controls. */
@@ -71,28 +69,12 @@ export default function Stage({ only }: { only?: SceneName }) {
       }
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
-      const style = getComputedStyle(canvas);
-      const ink = rgb(style.color);
-      const hot = rgb(style.caretColor);
-      setPaper(ink[1] < 128);
+      const colours = inks(canvas);
+      setPaper(colours.ink[1] < 128);
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
-      const img = out.createImageData(w, h);
-      for (let y = 0, i = 0; y < h; y++)
-        for (let x = 0; x < w; x++, i += 4) {
-          const limit = BAYER[(y & 3) * 4 + (x & 3)];
-          // blocks of 4 art pixels flip from the old scene to the new one
-          const flip = BAYER[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255;
-          const src = flip < k ? a : b;
-          const accent = src[i + 1] > src[i];
-          if (Math.max(src[i], src[i + 1]) <= limit) continue;
-          const c = accent ? hot : ink;
-          img.data[i] = c[0];
-          img.data[i + 1] = c[1];
-          img.data[i + 2] = c[2];
-          img.data[i + 3] = 255;
-        }
-      out.putImageData(img, 0, 0);
+      // blocks of 4 dots flip from the old scene to the new one
+      print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
       if (only) return;
       const box = now === "ball" ? canvas.getBoundingClientRect() : null;
       const at = ball.spot;
@@ -154,7 +136,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       const sights = new Map<SceneName, [string, string]>();
       for (const el of document.querySelectorAll<HTMLElement>("main > p [data-scene], .story [data-scene]")) {
         const scene = el.dataset.scene;
-        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, [[...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim())?.textContent?.trim() ?? "", el.dataset.caption ?? ""]);
+        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, [el.querySelector("b")?.textContent ?? [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim())?.textContent?.trim() ?? "", el.dataset.caption ?? ""]);
       }
       const stops = [...sights];
       // the hoop for two beats, then two scenes, then the hoop again
