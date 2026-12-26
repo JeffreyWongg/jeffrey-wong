@@ -37,7 +37,7 @@ export default function ResumePop() {
           download
         </a>
         <CopyButton text={resume.file} name="resume link" label="copy link" />
-        <button type="button" className="shut" onClick={() => ref.current?.close()}>
+        <button type="button" className="shut act" onClick={() => ref.current?.close()}>
           close
         </button>
       </div>
