@@ -749,6 +749,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .onward { display: flex; justify-content: center; min-height: 50px; margin-top: 0.6rem; border: 1px solid var(--chip); }
 
   .rows + .rows { margin-top: 1.5rem; }
+  .rows { scroll-margin-top: 4.5rem; } /* clear of the title bar */
   .panel li a:not(.email) { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
   .panel li a:hover { background: none; color: inherit; }
   .panel li a:hover :is(span, time) { color: var(--soft); }
