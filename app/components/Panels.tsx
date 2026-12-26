@@ -125,14 +125,14 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
 
 /** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
 export const Work = ({ solo }: { solo?: boolean }) => (
-  <Panel id="work" title="work" solo={solo}>
+  <Panel id="work" title="work" scene="city" solo={solo}>
     <Rows title="projects" entries={work.slice(0, MAIN)} solo={solo} />
     <Rows title="more" entries={work.slice(MAIN)} small solo={solo} />
     <Rows title="jobs" entries={experience} solo={solo} />
   </Panel>
 );
 export const About = ({ solo }: { solo?: boolean }) => (
-  <Panel id="about" title="about" solo={solo}>
+  <Panel id="about" title="about" scene="campus" solo={solo}>
     <p>{aboutLine}</p>
     <dl>
       {about.map((group) => (
