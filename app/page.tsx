@@ -71,7 +71,7 @@ export default function Home() {
                         <div key={i} className={`line${parts.includes(" ") || parts.every((part) => typeof part === "string") ? " items" : ""}${group.drops ? " has-drop" : ""}`}>
                           <Sentence parts={parts} />
                           {group.label === "projects" ? <Quick parts={parts} /> : null}
-                          {group.drops?.[i] ? <Drop items={group.drops[i]} count={group.count} about={parts.length > 2 ? group.label : parts.map((part) => (typeof part === "string" ? "" : part.text)).join("")} /> : null}
+                          {group.drops?.[i] ? <Drop items={group.drops[i]} about={parts.length > 2 ? group.label : parts.map((part) => (typeof part === "string" ? "" : part.text)).join("")} /> : null}
                         </div>
                       ))}
                     </dd>

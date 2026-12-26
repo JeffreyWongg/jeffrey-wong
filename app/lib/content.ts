@@ -140,7 +140,7 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", icon: "trophy", open: "hackathon wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    { text: "4x hackathon winner", icon: "trophy", open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     ", ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
     ", computer engineering @ ",
@@ -182,12 +182,14 @@ export const story: { label: string; count?: true; lines: Sentence[]; drops?: (s
     ],
   },
   {
-    // two highlights, and the button counts the rest, so this stays one line after more wins
-    label: "hackathon wins",
-    count: true,
+    label: "wins",
     lines: [
       [
-        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", open: "hackathon wins", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
+        { text: "Cursor", quiet: true, icon: "/logos/cursor.png", open: "wins", scene: "trophy", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
+        " ",
+        { text: "Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "2 prizes: canada life, and mlh best use of entire" },
+        " ",
+        { text: "Stupid Ideas", quiet: true, icon: "bulb", open: "wins", scene: "trophy", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         " ",
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
       ],
@@ -630,7 +632,7 @@ export const chat = {
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
       say: "Four so far! Cursor (AI lawyers argue over a stock), Hack Western (Uncle), Stupid Ideas (Pokemon GO, but with your friends) and Battle of the Schools (the artery finder).",
       scene: "trophy",
-      at: "hackathon wins",
+      at: "wins",
       unfold: true,
     },
     {
