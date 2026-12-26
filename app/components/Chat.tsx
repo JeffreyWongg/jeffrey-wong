@@ -43,7 +43,6 @@ function unfold(at: string) {
 const small = () => matchMedia("(max-width: 719px) or (pointer: coarse)").matches;
 /** Without open court beside the page, he keeps to the corner until someone wants him. */
 const tight = () => matchMedia("(max-width: 1239px) or (pointer: coarse)").matches;
-const NUDGE = 8000;
 
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
@@ -64,7 +63,6 @@ export default function Chat() {
   const [steps, setSteps] = useState<string[]>([]);
   const talkRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
-  const [nudge, setNudge] = useState(-1);
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -79,14 +77,6 @@ export default function Chat() {
     rest.current = window.setTimeout(() => setMood("idle"), 5000);
     return () => clearTimeout(rest.current);
   }, []);
-
-  // until someone asks, he runs through a few lines and then goes quiet
-  const alone = !open && side === "auto" && !draft && lines.length === 1;
-  useEffect(() => {
-    if (!alone || nudge >= chat.nudges.length - 1) return;
-    const timer = setTimeout(() => setNudge(nudge + 1), NUDGE);
-    return () => clearTimeout(timer);
-  }, [alone, nudge]);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
   const speak = (reply: Line, topic: Topic | null, question: string, lead = true) => {
@@ -237,7 +227,6 @@ export default function Chat() {
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), 5000);
   };
-  const hello = nudge < 0 ? chat.hello : chat.nudges[nudge];
 
   return (
     <>
@@ -263,8 +252,8 @@ export default function Chat() {
             {open ? chat.shut : chat.hide}
           </button>
           {asked ? <p className="asked">{asked}</p> : null}
-          <p className="said" key={open ? "answer" : nudge}>
-            {open ? last.text.slice(0, typed) : hello}
+          <p className="said" key={open ? "answer" : "hello"}>
+            {open ? last.text.slice(0, typed) : chat.hello}
             {/* the rest holds its place, so the box opens at its full size */}
             {open && typing ? <span className="unsaid" aria-hidden="true">{last.text.slice(typed)}</span> : null}
             {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (

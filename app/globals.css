@@ -436,18 +436,14 @@ body:has(.pop[open]) { overflow: hidden; }
 /* with open court beside the page there's room to say hello, and to stand tall */
 @media (min-width: 1240px) and (not (pointer: coarse)) {
   .chat { left: calc(50% + var(--column) / 2 + 1.1rem); right: 1.1rem; align-items: center; }
-  .chat[data-side="auto"] .talk { display: block; }
-  .chat[data-side="auto"] .tag { display: none; }
   .talk { width: min(21rem, 100%); }
   .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
   .talk::after { right: calc(50% - 7px); }
-  .jeff { --tall: clamp(8.5rem, 21svh, 12rem); }
-  .chat:not(.open) .said { min-height: 3.1em; }
+  .jeff { --tall: clamp(7rem, 16svh, 9.5rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }
   .talk { animation: pop 0.25s steps(4) backwards; }
-  .chat:not(.open)[data-side="auto"] .talk { animation-delay: 1s; }
   .chat:not(.open) .said { animation: in 0.3s steps(3) backwards; }
   .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.3s 7s forwards; } /* he waves you over, then keeps quiet */
   @keyframes off { to { opacity: 0; visibility: hidden; } }

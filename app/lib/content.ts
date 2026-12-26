@@ -528,8 +528,6 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 
 export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
-  /** What he says while nobody has asked yet, one after the other. */
-  nudges: ["Not sure where to start? Ask me about Uncle.", "Ask about any project and I'll take you right to it.", "Or take a shot up there. I haven't missed yet."],
   tag: "ask me!",
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
