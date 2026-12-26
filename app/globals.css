@@ -141,13 +141,19 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   caret-color: var(--accent);
 }
 @media (min-width: 720px) and (not (pointer: coarse)) {
-  /* the art takes any spare height, so nothing else has to stretch */
-  .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
-  .stage > button { flex: 1; height: auto; min-height: clamp(88px, 9.2svh, 210px); }
-  main:has(.solo) .stage { flex: none; } /* nothing below it to fill the window with */
-  main:has(:is(.panel:target, .solo)) .stage > button { min-height: 82px; } /* an open page needs the room more */
+  /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
+     art's height depends on the window only, and is what the fullest page (About) can spare. */
+  .stage > :is(button, .art) { height: clamp(4rem, min(86svh - 527px, 57svh - 298px), 19.6rem); }
+  main { position: relative; }
+  main:has(.solo) { padding-top: 2lh; }
+  /* a page's title takes the two lines of the introduction */
+  .panel > header { position: absolute; inset: 0 0 auto; height: 2lh; margin: 0; }
+  .panel > header + * { margin-top: 0 !important; }
+  .under { flex: 1; }
+  /* the rows share out any height that's left */
+  .story { display: flex; flex-direction: column; max-height: 36rem; }
+  .facts { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
   html { scrollbar-gutter: stable; } /* long pages shouldn't push everything sideways */
-  main:not(.lost, :has(.solo)) { justify-content: center; }
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
   .told { position: absolute; z-index: 3; left: 0; right: 0; top: 100%; margin: 0; padding: 0.8rem 0.9rem; border: 1px solid var(--soft); background: var(--bg); }
@@ -306,7 +312,7 @@ body:has(.pop[open]) { overflow: hidden; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the picture takes whatever height the page has spare, up to its full shape */
   :is(.panel:target, .solo):has(.shot) { display: flex; flex-direction: column; }
-  main:has(.panel:target) > p { display: none; } /* an open page doesn't need the introduction again */
+  main:has(.panel:target) > p { visibility: hidden; } /* an open page doesn't need the introduction again */
   .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
   .panel:has(.notes) .shot { min-height: 11rem; } /* these pages scroll, so the picture needn't shrink */
   .panel .shot img { position: absolute; inset: 0; height: 100%; }
@@ -454,28 +460,22 @@ body:has(.pop[open]) { overflow: hidden; }
 .days [data-lit] { outline: 2px solid var(--ink); outline-offset: -1px; }
 
 
-@media (max-height: 962px) and (min-width: 720px) and (not (pointer: coarse)) {
-  .stage > button { min-height: 90px; }
-}
 /* room to breathe between the sections */
 @media (min-height: 963px) and (min-width: 720px) and (not (pointer: coarse)) {
   .facts > div + div { margin-top: clamp(1rem, 1.9svh, 1.6rem); }
 }
 /* a laptop with the browser bars showing */
-@media (max-height: 892px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (max-height: 910px) and (min-width: 720px) and (not (pointer: coarse)) {
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
   .commits { margin-top: 0.5rem; }
-  .stage > button { min-height: 70px; }
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
-  main:has(:is(.panel:target, .solo)) .stage > button { min-height: 60px; }
 }
 @media (max-height: 740px) and (min-width: 720px) and (not (pointer: coarse)) {
   .line + .line { margin-top: 0; }
-  .stage > button { min-height: 66px; }
 }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
