@@ -579,6 +579,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .name:active, main > p :is(.name, .quiet):active { background: var(--accent); color: var(--on-accent); }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }
+  /* the tag sits on the scene, so it never covers the buttons */
+  .stage p[data-idle="0"]:not(:empty) { top: auto; bottom: calc(100% + 2px); }
   .stage > button { height: clamp(120px, 20svh, 260px); }
   main p + p { margin-top: 0.5rem; }
 
