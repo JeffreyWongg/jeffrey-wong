@@ -2,8 +2,9 @@ import CourtLines from "./components/CourtLines";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
 import { lostPage, site } from "./lib/content";
+import { titled } from "./lib/meta";
 
-export const metadata = { title: `${lostPage.title}, ${site.name}` };
+export const metadata = { title: titled(lostPage.title) };
 
 export default function NotFound() {
   return (

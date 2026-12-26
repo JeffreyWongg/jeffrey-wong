@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { site } from "../lib/content";
+import { titled } from "../lib/meta";
 
 /**
  * Panels open with plain #links. This adds Esc and click-again to close, moves keyboard focus in and back out,
@@ -26,7 +27,7 @@ export default function PanelKeys() {
     // each page gets its own name in the tab and in the browser's history
     const entitle = (open: Element | null) => {
       const name = open?.querySelector("h2")?.textContent;
-      document.title = name ? `${name}, ${site.name}` : site.title;
+      document.title = name ? titled(name) : site.title;
     };
     const panel = () => {
       const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
