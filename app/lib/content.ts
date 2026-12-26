@@ -535,7 +535,7 @@ export const chat = {
   tag: "ask me!",
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
-  placeholder: "try \"what's uncle?\"",
+  placeholder: "ask me anything",
   thinking: "typing...",
   byAi: "ai answer",
   open: "see it",
