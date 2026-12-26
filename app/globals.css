@@ -571,7 +571,7 @@ body:has(.pop[open]) { overflow: hidden; }
 
   /* names in the first two lines become buttons */
   main > p { line-height: 1.75; }
-  main > p :is(.name, .quiet) { position: relative; display: inline-flex; align-items: center; min-height: 30px; margin-block: 0; padding: 0 0.5rem; vertical-align: middle; background: var(--chip); font-weight: 500; line-height: 1.2; text-decoration: none; }
+  main > p :is(.name, .quiet) { position: relative; top: -1px; display: inline-flex; align-items: center; min-height: 30px; margin-block: 0; padding: 0 0.5rem; vertical-align: middle; background: var(--chip); font-weight: 500; line-height: 1.2; text-decoration: none; }
   main > p :is(.name, .quiet):has(.icon) { white-space: normal; text-align: left; }
   main > p :is(.name, .quiet)::after { content: ""; position: absolute; inset: -7px 0; }
   @media (min-width: 720px) { main > p { font-size: 0.875rem; } }
