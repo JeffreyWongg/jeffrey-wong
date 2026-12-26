@@ -20,11 +20,19 @@ export default function PanelKeys() {
       if (history.state?.__NA) mark = history.state;
     };
     learn();
-    const keep = (value: number) => history.replaceState({ ...mark, ...history.state, depth: value }, "");
     let deep = depth();
+    const panel = () => {
+      const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      return el?.classList.contains("panel") ? el : null;
+    };
+    // Someone who followed a link straight to a panel has no front page behind them to go back to.
+    let landed: boolean = history.state?.landed ?? Boolean(panel());
+    const keep = (value: number) => history.replaceState({ ...mark, ...history.state, depth: value, landed }, "");
+    let next: string | null | undefined; // while a panel closes: what was clicked in the meantime
     const close = () => {
-      if (deep > 0) history.go(-deep);
-      else location.replace("#");
+      if (landed || deep <= 0) return location.replace("#");
+      next = null;
+      history.go(-deep);
     };
     // "back" and Esc go to the screen before this one. Someone who came straight here has none, so they go up a level.
     const spots = new Map<string, number>(); // how far down each panel was when it was left
@@ -52,15 +60,17 @@ export default function PanelKeys() {
       const name = open?.querySelector("h2")?.textContent;
       document.title = name ? titled(name) : site.title;
     };
-    const panel = () => {
-      const el = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-      return el?.classList.contains("panel") ? el : null;
-    };
     document.addEventListener(
       "click",
       (e) => {
         const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
         if (!link) return;
+        // going back takes the browser a moment, so a click before it's done waits its turn
+        if (next !== undefined) {
+          e.preventDefault();
+          next = link.getAttribute("href");
+          return;
+        }
         learn();
         if (panel()) spots.set(location.hash, scrollY);
         if (link.matches(".back")) {
@@ -113,11 +123,20 @@ export default function PanelKeys() {
         if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
         const open = panel();
         const before = deep;
-        if (!open) deep = 0;
+        if (!open) {
+          deep = 0;
+          landed = false;
+        }
         else if (swapped) keep((deep = 0));
         else if (history.state?.depth === undefined) keep(++deep);
         else deep = depth();
         swapped = false;
+        const waiting = next;
+        next = undefined;
+        if (!open && waiting && waiting !== "#") {
+          location.hash = waiting;
+          return;
+        }
         entitle(open);
         // a name that leads to one line of a longer page points that line out
         document.querySelector("#about .lit")?.classList.remove("lit");
