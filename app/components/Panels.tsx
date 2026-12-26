@@ -21,7 +21,7 @@ function Panel({ id, title, icon, scene, bare, solo, children }: { id: string; b
           {icon ? <Icon name={icon} size={22} /> : null}
           {title}
         </h2>
-        <a href={solo ? (entries.some((e) => e.slug === id) ? "/work" : "/") : "#"} className="back">
+        <a href={entries.some((e) => e.slug === id) ? to("#work", solo) : solo ? "/" : "#"} className="back">
           back
         </a>
       </header>

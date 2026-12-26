@@ -6,7 +6,7 @@ import { titled } from "../lib/meta";
 
 /**
  * Panels open with plain #links. This adds Esc and click-again to close, moves keyboard focus in and back out,
- * and lets phones hand links to their apps. */
+ * takes "back" to the previous screen, and lets phones hand links to their apps. */
 export default function PanelKeys() {
   useEffect(() => {
     let opener: Element | null = null;
@@ -18,6 +18,14 @@ export default function PanelKeys() {
     const close = () => {
       if (deep > 0) history.go(-deep);
       else location.replace("#");
+    };
+    // "back" and Esc go to the screen before this one. Someone who came straight here has none, so they go up a level.
+    const spots = new Map<string, number>(); // how far down each panel was when it was left
+    let swapped = false;
+    const back = () => {
+      if (deep > 0) return history.back();
+      swapped = true;
+      location.replace(panel()?.querySelector(".back")?.getAttribute("href") ?? "#");
     };
     const off = new AbortController();
     const opts = { signal: off.signal };
@@ -46,7 +54,11 @@ export default function PanelKeys() {
       (e) => {
         const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
         if (!link) return;
-        if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
+        if (panel()) spots.set(location.hash, scrollY);
+        if (link.matches(".back")) {
+          e.preventDefault();
+          back();
+        } else if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
           e.preventDefault();
           close();
         } else if (panel() && link.getAttribute("href") === "#") {
@@ -82,19 +94,22 @@ export default function PanelKeys() {
           drop.querySelector("summary")?.focus({ preventScroll: true });
           return;
         }
-        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) close();
+        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) back();
       },
       opts,
     );
     addEventListener(
       "hashchange",
-      () => {
+      (e) => {
         document.documentElement.dataset.arrived = ""; // the front page makes its entrance once
         if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
         const open = panel();
+        const before = deep;
         if (!open) deep = 0;
+        else if (swapped) history.replaceState({ ...history.state, depth: (deep = 0) }, "");
         else if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: ++deep }, "");
         else deep = depth();
+        swapped = false;
         entitle(open);
         // a name that leads to one line of a longer page points that line out
         document.querySelector("#about .lit")?.classList.remove("lit");
@@ -104,8 +119,14 @@ export default function PanelKeys() {
           const drop = card();
           if (drop) drop.open = false;
           // keep typing if Jeffrey opened this from the chat
-          if (!document.activeElement?.closest(".chat")) open.focus({ preventScroll: true });
-          scrollTo(0, 0);
+          // going back lands on the link that was followed, where it was
+          const returned = deep < before;
+          const from = returned ? open.querySelector<HTMLElement>(`a[href="${new URL(e.oldURL).hash}"]:not(.back)`) : null;
+          const typing = document.activeElement?.closest(".chat");
+          if (!typing) open.focus({ preventScroll: true });
+          // the browser moves focus itself on the way back, so this has to come after
+          if (from && !typing) setTimeout(() => from.focus({ preventScroll: true }), 60);
+          scrollTo(0, returned ? (spots.get(location.hash) ?? 0) : 0);
           return;
         }
         if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });
