@@ -440,10 +440,10 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
-.commits { display: flex; align-items: flex-end; gap: 1.25rem; margin-top: clamp(0.7rem, 2svh, 1.25rem); }
-.year { display: block; position: relative; flex: 0 1 29rem; min-width: 0; }
+.commits { margin-top: clamp(0.7rem, 2svh, 1.25rem); }
+.year { display: block; position: relative; }
 .foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: clamp(0.5rem, 1.6svh, 1.1rem); padding-top: clamp(0.3rem, 0.9svh, 0.6rem); border-top: 1px solid var(--chip); color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
-.total { color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
+.total { display: flex; justify-content: space-between; align-items: center; margin-top: 0.2rem; color: var(--soft); font-size: 0.75rem; line-height: 1.5; }
 .total b { color: var(--ink); font-weight: 500; }
 .total a:hover { color: var(--accent); }
 /* from a quiet day to the busiest one */
@@ -476,7 +476,8 @@ body:has(.pop[open]) { overflow: hidden; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
-  .commits { margin-top: 0.5rem; }
+  .commits { margin-top: 0.4rem; }
+  .days i { aspect-ratio: 1.45; } /* as wide as ever, but not as tall */
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
 }
@@ -649,10 +650,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .items .quiet { display: inline-flex; align-items: center; min-height: 44px; max-width: 100%; padding: 0.3rem 0.95rem; border: 1px solid var(--chip); background: var(--glass); font-size: 0.8125rem; line-height: 1.3; white-space: normal; }
   .items .quiet:active { background: var(--chip); }
 
-  .commits { display: block; margin-top: 1.75rem; }
+  .commits { margin-top: 1.75rem; }
   .foot { display: grid; gap: 0.1rem; margin-top: 1.5rem; padding-top: 0.8rem; } /* one under the other: lil jeff stands on the right */
-  .total { margin-top: 0.3rem; }
-  .total br { display: none; }
+  .total { display: block; margin-top: 0.3rem; }
   .total a { display: inline-flex; align-items: center; gap: 0.5ch; min-height: 44px; }
   .scale { margin-top: 0; }
 

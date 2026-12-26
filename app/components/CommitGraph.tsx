@@ -40,9 +40,7 @@ export default async function CommitGraph() {
       </span>
       <div className="total">
         <a href={href} target="_blank" rel="noopener noreferrer">
-          <b>{data.total}</b> github contributions{" "}
-          <br />
-          in the last year
+          <b>{data.total}</b> github contributions in the last year
         </a>
         <p className="scale">
           <span className="sr-only">Darker squares are busier days, from </span>less
