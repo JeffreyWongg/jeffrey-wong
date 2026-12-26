@@ -171,7 +171,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   .line .name:not(:hover, :focus-visible), .line .quiet.page:not(:hover, :focus-visible) { background: none; }
   .line:not(.items) .name { margin-left: -0.4em; }
   /* two by two, lined up */
-  [data-kind="wins"] .items > p { display: grid; grid-template-columns: 9rem auto; justify-content: start; justify-items: start; }
+  [data-kind="wins"] .items > p { display: grid; grid-template-columns: 10rem auto; justify-content: start; justify-items: start; }
   [data-kind="wins"] .gap { display: none; }
   [data-kind="wins"] .cups { min-width: 1.75rem; }
   [data-kind="wins"] .quiet, [data-kind="wins"] .quiet.page { margin-inline: 0; padding-inline: 0; }
