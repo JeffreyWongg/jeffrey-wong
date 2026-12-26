@@ -583,6 +583,8 @@ body:has(.pop[open]) { overflow: hidden; }
   /* the tag sits on the scene, so it never covers the buttons */
   .stage p[data-idle="0"]:not(:empty) { top: auto; bottom: calc(100% + 2px); }
   .stage > button { height: clamp(120px, 20svh, 260px); }
+  /* the court would get lost in the drawing; only the hoop stands on it */
+  .stage > :is(button, .art):not([data-now="ball"]) { background: var(--bg); }
   main p + p { margin-top: 0.5rem; }
 
   .top { margin-bottom: 0.5rem; }

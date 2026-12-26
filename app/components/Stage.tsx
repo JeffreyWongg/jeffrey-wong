@@ -119,6 +119,7 @@ export default function Stage({ only }: { only?: SceneName }) {
         now = name;
         changed = seconds();
       }
+      if (canvas.parentElement) canvas.parentElement.dataset.now = name;
       canvas.parentElement?.setAttribute("aria-disabled", String(name !== "ball" && !touch.matches));
       caption.dataset.idle = text === null ? "1" : "0";
       caption.textContent = text ?? (ball.made ? `${ball.made} for ${ball.made}` : still.matches ? "" : IDLE);
