@@ -8,6 +8,7 @@ import { FRAMES, Pickup } from "../lib/pickup";
 
 const LIGHT = 190;
 const RIPPLE = 1.6; // seconds
+const PRESS = 190; // how far the ring from a pressed button reaches, in CSS pixels
 const PLAYER = 3; // CSS pixels per sprite pixel
 
 type Paint = Dot & { hot?: boolean; bold?: boolean };
@@ -41,7 +42,7 @@ export default function CourtLines() {
     let board = "";
     const hops = new Map<number, number>(); // players someone clicked, and when
     let mouse = { x: -999, y: -999 };
-    let ripple: { x: number; y: number; at: number } | null = null;
+    let ripple: { x: number; y: number; at: number; press?: true } | null = null;
     let scored = -9999; // when someone last made a shot at the big hoop
     /** The house lights: 0 while the page is being read, 1 right after a made shot. */
     const shine = () => {
@@ -78,6 +79,21 @@ export default function CourtLines() {
         c.globalAlpha = Math.min(1, (d.bold ? strong : faint) + glow * 0.75);
         c.fillRect(d.x, d.y, d.bold ? 3 : 2, d.bold ? 3 : 2);
       }
+      // There are no court dots behind the words, so a pressed button brings its own: a ring that starts at the cursor.
+      if (ripple?.press && ring < PRESS * 2) {
+        const r = PRESS * (1 - (1 - ring / (PRESS * 2)) ** 2);
+        const left = Math.floor((ripple.x - r) / CELL);
+        const top = Math.floor((ripple.y - r) / CELL);
+        const across = Math.ceil((r * 2) / CELL) + 1;
+        c.fillStyle = hot;
+        c.globalAlpha = 0.9;
+        for (let j = top; j <= top + across; j++)
+          for (let i = left; i <= left + across; i++) {
+            const inside = r - Math.hypot(i * CELL - ripple.x, j * CELL - ripple.y);
+            if (inside < 0 || inside > 34) continue;
+            if ((1 - inside / 34) * (1 - r / PRESS) * 330 > BAYER[(j & 3) * 4 + (i & 3)]) c.fillRect(i * CELL, j * CELL, 2, 2);
+          }
+      }
       if (ripple && age < RIPPLE) queue();
       else ripple = null;
     };
@@ -90,7 +106,7 @@ export default function CourtLines() {
       const style = getComputedStyle(field);
       const ink = style.color;
       const accent = style.caretColor;
-      const cheer = ripple !== null;
+      const cheer = ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
       const now = performance.now();
@@ -339,6 +355,20 @@ export default function CourtLines() {
         queue();
       },
       opts,
+    );
+    // every button and link sends a ripple out too, except the ball, which has to go in first
+    document.addEventListener(
+      "click",
+      (e) => {
+        const button = e.target instanceof Element ? e.target.closest("a, button, summary") : null;
+        if (!button || still.matches || button.closest(".stage > button")) return;
+        const box = button.getBoundingClientRect();
+        // a key press has no cursor, so it starts from the middle of the button
+        const [x, y] = e.detail ? [e.clientX, e.clientY] : [box.left + box.width / 2, box.top + box.height / 2];
+        ripple = { x, y, at: performance.now(), press: true };
+        queue();
+      },
+      { ...opts, capture: true },
     );
     matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolor, opts);
     const theme = new MutationObserver(recolor);
