@@ -302,6 +302,8 @@ body:has(.pop[open]) { overflow: hidden; }
 .said small { margin-left: 0.6rem; color: var(--soft); font-size: 0.6875rem; }
 .asks { display: flex; flex-wrap: wrap; gap: 0.4rem; height: 1.6rem; overflow: hidden; }
 .asks .name { display: inline-flex; align-items: center; height: 1.5rem; background: none; border: 1px solid var(--chip); padding: 0 0.65rem; font-size: 0.75rem; font-weight: 400; }
+.asks .name:focus-visible { background: var(--accent); border-color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .asks .name:hover { background: var(--accent); border-color: var(--accent); } }
 .chat form { display: flex; margin-bottom: 0.45rem; border: 1px solid color-mix(in oklab, var(--soft) 75%, var(--bg)); background: var(--bg); }
 .chat form:focus-within { border-color: var(--accent); }
 .chat input { flex: 1; min-width: 0; height: 36px; padding-left: 0.7rem; background: none; outline: none; caret-color: var(--accent); }
@@ -382,6 +384,8 @@ body:has(.pop[open]) { overflow: hidden; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
+.panel .emails .email:focus-visible { background: var(--accent); color: var(--on-accent); }
+@media (min-width: 720px) and (not (pointer: coarse)) { .panel .emails .email:hover { color: var(--on-accent); } }
 
 /* loading screen; shown only when the script in layout.tsx sets data-intro */
 .intro { display: none; }
