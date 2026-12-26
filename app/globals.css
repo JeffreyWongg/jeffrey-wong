@@ -152,7 +152,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
 .tile canvas { display: block; width: 100%; height: clamp(60px, 10svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
-.tile b { display: block; contain: paint; padding-left: 3px; margin-left: -3px; /* the letters stick out a little */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
+.tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .tile span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 .tile:is(:hover, :focus-visible) canvas { background: var(--accent); color: var(--on-accent); caret-color: var(--on-accent); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
@@ -227,7 +227,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 .drop:not([open]) .open, .drop[open] .shut { display: none; }
 .drop summary:hover, .drop[open] summary { color: var(--accent); }
 .told { margin: 0.4rem 0 0.5rem; padding-left: 0.9rem; border-left: 2px solid var(--accent); }
-.told > div + div { margin-top: 0.6rem; }
+.told > div + div { margin-top: 0.45rem; }
 .told p + p { margin-top: 0; }
 .told b { font-weight: 500; margin-right: 0.5rem; }
 .whole { white-space: nowrap; }
