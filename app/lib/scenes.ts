@@ -718,56 +718,143 @@ const chess: Draw = (c, w, h, t) => {
   piece(crowned ? "queen" : "pawn", x, y, hot(1));
 };
 
+/** Minecraft: bridging over the void, one block at a time, with a hotbar and hearts. */
 const bridge: Draw = (c, w, h, t) => {
-  // bridging over the void: walk backwards, place a block, repeat
-  const b = Math.max(6, Math.round(h * 0.16));
-  const pos = t * 2.6;
-  const x0 = w * 0.6;
-  const deck = Math.round(h * 0.7);
-  for (let i = 0; i < 6; i++) {
-    const x = mod(rnd(i) * 700 - t * 5, w + 80) - 60;
-    c.fillStyle = ink(0.2);
-    c.fillRect(x, h * (0.08 + rnd(i + 9) * 0.3), 34 + rnd(i + 3) * 26, 5);
-  }
-  // islands drift past below
-  for (let i = 0; i < 4; i++) {
-    const x = mod(i * 130 + rnd(i) * 50 - t * 11, w + 120) - 70;
-    const y = h * (0.86 + rnd(i + 4) * 0.08);
-    c.fillStyle = ink(0.42);
-    c.fillRect(x, y, 54, 4);
-    c.fillStyle = ink(0.22);
-    c.fillRect(x + 6, y + 4, 40, 6);
-  }
+  const b = Math.max(10, Math.round(h * 0.2)); // one block
+  const n = b < 16 ? 4 : 8; // the pixels of its texture
+  const pos = t * 2.4;
   const placed = Math.floor(pos);
-  for (let i = placed; i > placed - w / b - 2; i--) {
-    const x = Math.round(x0 + (i - pos) * b);
-    const fresh = i === placed ? Math.min(1, (pos - placed) * 5) : 1;
-    c.fillStyle = hot(mod(i, 2) ? 0.95 : 0.6);
-    c.fillRect(x, deck + (1 - fresh) * 4, b - 1, b - 1);
-    c.fillStyle = "#000";
-    c.fillRect(x + 2, deck + b - 4, b - 5, 1);
-  }
-  // the player, sneaking at the edge
   const k = pos - placed;
-  const crouch = k < 0.35 ? 2 : 0;
-  const u = b / 8;
-  const px = Math.round(x0 + b * 0.35);
-  const box = (x: number, y: number, bw: number, bh: number, v: number) => {
-    c.fillStyle = tone(v);
-    c.fillRect(px + x * u, deck - y * u + crouch, bw * u, bh * u);
+  const deck = Math.round(h * 0.54);
+  const edge = Math.round(w * 0.6);
+  // a block with a texture: `paint` gives each of its pixels a fill
+  const block = (x: number, y: number, seed: number, paint: (i: number, j: number, noise: number) => string) => {
+    const [bx, by] = [Math.round(x), Math.round(y)];
+    for (let j = 0; j < n; j++)
+      for (let i = 0; i < n; i++) {
+        const [x0, y0] = [Math.round((i * b) / n), Math.round((j * b) / n)];
+        c.fillStyle = paint(i, j, rnd(seed * 71 + j * n + i));
+        c.fillRect(bx + x0, by + y0, Math.round(((i + 1) * b) / n) - x0, Math.round(((j + 1) * b) / n) - y0);
+      }
   };
-  const stride = Math.sin(pos * Math.PI) * 1.5;
-  c.fillStyle = tone(0.45);
-  c.fillRect(px - (1.5 + stride) * u, deck - 7 * u, 3 * u, 7 * u);
-  c.fillRect(px - (1.5 - stride) * u, deck - 7 * u, 3 * u, 7 * u);
+  const grass = (i: number, j: number, noise: number) => (j < n / 4 || (j < n / 2 && noise > 0.6) ? ink(noise > 0.5 ? 1 : 0.78) : ink(noise > 0.72 ? 0.5 : noise > 0.3 ? 0.3 : 0.14));
+  const dirt = (_i: number, _j: number, noise: number) => ink(noise > 0.72 ? 0.5 : noise > 0.3 ? 0.3 : 0.14);
+  const clay = (i: number, j: number, noise: number) => (i === n - 1 || j === n - 1 ? "#000" : hot(noise > 0.7 ? 0.62 : noise > 0.2 ? 0.95 : 0.8));
+
+  // a square sun and flat, square clouds
+  const sun = Math.round(b * 1.1);
+  c.fillStyle = hot(0.45);
+  c.fillRect(Math.round(w * 0.86) - 2, 3, sun + 4, sun + 4);
   c.fillStyle = hot(1);
-  c.fillRect(px - 2 * u, deck - 15 * u + crouch, 4 * u, 8 * u);
-  box(-3.2, 21.5, 6.4, 6.4, 0.85);
-  box(-3.2, 21.5, 6.4, 2, 0.2);
-  box(-2.6, 18.4, 1.3, 1.3, 0.1);
-  // arm swings down as each block lands
-  const swing = k < 0.35 ? 0.9 : 0.25;
-  line(c, tone(0.85), Math.max(2, 2 * u), [[px, deck - 13.5 * u + crouch], [px - Math.cos(swing) * 7 * u, deck - 13.5 * u + crouch + Math.sin(swing) * 7 * u]]);
+  c.fillRect(Math.round(w * 0.86), 5, sun, sun);
+  for (let i = 0; i < 4; i++) {
+    const x = Math.round((mod(i * 140 + rnd(i) * 60 - t * 4, w + 120) - 90) / 4) * 4;
+    const y = Math.round(h * (0.06 + rnd(i + 9) * 0.16));
+    c.fillStyle = ink(0.26);
+    c.fillRect(x, y, b * 3.5, Math.round(b * 0.4));
+    c.fillRect(x + b, y - Math.round(b * 0.3), b * 1.6, Math.round(b * 0.3));
+  }
+  // floating islands of grass, one with a tree
+  for (let i = 0; i < 3; i++) {
+    const span = w + b * 9;
+    const x = mod(i * (span / 3) - t * b * 0.9, span) - b * 6;
+    const y = deck + b * (0.75 + rnd(i + 4) * 0.35);
+    for (let q = 0; q < 4; q++) {
+      block(x + q * b, y, i * 9 + q, grass);
+      if (q === 1 || q === 2) block(x + q * b, y + b, i * 9 + q + 40, dirt);
+    }
+  }
+  // the bridge comes from the start of the world
+  for (let i = placed; i > placed - w / b - 2; i--) {
+    const x = edge + (i - pos) * b;
+    const drop = i === placed ? (1 - Math.min(1, k * 6)) * b * 0.35 : 0;
+    block(x, deck + drop, mod(i, 50), clay);
+  }
+  // bits fly off each new block
+  if (k < 0.45)
+    for (let i = 0; i < 6; i++) {
+      c.fillStyle = hot(1);
+      c.fillRect(Math.round(edge + b * (0.5 - k + (rnd(placed + i) - 0.5) * (1 + k * 3))), Math.round(deck + b * (rnd(placed + i + 9) * 0.6 - k * 1.3 + k * k * 5)), 2, 2);
+    }
+
+  // the player: a box for a head, a box for a body, straight arms and legs. Two blocks tall, walking backwards.
+  const p = (b * 2) / 32;
+  const sneak = k < 0.4 ? 2 * p : 0;
+  const px = edge + b * 0.42;
+  const part = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    const [x0, y0] = [Math.round(px + x * p), Math.round(deck - y * p + (y > 12 ? sneak : 0))];
+    c.fillStyle = fill;
+    c.fillRect(x0, y0, Math.max(1, Math.round(px + (x + bw) * p) - x0), Math.max(1, Math.round(deck - (y - bh) * p + (y > 12 ? sneak : 0)) - y0));
+  };
+  const swing = (x: number, y: number, long: number, wide: number, a: number, fill: string, tip?: string) => {
+    c.save();
+    c.translate(px + x * p, deck - y * p + (y > 12 ? sneak : 0));
+    c.rotate(a);
+    c.fillStyle = "#000";
+    c.fillRect((-wide / 2) * p - 1, 0, wide * p + 2, long * p);
+    c.fillStyle = fill;
+    c.fillRect((-wide / 2) * p, 0, wide * p, long * p);
+    if (tip) {
+      c.fillStyle = tip;
+      c.fillRect((-wide / 2) * p, long * 0.6 * p, wide * p, long * 0.4 * p);
+    }
+    c.restore();
+  };
+  const step = Math.sin(pos * Math.PI) * 0.5;
+  swing(0, 12, 12, 4.4, step, tone(0.35), tone(0.7));
+  swing(0, 12, 12, 4.4, -step, tone(0.5), tone(0.8));
+  part(-3.4, 24.6, 6.8, 13, "#000");
+  part(-2.6, 24, 5.2, 12, ink(1));
+  // the hand goes down as the block goes in, holding the next one
+  const reach = k < 0.35 ? 0.35 + Math.sin((k / 0.35) * Math.PI) * 0.5 : 0.95;
+  swing(0, 23, 12, 4.2, reach, ink(0.75), tone(0.95));
+  c.save();
+  c.translate(px, deck - 23 * p + sneak);
+  c.rotate(reach);
+  c.fillStyle = hot(1);
+  c.fillRect(-3 * p, 10.5 * p, 6 * p, 6 * p);
+  c.restore();
+  part(-5, 33, 10, 9.6, "#000");
+  part(-4.2, 32.2, 8.4, 8.4, tone(0.92));
+  part(-4.2, 32.2, 8.4, 2.4, tone(0.24));
+  part(1.6, 30, 2.6, 2.8, tone(0.24));
+  part(-3.4, 28.6, 2.6, 1.5, tone(0));
+  part(-4.2, 25.8, 3.6, 1.2, tone(0.4));
+
+  // the hotbar and the hearts, always in front
+  const slot = Math.max(9, Math.round(h * 0.13));
+  const bar = Math.round((w - slot * 9) / 2);
+  const y = h - slot - 1;
+  c.fillStyle = "#000";
+  c.fillRect(bar - 2, y - 2, slot * 9 + 4, slot + 3);
+  for (let i = 0; i < 9; i++) {
+    c.fillStyle = ink(0.55);
+    c.fillRect(bar + i * slot, y, slot, slot);
+    c.fillStyle = "#000";
+    c.fillRect(bar + i * slot + 1, y + 1, slot - 2, slot - 2);
+    const [x0, s] = [bar + i * slot + 3, slot - 6];
+    if (i === 1 || i === 2) {
+      c.fillStyle = hot(i === 1 ? 1 : 0.6);
+      c.fillRect(x0, y + 3, s, s);
+    } else if (i === 0) line(c, ink(1), 1.6, [[x0, y + 3 + s], [x0 + s, y + 3]]); // a sword
+    else if (i === 4) dot(c, x0 + s / 2, y + 3 + s / 2, s / 2, hot(1)); // golden apples
+  }
+  c.strokeStyle = ink(1);
+  c.lineWidth = 2;
+  c.strokeRect(bar + slot, y, slot, slot);
+  if (h > 74)
+    for (let i = 0; i < 10; i++) {
+      const [x, top] = [bar + i * 7, y - 9];
+      const beat = i === 9 && mod(t, 1.2) < 0.3 ? 1 : 0;
+      c.fillStyle = "#000";
+      c.fillRect(x - 1, top - 1 - beat, 7, 7);
+      c.fillStyle = hot(1);
+      c.fillRect(x, top - beat, 2, 3);
+      c.fillRect(x + 3, top - beat, 2, 3);
+      c.fillRect(x, top + 1 - beat, 5, 2);
+      c.fillRect(x + 1, top + 3 - beat, 3, 1);
+      c.fillRect(x + 2, top + 4 - beat, 1, 1);
+    }
 };
 
 /** The gym: a set of five on the bench, seen from behind his head. The last one is a fight. */
