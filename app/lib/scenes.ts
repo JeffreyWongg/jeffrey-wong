@@ -1439,13 +1439,20 @@ export class Ball {
   private spin = 0;
   private r = 0;
   private last = 0;
-  private shot: { t0: number; x: number; y: number; scored: boolean } | null = null;
+  private shot: { t0: number; x: number; y: number; bounces: number; scored: boolean } | null = null;
+  private up = -1; // height off the floor
+  private vx = 0;
+  private vy = 0; // upwards
+  private turn = 0; // how fast it spins; to the right is positive
+  private hop = 0; // how high the next dribble goes
+  private squash = 0;
+  private net = { pull: 0, v: 0 };
   private sprite: HTMLCanvasElement | null = null;
   private wild: number | null = null;
 
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
-    this.shot = { t0: t, x: this.x, y: this.y, scored: false };
+    this.shot = { t0: t, x: this.x, y: this.y, bounces: 0, scored: false };
   }
 
   /** The 404 page: every shot sails over the backboard. */
@@ -1464,7 +1471,8 @@ export class Ball {
     const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
     if (this.x < 0) this.x = w * 0.28;
 
-    let swish = 0;
+    const fall = u * 5.2; // gravity
+    if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;
       const from = w * 0.24;
@@ -1472,38 +1480,29 @@ export class Ball {
       const start = floor - r * 1.4;
       this.y = k < 1 ? start - 4 * h * 0.62 * k * (1 - k) : floor - r - Math.abs(Math.sin((k - 1) * 5)) * u * 0.25 * Math.max(0, 1 - (k - 1));
       this.spin -= dt * 7;
-    } else if (this.shot) {
+    } else if (this.shot && !this.shot.scored) {
+      // one clean arc: up to the peak, which stays in the picture, and down into the rim
       const s = this.shot;
-      const flight = 0.95;
-      const u = (t - s.t0) / flight;
-      if (u < 1) {
-        this.x = s.x + (rim.x - s.x) * u;
-        // peak just inside the frame
-        const lift = Math.max(h * 0.1, (s.y + rim.y) / 2 - r * 1.15 - Math.max(0, rim.y - u * 0.62));
-        this.y = s.y + (rim.y - s.y) * u - 4 * lift * u * (1 - u);
-        this.spin -= dt * 9;
-      } else {
-        if (!s.scored) {
-          s.scored = true;
-          this.made++;
-          this.onScore?.(rim.x, rim.y);
-        }
-        const f = t - s.t0 - flight;
-        const drop = floor - r - rim.y;
-        const fall = 0.42;
-        this.x = rim.x - Math.max(0, f - fall) * w * 0.12;
-        if (f < fall) this.y = rim.y + drop * (f / fall) ** 2;
-        else this.y = floor - r - Math.abs(Math.sin((f - fall) * 5.2)) * u * 0.32 * Math.max(0, 1 - (f - fall) * 0.55);
-        this.spin -= dt * 4;
-        swish = f < 0.5 ? Math.sin((f / 0.5) * Math.PI) : 0;
-        if (f > 1.5) this.shot = null;
+      const flight = 1;
+      const peak = Math.min(s.y - 1, Math.max(r * 0.75, rim.y - u * 0.5));
+      const [rise, sink] = [Math.sqrt(s.y - peak), Math.sqrt(rim.y - peak)];
+      const k = Math.min(1, (t - s.t0) / flight);
+      const from = k * (rise + sink) - rise;
+      this.x = s.x + (rim.x - s.x) * k;
+      this.y = peak + from * from;
+      this.turn = -9; // backspin, off the fingertips
+      this.spin += this.turn * dt;
+      if (k === 1) {
+        s.scored = true;
+        this.made++;
+        this.onScore?.(rim.x, rim.y);
+        this.up = floor - r - rim.y;
+        this.vx = (rim.x - s.x) / flight;
+        this.vy = (-2 * sink * (rise + sink)) / flight;
       }
     } else {
-      const to = Math.min(w * 0.72, Math.max(r + 4, aim ?? w * 0.28));
-      const move = (to - this.x) * Math.min(1, dt * 4);
-      this.x += move;
-      this.spin += move / r + dt * 0.7;
-      this.y = floor - r - Math.abs(Math.sin(t * 3.6)) * u * 0.42;
+      for (let n = 0; n < 4; n++) this.roll(dt / 4, { w, u, r, fall, rim, floor, aim });
+      this.y = floor - r - this.up;
     }
 
     // floor and shadow
@@ -1520,12 +1519,61 @@ export class Ball {
     c.fillStyle = hot(1);
     c.fillRect(rim.x + rim.half, rim.y - 1, 6, 2);
     this.sphere(c, r);
-    this.net(c, rim, u, swish, 1);
+    this.cords(c, rim, u, this.net.pull, 1);
     c.fillStyle = hot(1);
     c.fillRect(rim.x - rim.half, rim.y - 1, rim.half * 2, 2.5);
   }
 
-  private net(c: Ctx, rim: { x: number; y: number; half: number }, h: number, swish: number, v: number) {
+  /** A moment of the ball being a ball: through the net, off the floor, and back into the dribble. */
+  private roll(dt: number, at: { w: number; u: number; r: number; fall: number; rim: { x: number; y: number }; floor: number; aim: number | null }) {
+    const { w, u, r, fall, rim, floor, aim } = at;
+    const s = this.shot;
+    const y = floor - r - this.up;
+    const caught = s !== null && !s.bounces && y < rim.y + u * 0.27;
+    this.vy -= fall * dt;
+    if (caught) {
+      // the net takes the speed out of it
+      this.vx *= Math.exp(-16 * dt);
+      this.vy *= Math.exp(-3.5 * dt);
+      this.x += (rim.x - this.x) * 12 * dt;
+    }
+    // and is dragged down with it, then springs back
+    this.net.v += ((caught ? 1 : 0) - this.net.pull) * 420 * dt - this.net.v * 9 * dt;
+    this.net.pull += this.net.v * dt;
+
+    if (!s) {
+      // dribbling: it follows the cursor, and rolls the way it goes
+      const to = Math.min(w * 0.72, Math.max(r + 4, aim ?? w * 0.28));
+      const want = Math.max(-w * 0.9, Math.min(w * 0.9, (to - this.x) * 4));
+      this.vx += (want - this.vx) * Math.min(1, dt * 7);
+      this.turn += (this.vx / r + 0.7 - this.turn) * Math.min(1, dt * 7);
+    }
+    this.x += this.vx * dt;
+    this.spin += this.turn * dt;
+    this.up += this.vy * dt;
+    this.squash *= Math.exp(-16 * dt);
+    if (this.up > 0 || this.vy > 0) return;
+
+    // the floor
+    this.up = 0;
+    const hit = -this.vy;
+    this.squash = Math.min(0.16, (hit / u) * 0.07);
+    if (s) {
+      this.vy = hit * 0.74;
+      // backspin grips the floor and sends it back where it came from
+      const slip = this.vx - this.turn * r;
+      this.vx -= slip * 0.4;
+      this.turn += (slip * 0.45) / r;
+      if (++s.bounces < 3) return;
+      this.shot = null;
+      this.hop = (this.vy * this.vy) / (2 * fall);
+    }
+    // each push brings the dribble back up a little
+    this.hop += (u * 0.42 - this.hop) * 0.5;
+    this.vy = Math.sqrt(2 * fall * this.hop);
+  }
+
+  private cords(c: Ctx, rim: { x: number; y: number; half: number }, h: number, swish: number, v: number) {
     const deep = h * (0.25 + swish * 0.07);
     const rows = 4;
     const n = 6;
@@ -1565,6 +1613,8 @@ export class Ball {
         img.data[k + 3] = 255;
       }
     g.putImageData(img, 0, 0);
-    c.drawImage(s, Math.round(this.x - size / 2), Math.round(this.y - size / 2));
+    // it flattens for a moment when it lands
+    const [wide, tall] = [Math.round(size * (1 + this.squash)), Math.round(size * (1 - this.squash))];
+    c.drawImage(s, Math.round(this.x - wide / 2), Math.round(this.y + size / 2 - tall), wide, tall);
   }
 }
