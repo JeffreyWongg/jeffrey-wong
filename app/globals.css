@@ -513,6 +513,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
 .intro small { position: absolute; inset: auto 0 1.5rem; text-align: center; font-size: 0.75rem; color: var(--soft); }
 [data-intro="on"] { overflow: hidden; }
+[data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 [data-intro] .intro small { animation: off 0.3s 1.6s forwards; }
 
 [data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }

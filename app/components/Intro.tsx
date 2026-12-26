@@ -14,8 +14,9 @@ const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).m
 
 /**
  * The stadium fly-in follows one basketball. It drops into a dim arena, the light from its bounce draws the court and
- * fills the stands, and it lands where the ball on the page is. The court it ends on is the page background. It never plays by itself, so nothing stands between a visitor and
- * the page. The "fly in" button under the art starts it, and any tap, scroll or key ends it.
+ * fills the stands, and it lands where the ball on the page is. The court it ends on is the page background. It
+ * plays when someone arrives (page.tsx decides that before the first paint), and again from the "fly in" button under the
+ * art. Any tap, scroll or key ends it.
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -156,9 +157,11 @@ export default function Intro() {
       };
     };
     addEventListener("replay", play);
+    if (root.dataset.intro === "wait") play();
     return () => {
       removeEventListener("replay", play);
       stop();
+      if (root.dataset.intro === "on") root.dataset.intro = "wait"; // so the next mount can pick it up
     };
   }, []);
 
