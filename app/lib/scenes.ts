@@ -453,127 +453,147 @@ const drone: Draw = (c, w, h, t) => {
   }
 };
 
-/** One person in profile, drawn in head-sized units facing right. */
-function bust(c: Ctx, skin: string, shirt: string, talk: number) {
-  const shape = (fill: string, pts: number[][]) => {
+/** One of the two people in the Uncle scene: 0 is you in a headset, 1 is you at 70. */
+function person(c: Ctx, x: number, floor: number, u: number, t: number, who: 0 | 1, talk: number, waves: boolean) {
+  const nod = Math.sin(t * 1.6 + who * 2) * 0.8 - talk * 0.8;
+  const P = (px: number, py: number): [number, number] => [x + px * u, floor + (py + nod) * u];
+  const box = (px: number, py: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    const [a, b] = P(px, py);
+    c.fillRect(a, b, bw * u, bh * u);
+  };
+  const oval = (px: number, py: number, rx: number, ry: number, fill: string, from = 0, to = TAU) => {
     c.fillStyle = fill;
     c.beginPath();
-    pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.ellipse(...P(px, py), rx * u, ry * u, 0, from, to);
     c.fill();
   };
-  shape(shirt, [[-0.55, 1.2], [0.35, 1.25], [1.05, 1.6], [1.35, 2.3], [1.45, 4], [-1.75, 4], [-1.6, 2.3], [-1.2, 1.55]]);
-  shape(skin, [[-0.55, 1.45], [-0.55, 0.6], [0.3, 0.8], [0.3, 1.45], [-0.1, 1.65]]);
-  shape(skin, [
-    [-0.6, 0.75], [-0.88, 0.2], [-0.88, -0.4], [-0.55, -0.88], [0, -1.05], [0.5, -0.9], [0.74, -0.5], [0.72, -0.2],
-    [1, 0.2], [0.76, 0.3], [0.8, 0.42], [0.62, 0.48],
-  ]);
-  // the jaw drops while they talk
-  const o = talk * 0.16;
-  shape(skin, [[-0.6, 0.6], [0.62, 0.5 + o], [0.78, 0.58 + o], [0.7, 0.68 + o], [0.74, 0.92 + o], [0.35, 1.05 + o], [-0.3, 0.95]]);
-  return shape;
+  const [skin, hair, edge] = [tone(who ? 0.72 : 0.97), tone(who ? 1 : 0.26), tone(0)];
+  // shoulders, and a hand that waves while he talks
+  c.fillStyle = who ? hot(1) : tone(0.5);
+  c.beginPath();
+  c.ellipse(x, floor + 2 * u, 19 * u, 14 * u, 0, Math.PI, TAU);
+  c.fill();
+  if (waves) {
+    const side = who ? 1 : -1;
+    const wave = Math.sin(t * 9) * 2.5;
+    line(c, who ? hot(1) : tone(0.5), 5 * u, [[x + side * 15 * u, floor - 3 * u], [x + side * (22 + wave * 0.4) * u, floor - 13 * u]]);
+    oval(side * (22.6 + wave * 0.6), -16 - nod, 4.1, 4.1, edge);
+    oval(side * (22.6 + wave * 0.6), -16 - nod, 3.4, 3.4, skin);
+  }
+  // head and ears
+  oval(0, -27, 17.2, 16.2, edge);
+  for (const d of [-1, 1]) {
+    oval(d * 15.6, -25, 4, 4.6, edge);
+    oval(d * 15.6, -25, 3.2, 3.8, skin);
+  }
+  if (who) for (const d of [-1, 1]) oval(d * 14, -32, 5.5, 7, hair); // it only grows at the sides now
+  oval(0, -26.6, 15.6, 14.6, skin);
+  if (who) {
+    oval(0, -40, 4.6, 2.6, hair); // and one tuft on top
+    oval(3, -42, 2.6, 2.4, hair);
+  } else {
+    oval(0, -29.4, 16.2, 13.6, hair, Math.PI, TAU);
+    for (const [px, wide] of [[-15.6, 9], [-7, 8], [1, 8], [8, 7.6]]) {
+      c.fillStyle = hair;
+      c.beginPath();
+      c.moveTo(...P(px, -30));
+      c.lineTo(...P(px + wide, -30));
+      c.lineTo(...P(px + wide * 0.35, -26));
+      c.fill();
+    }
+  }
+  // cheeks
+  if (who) for (const d of [-1, 1]) oval(d * 10.6, -20.4, 2.3, 1.5, hot(0.6));
+  const blink = mod(t + who, 3.7) < 0.13;
+  if (who) {
+    // round glasses, bushy brows, kind eyes
+    for (const d of [-1, 1]) {
+      c.strokeStyle = edge;
+      c.lineWidth = Math.max(1, 1.3 * u);
+      c.beginPath();
+      c.ellipse(...P(d * 6.4, -26), 4.9 * u, 4.7 * u, 0, 0, TAU);
+      c.stroke();
+      box(d * 6.4 - 1.2, blink ? -25.6 : -27.4, 2.4, blink ? 1 : 3.2, edge);
+      box(d * 6.6 - 3.6, -34.4 - talk, 7.2, 1.9, hair);
+    }
+    box(-1.6, -26.8, 3.2, 1.2, edge);
+  } else {
+    // the headset, with a light along the front
+    box(-17, -29.6, 34, 3.4, edge);
+    box(-13.6, -32.6, 27.2, 12.4, edge);
+    box(-12.4, -31.4, 24.8, 10, tone(0.62));
+    box(-10.4, -27.8, 20.8, 2.6, hot(1));
+    box(-10.4 + mod(t * 14, 17), -27.8, 3.6, 2.6, ink(1));
+  }
+  // mouth, then the mustache over it
+  const open = 1.2 + talk * 3;
+  oval(0, -17.4, 4.2, open + 1.2, edge, 0, Math.PI);
+  if (who) {
+    for (const d of [-1, 1]) {
+      oval(d * 4.2, -18.8 - talk * 0.6, 5.2, 2.9, edge);
+      oval(d * 4.2, -19 - talk * 0.6, 4.6, 2.2, hair);
+      oval(d * 8.6, -20.2 - talk * 0.6, 1.7, 1.5, hair);
+    }
+    oval(0, -22, 1.9, 1.5, edge);
+  }
 }
 
+/** Uncle: you in a headset, and the you it shows you, 50 years on. Same face, white hair, and a mustache. */
 const future: Draw = (c, w, h, t) => {
-  // you in a headset, talking with yourself at 70
-  const u = Math.min(h, w * 0.42);
-  const r = u * 0.25;
-  const y = h - r * 2.75;
-  const you = w * 0.2;
-  const old = w * 0.78;
-  const turn = mod(t / 2.4, 2);
-  const chat = (who: number) => (Math.floor(turn) === who ? Math.abs(Math.sin(t * 9) * Math.sin(t * 3.7)) : 0);
+  const u = Math.min(h / 60, w / 175);
+  const floor = h;
+  const you = w / 2 - Math.min(w * 0.28, 82 * u);
+  const old = w / 2 + Math.min(w * 0.28, 82 * u);
+  const turn = mod(t / 2.2, 2);
+  const says = (who: number) => Math.floor(turn) === who;
 
-  // what the headset projects
-  const beam = c.createLinearGradient(you + r, 0, old, 0);
-  beam.addColorStop(0, ink(0.42));
-  beam.addColorStop(1, ink(0.1));
+  // the headset throws him onto the wall
+  const [left, right, top] = [old - 31 * u, old + 31 * u, h - 58 * u];
+  const beam = c.createLinearGradient(you, 0, left, 0);
+  beam.addColorStop(0, ink(0.3));
+  beam.addColorStop(1, ink(0.08));
   c.fillStyle = beam;
   c.beginPath();
-  c.moveTo(you + r * 1.2, y - r * 0.2);
-  c.lineTo(old - r * 2, y - r * 1.5);
-  c.lineTo(old + r * 2, y - r * 1.5);
-  c.lineTo(old + r * 2, h);
-  c.lineTo(old - r * 2, h);
+  c.moveTo(you + 14 * u, h - 27 * u);
+  c.lineTo(left, top + 3 * u);
+  c.lineTo(left, h);
   c.fill();
-
-  c.save();
-  c.translate(you, y + Math.sin(t * 1.4) * r * 0.03);
-  c.scale(r, r);
-  const a = bust(c, tone(0.8), ink(0.3), chat(0));
-  a(tone(0.22), [[0.66, -0.62], [0.45, -1.1], [-0.1, -1.28], [-0.75, -1.05], [-1.05, -0.4], [-0.95, 0.35], [-0.6, 0.5], [-0.5, -0.2], [0.1, -0.55]]);
   c.fillStyle = "#000";
-  c.fillRect(-1.05, -0.4, 1.6, 0.3);
-  c.fillRect(0.3, -0.66, 0.98, 0.84);
-  c.fillStyle = ink(1);
-  c.fillRect(-1.05, -0.33, 1.5, 0.16);
-  c.fillRect(0.36, -0.6, 0.86, 0.72);
-  c.fillStyle = hot(1);
-  c.fillRect(1.04, -0.5, 0.18, 0.52);
-  c.restore();
+  c.fillRect(left, top, right - left, h - top);
+  const k = 7 * u;
+  for (const [x, dx] of [[left, 1], [right, -1]])
+    for (const [y, dy] of [[top + 1, 1], [h - 1, -1]]) line(c, hot(1), Math.max(1.5, 1.6 * u), [[x, y + dy * k], [x, y], [x + dx * k, y]]);
 
-  if (paper) {
-    // the headset view stays a dark screen on light paper
-    c.fillStyle = tone(0.1);
-    c.fillRect(old - r * 2, y - r * 1.5, r * 4, h);
-  }
-  c.save();
-  c.translate(old, y + Math.sin(t * 1.1 + 2) * r * 0.05);
-  c.scale(-r, r);
-  c.fillStyle = tone(0);
-  c.beginPath();
-  c.arc(-0.05, -0.05, 1.32, 0, TAU);
-  c.fill();
-  const b = bust(c, tone(0.55), tone(0.2), chat(1));
-  const jaw = chat(1) * 0.16;
-  // white hair, thin on top, and a beard
-  b(tone(1), [[0.05, -1.08], [-0.6, -1.05], [-1.05, -0.6], [-1.12, 0.1], [-0.9, 0.62], [-0.55, 0.6], [-0.42, 0], [-0.6, -0.5], [-0.35, -0.86]]);
-  b(tone(1), [[-0.42, 0.25], [0.15, 0.5], [0.5, 0.36], [0.82, 0.38], [0.6, 0.5 + jaw], [0.84, 0.66 + jaw], [0.8, 1.2 + jaw], [0.4, 1.45 + jaw], [-0.2, 1.08]]);
-  c.fillStyle = tone(0);
-  c.fillRect(0.5, 0.49, 0.36, 0.05 + jaw);
-  b(tone(1), [[0.42, -0.46], [0.84, -0.42], [0.82, -0.3], [0.42, -0.34]]);
-  c.strokeStyle = tone(0);
-  c.lineWidth = 0.05;
-  for (const k of [0, 0.14]) {
-    c.beginPath();
-    c.moveTo(0.2, -0.74 + k);
-    c.lineTo(0.6, -0.7 + k);
-    c.stroke();
-  }
-  c.strokeStyle = hot(1);
-  c.lineWidth = 0.09;
-  c.strokeRect(0.38, -0.24, 0.42, 0.34);
-  c.beginPath();
-  c.moveTo(0.38, -0.12);
-  c.lineTo(-0.35, -0.06);
-  c.stroke();
-  c.restore();
+  const talk = Math.abs(Math.sin(t * 8));
+  person(c, you, floor, u, t, 0, says(0) ? talk : 0, says(0));
+  person(c, old, floor, u, t, 1, says(1) ? talk : 0, says(1));
 
-  // a scan line keeps him looking projected
-  c.fillStyle = "#000";
-  for (let k = 0; k < 2; k++) c.fillRect(old - r * 2, mod(t * 16 + (k * h) / 2, h), r * 4, 1);
-  const x0 = old - r * 2;
-  const x1 = old + r * 2;
-  const y0 = Math.max(2, y - r * 1.5);
-  const k = r * 0.5;
-  line(c, hot(1), 2, [[x0, y0 + k], [x0, y0], [x0 + k, y0]]);
-  line(c, hot(1), 2, [[x1 - k, y0], [x1, y0], [x1, y0 + k]]);
-  line(c, hot(1), 2, [[x0, h - 2 - k], [x0, h - 2], [x0 + k, h - 2]]);
-  line(c, hot(1), 2, [[x1 - k, h - 2], [x1, h - 2], [x1, h - 2 - k]]);
-
-  // their words cross the gap
-  const from = you + r * 1.7;
-  const to = x0 - r * 0.5;
-  const mine = turn < 1;
-  const n = Math.floor((to - from) / 6);
-  for (let i = 0; i < n; i++) {
-    const along = mine ? i / n : 1 - i / n;
-    const p = mod(turn, 1) * 1.7 - along;
-    if (p < 0 || p > 0.7) continue;
-    const tall = r * (0.12 + 0.62 * Math.sin((p / 0.7) * Math.PI) * Math.abs(Math.sin(i * 1.9 + t * 6)));
+  // what they say to each other
+  const mine = says(0);
+  const life = mod(turn, 1);
+  const grow = clamp01(life / 0.12) * (1 - clamp01((life - 0.9) / 0.1));
+  if (grow > 0) {
+    const [bw, bh] = [25 * u * grow, 14 * u * grow];
+    const x = mine ? you + 33 * u : left - 17 * u;
+    const y = h - 46 * u;
+    const fill = mine ? ink(1) : hot(1);
     c.fillStyle = "#000";
-    c.fillRect(from + i * 6 - 1, y + r * 0.5 - tall - 1, 5, tall * 2 + 2);
-    c.fillStyle = mine ? ink(1) : hot(1);
-    c.fillRect(from + i * 6, y + r * 0.5 - tall, 3, tall * 2);
+    c.fillRect(x - bw / 2 - 2, y - bh / 2 - 2, bw + 4, bh + 4);
+    c.fillStyle = fill;
+    c.fillRect(x - bw / 2, y - bh / 2, bw, bh);
+    c.beginPath();
+    const tail = mine ? -1 : 1;
+    c.moveTo(x + tail * bw * 0.2, y + bh / 2 - 1);
+    c.lineTo(x + tail * bw * 0.44, y + bh / 2 - 1);
+    c.lineTo(x + tail * bw * 0.5, y + bh / 2 + 5 * u * grow);
+    c.fill();
+    if (grow === 1)
+      for (let i = 0; i < 5; i++) {
+        const tall = (2 + Math.abs(Math.sin(t * 7 + i * 1.4)) * 7) * u;
+        c.fillStyle = "#000";
+        c.fillRect(x + (i - 2) * 4 * u - u, y - tall / 2, 2 * u, tall);
+      }
   }
 };
 
