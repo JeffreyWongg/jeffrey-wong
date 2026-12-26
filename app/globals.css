@@ -568,6 +568,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .court { image-rendering: pixelated; }
   .keys { display: none; }
   .taps { display: inline; }
+  .pop .bar { gap: 0.4rem; }
+  .pop .bar > * { padding-inline: 0.65em; font-size: 0.875rem; }
   .hint { display: block; padding: 0 0.7rem 0.6rem; color: var(--soft); font-size: 0.8125rem; }
   /* --edge lines the page, the tab bar and lil jeff up on wide screens */
   :root { --edge: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), 50vw - 21rem); }
