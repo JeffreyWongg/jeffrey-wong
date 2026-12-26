@@ -185,13 +185,13 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
     label: "wins",
     lines: [
       [
-        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "trophy", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
+        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
         " ",
-        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "trophy", caption: "1st in two tracks: canada life, and mlh best use of entire" },
+        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "western", caption: "1st in two tracks: canada life, and mlh best use of entire" },
         " ",
-        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "trophy", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
+        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         " ",
-        { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "trophy", caption: "community choice, for the artery finder" },
+        { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
       ],
     ],
     drops: [

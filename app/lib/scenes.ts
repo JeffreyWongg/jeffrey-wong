@@ -1,9 +1,10 @@
 import { ballShade } from "./ball";
+import { letter } from "./floor";
 // Tiny greyscale drawings. Stage.tsx dithers them down to 1-bit pixels.
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail" | "waterloo";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -1637,8 +1638,249 @@ const waterloo: Draw = (c, w, h, t) => {
   for (const i of [1, 2, 3]) goose(walk - 6 - i * 8, 0.42);
 };
 
+type Metal = "gold" | "silver" | "bronze";
+/** A trophy with its foot at x, y. */
+function cup(c: Ctx, x: number, y: number, tall: number, metal: Metal, t: number) {
+  const s = tall / 30;
+  const [full, dim] = metal === "gold" ? [hot(1), hot(0.72)] : metal === "silver" ? [ink(1), ink(0.6)] : [hot(0.66), hot(0.42)];
+  c.strokeStyle = full;
+  c.lineWidth = Math.max(1.5, 2 * s);
+  for (const d of [-1, 1]) {
+    c.beginPath();
+    c.ellipse(x + d * 9.5 * s, y - 22 * s, 4.4 * s, 5 * s, 0, 0, TAU);
+    c.stroke();
+  }
+  const half: [number, number][] = [[10, 30], [9.4, 22], [6.4, 15.5], [2, 12.4], [2, 7.6], [6, 5.4], [6, 4]];
+  const trace = (grow: number, fill: string, only?: -1 | 1) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    for (const [px, py] of half) c.lineTo(x + (only === 1 ? 2 * s : -px * s - grow), y - py * s);
+    for (const [px, py] of [...half].reverse()) c.lineTo(x + px * s + grow, y - py * s);
+    c.fill();
+  };
+  trace(1.5, "#000");
+  trace(0, full);
+  trace(0, dim, 1);
+  c.fillStyle = ink(0.95);
+  c.fillRect(x - 8 * s, y - 4 * s, 16 * s, 4 * s);
+  // a glint
+  const g = mod(t * 0.7 + x, 3);
+  if (g < 0.4) {
+    c.fillStyle = ink(1);
+    const [gx, gy, r] = [x - 5 * s, y - 25 * s, Math.sin((g / 0.4) * Math.PI) * 4 * s];
+    c.fillRect(gx - r, gy - 0.5, r * 2, 1.5);
+    c.fillRect(gx - 0.5, gy - r, 1.5, r * 2);
+  }
+}
+function words(c: Ctx, text: string, x: number, y: number, scale: number, fill: string, centred = false) {
+  const word = letter(text, scale);
+  const [left, top] = [Math.round(centred ? x - word.w / 2 : x), Math.round(y)];
+  c.fillStyle = fill;
+  for (const [i, j] of word.cells) c.fillRect(left + i, top + j, 1, 1);
+}
+/** What was won, on the right: the trophy, the prize in big letters, and the project under it. */
+function prize(c: Ctx, w: number, h: number, t: number, metal: Metal, lines: string[], project: string) {
+  const roomy = w > 260;
+  const scale = roomy && h > 50 ? 2 : 1;
+  const tall = Math.min(h * 0.62, 54);
+  const x = w * (roomy ? 0.5 : 0.47);
+  const step = 9 * scale;
+  const top = (h - (lines.length * step + 12)) / 2;
+  if (roomy) cup(c, x, h / 2 + tall / 2, tall, metal, t);
+  const left = roomy ? x + tall * 0.58 : x;
+  lines.forEach((text, i) => words(c, text, left, top + i * step, scale, metal === "silver" ? ink(1) : hot(1)));
+  words(c, project, left, top + lines.length * step + 3, 1, ink(0.95));
+}
+
+/** Cursor, 1st: Stock Defender. Two AI lawyers argue over a stock, and the gavel comes down. */
+const cursor: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 60, w / 190);
+  const x = w * 0.21;
+  const base = h / 2 + 30 * u;
+  const box = (px: number, py: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x + px * u, base - py * u, bw * u, bh * u);
+  };
+  const now = mod(t, 5);
+  const verdict = now > 3.8;
+  for (const [d, start] of [[-1, 0], [1, 1.9]] as const) {
+    const talks = now > start && now < start + 1.9;
+    const jaw = talks ? Math.abs(Math.sin(t * 11)) * 2.4 : 0;
+    const bob = talks ? Math.abs(Math.sin(t * 5.5)) * 1.4 : 0;
+    const fill = d < 0 ? hot(1) : ink(0.95);
+    const X = d * 25;
+    // a robot in a tie, at a lectern
+    box(X - 0.7, 40 + bob, 1.4, 4, ink(0.8));
+    box(X - 1.8, 43 + bob, 3.6, 3, fill);
+    box(X - 9, 37 + bob, 18, 15, fill);
+    box(X - 7, 34.4 + bob, 14, 5.4, "#000");
+    for (const e of [-1, 1]) box(X + e * 3.6 - 1.4, 33.4 + bob, 2.8, 3.2, ink(1));
+    box(X - 4, 26.4 + bob, 8, 1.4 + jaw, "#000");
+    box(X - 11, 19, 22, 3, ink(1));
+    box(X - 9, 16, 18, 16, ink(0.4));
+    box(X - 1.4, 14, 2.8, 8, fill);
+    if (!talks) continue;
+    // the case for up, the case for down
+    const by = 58.5;
+    box(X - 7, by, 14, 9.4, ink(1));
+    for (let row = 0; row < 4; row++) {
+      const half = d < 0 ? row + 1 : 4 - row;
+      box(X - half, by - 1.6 - row * 1.6, half * 2, 1.8, "#000");
+    }
+  }
+  // the gavel
+  const hit = verdict ? Math.min(1, (now - 3.8) / 0.14) : 0;
+  const a = -0.95 + hit * 0.95 + (verdict ? Math.sin(Math.min(1, (now - 3.94) / 0.25) * Math.PI) * -0.2 : Math.sin(t * 2) * 0.06);
+  box(-8, 3, 16, 3, ink(0.8));
+  c.save();
+  c.translate(x + 13 * u, base - 7 * u);
+  c.rotate(-a - 0.02);
+  c.scale(-1, 1);
+  c.fillStyle = ink(1);
+  c.fillRect(0, -1.2 * u, 15 * u, 2.4 * u);
+  c.fillStyle = "#000";
+  c.fillRect(9 * u, -6.6 * u, 9 * u, 11.6 * u);
+  c.fillStyle = hot(1);
+  c.fillRect(10 * u, -5.6 * u, 7 * u, 9.6 * u);
+  c.restore();
+  if (hit === 1 && now < 4.3)
+    for (let i = 0; i < 6; i++) {
+      const b = Math.PI + (i / 5) * Math.PI;
+      const r = 11 + (now - 3.94) * 26;
+      box(Math.cos(b) * r - 1, 4 - Math.sin(b) * r * 0.7, 2, 2, hot(1));
+    }
+  prize(c, w, h, t, "gold", ["1ST PLACE"], "STOCK DEFENDER");
+};
+
+/** Hack Western: two firsts, for Uncle, who is very pleased with himself. */
+const western: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 60, w / 230);
+  const lift = Math.sin(t * 3) * 1.2 * u;
+  for (let i = 0; i < 26; i++) {
+    c.fillStyle = i % 2 ? hot(0.9) : ink(0.9);
+    c.fillRect(rnd(i + 20) * w + Math.sin(t * 2 + i) * 4, mod(rnd(i) * h + t * (9 + rnd(i + 5) * 14), h + 6) - 3, 2, 2);
+  }
+  person(c, w / 2, h, u, t, 1, Math.abs(Math.sin(t * 5)) * (mod(t, 4) < 2 ? 1 : 0), false);
+  const small = w < 260;
+  const side = small ? w * 0.29 : Math.min(w * 0.31, 122 * u);
+  const labels = [["1ST", "CANADA LIFE"], ["1ST", "MLH BEST USE", "OF ENTIRE"]];
+  labels.forEach((text, i) => {
+    const x = w / 2 + (i ? 1 : -1) * side;
+    const rows = text.slice(1);
+    const under = 20;
+    const tall = Math.min(h - under - 5, 62, w * 0.22);
+    const foot = h - under - 1;
+    // clear the confetti from behind the words
+    const wide = Math.max(...rows.map((row) => letter(row).w));
+    c.fillStyle = "#000";
+    c.fillRect(x - wide / 2 - 3, foot + 1, wide + 6, 19);
+    cup(c, x, foot + (i ? -lift : lift) * 0.5, tall, "gold", t + i);
+    rows.forEach((row, j) => words(c, row, x, foot + 3 + j * 9, 1, ink(1), true));
+  });
+};
+
+/** Stupid Ideas, 2nd: Chud GO, where you catch your friends. */
+const chud: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 60, w / 190);
+  const x = w * 0.21;
+  const base = h / 2 + 28 * u;
+  const now = mod(t, 5.2);
+  const X = (px: number) => x + px * u;
+  const Y = (py: number) => base - py * u;
+  const box = (px: number, py: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(X(px), Y(py), bw * u, bh * u);
+  };
+  // a patch of grass
+  c.fillStyle = ink(0.3);
+  c.beginPath();
+  c.ellipse(x, Y(5), 38 * u, 6 * u, 0, 0, TAU);
+  c.fill();
+  const caught = now > 1.7;
+  const gone = clamp01((now - 1.7) / 0.35);
+  if (gone < 1) {
+    // the friend, who has not agreed to this
+    const s = 1 - gone;
+    const hop = Math.abs(Math.sin(now * 6)) * 4 * (caught ? 0 : 1);
+    const at = (px: number, py: number): [number, number] => [X(15 + (px - 15) * s), Y(24 + (py + hop - 24) * s)];
+    const wave = Math.sin(now * 18) * 3;
+    line(c, ink(1), 3 * u * s, [at(12, 6), at(15, 16), at(18, 6)]);
+    line(c, ink(1), 5 * u * s, [at(15, 15), at(15, 27)]);
+    line(c, ink(1), 2.4 * u * s, [at(6, 31 + wave), at(15, 25), at(24, 31 - wave)]);
+    dot(c, ...at(15, 35), 6.6 * u * s, ink(1));
+    c.fillStyle = "#000";
+    for (const d of [-1, 1]) c.fillRect(at(15 + d * 2.6, 36)[0] - u, at(15, 37.5)[1], 1.8 * u * s, 2.6 * u * s);
+    dot(c, ...at(15, 32), 1.6 * u * s, "#000");
+  }
+  // the ball: thrown, opens, drops, rocks three times
+  const flight = clamp01((now - 0.9) / 0.8);
+  const land = clamp01((now - 2.05) / 0.35);
+  const rock = now > 2.6 && now < 4.1 ? Math.sin((now - 2.6) * TAU * 2) * 0.45 * (mod(now - 2.6, 0.5) < 0.42 ? 1 : 0) : 0;
+  const bx = caught ? 15 : -28 + 43 * flight;
+  const by = caught ? 27 - land * land * 19 : 12 + 15 * flight + Math.sin(flight * Math.PI) * 24;
+  const r = 7 * u;
+  c.save();
+  c.translate(X(bx), Y(by));
+  c.rotate(caught ? rock : flight * 9);
+  dot(c, 0, 0, r + 1.5, "#000");
+  dot(c, 0, 0, r, ink(1));
+  c.fillStyle = hot(1);
+  c.beginPath();
+  c.arc(0, 0, r, Math.PI, TAU);
+  c.fill();
+  c.fillStyle = "#000";
+  c.fillRect(-r, -u, r * 2, 2 * u);
+  dot(c, 0, 0, 2.8 * u, "#000");
+  dot(c, 0, 0, 1.7 * u, now > 4.1 ? hot(1) : ink(1));
+  c.restore();
+  if (gone > 0 && gone < 1) line(c, hot(1), 2 * u, [[X(15), Y(27)], [X(15 + Math.sin(t * 50) * 4), Y(34)]]);
+  if (now > 4.1)
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (1.1 + i * 0.2);
+      const far = 11 + clamp01((now - 4.1) / 0.4) * 9;
+      box(15 + Math.cos(a) * far - 1.5, 9 - Math.sin(a) * far + 1.5, 3, 3, i % 2 ? ink(1) : hot(1));
+    }
+  prize(c, w, h, t, "silver", ["2ND", "OVERALL"], "CHUD GO");
+};
+
+/** Battle of the Schools: the crowd picked it, so the crowd is what you see. */
+const crowd: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 60, w / 190);
+  const x = w * 0.21;
+  const base = h / 2 + 30 * u;
+  const heart = (px: number, py: number, s: number, fill: string) => {
+    const rows = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."];
+    c.fillStyle = fill;
+    rows.forEach((row, j) => [...row].forEach((on, i) => on === "#" && c.fillRect(Math.round(px + (i - 3.5) * s), Math.round(py + (j - 3) * s), Math.ceil(s), Math.ceil(s))));
+  };
+  // everyone's vote floats up
+  for (let i = 0; i < 9; i++) {
+    const k = mod(t * 0.42 + i / 9, 1);
+    const from = -30 + rnd(i + 2) * 60;
+    heart(x + (from + Math.sin(k * 6 + i) * 4) * u, base - (24 + k * 38) * u, (0.7 + Math.sin(k * Math.PI) * 0.6) * u, k > 0.85 ? hot(0.45) : hot(1));
+  }
+  // two rows of people with their hands up
+  for (const [row, count] of [[1, 6], [0, 5]])
+    for (let i = 0; i < count; i++) {
+      const id = row * 10 + i;
+      const px = (i - (count - 1) / 2) * 13;
+      const up = Math.abs(Math.sin(t * (3 + rnd(id)) + id * 2)) * 4;
+      const py = row * 10 + up;
+      const fill = ink(row ? 0.5 : 1);
+      const P = (a: number, b: number): [number, number] => [x + (px + a) * u, base - (py + b) * u];
+      line(c, "#000", 5 * u, [P(-6, 18), P(0, 5), P(6, 18)]);
+      line(c, fill, 2.6 * u, [P(-6, 18), P(-2, 5)]);
+      line(c, fill, 2.6 * u, [P(6, 18), P(2, 5)]);
+      dot(c, ...P(0, 11), 5 * u, "#000");
+      dot(c, ...P(0, 11), 4 * u, fill);
+      c.fillStyle = id % 3 ? fill : hot(1);
+      c.fillRect(...P(-4.4, 6), 8.8 * u, 20 * u);
+    }
+  prize(c, w, h, t, "bronze", ["COMMUNITY", "CHOICE"], "ARTERY FINDER");
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail, waterloo,
+  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail, waterloo, cursor, western, chud, crowd,
 };
 
 /** Dribbles under the cursor. Click to shoot. */
