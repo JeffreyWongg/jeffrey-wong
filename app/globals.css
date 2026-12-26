@@ -723,10 +723,14 @@ body:has(.pop[open]) { overflow: hidden; }
   main > p, .facts dd:not(:has(.items)), .items .quiet { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */
-  body:has(:is(.panel:target, .solo)) .top { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
-  body:has(.panel.solo:not(:target)) .top { position: static; width: auto; height: auto; margin: 0; clip-path: none; }
-  body:has(.panel.solo:not(:target)) .top h1 { font-size: 1.375rem; }
-  body:has(.panel.solo:not(:target)) .top a { display: flex; align-items: center; min-height: 40px; }
+  body:has(.panel:target) .top { position: absolute; margin: 0; }
+  body:has(.panel:target) .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* the light switch moves into the title bar */
+  body:has(.panel:target) .theme { position: fixed; z-index: 3; top: 0.3rem; right: calc(var(--edge) - 0.7rem); }
+  body:has(.panel.solo) .top { height: 44px; margin: 0; }
+  body:has(.panel.solo) .menu .social { display: inline-flex; }
+  body:has(.panel.solo) .top h1 { font-size: 1.375rem; }
+  body:has(.panel.solo) .top h1 a { display: flex; align-items: center; min-height: 40px; }
   :is(.panel:target, .solo) > * { animation: none; }
   .panel header { position: sticky; top: 0; z-index: 2; justify-content: flex-start; gap: 0.4rem; margin: 0 calc(var(--edge) * -1) 0.8rem; padding: 0.3rem var(--edge) 0.3rem calc(var(--edge) - 0.7rem); background: var(--bg); border-bottom: 1px solid var(--chip); }
   .panel h2 { font-size: 1.5rem; }
