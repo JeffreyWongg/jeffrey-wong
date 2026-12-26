@@ -28,6 +28,8 @@ export type Entry = {
   brief?: string;
   /** The longer version, for a job's own page. */
   points?: string[];
+  /** The engineering, for a project's own page: a short label and a few sentences each. */
+  notes?: { label: string; text: string }[];
   result?: string;
   stack: string[];
   links: Link[];
@@ -36,11 +38,12 @@ export type Entry = {
 /**
  * A highlighted name inside a sentence. Hovering it changes the pixel art.
  * `quiet` ones are plain text with an underline, so the names stand out.
- * It either links somewhere (`href`) or asks the chat a question (`ask`).
+ * It links somewhere (`href`), asks the chat a question (`ask`), or opens a list on the front page (`open`).
  */
 export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true } & (
-  | { href: string; ask?: never }
-  | { ask: string; href?: never }
+  | { href: string; ask?: never; open?: never }
+  | { ask: string; href?: never; open?: never }
+  | { open: string; href?: never; ask?: never }
 );
 
 export const github = { user: "JeffreyWongg" };
@@ -60,8 +63,15 @@ export const resume = {
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
-/** The loading screen. */
-export const intro = { loading: "loading", ready: "tip-off", skip: "tap or press any key to skip" };
+/** What link previews say about the three menu pages. */
+export const pages = {
+  work: "Projects and jobs: AI agents, computer vision, VR, an FPGA game and an IEEE paper.",
+  about: "Computer Engineering at U of T, what I work with, and what I did before.",
+  contact: "Open to Summer 2027 internships in software, AI/ML or forward-deployed roles.",
+};
+
+/** The stadium fly-in, which plays when someone asks for it. */
+export const intro = { ready: "tip-off", skip: "tap or press any key to skip" };
 
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
@@ -74,10 +84,11 @@ export const nav: Link[] = [
 ];
 
 export const contact = {
-  line: "Hiring for summer 2027, or just want to talk? Say hi.",
+  line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
+  /** Why the graduation year and the internship year are so far apart. */
+  timeline: "Summer 2027 is the summer after my second year. I graduate in 2030 because my degree adds a PEY Co-op year, 12 to 16 months of full-time work after third year.",
   emails: [
-    { address: "jeffrey.wong.businessmail@gmail.com", note: "work", icon: "mail" },
-    { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
+    { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
   ] satisfies { address: string; note: string; icon: IconName }[],
   /** Only on the contact page, not in the header. */
   more: [{ label: "instagram", href: "https://www.instagram.com/jeffreywongg_/", icon: "instagram" }] satisfies Link[],
@@ -95,13 +106,14 @@ export const about: { label: string; lines: { text: string; icon: IconName }[] }
   },
   {
     label: "school",
-    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030", icon: "/logos/uoft.png" }],
+    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030. That's four years of classes plus a co-op year after third year.", icon: "/logos/uoft.png" }],
   },
   {
     label: "skills",
     lines: [
       { text: "Python, TypeScript, JavaScript, Java, C++, C, SQL", icon: "code" },
       { text: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS", icon: "blocks" },
+      { text: "PyTorch, LoRA fine-tuning, RAG, multi-agent systems, Claude Agent SDK", icon: "chip" },
     ],
   },
   {
@@ -133,12 +145,12 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    { text: "4x hackathon winner", icon: "trophy", ask: "how many hackathons have you won?", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
+    { text: "4x hackathon winner", icon: "trophy", open: "hackathons", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     " and ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
   [
-    "studying computer engineering @ ",
+    "studying computer engineering + co-op @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
     " in toronto, class of 2030",
   ],
@@ -157,13 +169,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   {
     label: "projects",
     lines: [
-      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o and gemini, trading" }, " lets ai agents bet on real events"],
       [
         { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
         " finds arteries in ct scans",
       ],
+      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
+      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
       [
         { text: "all my projects", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
       ],
@@ -187,7 +199,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "drones and violent crime, at ieee mobiwac 2026" },
+        { text: "IEEE paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
@@ -195,7 +207,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         "formula-racing",
         "ontario-tech",
         { title: "JAMHacks", note: "Web/Tech Executive, Aug 2024 to Aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "Drones sent out by crime signals on social media.", href: "#paper" },
+        { title: "IEEE paper", note: "Co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
       ],
     ],
   },
@@ -203,13 +215,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     label: "hackathons",
     lines: [
       [
-        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", ask: "how many hackathons have you won?", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
+        { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", open: "hackathons", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
         " ",
         { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
         " ",
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
         " ",
-        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", ask: "how many hackathons have you won?", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
+        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", open: "hackathons", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
       ],
     ],
     drops: [
@@ -220,6 +232,10 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
         { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
       ],
     ],
+  },
+  {
+    label: "skills",
+    lines: [["Python, TypeScript, C++, React, Next.js, NestJS, PyTorch, AWS"]],
   },
   {
     label: "hobbies",
@@ -239,24 +255,6 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
 
 export const projects: Entry[] = [
   {
-    slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
-    icon: "/logos/sinatra.png",
-    tag: "Turns your humming into real instruments",
-    scene: "music",
-    name: "Sinatra",
-    year: "Feb 2026",
-    oneLiner: "Hum something, get a song.",
-    description:
-      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, the 3D visualizer with video export, and the Supabase accounts that save your songs.",
-    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
-    links: [
-      { label: "Try it", href: "https://sinatra-daw.vercel.app", icon: "globe" },
-      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
-    ],
-  },
-  {
     slug: "uncle",
     image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
     beside: { src: "/work/uncle-headset.webp", alt: "Someone trying Uncle in a Meta Quest headset", focus: "50% 0%" },
@@ -268,30 +266,18 @@ export const projects: Entry[] = [
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
+    notes: [
+      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice, about your money and health. Built in 36 hours by a team of three." },
+      { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes each reply with placeholders where the numbers go. A simulation of 5,000 possible lives fills them in, so the model can't invent one: 0 made-up numbers in 200 test chats." },
+      { label: "my part", text: "The live voice loop: speech-to-text, the reply, then your cloned voice, aged by our own filter, all over one WebSocket. I also fine-tuned the model with LoRA on 1,400 generated examples. My teammates built the simulation and the 3D head." },
+      { label: "hard part", text: "The wait before it speaks. Sending the reply sentence by sentence cut the median from 2.8 to 2.3 seconds over 10 live questions. The goal was 1.2, so there's more to do." },
+    ],
     result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
     stack: ["Node.js", "WebSockets", "Python", "Gemini", "vLLM", "ElevenLabs"],
     links: [
       { label: "Code", href: "https://github.com/e-yang6/uncle", icon: "github" },
       { label: "Demo video", href: "https://www.youtube.com/watch?v=54cPOywvbCI", icon: "play" },
       { label: "Devpost", href: "https://devpost.com/software/uncle-2q4ax3", icon: "devpost" },
-    ],
-  },
-  {
-    slug: "polymolt",
-    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
-    icon: "/logos/polymolt.png",
-    tag: "AI agents betting on real events",
-    scene: "agents",
-    name: "Polymolt",
-    year: "Mar 2026",
-    oneLiner: "A prediction market where the traders are AI agents.",
-    description:
-      "A team project. GPT-4o and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it.",
-    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
-    links: [
-      { label: "Live site", href: "https://polymolt.vercel.app", icon: "globe" },
-      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
     ],
   },
   {
@@ -304,12 +290,63 @@ export const projects: Entry[] = [
     year: "Sep 2026",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
-      "A team project. I built the core pipeline: the geometry, finding and tracing each branch, and a rule-based scorer that explains every decision. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+      "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
+    notes: [
+      { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where each one starts, which way it goes and how wide it is. Built by a team of three." },
+      { label: "how it works", text: "It floods outward from the aorta through bright, connected tissue and stops before it leaks. A watershed splits branches that touch, each one is traced, and a rule-based scorer keeps or drops it with a written reason. There's no trained model." },
+      { label: "my part", text: "Reading the scans, the geometry of the aorta, the first version of the branch finder, the scorer, and the synthetic scans that test it all. A teammate rebuilt the finder as the flood fill we shipped, and another made the 3D and AR viewer." },
+      { label: "hard part", text: "The real scans came with no confirmed answers. So I built 32 synthetic ones where every branch is known exactly, and it reached 0.97 precision and 0.94 recall on those. That tests the geometry, not accuracy on patients." },
+      { label: "speed", text: "8.3 seconds per scan on average, over 25 real CT scans." },
+    ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
     links: [
       { label: "Code", href: "https://github.com/e-yang6/tung-tung-saharteries", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/tung-tung-saharteries", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "polymolt",
+    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
+    icon: "/logos/polymolt.png",
+    tag: "AI agents placing simulated bets on real events",
+    scene: "agents",
+    name: "Polymolt",
+    year: "Mar 2026",
+    oneLiner: "A simulated prediction market where the traders are AI agents.",
+    description:
+      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
+    notes: [
+      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents argue it out by trading. The price they settle on is the answer. It's a simulation, with no real money." },
+      { label: "how it works", text: "An orchestrator pulls regional news and picks the agents. Each one searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, streamed live to the chart." },
+      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, one regional for the orchestrator and one by subject for the agents. I also worked on the market maker, and built the Db2 schema for questions and agent runs and the FastAPI services around it." },
+    ],
+    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "sinatra",
+    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    icon: "/logos/sinatra.png",
+    tag: "Turns your humming into real instruments",
+    scene: "music",
+    name: "Sinatra",
+    year: "Feb 2026",
+    oneLiner: "Hum something, get a song.",
+    description:
+      "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
+    notes: [
+      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
+      { label: "how it works", text: "Basic Pitch turns the recording into notes. The app snaps them to your key and grid, then FluidSynth plays them as any General MIDI instrument." },
+      { label: "my part", text: "The chat assistant, on both ends. It gets the tracks and tempo with every message, and it can send commands back, so asking for a piano track adds one. I also built the Three.js visualizer, with five themes and video export, and worked on the Supabase accounts that save your songs." },
+    ],
+    stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
     ],
   },
   {
@@ -322,6 +359,11 @@ export const projects: Entry[] = [
     oneLiner: "Four AI agents race to plan your trip across Toronto.",
     description:
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
+    notes: [
+      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. You see the trade-offs side by side and pick." },
+      { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini choosing what to try next. A routing engine built on the schedules of five transit agencies works out every time, fare and score, so none of the numbers come from the AI." },
+      { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
+    ],
     stack: ["Python", "FastAPI", "Next.js", "Gemini", "Playwright", "TimescaleDB"],
     links: [
       { label: "Code", href: "https://github.com/m-abdulwahid/4WARD", icon: "github" },
@@ -339,9 +381,13 @@ export const projects: Entry[] = [
     oneLiner: "Plans your trip across Canada, then lets you look around first.",
     description:
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
+    notes: [
+      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route across Canada with lesser-known stops. Then you can look around each one in 360 degrees before you go. Built by a team of four." },
+      { label: "how it works", text: "Gemini turns a short survey into a full itinerary, and Mapbox checks every location before it goes on the 3D globe. Stops open in Street View, or in a generated 360-degree scene." },
+      { label: "my part", text: "The itinerary planning, the accounts with Auth0, and a step that takes TikToks as input." },
+    ],
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
-      { label: "Live site", href: "https://beavertrail.vercel.app", icon: "globe" },
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
@@ -358,6 +404,11 @@ export const projects: Entry[] = [
     oneLiner: "Your Mac as a living 3D city.",
     description:
       "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
+    notes: [
+      { label: "what it is", text: "Your Mac as a city. Apps are districts, builds are construction sites, crashes are collapses, and network traffic drives out to the companies your Mac talks to. I'm building it on my own." },
+      { label: "how it works", text: "A Rust backend reads processes, connections, power and sensors, and sends them to a Three.js city in a Tauri window. You can rewind the last 24 hours, and nothing leaves your Mac." },
+      { label: "the \"why\"", text: "Click anything to see why it's happening. The answer is a chain of real events, worked out by rules and not by an AI, and the camera flies you through each step." },
+    ],
     stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
     links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground", icon: "github" }],
   },
@@ -372,6 +423,11 @@ export const projects: Entry[] = [
     oneLiner: "Out-trade a bot over 64 simulated days, built entirely in hardware.",
     description:
       "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it.",
+    notes: [
+      { label: "what it is", text: "A trading game on a DE1-SoC board. You and a bot each start with $10,000, and whoever is worth more after 64 simulated days wins." },
+      { label: "how it works", text: "It's all hardware, written in Verilog, with no software running. It draws straight to a VGA monitor and reads a PS/2 keyboard." },
+      { label: "my part", text: "It was a two-person build. I made the display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it." },
+    ],
     stack: ["Verilog", "DE1-SoC", "VGA", "PS/2"],
     links: [],
   },
@@ -407,7 +463,8 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    description: "I'm on the engineering team for Toronto's largest summer hackathon. I'm building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
+    brief: "On the engineering team for Toronto's largest summer hackathon, building the dashboard for a trading card game with puzzles in it.",
+    description: "I'm on the engineering team, building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
   },
@@ -439,11 +496,11 @@ export const experience: Entry[] = [
     name: "Ontario Tech",
     year: "Jun to Aug 2025",
     oneLiner: "Sending drones where they're needed.",
-    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
     description:
-      "I wrote a pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
+      "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
-      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from X, in partnership with local police.",
+      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
       "Built a React flight-logging app that joins drone telemetry with ArcGIS maps to plan routes, and simulated radio links over 10+ km.",
       "Co-wrote a paper on the system for IEEE MobiWac 2026, and designed its two-stage model (YOLO and LSTM) for spotting violence in drone video.",
     ],
@@ -458,17 +515,26 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   icon: "paper",
-  tag: "Drones that spot violent crime, IEEE 2026",
+  tag: "From Social Media Signals to Aerial Response",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
   year: "2026",
-  oneLiner: "Drones sent out by crime signals on social media.",
+  oneLiner: "A secure drone framework for rapid violent crime monitoring.",
   description:
-    "A secure drone framework for rapid violent crime monitoring: it finds signs of violent crime in social media posts, then sends a drone. I co-authored it and designed the two-stage model that spots violence in drone video in near real time.",
+    "It proposes a system that finds reports of violent crime in public social media posts, then sends a drone to check. I co-authored it and designed the two-stage model that looks for violence in drone video in near real time.",
+  notes: [
+    { label: "what it is", text: "A proposed system that helps police check reports of violence before sending officers. It finds reports in public social media posts, then sends the closest drone." },
+    { label: "how it works", text: "Posts are filtered by sentiment and keywords, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
+    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and designed the two-stage video model (YOLO and LSTM). A light model flags possible violence quickly and tries not to miss any. A slower, more accurate one checks the full clip." },
+    { label: "limits", text: "It's a design, so it has no field results yet. The paper goes through how each part could be attacked and defended. It leaves privacy as future work, starting with blurred faces and deleting footage on a schedule." },
+  ],
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
+
+/** Everything with a page of its own, at /work/slug. */
+export const entries: Entry[] = [...projects, paper, ...experience];
 
 /**
  * What the chat can talk about, in Jeffrey's voice. An answer opens its `link`, or lights up the front page row named
@@ -477,48 +543,48 @@ export const paper: Entry = {
 export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
 
 export const chat = {
-  hello: "hey, i'm jeffrey. ask about my projects, my job or basketball",
+  hello: "Hey, I'm Jeffrey! Ask me about my projects, my job or basketball.",
   placeholder: "try \"what's uncle?\"",
   thinking: "typing...",
   byAi: "ai answer",
   open: "see it",
   again: "ask more",
   shut: "close",
-  lost: ["good question. i'd rather answer that one myself:", "that one deserves a real answer from me:"],
+  lost: ["Honestly, I don't have a good answer for that one. Email is the best way to ask me:", "I don't want to guess on that one. You can ask the real Jeffrey by email:"],
   send: "email it to me",
   topics: [
-    { keys: ["hi", "hey", "hello", "yo", "sup", "help", "what can i ask"], say: "hey! ask me about my projects, my jobs, or whether i can hoop" },
+    { keys: ["hi", "hey", "hello", "yo", "sup", "help", "what can i ask"], say: "Hey! Ask me about my projects, my jobs, or whether I can hoop." },
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
-      say: "i study computer engineering at u of t, work as an ai engineer intern at futurify, and do engineering for hack the 6ix",
+      say: "I'm Jeffrey! I study computer engineering at U of T, and I'm an AI Engineer Intern at Futurify. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
       link: { label: "about", href: "#about" },
     },
     {
       ask: "what's uncle?",
       keys: ["uncle", "vr", "quest", "older", "70", "hack western"],
-      say: "you put on a quest headset and talk to yourself at 70. i built the live voice part, and it won 2 prizes at hack western",
+      say: "You put on a Quest headset and talk to yourself at 70, with your own face and voice. I built the live voice part, and it won 2 prizes at Hack Western. The whole story is on its page.",
       link: { label: "more", href: "#uncle" },
       scene: "future",
     },
     {
       ask: "what's sinatra?",
       keys: ["sinatra", "music", "song", "sing", "hum", "daw", "frank", "instrument"],
-      say: "a music studio in your browser. hum a tune and it becomes any instrument, or ask for chords and it writes them. i built the assistant and the visualizer",
+      say: "Sinatra turns your humming into real instruments. You hum a tune, and it works out the notes and plays them back as a piano, a violin, whatever you like. I built the chat assistant and the 3D visualizer.",
       link: { label: "more", href: "#sinatra" },
       scene: "music",
     },
     {
       ask: "can you hoop?",
       keys: ["hoop", "basketball", "ball", "dunk", "nba", "shoot", "sport", "sports", "fun", "hobby", "hobbies", "free time", "do you do for fun", "what do you do for fun"],
-      say: "basketball and the gym are where i go when the laptop closes. go take a shot up there, i haven't missed yet",
+      say: "Basketball and the gym are where I go when the laptop closes. Go take a shot up there, I haven't missed yet.",
       scene: "ball",
       at: "hoop",
     },
     {
       ask: "what's your top skill?",
       keys: ["top skill", "best skill", "hypixel", "minecraft", "bridge", "gaming", "video games", "game do you play"],
-      say: "according to my linkedin, hypixel bridge. yes, the minecraft one. my best winstreak is 109",
+      say: "According to my LinkedIn, Hypixel Bridge. Yes, the Minecraft one. My best winstreak is 109.",
       link: { label: "proof", href: "https://hypixel.net/player/bulkshake" },
       scene: "bridge",
       at: "hobbies",
@@ -526,44 +592,44 @@ export const chat = {
     {
       ask: "do you play chess?",
       keys: ["chess", "checkmate", "chess com"],
-      say: "yep, jeffreywongg on chess.com",
+      say: "Yep! I'm jeffreywongg on chess.com, come say hi.",
       link: { label: "my games", href: "https://www.chess.com/member/jeffreywongg" },
       scene: "chess",
       at: "hobbies",
     },
     {
       keys: ["instagram", "insta", "ig"],
-      say: "@jeffreywongg_",
+      say: "I'm @jeffreywongg_ on Instagram.",
       link: { label: "instagram", href: "https://www.instagram.com/jeffreywongg_/" },
     },
     {
       ask: "what do you speak?",
       keys: ["speak", "cantonese", "mandarin", "chinese", "english", "spoken"],
-      say: "english and cantonese, plus some mandarin",
+      say: "English and Cantonese, plus some Mandarin.",
     },
     {
       keys: ["kumon", "police", "policing", "first job", "volunteer", "durham"],
-      say: "before all this: two years at kumon, and youth in policing with durham regional police",
+      say: "Before all this I spent two years at Kumon, and did Youth in Policing with Durham Regional Police.",
       link: { label: "about", href: "#about" },
     },
     {
       ask: "do you lift?",
       keys: ["lift", "gym", "workout", "bench", "squat", "exercise", "fitness"],
-      say: "yep, the gym is the other half of my time off",
+      say: "Yep, the gym is the other half of my time off.",
       scene: "gym",
       at: "hobbies",
     },
     {
       ask: "what scholarships do you have?",
       keys: ["scholarship", "scholarships", "award", "awards", "rogers", "verma", "schulich"],
-      say: "three: the edward s. rogers sr. admission scholarship, the university of toronto scholarship and the verma family scholarship. i was a schulich leader nominee too",
+      say: "Three, and I really appreciate them: the Edward S. Rogers Sr. Admission Scholarship, the University of Toronto Scholarship and the Verma Family Scholarship. I was a Schulich Leader nominee too.",
       link: { label: "about", href: "#about" },
       scene: "trophy",
     },
     {
       ask: "how many hackathons have you won?",
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
-      say: "four so far: cursor (ai lawyers argue over a stock), hack western (uncle), stupid ideas (pokemon go, but with your friends) and battle of the schools (the artery finder)",
+      say: "Four so far! Cursor (AI lawyers argue over a stock), Hack Western (Uncle), Stupid Ideas (Pokemon GO, but with your friends) and Battle of the Schools (the artery finder).",
       scene: "trophy",
       at: "hackathons",
       unfold: true,
@@ -571,169 +637,197 @@ export const chat = {
     {
       ask: "what are you building now?",
       keys: ["building", "underground", "mac", "city", "working on", "side project"],
-      say: "underground. it turns your mac into a living 3d city, where apps are districts and crashes are collapses",
+      say: "Underground! It turns your Mac into a living 3D city, where apps are districts and crashes are collapses. It's basically a way to see what your computer is up to.",
       link: { label: "more", href: "#underground" },
       scene: "city",
     },
     {
       ask: "tell me about the race car",
       keys: ["race", "racing", "car", "formula", "lidar", "driverless", "utfr"],
-      say: "i worked on how a driverless race car sees the ground. i redesigned the lidar ground detection in c++ and it got 10% more accurate",
+      say: "I worked on how a driverless race car sees the ground, with U of T Formula Racing. I redesigned the LiDAR ground detection in C++, and it got 10% more accurate.",
       link: { label: "more", href: "#formula-racing" },
       scene: "lidar",
     },
     {
       ask: "what's polymolt?",
       keys: ["polymolt", "market", "agents", "prediction", "trade"],
-      say: "a prediction market where the traders are ai agents. they research live events, then bet on what happens",
+      say: "It's a simulated prediction market where the traders are AI agents. They research real events, then bet on what happens, with no real money. I built the two layers of retrieval they look things up in.",
       link: { label: "more", href: "#polymolt" },
       scene: "agents",
     },
     {
       ask: "what did you make on an fpga?",
       keys: ["fpga", "verilog", "stock", "hardware", "game"],
-      say: "a stock trading game with no software at all. you get 64 days to beat a bot. i built the display and the keyboard input",
+      say: "A stock trading game with no software at all, just hardware. You get 64 days to beat a bot. I built the display and the keyboard input, so every pixel on that screen is Verilog.",
       link: { label: "more", href: "#fpga-stock-market" },
       scene: "chart",
     },
     {
       ask: "what's 4ward?",
       keys: ["4ward", "4 ward", "ttc", "transit", "commute", "bus", "subway"],
-      say: "four ai agents plan the same toronto trip at once: cheapest, fastest, greenest and most reliable. team project",
+      say: "Four AI agents plan the same Toronto trip at once: cheapest, fastest, greenest and most reliable. It's a team project, and I worked on the routing, the reliability scores and the agents.",
       link: { label: "see it", href: "#4ward" },
       scene: "routes",
     },
     {
       ask: "what's beavertrails?",
       keys: ["beavertrails", "beavertrail", "beaver", "travel", "canada", "trip"],
-      say: "a trip planner for canada. it builds your route, then lets you look around in 360 before you go. team project",
+      say: "A trip planner for Canada. It builds your route, then lets you look around in 360 before you go. It's a team project, and I worked on the itinerary planning.",
       link: { label: "see it", href: "#beavertrails" },
       scene: "globe",
     },
     {
       ask: "what's the artery finder?",
       keys: ["artery", "arteries", "aortic", "aorta", "ct", "scan", "medical", "health"],
-      say: "it finds the arteries branching off the aorta in a ct scan, in about 8 seconds, and explains every decision it makes",
+      say: "It finds the arteries branching off the aorta in a CT scan, in about 8 seconds, and explains every decision it makes. I built the geometry, the scoring and the synthetic scans we tested it on.",
       link: { label: "more", href: "#aortic-branch-detection" },
       scene: "artery",
     },
     {
       ask: "you wrote a paper?",
       keys: ["paper", "research", "drone", "drones", "publication", "ieee", "drone paper", "your paper"],
-      say: "co-wrote one! it's about sending drones to violent crime faster. i designed the part that spots violence in the video",
+      say: "Yep, I co-wrote one! It proposes drones that check reports of violence from social media, and it was presented at IEEE MobiWac 2026. I designed the two-stage video model.",
       link: { label: "more", href: "#paper" },
       scene: "drone",
     },
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "i own 7 backend modules in a production app there, and build ai tools that write backend code from react frontends",
+      say: "I own 7 backend modules in a production app there, and I build AI tools that write backend code from React frontends. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
     {
       keys: ["6ix", "h6", "hack the 6ix", "organize"],
-      say: "it's toronto's largest summer hackathon. i'm building the dashboard for a trading card game with puzzles in it, and fixing form validation",
+      say: "It's Toronto's largest summer hackathon, and I'm on the engineering team. Right now I'm building the dashboard for a trading card game with puzzles in it.",
       link: { label: "more", href: "#hack-the-6ix" },
       scene: "skyline",
     },
     {
       ask: "are you free next summer?",
       keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
-      say: "yes! i'm looking for a summer 2027 internship in software, ai/ml or anything forward-deployed",
+      say: "Yes, I'm looking for a Summer 2027 internship in software, AI/ML or anything forward-deployed. Right now I'm an AI Engineer Intern at Futurify, and I've won four hackathons. Email is the best way to reach me. Thank you for checking me out!",
       link: { label: "contact me", href: "#contact" },
     },
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "i own 7 backend modules in a live app, wrote the core of an artery detector that reads ct scans, and keep winning hackathons. but the work says it better than i can",
+      say: "Honestly, I build things and I ship them. I own 7 backend modules in a live app at Futurify, I built the scoring for an artery detector that reads CT scans, and I've won four hackathons. I'd love to talk, and email is easiest.",
       link: { label: "see it", href: "#work" },
       scene: "trophy",
     },
     {
       ask: "got a resume?",
       keys: ["resume", "cv", "your resume", "a resume", "a cv", "your cv"],
-      say: "yep, one page",
+      say: "Yep, it's one page. Thanks for taking a look!",
       link: { label: "resume", href: "/resume.pdf" },
     },
     {
       keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
-      say: "easiest is email",
+      say: "Email is easiest. I'd love to hear from you.",
       link: { label: "contact", href: "#contact" },
     },
     {
       keys: ["phone", "phone number", "your number", "call you", "text you"],
-      say: "i keep my number off the site, but email works",
+      say: "I keep my number off the site, but email works great.",
       link: { label: "contact", href: "#contact" },
     },
     {
       keys: ["github", "your code", "source code", "repo", "repos"],
-      say: "it's all on my github, and most project pages link straight to their code",
+      say: "It's all on my GitHub, and most project pages link straight to their code.",
       link: { label: "github", href: "https://github.com/JeffreyWongg" },
     },
     {
       keys: ["linkedin", "your linkedin", "connect"],
-      say: "sure, let's connect",
+      say: "Sure, let's connect!",
       link: { label: "linkedin", href: "https://www.linkedin.com/in/jeffrey-wongg" },
     },
     {
       keys: ["this site", "this website", "this portfolio", "the site", "website"],
-      say: "next.js and typescript, with all the pixel art drawn in code. the source is on github",
+      say: "It's Next.js and TypeScript, with all the pixel art drawn in code. The source is on GitHub if you want to poke around.",
       link: { label: "the code", href: "https://github.com/JeffreyWongg/jeffrey-wong" },
     },
     {
       keys: ["this music", "music is this", "this song", "song is this", "lofi", "lo-fi", "lo fi", "the beat"],
-      say: "a lo-fi beat that your browser makes up as it goes. there's no recording",
+      say: "That's a lo-fi beat your browser makes up as it goes. There's no recording.",
     },
     {
       keys: ["know ai", "llm", "llms", "machine learning", "ml", "experience with ai", "ai experience", "fine tune", "fine tuned", "deep learning"],
-      say: "a lot of my work is ai: agents that trade in polymolt, a fine-tuned model in uncle, and tools at futurify that write backends",
+      say: "Yeah, a lot of my work is AI: the agents that trade in Polymolt, a fine-tuned model in Uncle, and tools at Futurify that write backends.",
       link: { label: "see it", href: "#work" },
       scene: "agents",
     },
     {
       keys: ["frontend", "backend", "front end", "back end", "full stack", "fullstack"],
-      say: "both. i built sinatra's chat assistant on both ends, and at futurify i own backend modules",
+      say: "Both! I built Sinatra's chat assistant on both ends, and at Futurify I own backend modules.",
       link: { label: "see it", href: "#work" },
     },
     {
       keys: ["aws", "docker", "cloud", "devops", "kubernetes"],
-      say: "docker and aws. at futurify i put the services in containers and deployed them to ecs fargate",
+      say: "Docker and AWS, yeah. At Futurify I put the services in containers and deployed them to ECS Fargate.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
     {
       keys: ["ontario tech", "at ontario tech", "research intern"],
-      say: "i wrote the pipeline that sends drones out using live posts from x, and a flight-logging app. it turned into a paper",
+      say: "I wrote the pipeline that sends drones out using live posts from Bluesky, and a flight-logging app. It turned into a paper, which was super cool.",
       link: { label: "more", href: "#ontario-tech" },
       scene: "drone",
     },
     {
       keys: ["jamhacks", "jam hacks"],
-      say: "canada's largest high school hackathon. i was a web/tech exec there from 2024 to 2025",
+      say: "Canada's largest high school hackathon. I was a web/tech exec there from 2024 to 2025.",
       at: "past work",
     },
     {
       keys: ["based", "where are you", "live", "located", "location", "city are you in"],
-      say: "toronto",
+      say: "I'm in Toronto.",
       scene: "skyline",
     },
     {
       ask: "what do you code in?",
-      keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "python", "typescript", "java", "c++", "react", "skills", "tools"],
-      say: "python, typescript, c++ and java. react and next.js up front, nestjs or fastapi behind it, aws under that",
+      keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "typescript", "java", "c++", "skills", "tools"],
+      say: "Mostly Python, TypeScript, C++ and Java. React and Next.js up front, NestJS or FastAPI behind it, and AWS under that.",
       link: { label: "about", href: "#about" },
     },
     {
       keys: ["school", "study", "university", "uoft", "u of t", "toronto", "degree", "major", "graduate", "year are you in", "grad"],
-      say: "computer engineering at u of t, class of 2030",
+      say: "Computer engineering at U of T. I'm in second year, and I'm class of 2030 because there's a full co-op year after third year.",
       scene: "campus",
     },
     {
-      keys: ["real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "chatgpt", "gpt", "robot", "human", "script"],
-      say: "this chat is automated. common questions have set answers, and an ai handles the rest using only what's on this site. those are marked ai. to reach me directly, send an email",
+      keys: ["real", "the real jeffrey", "bot", "a bot", "are you ai", "are you an ai", "is this ai", "an ai", "a chatbot", "chatbot", "a robot", "a real person", "real person", "talking to jeffrey", "chatgpt", "gpt", "robot", "human", "script"],
+      say: "I'm a little chatbot version of Jeffrey, yeah. Common questions have set answers, and an AI handles the rest from what's on this site. The real one answers email.",
       link: { label: "my email", href: "#contact" },
     },
-    { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "appreciate it. go shoot one on the way out" },
+    {
+      keys: ["grades", "your grades", "gpa", "your gpa", "marks", "your marks", "transcript"],
+      say: "I don't really put grades on here. Happy to talk about projects and experience though, that's the stuff I'm proud of.",
+      link: { label: "see it", href: "#work" },
+    },
+    {
+      ask: "what's your best project?",
+      keys: ["best project", "favourite project", "favorite project", "coolest project", "proudest"],
+      say: "Hard to pick, but Uncle is up there. You talk to your 70-year-old self in VR, and it won 2 prizes at Hack Western. I built the live voice part.",
+      link: { label: "more", href: "#uncle" },
+      scene: "future",
+    },
+    {
+      keys: ["python", "do you know python", "know python", "use python"],
+      say: "Yeah, I ship with Python a lot: the artery finder, Polymolt's backend and the drone pipeline at Ontario Tech. I'm not going to pretend I'm an expert at everything, but I'm comfortable there.",
+      link: { label: "see it", href: "#work" },
+    },
+    {
+      keys: ["react", "do you know react", "know react", "use react", "nextjs", "next js"],
+      say: "Yeah, this site is React and Next.js, and so are a few of my hackathon projects, like Polymolt and BeaverTrails. At Futurify I'm on the backend, so I can build the full thing.",
+      link: { label: "see it", href: "#work" },
+    },
+    {
+      keys: ["basketball button", "the button", "that button", "why basketball", "why a basketball", "why is there a basketball"],
+      say: "The basketball button? Yeah, that was important engineering. Shoot your shot, then check out the projects.",
+      scene: "ball",
+      at: "hoop",
+    },
+    { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "Thank you, I appreciate it! Go shoot one on the way out." },
   ] as Topic[],
 };

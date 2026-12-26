@@ -2,7 +2,7 @@ import { facts, instructions, sources } from "../../lib/facts";
 
 const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
 const LONGEST = 200;
-const LONGEST_ANSWER = 260;
+const LONGEST_ANSWER = 360;
 
 const SHAPE = {
   type: "object",

@@ -7,7 +7,7 @@ import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
 
-const SPEED = 18; // ms per letter
+const PACE = 38; // ms per word
 const SHOWN = 3;
 const moods: Partial<Record<string, Mood>> = { trophy: "star", ball: "ball", gym: "ball" };
 
@@ -22,8 +22,14 @@ const warm = () => {
 /** Panels and the resume open by themselves, so those answers need no link. */
 const led = (href: string) => href.startsWith("#") || href.endsWith(".pdf");
 
+/** Where the word after `from` ends, so he talks in whole words and never stops on half of one. */
+const wordEnd = (text: string, from: number) => {
+  const space = text.indexOf(" ", from + 1);
+  return space < 0 ? text.length : space;
+};
+
 /** Takes the visitor to what the answer is about: a panel, the resume, or a lit-up part of the front page. */
-function show(topic: Topic | null) {
+function show(topic: Pick<Topic, "link" | "at" | "unfold"> | null) {
   const href = topic?.link?.href;
   for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
   if (href?.startsWith("#")) {
@@ -70,9 +76,9 @@ export default function Chat() {
 
   useEffect(() => {
     if (!typing) return;
-    const timer = setTimeout(() => setTyped((n) => n + 1), SPEED);
+    const timer = setTimeout(() => setTyped((n) => wordEnd(last.text, n)), PACE);
     return () => clearTimeout(timer);
-  }, [typing, typed]);
+  }, [typing, typed, last.text]);
 
   // he stretches when the page opens, then settles
   useEffect(() => {
@@ -84,7 +90,7 @@ export default function Chat() {
   const speak = (reply: Line, topic: Topic | null, lead = true) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
-    const seconds = Math.max((reply.text.length * SPEED) / 1000 + 1.6, 5);
+    const seconds = Math.max((reply.text.split(" ").length * PACE) / 1000 + 1.6, 5);
     if (topic?.scene) dispatchEvent(new CustomEvent("say", { detail: { scene: topic.scene, seconds } }));
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
@@ -156,6 +162,9 @@ export default function Chat() {
     const onClick = (e: MouseEvent) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ask]") : null;
       if (el?.dataset.ask) void latest.current(el.dataset.ask);
+      // these only open the list they name, with nothing on top of it
+      const list = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-open]")?.dataset.open : null;
+      if (list) show({ at: list, unfold: true });
     };
     const onDown = (e: PointerEvent) => {
       if (e.target instanceof Node && !boxRef.current?.contains(e.target)) {
@@ -188,6 +197,8 @@ export default function Chat() {
           {asked ? <p className="asked">{asked}</p> : null}
           <p className="said">
             {open ? last.text.slice(0, typed) : chat.hello}
+            {/* the rest holds its place, so the bubble opens at its full size */}
+            {open && typing ? <span className="unsaid" aria-hidden="true">{last.text.slice(typed)}</span> : null}
             {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
               <a className="act" href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
