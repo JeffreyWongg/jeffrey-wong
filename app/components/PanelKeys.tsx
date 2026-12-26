@@ -135,6 +135,8 @@ export default function PanelKeys() {
           // the browser moves focus itself on the way back, so this has to come after
           if (from && !typing) setTimeout(() => from.focus({ preventScroll: true }), 60);
           scrollTo(0, returned ? (spots.get(location.hash) ?? 0) : 0);
+          // on a phone the line can be below the screen
+          if (!returned) document.querySelector("#about:target .lit")?.scrollIntoView({ block: "center" });
           return;
         }
         if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });
