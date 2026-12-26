@@ -71,7 +71,7 @@ export default function CourtLines() {
       const ring = age * 1000;
       const hot = style.caretColor;
       const up = shine();
-      const [faint, strong] = roomy ? [0.14 + up * 0.3, 0.26 + up * 0.5] : [0.2, 0.42];
+      const [faint, strong] = roomy ? [0.14 + up * 0.3, 0.26 + up * 0.5] : [0.12, 0.42];
       for (const d of dots) {
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {

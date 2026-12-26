@@ -17,8 +17,8 @@ export const open = (x: number, width: number, half: number) => Math.min(1, Math
 /** Is there open court beside the page? */
 export const isRoomy = (width: number, half: number) => width / 2 - half > 200;
 
-/** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead. */
-export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? clearOf(x, width, half) : 1);
+/** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead, thinner. */
+export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? clearOf(x, width, half) : 0.7);
 
 /** Line width in dots, and how bright: two soft glows, then the line itself. */
 export const STROKES: [number, number][] = [[16, 0.12], [7, 0.16], [1.6, 0.8]];
