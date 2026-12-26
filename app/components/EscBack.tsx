@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 
-/** On a page of its own, "back" returns to the page someone came from here, or goes up a level. Esc does the same. */
+/** On a page of its own, "back" returns to the page someone came from here, or goes up a level. Esc does the same.
+ * Clicking the tab that is already open leads home, like it does on the front page. */
 export default function EscBack() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -10,7 +11,13 @@ export default function EscBack() {
       document.querySelector<HTMLAnchorElement>(".solo .back")?.click();
     };
     const onClick = (e: MouseEvent) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || !(e.target instanceof Element) || !e.target.closest(".solo .back")) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || !(e.target instanceof Element)) return;
+      if (e.target.closest("nav a")?.getAttribute("href") === location.pathname && location.pathname !== "/") {
+        e.preventDefault();
+        location.assign("/");
+        return;
+      }
+      if (!e.target.closest(".solo .back")) return;
       if (history.length < 2 || !document.referrer.startsWith(`${location.origin}/`)) return;
       e.preventDefault();
       history.back();
