@@ -1,4 +1,5 @@
 import CourtLines from "./components/CourtLines";
+import Foot from "./components/Foot";
 import Stage from "./components/Stage";
 import ThemeToggle from "./components/ThemeToggle";
 import { lostPage, site } from "./lib/content";
@@ -32,6 +33,7 @@ export default function NotFound() {
             </a>
           </div>
         </main>
+        <Foot />
       </div>
     </>
   );

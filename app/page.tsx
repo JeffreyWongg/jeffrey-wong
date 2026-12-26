@@ -2,6 +2,7 @@ import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import Drop from "./components/Drop";
+import Foot from "./components/Foot";
 import Icon from "./components/Icon";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
@@ -11,8 +12,7 @@ import Sentence from "./components/Sentence";
 import Stage from "./components/Stage";
 import Tabs from "./components/Tabs";
 import Top from "./components/Top";
-import { contact, footer, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
-import { getVisits } from "./lib/visits";
+import { contact, headline, projects, site, story, type Sentence as Parts } from "./lib/content";
 
 /** Live site, code and video buttons for a line that starts with a project. */
 function Quick({ parts }: { parts: Parts }) {
@@ -42,8 +42,7 @@ const person = JSON.stringify({
   sameAs: contact.links.map((link) => link.href),
 });
 
-export default async function Home() {
-  const visits = await getVisits();
+export default function Home() {
   return (
     <>
       <a href="#main" className="skip">
@@ -80,18 +79,12 @@ export default async function Home() {
                 ))}
               </dl>
               <CommitGraph />
-              <footer className="foot">
-                <span>{footer.mine}</span>
-                {visits ? <span>{footer.visits(visits)}</span> : null}
-                <span>
-                  {footer.updated} {process.env.BUILT}
-                </span>
-              </footer>
             </div>
             <Panels />
           </div>
           <Chat />
         </main>
+        <Foot />
       </div>
       <Tabs />
       <PanelKeys />
