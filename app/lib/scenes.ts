@@ -2028,8 +2028,23 @@ export function show(name: Exclude<SceneName, "ball">, c: Ctx, w: number, h: num
 }
 
 /** Dribbles under the cursor. Click to shoot. */
-/** Where the big ball bounces: an empty arena before the game, lit from above. */
+let painted: { key: string; canvas: HTMLCanvasElement } | null = null;
+/** Where the big ball bounces. Nothing in it moves, so it's drawn once for each size and theme. */
 function arena(c: Ctx, w: number, h: number, back: number, rim: { x: number; y: number; half: number }) {
+  const key = [w, h, back, rim.x, paper].join();
+  if (painted?.key !== key) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const pen = canvas.getContext("2d");
+    if (!pen) return;
+    paintArena(pen, w, h, back, rim);
+    painted = { key, canvas };
+  }
+  c.drawImage(painted.canvas, 0, 0);
+}
+/** An empty arena before the game, lit from above. */
+function paintArena(c: Ctx, w: number, h: number, back: number, rim: { x: number; y: number; half: number }) {
   // three tiers of seats, darker the higher they go, with a clean dark gap between them
   const tiers = [[0.3, 0.05], [0.56, 0.12], [0.84, 0.21]];
   tiers.forEach(([to, v], n) => {
