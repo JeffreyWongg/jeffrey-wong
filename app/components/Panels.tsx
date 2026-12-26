@@ -65,7 +65,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const job = list === experience;
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
   const shown = pictures.map((p) => (
-    <Image key={p.src} src={p.src} alt={p.alt} width={1280} height={560} sizes="(max-width: 704px) 100vw, 672px" style={p.focus ? { objectPosition: p.focus } : undefined} />
+    <Image key={p.src} src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 704px) 100vw, 672px" style={p.focus ? { objectPosition: p.focus } : undefined} />
   ));
   return (
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>

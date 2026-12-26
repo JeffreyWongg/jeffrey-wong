@@ -6,7 +6,8 @@ export type Link = { label: string; href: string; icon?: IconName };
 
 /** Anything that opens in its own panel: a project, a job, the paper. */
 /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
-type Picture = { src: string; alt: string; focus?: string };
+/** `size` is its real width and height, if it isn't 1280 by 560. */
+type Picture = { src: string; alt: string; focus?: string; size?: [number, number] };
 
 export type Entry = {
   slug: string;
@@ -234,8 +235,8 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
 export const projects: Entry[] = [
   {
     slug: "uncle",
-    image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%" },
-    beside: { src: "/work/uncle-table.webp", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop" },
+    image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%", size: [1200, 500] },
+    beside: { src: "/work/uncle-table.webp", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop", size: [1000, 552] },
     icon: "/logos/uncle-mono.png",
     tag: "Talk to your 70-year-old self in VR",
     scene: "future",
@@ -260,7 +261,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "aortic-branch-detection",
-    image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found" },
+    image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found", size: [1278, 400] },
     icon: "heart",
     tag: "Finds artery branches in CT scans",
     scene: "artery",
@@ -390,7 +391,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "fpga-stock-market",
-    image: { src: "/work/fpga-game.webp", alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%" },
+    image: { src: "/work/fpga-game.webp", alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%", size: [1200, 626] },
     icon: "chip",
     tag: "Out-trade a bot, built all in hardware",
     scene: "chart",
