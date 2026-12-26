@@ -5,7 +5,7 @@ import Music from "./Music";
 import Replay from "./Replay";
 import { pageBall } from "../lib/ball";
 import { GRID, inks, print, PX } from "../lib/dither";
-import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
+import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
@@ -58,7 +58,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
       if (name === "ball") ball.draw(pen, w, h, t, aim);
-      else scenes[name](pen, w, h, t);
+      else drawScene(name, pen, w, h, t);
       return pen.getImageData(0, 0, w, h).data;
     };
 

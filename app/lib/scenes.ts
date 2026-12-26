@@ -935,10 +935,33 @@ const gym: Draw = (c, w, h, t) => {
   box(-7, 54.4, 14, 1.8, ink(0.6));
   // chalk comes off the bar when it sticks
   if (fight)
-    for (let i = 0; i < 4; i++) {
-      const s = mod(t * 1.7 + i / 4, 1);
+    for (let i = 0; i < 8; i++) {
+      const s = mod(t * 1.3 + i / 8, 1);
       const d = i % 2 ? 1 : -1;
-      box(d * (9 + s * 8), 35 - Math.sin(s * Math.PI) * 7 + s * 5, 1.5, 1.5, ink(1));
+      box(d * (14.5 + (rnd(i) - 0.5) * 10), bar + 2 + s * 16, 1.4, 1.4, ink(1 - s));
+    }
+  // dumbbells on their shelves
+  if (mid > 100)
+    for (const [row, y] of [28, 42].entries()) {
+      box(-114, y + 5, 58, 1.8, ink(0.6));
+      for (let i = 0; i < 3; i++) {
+        const x = -106 + i * 19;
+        const size = 6 + row * 1.5 + i;
+        box(x - 1, y + 0.6, 11, 2, ink(0.8));
+        for (const at of [x - 3, x + 8]) box(at, y + 1.6 - size / 2, 3.6, size, i === 1 && row === 1 ? hot(1) : ink(1));
+      }
+    }
+  if (mid > 100) for (const x of [-112, -60]) box(x, 22, 2.4, 34, ink(0.38));
+  // and kettlebells
+  if (mid > 100)
+    for (const [i, x] of [82, 95, 109].entries()) {
+      const r = 4.5 + i;
+      oval(x, 56 - r, r, r, ink(1));
+      c.strokeStyle = ink(1);
+      c.lineWidth = Math.max(1.5, 1.8 * u);
+      c.beginPath();
+      c.ellipse((mid + x) * u, (56 - r * 2) * u, r * 0.55 * u, r * 0.6 * u, 0, Math.PI, TAU);
+      c.stroke();
     }
   // the bar bends under the plates
   const bend = 1 + (1 - raised) * 0.4 + (fight ? 0.7 : 0);
@@ -1920,29 +1943,89 @@ const crowd: Draw = (c, w, h, t) => {
     const swing = Math.sin(k * 9 + i * 2) * (1 - k) * 16;
     if (y > 27) heart(x + swing * u, base - y * u, 1.5 * u, i % 2 ? ink(1) : hot(1));
   }
-  // two rows of people with their hands up
-  for (const [row, count] of [[1, 6], [0, 5]])
-    for (let i = 0; i < count; i++) {
-      const id = row * 10 + i;
-      const px = (i - (count - 1) / 2) * 13;
-      const up = Math.abs(Math.sin(t * (3 + rnd(id)) + id * 2)) * 4;
-      const py = row * 10 + up;
-      const fill = ink(row ? 0.5 : 1);
-      const P = (a: number, b: number): [number, number] => [x + (px + a) * u, base - (py + b) * u];
-      line(c, "#000", 5 * u, [P(-6, 18), P(0, 5), P(6, 18)]);
-      line(c, fill, 2.6 * u, [P(-6, 18), P(-2, 5)]);
-      line(c, fill, 2.6 * u, [P(6, 18), P(2, 5)]);
-      dot(c, ...P(0, 11), 5 * u, "#000");
-      dot(c, ...P(0, 11), 4 * u, fill);
-      c.fillStyle = id % 3 ? fill : hot(1);
-      c.fillRect(...P(-4.4, 6), 8.8 * u, 20 * u);
-    }
+  box(-27, 2 + jump, 54, 24, "#000");
+  box(-25, 3 + jump, 50, 20, ink(0.55));
+  box(-28, 22 + jump, 56, 5, ink(1));
+  box(-9, 25 + jump, 18, 2, "#000");
+  box(-13, 5 + jump, 26, 15, "#000");
+  heart(x + 0.5 * u, base - (12.5 + jump) * u, 1.7 * u, hot(1));
   prize(c, w, h, t, "bronze", ["COMMUNITY", "CHOICE"], "ARTERY FINDER");
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
   campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd,
 };
+
+/** What's behind each scene, so every one is a solid, lit picture. The ones left out fill the frame themselves. */
+type Set = "room" | "stage" | "dusk" | "night" | "stars";
+const SETS: Partial<Record<SceneName, Set>> = {
+  campus: "dusk", waterloo: "dusk", mail: "dusk", drone: "stars", bridge: "dusk", lidar: "stars", globe: "night",
+  modules: "room", future: "room", gym: "room", agents: "room", reel: "room", room: "room",
+  music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage",
+};
+
+function backdrop(c: Ctx, w: number, h: number, set: Set, t: number) {
+  if (set === "dusk") {
+    // the last light sits on the horizon
+    const g = c.createLinearGradient(0, 0, 0, h);
+    for (const [at, v] of [[0, 0.02], [0.35, 0.05], [0.7, 0.14], [1, 0.3]]) g.addColorStop(at, ink(v));
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    return;
+  }
+  if (set === "night" || set === "stars") {
+    const g = c.createRadialGradient(w / 2, h / 2, h * 0.2, w / 2, h / 2, w * 0.4);
+    g.addColorStop(0, ink(set === "night" ? 0.24 : 0));
+    g.addColorStop(1, ink(0));
+    c.fillStyle = g;
+    c.fillRect(0, 0, w, h);
+    for (let i = 0; i < w / 6; i++) {
+      c.fillStyle = ink(mod(t * 0.3 + rnd(i), 1) < 0.1 ? 0.2 : 1);
+      c.fillRect(Math.round(rnd(i + 40) * w), Math.round(rnd(i + 90) * h * 0.9), 1, 1);
+    }
+    return;
+  }
+  // a lamp on the wall behind: one wide pool of light, or one per stretch of wall in a room
+  const lamps = set === "room" ? Math.max(1, Math.round(w / 110)) : 1;
+  c.fillStyle = ink(set === "room" ? 0.06 : 0);
+  c.fillRect(0, 0, w, h);
+  c.globalCompositeOperation = "lighter";
+  for (let i = 0; i < lamps; i++) {
+    const x = (w * (i + 0.5)) / lamps;
+    const wide = lamps > 1 ? w / lamps / 1.7 : w * 0.5;
+    c.save();
+    c.translate(x, set === "room" ? 0 : h / 2);
+    c.scale(wide, h * (set === "room" ? 0.95 : 0.8));
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, ink(set === "room" ? 0.24 : 0.17));
+    g.addColorStop(0.5, ink(set === "room" ? 0.11 : 0.09));
+    g.addColorStop(1, ink(0));
+    c.fillStyle = g;
+    c.fillRect(-1, -1, 2, 2);
+    c.restore();
+  }
+  c.globalCompositeOperation = "source-over";
+}
+
+let layer: Ctx | null = null;
+let halo: Ctx | null = null;
+/** Draws a scene in front of its backdrop, with a thin dark edge round everything so the shapes stay clean. */
+export function show(name: Exclude<SceneName, "ball">, c: Ctx, w: number, h: number, t: number) {
+  const set = SETS[name];
+  layer ??= document.createElement("canvas").getContext("2d");
+  halo ??= document.createElement("canvas").getContext("2d");
+  if (!set || !layer || !halo) return scenes[name](c, w, h, t);
+  layer.canvas.width = halo.canvas.width = w;
+  layer.canvas.height = halo.canvas.height = h;
+  scenes[name](layer, w, h, t);
+  for (const [x, y] of [[-3, 0], [3, 0], [0, -3], [0, 3], [-2, -2], [2, -2], [-2, 2], [2, 2], [-1, 0], [1, 0]]) halo.drawImage(layer.canvas, x, y);
+  halo.globalCompositeOperation = "source-in";
+  halo.fillStyle = "#000";
+  halo.fillRect(0, 0, w, h);
+  backdrop(c, w, h, set, t);
+  c.drawImage(halo.canvas, 0, 0);
+  c.drawImage(layer.canvas, 0, 0);
+}
 
 /** Dribbles under the cursor. Click to shoot. */
 /** Where the big ball bounces: an empty arena before the game, lit from above. */
