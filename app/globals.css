@@ -427,7 +427,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }
   .talk { animation: pop 0.25s steps(4) backwards; }
   .chat:not(.open) .said { animation: in 0.3s steps(3) backwards; }
-  .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.3s 7s forwards; } /* he waves you over, then keeps quiet */
+  .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate; } /* it waves a few times, then stays */
+  @media (max-width: 1000px) { .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.3s 7s forwards; } } /* here it would cover the words */
   @keyframes off { to { opacity: 0; visibility: hidden; } }
   .me:active .jeff { translate: 0 -6px; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
