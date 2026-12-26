@@ -2124,7 +2124,7 @@ export class Ball {
     this.last = t;
     const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
     const r = u * 0.2;
-    const floor = this.wild === null ? h - Math.max(6, Math.round(h * 0.13)) : h - 5;
+    const floor = h - Math.max(6, Math.round(h * 0.13));
     const half = r * 1.25;
     const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
     if (this.x < 0) this.x = w * 0.28;
@@ -2163,15 +2163,12 @@ export class Ball {
       this.y = floor - r - this.up;
     }
 
-    if (this.wild === null) arena(c, w, h, Math.round(floor - h * 0.13), rim);
-    else line(c, ink(0.55), 1, [[0, floor + 1.5], [w, floor + 1.5]]);
+    arena(c, w, h, Math.round(floor - h * 0.13), rim);
     const near = 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
-    c.fillStyle = this.wild === null ? tone(0.12) : ink(0.45);
+    c.fillStyle = tone(0.12);
     c.fillRect(this.x - r * near, floor + 1, r * 2 * near, 2);
 
-    if (this.wild === null) {
-      dot(c, this.x, this.y, r + 3, "#000");
-    }
+    dot(c, this.x, this.y, r + 3, "#000"); // clear air round the ball
     // backboard, pole, back of the rim
     c.fillStyle = tone(0.3);
     c.fillRect(rim.x + rim.half + 9, rim.y - u * 0.02, 4, floor - rim.y);
