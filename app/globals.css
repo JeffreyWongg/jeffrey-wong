@@ -183,7 +183,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; color: var(--soft); font-size: 0.75rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.facts > div { display: grid; grid-template-columns: 6.1rem 1fr; }
+.facts > div { display: grid; grid-template-columns: 8rem 1fr; }
 .facts > div + div { margin-top: clamp(0.5rem, 1.35svh, 1rem); }
 .facts dt { color: var(--soft); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
@@ -460,6 +460,7 @@ body:has(.pop[open]) { overflow: hidden; }
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 60px; }
 }
 @media (max-height: 740px) and (min-width: 720px) and (not (pointer: coarse)) {
+  .line + .line { margin-top: 0; }
   .stage > button { min-height: 66px; }
 }
 /* big monitors: everything grows together */
@@ -612,7 +613,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .whole { display: inline-block; padding-block: 0.6rem; }
   .panel ul.points { border: 0; background: none; overflow: visible; }
   .panel .points li { border: 0; }
-  [data-kind="projects"] .name { display: block; }
+  :is([data-kind="projects"], [data-kind="work"]) .name { display: block; }
 
   .items > p { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .items + .items { margin-top: 0.5rem; }

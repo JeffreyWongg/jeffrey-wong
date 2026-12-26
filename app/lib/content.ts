@@ -149,7 +149,6 @@ export const headline: Sentence[] = [
     { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
     ".",
   ],
-  ["open to ", { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" }],
 ];
 
 /** One description inside a "more" dropdown. */
@@ -175,37 +174,17 @@ export const story: { label: string; count?: true; lines: Sentence[]; drops?: (s
   {
     label: "work",
     lines: [
-      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" }, " is where i intern, building ai tools and backends"],
-      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " is where i'm an engineering exec"],
+      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, building ai tools and backends"],
+      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],
+      [{ text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" }, " research intern, summer 2025"],
+      [{ text: "JAMHacks", href: "#about", scene: "skyline", caption: "canada's largest high school hackathon", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
+      [{ text: "all my work", quiet: true, icon: "folder", href: "#work", scene: "city", caption: "a race car, a paper on drones, and more" }],
     ],
-    drops: [["futurify"], ["hack-the-6ix"]],
   },
   {
-    label: "past work",
     // two highlights, and the button counts the rest, so this stays one line after more wins
-    lines: [
-    count: true,
-      [
-        { text: "UofT Racing", quiet: true, page: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
-        " ",
-        { text: "Ontario Tech", quiet: true, page: true, icon: "/logos/ontario-tech.png", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
-        " ",
-        { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
-        " ",
-        { text: "IEEE Paper", quiet: true, page: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
-      ],
-    ],
-    drops: [
-      [
-        "formula-racing",
-        "ontario-tech",
-        { title: "JAMHacks", note: "web/tech executive, aug 2024 to aug 2025", text: "Canada's largest high school hackathon." },
-        { title: "IEEE Paper", note: "co-author, MobiWac 2026", text: "From Social Media Signals to Aerial Response: a secure drone framework for rapid violent crime monitoring.", href: "#paper" },
-      ],
-    ],
-  },
-  {
     label: "hackathon wins",
+    count: true,
     lines: [
       [
         { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", open: "hackathon wins", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
@@ -800,7 +779,7 @@ export const chat = {
     {
       keys: ["jamhacks", "jam hacks"],
       say: "Canada's largest high school hackathon. I was a web/tech exec there from 2024 to 2025.",
-      at: "past work",
+      at: "work",
     },
     {
       keys: ["based", "where are you", "live", "located", "location", "city are you in"],
