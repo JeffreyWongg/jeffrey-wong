@@ -148,7 +148,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
      art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
-  :root { --spare: 73svh - 541px; }
+  :root { --spare: 73svh - 552px; }
   .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
   main { position: relative; }
   main > p + p { margin-top: 0 !important; }
@@ -171,9 +171,10 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   .line .name:not(:hover, :focus-visible), .line .quiet.page:not(:hover, :focus-visible) { background: none; }
   .line:not(.items) .name { margin-left: -0.4em; }
   /* two by two, lined up */
-  [data-kind="wins"] .items > p { display: grid; grid-template-columns: 10rem auto; justify-content: start; }
+  [data-kind="wins"] .items > p { display: grid; grid-template-columns: 9rem auto; justify-content: start; justify-items: start; }
   [data-kind="wins"] .gap { display: none; }
-  [data-kind="wins"] .cups { min-width: 1.9rem; justify-content: flex-end; }
+  [data-kind="wins"] .cups { min-width: 1.75rem; }
+  [data-kind="wins"] .quiet, [data-kind="wins"] .quiet.page { margin-inline: 0; padding-inline: 0; }
   .line .quiet { padding-block: 3px; }
   .line .quiet.page { padding: 0.1em 0.35em; border: solid transparent; border-width: 2px 0; background-clip: padding-box; margin-inline: -0.35em; } /* the box takes its room from the gaps, so the row stays one line */
   .line .quiet.page:first-child { margin-left: 0; }
@@ -515,7 +516,7 @@ body:has(.pop[open]) { overflow: hidden; }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
   html { font-size: 134%; }
-  :root { --spare: 74svh - 684px; }
+  :root { --spare: 74svh - 696px; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
