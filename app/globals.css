@@ -690,7 +690,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat[data-side="down"]:not(.open) .me { translate: 0 var(--duck); }
   .chat[data-side="down"] .tag { display: none; }
   body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px + env(safe-area-inset-bottom)); }
-  .chat:is(.open, [data-side="up"]) { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--frame); pointer-events: auto; }
+  .chat:is(.open, [data-side="up"]) { flex-direction: row; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--frame); pointer-events: auto; }
   .chat:is(.open, :has(input:focus)) { border-color: var(--accent); }
   .chat:is(.open, [data-side="up"]) .talk { flex: 1; min-width: 0; width: auto; padding: 0 0 0.7rem; box-shadow: none; }
   .chat:is(.open, [data-side="up"]) .me { flex: none; }
