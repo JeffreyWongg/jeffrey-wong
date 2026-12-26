@@ -770,46 +770,106 @@ const bridge: Draw = (c, w, h, t) => {
   line(c, tone(0.85), Math.max(2, 2 * u), [[px, deck - 13.5 * u + crouch], [px - Math.cos(swing) * 7 * u, deck - 13.5 * u + crouch + Math.sin(swing) * 7 * u]]);
 };
 
+/** The gym: a set of five on the bench, seen from behind his head. The last one is a fight. */
 const gym: Draw = (c, w, h, t) => {
-  const u = Math.min(h, w * 0.42);
-  const x = w / 2;
-  const floor = h - 4;
-  const lift = (1 - Math.cos(t * 2.2)) / 2; // 0 at the shoulders, 1 overhead
-  const head = floor - u * 0.62;
-  const bar = head + u * 0.13 - lift * u * 0.33;
-  line(c, ink(0.55), 1, [[0, floor + 0.5], [w, floor + 0.5]]);
-  c.lineCap = "round";
-  c.lineJoin = "round";
-  const s = u * 0.07;
+  const u = h / 60;
+  const mid = w / 2 / u;
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect((mid + x) * u, y * u, bw * u, bh * u);
+  };
+  const limb = (fill: string, width: number, ...points: [number, number][]) => line(c, fill, width * u, points.map(([x, y]): [number, number] => [(mid + x) * u, y * u]));
+  const oval = (x: number, y: number, rx: number, ry: number, fill: string, from = 0, to = TAU) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    c.ellipse((mid + x) * u, y * u, rx * u, ry * u, 0, from, to);
+    c.fill();
+  };
+
+  const REP = 1.5;
+  const LAST = 3;
+  const now = mod(t, REP * 4 + LAST + 1.6);
+  const rep = Math.min(4, Math.floor(now / REP));
+  const done = now > REP * 4 + LAST;
+  const k = done ? 0 : rep < 4 ? (now - rep * REP) / REP : (now - REP * 4) / LAST;
+  // down under control, up with effort; the last one sticks halfway
+  const push = clamp01((k - 0.36) / 0.6);
+  const stuck = push < 0.45 ? push * 1.1 : push < 0.75 ? 0.5 + (push - 0.45) * 0.15 : 0.545 + (push - 0.75) * 1.82;
+  const raised = done ? 1 : k < 0.36 ? 1 - Math.sin((k / 0.36) * (Math.PI / 2)) : rep < 4 ? Math.sin(push * (Math.PI / 2)) : clamp01(stuck);
+  const fight = !done && rep === 4 && push > 0.1 && push < 0.95;
+  const strain = fight ? Math.sin(t * 42) * 0.5 : 0;
+  const tilt = fight ? Math.sin(t * 5) * 1.3 : 0;
+  const bar = 29 - raised * 19;
+
+  box(-mid, 56, w / u, 1, ink(0.6));
+  // the rack, one post on each side
   for (const d of [-1, 1]) {
-    line(c, ink(0.85), s, [[x + d * u * 0.06, floor - u * 0.24], [x + d * u * 0.12, floor - u * 0.12], [x + d * u * 0.13, floor - 2]]);
-    const elbow = u * (0.24 - lift * 0.05);
-    line(c, ink(0.85), s, [[x + d * u * 0.13, head + u * 0.17], [x + d * elbow, (head + u * 0.17 + bar) / 2 + u * 0.07 * (1 - lift)], [x + d * u * 0.2, bar]]);
+    box(d * 27 - 1.4, 12, 2.8, 44, ink(0.38));
+    box(d * 27 - 5, 54.4, 10, 1.8, ink(0.38));
+    box(d * 27 - (d > 0 ? 1.4 : 3), 21, 4.4, 1.8, ink(0.7));
   }
-  c.fillStyle = hot(1);
-  c.beginPath();
-  c.moveTo(x - u * 0.15, head + u * 0.13);
-  c.lineTo(x + u * 0.15, head + u * 0.13);
-  c.lineTo(x + u * 0.1, floor - u * 0.21);
-  c.lineTo(x - u * 0.1, floor - u * 0.21);
-  c.fill();
-  dot(c, x, head, u * 0.085, ink(1));
-  c.lineCap = "butt";
-  // the bar bends a little under the plates
-  const bend = u * 0.025 * Math.sin(t * 2.2);
-  c.strokeStyle = ink(1);
-  c.lineWidth = 2;
-  c.beginPath();
-  c.moveTo(x - u * 0.62, bar + bend);
-  c.quadraticCurveTo(x, bar - bend, x + u * 0.62, bar + bend);
-  c.stroke();
-  for (const d of [-1, 1])
-    for (const [at, tall] of [[0.44, 0.38], [0.51, 0.38], [0.575, 0.24]]) {
-      c.fillStyle = "#000";
-      c.fillRect(x + d * u * at - u * 0.032, bar + bend - (u * tall) / 2 - 1, u * 0.064, u * tall + 2);
-      c.fillStyle = ink(at === 0.51 ? 0.55 : 0.95);
-      c.fillRect(x + d * u * at - u * 0.025, bar + bend - (u * tall) / 2, u * 0.05, u * tall);
+  c.lineJoin = "round";
+  c.lineCap = "round";
+  // knees out wide, feet planted
+  for (const d of [-1, 1]) {
+    limb(tone(0.5), 5.4, [d * 6, 39], [d * 16, 39.5], [d * 17, 53]);
+    box(d * 17 - 3.4, 53, 6.8, 3.2, ink(1));
+  }
+  // chest and shoulders, then the bench he's lying on
+  oval(0, 38, 14, 8.4, "#000");
+  oval(0, 38, 13, 7.6, hot(1));
+  box(-8, 43.4, 16, 3.8, "#000");
+  box(-7, 44, 14, 3.2, ink(1));
+  box(-1.6, 47, 3.2, 9, ink(0.7));
+  box(-6.4, 54.4, 12.8, 1.8, ink(0.7));
+  // his head hangs towards us: hair at the bottom, glasses, a big effort
+  oval(0, 38.6, 6.6, 6.4, tone(0));
+  oval(0, 38.6, 5.8, 5.6, tone(0.97));
+  oval(0, 39.8, 6, 5, tone(0.26), 0, Math.PI);
+  for (const d of [-1, 1]) box(d * 2.6 - 1.9, 37.2, 3.8, 2.2, tone(0));
+  box(-1, 37.8, 2, 0.8, tone(0));
+  box(-1.4, 34.4, 2.8, fight ? 1.9 : 0.9, tone(0));
+  if (fight)
+    for (let i = 0; i < 4; i++) {
+      const s = mod(t * 1.7 + i / 4, 1);
+      const d = i % 2 ? 1 : -1;
+      box(d * (9 + s * 8), 35 - Math.sin(s * Math.PI) * 7 + s * 5, 1.5, 1.5, ink(1));
     }
+
+  // arms: elbows drop out to the sides, then lock
+  for (const d of [-1, 1]) {
+    const hand: [number, number] = [d * 14.5 + strain, bar + d * tilt];
+    const elbow: [number, number] = [d * (21.5 - raised * 6.5), 38 - raised * 14];
+    limb("#000", 6, [d * 11, 35.6], elbow, hand);
+    limb(tone(0.92), 4.4, [d * 11, 35.6], elbow, hand);
+  }
+  c.lineCap = "butt";
+  c.lineJoin = "miter";
+
+  // the bar bends under the plates
+  const bend = 1 + (1 - raised) * 0.4 + (fight ? 0.7 : 0);
+  c.strokeStyle = ink(1);
+  c.lineWidth = Math.max(1.5, 1.8 * u);
+  c.beginPath();
+  c.moveTo((mid - 48 + strain) * u, (bar + bend * 1.6 - tilt * 3) * u);
+  c.quadraticCurveTo((mid + strain) * u, (bar - bend) * u, (mid + 48 + strain) * u, (bar + bend * 1.6 + tilt * 3) * u);
+  c.stroke();
+  for (const d of [-1, 1]) {
+    for (const [at, tall, fill] of [[33.5, 21, hot(1)], [38, 21, ink(1)], [42, 14, ink(0.6)]] as const) {
+      const y = bar + bend * (at / 48) + d * tilt * (at / 16) - tall / 2;
+      box(d * at - 2 + strain, y - 0.6, 4, tall + 1.2, "#000");
+      box(d * at - 1.4 + strain, y, 2.8, tall, fill);
+    }
+    oval(d * 14.5 + strain, bar + d * tilt, 2.7, 2.7, tone(0));
+    oval(d * 14.5 + strain, bar + d * tilt, 2.1, 2.1, tone(0.97));
+  }
+
+  // the count
+  const count = done ? 5 : rep + (k > 0.9 ? 1 : 0);
+  for (let i = 0; i < 5; i++) {
+    const pop = done && Math.floor(t * 8) % 2 ? 1 : 0;
+    box(58, 48 - i * 8 - pop, 11, 5, i < count ? hot(1) : ink(0.25));
+  }
 };
 
 /** lil jeff, for the chat. */
