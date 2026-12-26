@@ -622,7 +622,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* lists */
   .facts > div { display: block; }
   .facts > div + div { margin-top: 1.5rem; }
-  .facts dt, .panel h3, .panel dt { padding: 0 0 0.5rem 0.2rem; font-size: 0.8125rem; color: var(--soft); }
+  .facts dt, .panel h3, .panel dt { padding: 0 0 0.5rem; font-size: 0.8125rem; color: var(--soft); }
   .facts dd:not(:has(.items)), .panel ul { border: 1px solid var(--chip); background: var(--glass); overflow: hidden; }
   .line:not(.items) { position: relative; display: block; min-height: 58px; padding: 0.75rem 2.4rem 0.75rem 3.7rem; margin: 0; }
   .line:not(.items) + .line, .panel li + li { border-top: 1px solid var(--chip); }
@@ -649,7 +649,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* beside the section's name, above the box */
   .facts dd { position: static; }
   .facts > div { position: relative; }
-  .all { top: -0.7rem; height: 44px; padding-inline: 0.8rem 0.2rem; font-size: 0.8125rem; }
+  .all { top: -0.7rem; height: 44px; padding-inline: 0.8rem 0; font-size: 0.8125rem; }
   .all + .line:not(.items) { padding-right: 2.4rem; }
 
   /* on phones the whole row opens and closes, and "full page" leads on */
@@ -661,7 +661,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .has-drop:not(.items) .drop:not([open]) summary { height: auto; inset: 0; }
   .has-drop:not(.items) .drop summary { inset: 0 0 auto; z-index: 1; height: 58px; padding-right: 1rem; justify-content: flex-end; font-size: 0; }
   .has-drop.items { position: static; }
-  .items .drop summary { top: -0.7rem; right: 0; height: 44px; padding-inline: 0.8rem 0.2rem; font-size: 0.8125rem; }
+  .items .drop summary { top: -0.7rem; right: 0; height: 44px; padding-inline: 0.8rem 0; font-size: 0.8125rem; }
   .drop summary::after { width: 8px; height: 8px; }
   .has-drop:not(.items):active { background: none; }
   .has-drop:not(.items) .told b { display: none; } /* the row above already says it */
