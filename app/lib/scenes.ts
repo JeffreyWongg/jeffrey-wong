@@ -4,7 +4,7 @@ import { letter } from "./floor";
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd" | "printer";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -1952,15 +1952,55 @@ const crowd: Draw = (c, w, h, t) => {
   prize(c, w, h, t, "bronze", ["COMMUNITY", "CHOICE"], "ARTERY FINDER");
 };
 
+/** The resume, coming off the printer. Finished copies hang on the wall. */
+const printer: Draw = (c, w, h, t) => {
+  const u = h / 60;
+  const mid = w / 2 / u;
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect((mid + x) * u, y * u, bw * u, bh * u);
+  };
+  const page = (x: number, y: number, s: number) => {
+    box(x - 13 * s, y, 26 * s, 34 * s, ink(1));
+    box(x - 8 * s, y + 3 * s, 16 * s, 2.6 * s, hot(1));
+    for (let i = 0; i < 7; i++) {
+      const head = i % 3 === 0;
+      box(x - 10 * s, y + (8.4 + i * 3.5) * s, (head ? 8 : 20 - rnd(i + 3) * 6) * s, (head ? 1.8 : 1.2) * s, "#000");
+    }
+  };
+  box(-mid, 56, w / u, 1, ink(0.6));
+  if (mid > 80)
+    for (const [x, tilt] of [[-104, 0], [-68, 2], [68, 2], [104, 0]]) {
+      if (Math.abs(x) + 14 > mid) continue;
+      page(x, 9 + tilt, 0.95);
+      box(x - 1.5, 7 + tilt, 3, 3, hot(1));
+    }
+  // it stops for each line, like the real ones do
+  const k = mod(t / 5, 1);
+  const lines = 9;
+  const fed = k < 0.72 ? (Math.floor((k / 0.72) * lines) + clamp01(mod((k / 0.72) * lines, 1) * 2.5)) / lines : 1;
+  const away = clamp01((k - 0.84) / 0.16);
+  page(0, 33 - fed * 28 - away * away * 50, 1);
+  // the printer stands in front of what it hasn't printed yet
+  box(-27, 33, 54, 23, "#000");
+  box(-26, 34, 52, 22, ink(0.9));
+  box(-26, 34, 52, 2.4, "#000");
+  box(-20, 44, 40, 8, "#000");
+  box(-16, 49, 32, 1.6, ink(0.6));
+  const busy = k < 0.72;
+  box(16, 39, 5, 2.4, busy && Math.floor(t * 6) % 2 ? "#000" : hot(1));
+  box(-21, 39, 12, 2, "#000");
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd,
+  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer,
 };
 
 /** What's behind each scene, so every one is a solid, lit picture. The ones left out fill the frame themselves. */
 type Set = "room" | "stage" | "dusk" | "night" | "stars";
 const SETS: Partial<Record<SceneName, Set>> = {
   campus: "dusk", waterloo: "dusk", mail: "dusk", drone: "stars", bridge: "dusk", lidar: "stars", globe: "night",
-  modules: "room", future: "room", gym: "room", agents: "room", reel: "room", room: "room",
+  modules: "room", future: "room", gym: "room", agents: "room", reel: "room", room: "room", printer: "room",
   music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage",
 };
 
