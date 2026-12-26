@@ -23,6 +23,8 @@ export class Pickup {
   score: [number, number] = [0, 0];
   /** Seconds left to shoot. */
   clock = 24;
+  /** The referee jogs along the sideline with the ball. */
+  ref: Player = { team: 0, x: 0, y: -21.5, face: 1, moving: false, stride: 0 };
   private worth = 2;
   private goals: [number, number][] = [];
   private offense: 0 | 1 = 0;
@@ -71,6 +73,14 @@ export class Pickup {
   }
 
   step(dt: number) {
+    const ref = this.ref;
+    const gap = this.ball.x * 0.85 - ref.x;
+    ref.moving = Math.abs(gap) > (ref.moving ? 1 : 5);
+    ref.stride += dt * 2.6;
+    if (ref.moving) {
+      ref.face = gap > 0 ? 1 : -1;
+      ref.x += ref.face * Math.min(Math.abs(gap), 10 * dt);
+    }
     if (!this.flight && this.drop <= 0) this.clock = Math.max(1, this.clock - dt);
     const side = this.side();
     this.attackers().forEach((i) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { floor } from "../lib/content";
 import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
 import { FRAMES, Pickup } from "../lib/pickup";
@@ -10,12 +11,16 @@ const RIPPLE = 1.6; // seconds
 const PRESS = 190; // how far the ring from a pressed button reaches, in CSS pixels
 const PLAYER = 3; // CSS pixels per sprite pixel
 
-type Paint = Dot & { hot?: boolean };
+type Paint = Dot & { hot?: boolean; secret?: boolean };
+type Fan = { x: number; y: number; home: boolean; beat: number };
+const HIDDEN = 0.05; // how much of the sideline shows before the cursor finds it
+const CHEER = 2400; // ms
 const SPLASH = 1700; // ms the word stays up after a basket in the background game
 const SHINE = 1500; // ms the lights stay up after a made shot
 
 /**
- * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up.
+ * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up, and finds what is
+ * nearly invisible otherwise: the painted names, the scoreboard, the fans and the referee.
  */
 export default function CourtLines() {
   const courtRef = useRef<HTMLCanvasElement>(null);
@@ -31,9 +36,12 @@ export default function CourtLines() {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const game = new Pickup();
     let dots: Paint[] = [];
+    let lines: Paint[] = [];
+    let fans: Fan[] = [];
+    let wave = { x: 0, at: -9999 }; // someone clicked a fan
     let basket = { home: true, at: -9999 };
     let tall = false; // the court stands on its end
-    let board = [0, 0];
+    let board = "";
     const hops = new Map<number, number>(); // players someone clicked, and when
     let mouse = { x: -999, y: -999 };
     let ripple: { x: number; y: number; at: number; press?: true } | null = null;
@@ -73,7 +81,7 @@ export default function CourtLines() {
         }
         c.fillStyle = d.hot ? hot : ink;
         const hush = calm(d.x);
-        c.globalAlpha = Math.min(1, (faint - up * 0.3 * (1 - hush) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
+        c.globalAlpha = Math.min(1, ((d.secret ? HIDDEN : faint - up * 0.3 * (1 - hush)) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
         c.fillRect(d.x, d.y, 2, 2);
       }
       // There are no court dots behind the words, so a pressed button brings its own: a ring that starts at the cursor.
@@ -121,6 +129,21 @@ export default function CourtLines() {
             g.fillRect(left + i * PLAYER, top + j * PLAYER, size, size);
           }
         });
+      for (const f of fans) {
+        // a basket gets its own fans up; the wave runs outwards from whoever was clicked
+        const since = now - basket.at;
+        const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
+        const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
+        const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
+        g.globalAlpha = open(f.x, innerWidth, half) * (HIDDEN + lit(f.x, f.y - 20) * 0.75);
+        sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
+      }
+      if (roomy) {
+        const [x, y] = at(game.ref.x, game.ref.y);
+        g.globalAlpha = seen(x) * (HIDDEN + lit(x, y) * 0.75);
+        const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
+        sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
+      }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
         const [x, y] = at(p.x, p.y);
         const step = Math.floor(p.stride * 2.4) % 2;
@@ -185,9 +208,10 @@ export default function CourtLines() {
       if (ms - last < 45) return;
       game.step(Math.min(0.1, (ms - last) / 1000));
       last = ms;
-      if (game.score.join() !== board.join()) {
-        basket = { home: game.score[0] !== board[0], at: performance.now() };
-        board = [...game.score];
+      if (board !== read()) {
+        const [home, away] = board.split(",");
+        if (game.score.join() !== `${home},${away}`) basket = { home: String(game.score[0]) !== home, at: performance.now() };
+        repaint();
       }
       players();
     };
@@ -199,6 +223,65 @@ export default function CourtLines() {
 
     /** A point on the floor, from feet to CSS pixels. */
     const spot = (x: number, y: number) => [court.width / 2 + x * feet, court.height / 2 + y * feet];
+
+    /** The words around the edge. They sit on the same grid of dots as the lines. */
+    const words = () => {
+      const out: Paint[] = [];
+      const W = court.width;
+      const H = court.height;
+      const snap = (v: number) => Math.round(v / CELL) * CELL;
+      const put = (text: string, x: number, y: number, { hot = false, turn = 0, scale = 1 } = {}) => {
+        const word = letter(text, scale);
+        const [left, top] = [snap(x), snap(y)];
+        for (const [i, j] of word.cells) {
+          // turn 1 reads downwards, -1 reads upwards
+          const [a, b] = turn === 1 ? [word.h - 1 - j, i] : turn === -1 ? [j, word.w - 1 - i] : [i, j];
+          out.push({ x: left + a * CELL, y: top + b * CELL, hot, secret: true });
+        }
+        return { w: word.w * CELL, h: word.h * CELL };
+      };
+      const size = (text: string, scale = 1) => {
+        const word = letter(text, scale);
+        return { w: word.w * CELL, h: word.h * CELL };
+      };
+      const [x0, y0] = spot(-47, -25);
+      const [x1, y1] = spot(47, 25);
+      if (tall || !roomy) return out; // the words would run into the page
+      // the baselines, as big as the gap beside the court allows
+      floor.ends.forEach((text, i) => {
+        const room = i ? W - x1 : x0;
+        const scale = room > 84 && size(text, 2).w < (y1 - y0) * (i ? 0.52 : 0.9) ? 2 : 1;
+        const box = size(text, scale);
+        if (box.h + 12 > room) return;
+        put(text, i ? x1 + (room - box.h) / 2 : (room - box.h) / 2, i ? y0 + 24 : (H - box.w) / 2, { hot: true, turn: i ? 1 : -1, scale }); // lil jeff stands at the other end of this one
+      });
+      const line = size("X").h;
+      const edge = W / 2 - half - 28;
+      if (y0 < line + 16) return out;
+      // the scorer's table
+      let x = x0;
+      const clock = String(Math.ceil(game.clock));
+      const full = floor.teams.map((team, i) => `${team} ${game.score[i]}`);
+      const short = floor.teams.map((team, i) => `${team[0]} ${game.score[i]}`);
+      const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, size("24").w) <= edge;
+      // two-digit scores need the gaps smaller, or the clock runs into the page
+      const spare = fits ? 32 : (edge - x0 - short.reduce((sum, text) => sum + size(text).w, size("24").w)) / 2;
+      const space = spare < 20 ? 24 : Math.min(32, spare); // too tight for all three, so the clock goes
+      floor.teams.forEach((_, i) => {
+        const text = (fits ? full : short)[i]; // both teams or neither: short names when it's tight
+        const box = size(text);
+        put(text, x, y1 + (H - y1 - line) / 2, { hot: !i });
+        x += box.w + space;
+      });
+      if (x + size(clock).w <= edge) put(clock, x, y1 + (H - y1 - line) / 2, { hot: game.clock <= 5 });
+      return out;
+    };
+    const read = () => [...game.score, Math.ceil(game.clock)].join();
+    const repaint = () => {
+      board = read();
+      dots = [...lines, ...words()];
+      queue();
+    };
 
     const layout = () => {
       const W = (court.width = field.width = court.offsetWidth);
@@ -231,11 +314,20 @@ export default function CourtLines() {
       p.beginPath();
       for (const points of MARKS) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
       p.stroke();
+      // fans stand along the far sideline, where there's room for them
+      fans = [];
+      const [left, line] = spot(-47, -25);
+      if (roomy && !tall && line > 54)
+        for (let x = left + 16, i = 0; x < W - left; x += 38, i++) {
+          const jitter = Math.sin(i * 127.1) * 43758.5;
+          const odd = jitter - Math.floor(jitter);
+          if (open(x, innerWidth, half) > 0.05) fans.push({ x: Math.round(x + odd * 10 - 5), y: Math.round(line - 7 - odd * 5), home: odd > 0.45, beat: odd * 6 });
+        }
       const data = p.getImageData(0, 0, w, h).data;
-      dots = [];
+      lines = [];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++)
-          if (data[(y * w + x) * 4 + 3] * fade(x * CELL) > BAYER[(y & 3) * 4 + (x & 3)]) dots.push({ x: x * CELL, y: y * CELL });
+          if (data[(y * w + x) * 4 + 3] * fade(x * CELL) > BAYER[(y & 3) * 4 + (x & 3)]) lines.push({ x: x * CELL, y: y * CELL });
       // the paint in front of each hoop
       const [deep, wide] = tall ? [8, 19] : [19, 8];
       for (const end of [-1, 1]) {
@@ -248,10 +340,10 @@ export default function CourtLines() {
             // rings spreading out from the hoop, with a slow wobble
             const ring = Math.hypot(x - hx, y - hy) / feet + Math.sin(Math.atan2(y - hy, x - hx) * 9) * 0.35;
             const deepness = (Math.sin(ring * 2.6) + 1) * 95 * fade(x);
-            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) dots.push({ x, y, hot: true });
+            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
           }
       }
-      queue();
+      repaint();
       run();
     };
 
@@ -279,17 +371,24 @@ export default function CourtLines() {
       (e) => {
         if (e.pointerType !== "mouse") return;
         mouse = { x: e.clientX, y: e.clientY };
+        document.body.style.cursor = bare(e.target) && fan(mouse.x, mouse.y) ? "pointer" : "";
         queue();
       },
       opts,
     );
     // the floor can be clicked where nothing is in front of it
     const bare = (target: EventTarget | null) => target instanceof Element && target.matches("html, body, .column, main");
+    const fan = (x: number, y: number) => fans.find((f) => Math.abs(x - f.x) < 19 && y < f.y + 6 && y > f.y - 46);
     document.addEventListener(
       "click",
       (e) => {
         if (!bare(e.target)) return;
         if (still.matches) return;
+        const starter = fan(e.clientX, e.clientY);
+        if (starter) {
+          wave = { x: starter.x, at: performance.now() };
+          return;
+        }
         // a player hops if you click on them, and the floor answers either way
         game.players.forEach((p, i) => {
           const [x, y] = spot(tall ? -p.y : p.x, tall ? p.x : p.y);
@@ -319,6 +418,7 @@ export default function CourtLines() {
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     layout();
     return () => {
+      document.body.style.cursor = "";
       off.abort();
       theme.disconnect();
       cancelAnimationFrame(queued);
