@@ -155,8 +155,8 @@ export const headline: Sentence[] = [
 /** One description inside a "more" dropdown. */
 export type Drop = { title: string; note: string; text: string; href?: string };
 
-/** `drops` has one list per line. A string is the slug of a job below. */
-export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
+/** `drops` has one list per line. A string is the slug of a job below. `count` puts the length of the list on its button. */
+export const story: { label: string; count?: true; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
   {
     label: "projects",
     lines: [
@@ -182,7 +182,9 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   },
   {
     label: "past work",
+    // two highlights, and the button counts the rest, so this stays one line after more wins
     lines: [
+    count: true,
       [
         { text: "UofT Racing", quiet: true, page: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
         " ",
@@ -208,11 +210,7 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
       [
         { text: "1st, Cursor", quiet: true, icon: "/logos/cursor.png", open: "hackathon wins", scene: "trophy", caption: "stock defender: two ai lawyers put a stock on trial" },
         " ",
-        { text: "Community Choice, Battle of the Schools", quiet: true, icon: "medal", href: "#aortic-branch-detection", scene: "trophy", caption: "for the artery finder" },
-        " ",
         { text: "2 prizes, Hack Western", quiet: true, icon: "/logos/hack-western.png", href: "#uncle", scene: "trophy", caption: "canada life, and mlh best use of entire" },
-        " ",
-        { text: "2nd, Stupid Ideas", quiet: true, icon: "bulb", open: "hackathon wins", scene: "trophy", caption: "chud go: pokemon go, but you catch your friends" },
       ],
     ],
     drops: [
