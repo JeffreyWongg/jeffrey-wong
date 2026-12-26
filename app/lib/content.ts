@@ -204,6 +204,14 @@ export const story: { label: string; count?: true; lines: Sentence[]; drops?: (s
   {
     label: "skills",
     lines: [["Python, TypeScript, C++, React, Next.js, NestJS, PyTorch, AWS"]],
+    drops: [
+      [
+        { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
+        { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
+        { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
+        { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
+      ],
+    ],
   },
   {
     label: "hobbies",
