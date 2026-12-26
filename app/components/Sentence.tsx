@@ -1,9 +1,9 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
 import Icon from "./Icon";
 
-function Name({ text, href, ask, open, scene, caption, icon, quiet, page, cups }: Mention) {
+function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
-  const look = quiet ? (page ? "quiet page" : "quiet") : "name";
+  const look = quiet ? "quiet" : "name";
   const inside = (
     <>
       {icon ? <Icon name={icon} /> : null}
@@ -20,11 +20,6 @@ function Name({ text, href, ask, open, scene, caption, icon, quiet, page, cups }
         </>
       ) : null}
       {text}
-      {cups ? (
-        <span className="place" aria-hidden="true">
-          {cups.say.toLowerCase()}
-        </span>
-      ) : null}
     </>
   );
   if (ask || open) {
@@ -42,5 +37,5 @@ function Name({ text, href, ask, open, scene, caption, icon, quiet, page, cups }
 }
 
 export default function Sentence({ parts }: { parts: Parts }) {
-  return <p>{parts.map((part, i) => (part === " " ? <span key={i} className="gap"> </span> : typeof part === "string" ? part : <Name key={part.text} {...part} />))}</p>;
+  return <p>{parts.map((part) => (typeof part === "string" ? part : <Name key={part.text} {...part} />))}</p>;
 }

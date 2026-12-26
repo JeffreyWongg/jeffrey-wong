@@ -1,13 +1,8 @@
-import { experience, type Drop as Item } from "../lib/content";
+import type { Drop as Item } from "../lib/content";
 
 /** A "more" button with short descriptions: a card that floats over the page on desktop, so nothing moves, and an
  * unfolding row on phones. Plain HTML, so it works without JavaScript; PanelKeys adds Esc and click-away. */
-export default function Drop({ items, about }: { items: (string | Item)[]; about: string }) {
-  const list = items.flatMap((item): Item[] => {
-    if (typeof item !== "string") return [item];
-    const job = experience.find((e) => e.slug === item);
-    return job ? [{ title: job.short ?? job.name, note: `${job.tag}, ${job.year}`.toLowerCase(), text: job.brief ?? job.description, href: `#${job.slug}` }] : [];
-  });
+export default function Drop({ items, about }: { items: Item[]; about: string }) {
   return (
     <details className="drop" name="story">
       <summary>
@@ -16,7 +11,7 @@ export default function Drop({ items, about }: { items: (string | Item)[]; about
         <span className="sr-only"> about {about}</span>
       </summary>
       <div className="told">
-        {list.map((item) => (
+        {items.map((item) => (
           <div key={item.title}>
             <p>
               <b>{item.title} </b>

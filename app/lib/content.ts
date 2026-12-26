@@ -1,6 +1,7 @@
 // Every word about Jeffrey lives here.
 import type { IconName } from "../components/Icon";
 import type { SceneName } from "./scenes";
+import type { StillName } from "./stills";
 
 export type Link = { label: string; href: string; icon?: IconName };
 
@@ -43,8 +44,7 @@ export type Entry = {
  */
 /** A win: its trophies, and the same thing in words for anyone who can't see the colours. */
 export type Cups = { colours: ("gold" | "silver" | "bronze")[]; say: string };
-/** `page` marks a quiet name that has a page of its own, so it gets the grey box that says so. */
-export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true; page?: true; cups?: Cups } & (
+export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true; cups?: Cups } & (
   | { href: string; ask?: never; open?: never }
   | { ask: string; href?: never; open?: never }
   | { open: string; href?: never; ask?: never }
@@ -144,91 +144,89 @@ export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
   [
-    "ai engineer intern @ ",
-    { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
-    ", computer engineering @ ",
+    "computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
+    ", ai engineer intern @ ",
+    { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
-  [
-    { text: "4x hackathon winner", icon: "trophy", open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
-    ", open to ",
-    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "mail", caption: "say hi" },
-  ],
+  ["looking for ", { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "mail", caption: "say hi" }, ", ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" }],
 ];
 
-/** One description inside a "more" dropdown. */
+/** One item in the card that "more" opens. */
 export type Drop = { title: string; note: string; text: string; href?: string };
 
-/** `drops` has one list per line. A string is the slug of a job below. `more` leads to the page with the rest. */
-export const story: { label: string; more?: { href: string; scene: SceneName; caption: string }; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
+/** The four projects shown as pictures. `still` is the small picture, `scene` what the big one plays. */
+export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
+  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
+  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents trade on the news", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
+  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "hum something, get a song", scene: "music", caption: "hum something, get a song" },
+];
+
+/** The sentences under the pictures. `label` is what the chat calls each one. */
+export const story: { label: string; lines: Sentence[]; drop?: Drop[] }[] = [
   {
     label: "projects",
-    more: { href: "#work", scene: "reel", caption: "a mac that's a city, a game on a chip, and more" },
     lines: [
-      [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " is a vr chat with you at 70, won 2 prizes"],
       [
-        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-        " finds arteries in ct scans",
+        "also ",
+        { text: "Underground", icon: "city", href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
+        ", your mac as a 3d city, and a ",
+        { text: "stock game on a chip", quiet: true, href: "#fpga-stock-market", scene: "chart", caption: "out-trade a bot over 64 simulated days" },
       ],
-      [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" }, " lets ai agents trade in a simulated market"],
-      [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
     ],
   },
   {
     label: "work",
-    more: { href: "#work", scene: "reel", caption: "a race car, a paper on drones, and more" },
     lines: [
-      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, building ai tools"],
-      [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],
-      [{ text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" }, " research intern, summer 2025"],
-      [{ text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
+      [
+        "engineering exec @ ",
+        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
+        ", was web/tech exec @ ",
+        { text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" },
+      ],
+      [
+        "research intern @ ",
+        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
+        ", co-wrote an ",
+        { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+        " on drones",
+      ],
     ],
   },
   {
     label: "wins",
     lines: [
       [
+        "wins: ",
         { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
-        " ",
+        ", ",
         { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "western", caption: "1st in two tracks: canada life, and mlh best use of entire" },
-        " ",
+        ", ",
         { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
-        " ",
+        " and ",
         { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
       ],
     ],
-    drops: [
-      [
-        { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-        { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
-        { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
-        { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
-      ],
-    ],
-  },
-  {
-    label: "skills",
-    lines: [["Python, TypeScript, C++, React, Next.js, PyTorch, AWS"]],
-    drops: [
-      [
-        { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
-        { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
-        { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
-        { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
-      ],
+    drop: [
+      { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
+      { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
+      { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
+      { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
     ],
   },
   {
     label: "hobbies",
     lines: [
       [
-        { text: "basketball", quiet: true, icon: "ball", ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
-        " ",
-        { text: "gym", quiet: true, icon: "barbell", ask: "do you lift?", scene: "gym", caption: "one more rep" },
-        " ",
-        { text: "chess", quiet: true, icon: "pawn", href: "https://www.chess.com/member/jeffreywongg", scene: "chess", caption: "jeffreywongg on chess.com" },
-        " ",
-        { text: "minecraft", quiet: true, icon: "pickaxe", href: "https://hypixel.net/player/bulkshake", scene: "bridge", caption: "bulkshake on hypixel. best bridge winstreak: 109" },
+        "off the laptop: ",
+        { text: "basketball", quiet: true, ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
+        ", ",
+        { text: "the gym", quiet: true, ask: "do you lift?", scene: "gym", caption: "one more rep" },
+        ", ",
+        { text: "chess", quiet: true, href: "https://www.chess.com/member/jeffreywongg", scene: "chess", caption: "jeffreywongg on chess.com" },
+        " and ",
+        { text: "minecraft", quiet: true, href: "https://hypixel.net/player/bulkshake", scene: "bridge", caption: "bulkshake on hypixel. best bridge winstreak: 109" },
       ],
     ],
   },
