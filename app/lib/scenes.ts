@@ -1980,7 +1980,7 @@ const chud: Draw = (c, w, h, t) => {
   prize(c, w, h, t, "silver", ["2ND", "OVERALL"], "CHUD GO");
 };
 
-/** Battle of the Schools: the crowd picked it, so the crowd is what you see. */
+/** Battle of the Schools: the crowd picked it, so the votes drop into the box. */
 const crowd: Draw = (c, w, h, t) => {
   const u = Math.min(h / 60, w / 190);
   const x = w * 0.21;
@@ -1990,11 +1990,18 @@ const crowd: Draw = (c, w, h, t) => {
     c.fillStyle = fill;
     rows.forEach((row, j) => [...row].forEach((on, i) => on === "#" && c.fillRect(Math.round(px + (i - 3.5) * s), Math.round(py + (j - 3) * s), Math.ceil(s), Math.ceil(s))));
   };
-  // everyone's vote floats up
-  for (let i = 0; i < 9; i++) {
-    const k = mod(t * 0.42 + i / 9, 1);
-    const from = -30 + rnd(i + 2) * 60;
-    heart(x + (from + Math.sin(k * 6 + i) * 4) * u, base - (24 + k * 38) * u, (0.7 + Math.sin(k * Math.PI) * 0.6) * u, k > 0.85 ? hot(0.45) : hot(1));
+  const box = (px: number, py: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x + px * u, base - (py + bh) * u, bw * u, bh * u);
+  };
+  // each vote drops through the slot, and the box jumps when one lands
+  const thud = mod(t * 1.1, 1);
+  const jump = thud < 0.18 ? Math.sin((thud / 0.18) * Math.PI) * 1.6 : 0;
+  for (let i = 0; i < 4; i++) {
+    const k = mod(t * 0.275 + i / 4, 1);
+    const y = 62 - k * k * 36;
+    const swing = Math.sin(k * 9 + i * 2) * (1 - k) * 16;
+    if (y > 27) heart(x + swing * u, base - y * u, 1.5 * u, i % 2 ? ink(1) : hot(1));
   }
   // two rows of people with their hands up
   for (const [row, count] of [[1, 6], [0, 5]])
