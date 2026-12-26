@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { floor } from "../lib/content";
 import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
 import { FRAMES, Pickup } from "../lib/pickup";
@@ -11,13 +10,12 @@ const RIPPLE = 1.6; // seconds
 const PRESS = 190; // how far the ring from a pressed button reaches, in CSS pixels
 const PLAYER = 3; // CSS pixels per sprite pixel
 
-type Paint = Dot & { hot?: boolean; bold?: boolean };
+type Paint = Dot & { hot?: boolean };
 const SPLASH = 1700; // ms the word stays up after a basket in the background game
 const SHINE = 1500; // ms the lights stay up after a made shot
 
 /**
- * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up. The floor is painted like a
- * real one, a row of fans watches from the sideline, and the scoreboard keeps the score of the game being played.
+ * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up.
  */
 export default function CourtLines() {
   const courtRef = useRef<HTMLCanvasElement>(null);
@@ -33,10 +31,9 @@ export default function CourtLines() {
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const game = new Pickup();
     let dots: Paint[] = [];
-    let lines: Paint[] = [];
     let basket = { home: true, at: -9999 };
     let tall = false; // the court stands on its end
-    let board = "";
+    let board = [0, 0];
     const hops = new Map<number, number>(); // players someone clicked, and when
     let mouse = { x: -999, y: -999 };
     let ripple: { x: number; y: number; at: number; press?: true } | null = null;
@@ -67,7 +64,7 @@ export default function CourtLines() {
       const ring = age * 1000;
       const hot = style.caretColor;
       const up = shine();
-      const [faint, strong] = roomy ? [0.14 + up * 0.3, 0.26 + up * 0.5] : [0.12, 0.42];
+      const faint = roomy ? 0.17 + up * 0.3 : 0.12;
       for (const d of dots) {
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {
@@ -76,8 +73,8 @@ export default function CourtLines() {
         }
         c.fillStyle = d.hot ? hot : ink;
         const hush = calm(d.x);
-        c.globalAlpha = Math.min(1, ((d.bold ? strong : faint - up * 0.3 * (1 - hush)) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
-        c.fillRect(d.x, d.y, d.bold ? 3 : 2, d.bold ? 3 : 2);
+        c.globalAlpha = Math.min(1, (faint - up * 0.3 * (1 - hush) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
+        c.fillRect(d.x, d.y, 2, 2);
       }
       // There are no court dots behind the words, so a pressed button brings its own: a ring that starts at the cursor.
       if (ripple?.press && ring < PRESS * 2) {
@@ -187,10 +184,9 @@ export default function CourtLines() {
       if (ms - last < 45) return;
       game.step(Math.min(0.1, (ms - last) / 1000));
       last = ms;
-      if (last && board !== read()) {
-        const [home] = board.split(",");
-        if (game.score.join() !== board.split(",").slice(0, 2).join()) basket = { home: String(game.score[0]) !== home, at: performance.now() };
-        repaint();
+      if (game.score.join() !== board.join()) {
+        basket = { home: game.score[0] !== board[0], at: performance.now() };
+        board = [...game.score];
       }
       players();
     };
@@ -202,65 +198,6 @@ export default function CourtLines() {
 
     /** A point on the floor, from feet to CSS pixels. */
     const spot = (x: number, y: number) => [court.width / 2 + x * feet, court.height / 2 + y * feet];
-
-    /** The words around the edge. They sit on the same grid of dots as the lines. */
-    const words = () => {
-      const out: Paint[] = [];
-      const W = court.width;
-      const H = court.height;
-      const snap = (v: number) => Math.round(v / CELL) * CELL;
-      const put = (text: string, x: number, y: number, { hot = false, turn = 0, scale = 1 } = {}) => {
-        const word = letter(text, scale);
-        const [left, top] = [snap(x), snap(y)];
-        for (const [i, j] of word.cells) {
-          // turn 1 reads downwards, -1 reads upwards
-          const [a, b] = turn === 1 ? [word.h - 1 - j, i] : turn === -1 ? [j, word.w - 1 - i] : [i, j];
-          out.push({ x: left + a * CELL, y: top + b * CELL, hot, bold: true });
-        }
-        return { w: word.w * CELL, h: word.h * CELL };
-      };
-      const size = (text: string, scale = 1) => {
-        const word = letter(text, scale);
-        return { w: word.w * CELL, h: word.h * CELL };
-      };
-      const [x0, y0] = spot(-47, -25);
-      const [x1, y1] = spot(47, 25);
-      if (tall || !roomy) return out; // the words would run into the page
-      // the baselines, as big as the gap beside the court allows
-      floor.ends.forEach((text, i) => {
-        const room = i ? W - x1 : x0;
-        const scale = room > 84 && size(text, 2).w < (y1 - y0) * (i ? 0.52 : 0.9) ? 2 : 1;
-        const box = size(text, scale);
-        if (box.h + 12 > room) return;
-        put(text, i ? x1 + (room - box.h) / 2 : (room - box.h) / 2, i ? y0 + 24 : (H - box.w) / 2, { hot: true, turn: i ? 1 : -1, scale }); // lil jeff stands at the other end of this one
-      });
-      const line = size("X").h;
-      const edge = W / 2 - half - 28;
-      if (y0 < line + 16) return out;
-      // the scorer's table
-      let x = x0;
-      const clock = String(Math.ceil(game.clock));
-      const full = floor.teams.map((team, i) => `${team} ${game.score[i]}`);
-      const short = floor.teams.map((team, i) => `${team[0]} ${game.score[i]}`);
-      const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, size("24").w) <= edge;
-      // two-digit scores need the gaps smaller, or the clock runs into the page
-      const spare = fits ? 32 : (edge - x0 - short.reduce((sum, text) => sum + size(text).w, size("24").w)) / 2;
-      const space = spare < 20 ? 24 : Math.min(32, spare); // too tight for all three, so the clock goes
-      floor.teams.forEach((_, i) => {
-        const text = (fits ? full : short)[i]; // both teams or neither: short names when it's tight
-        const box = size(text);
-        put(text, x, y1 + (H - y1 - line) / 2, { hot: !i });
-        x += box.w + space;
-      });
-      if (x + size(clock).w <= edge) put(clock, x, y1 + (H - y1 - line) / 2, { hot: game.clock <= 5 });
-      return out;
-    };
-    const read = () => [...game.score, Math.ceil(game.clock)].join();
-    const repaint = () => {
-      board = read();
-      dots = [...lines, ...words()];
-      queue();
-    };
 
     const layout = () => {
       const W = (court.width = field.width = court.offsetWidth);
@@ -294,10 +231,10 @@ export default function CourtLines() {
       for (const points of MARKS) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
       p.stroke();
       const data = p.getImageData(0, 0, w, h).data;
-      lines = [];
+      dots = [];
       for (let y = 0; y < h; y++)
         for (let x = 0; x < w; x++)
-          if (data[(y * w + x) * 4 + 3] * fade(x * CELL) > BAYER[(y & 3) * 4 + (x & 3)]) lines.push({ x: x * CELL, y: y * CELL });
+          if (data[(y * w + x) * 4 + 3] * fade(x * CELL) > BAYER[(y & 3) * 4 + (x & 3)]) dots.push({ x: x * CELL, y: y * CELL });
       // the paint in front of each hoop
       const [deep, wide] = tall ? [8, 19] : [19, 8];
       for (const end of [-1, 1]) {
@@ -310,10 +247,10 @@ export default function CourtLines() {
             // rings spreading out from the hoop, with a slow wobble
             const ring = Math.hypot(x - hx, y - hy) / feet + Math.sin(Math.atan2(y - hy, x - hx) * 9) * 0.35;
             const deepness = (Math.sin(ring * 2.6) + 1) * 95 * fade(x);
-            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
+            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) dots.push({ x, y, hot: true });
           }
       }
-      repaint();
+      queue();
       run();
     };
 

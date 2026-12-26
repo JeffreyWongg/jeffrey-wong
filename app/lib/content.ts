@@ -511,9 +511,6 @@ export const paper: Entry = {
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
-/** What's painted around the court behind the page. The scoreboard keeps the score of the game being played on it. */
-export const floor = { ends: ["JEFFREY WONG", "4X WINNER"], teams: ["HOME", "AWAY"] };
-
 /** The line under everything. The date is the day the site was last built (next.config.ts). */
 export const footer = { mine: "© 2026 jeffrey wong", visits: (n: number) => `${n.toLocaleString("en-US")} visit${n === 1 ? "" : "s"}`, updated: "last updated" };
 
