@@ -685,7 +685,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat { right: 0; left: 0; bottom: calc(61px + env(safe-area-inset-bottom)); padding-inline: var(--edge); gap: 0; transition: translate 0.2s ease-out; }
   .jeff { --tall: 5.4rem; }
   .tag { top: 1.4rem; padding-block: 0.15rem; font-size: 0.8125rem; }
-  body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px); }
+  body:has(.tabs.tucked) .chat:not(.open, [data-side="up"]) { translate: 0 calc(100% + 80px + env(safe-area-inset-bottom)); }
   .chat:is(.open, [data-side="up"]) { flex-direction: row-reverse; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--ink); pointer-events: auto; }
   .chat.open { border-color: var(--accent); }
   .chat:is(.open, [data-side="up"]) .talk { flex: 1; min-width: 0; width: auto; padding: 0 0 0.7rem; box-shadow: none; }
