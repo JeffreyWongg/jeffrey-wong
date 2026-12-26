@@ -1,4 +1,4 @@
-import { facts, instructions, sources } from "../../lib/facts";
+import { detail, facts, instructions, sources } from "../../lib/facts";
 
 const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
 const LONGEST = 200;
@@ -73,24 +73,33 @@ export async function POST(request: Request) {
   if (!question) return no(400);
   if (!allowed(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return no(429);
 
+  const more = detail(`${question} ${before}`);
   try {
-    const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const call = () => fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
         messages: [
-          { role: "system", content: instructions },
+          { role: "system", content: instructions }, // always the same, so Groq can reuse it
+          ...(more ? [{ role: "system", content: `MORE FACTS\n${more}` }] : []),
           { role: "user", content: before ? `(I asked before: "${before}")\n${question}` : question },
         ],
         temperature: 0.3,
         reasoning_effort: "low",
         include_reasoning: false,
-        max_completion_tokens: 700,
+        max_completion_tokens: 500,
         response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: SHAPE } },
       }),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(6000),
     });
+    let res = await call();
+    // too many questions this minute: if the wait is short, try once more
+    const wait = Number(res.headers.get("retry-after") ?? 99);
+    if (res.status === 429 && wait <= 3) {
+      await new Promise((done) => setTimeout(done, wait * 1000 + 100));
+      res = await call();
+    }
     if (!res.ok) {
       console.error("groq", res.status);
       return no(502);

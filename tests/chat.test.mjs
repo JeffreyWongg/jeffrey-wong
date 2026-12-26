@@ -1,8 +1,8 @@
 // What mini Jeffrey says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer } from "../app/lib/answer.ts";
-import { chat } from "../app/lib/content.ts";
+import { answer, closest } from "../app/lib/answer.ts";
+import { chat, entries } from "../app/lib/content.ts";
 
 const say = (question) => answer(question, chat.topics)?.say ?? null;
 
@@ -83,4 +83,13 @@ test("answers sound like him", () => {
     assert.doesNotMatch(say, /\u2014|as an ai|leverag|passionate|synerg|delve|furthermore|demo/i, say);
     assert.doesNotMatch(say, /\bi\b/, say);
   }
+});
+
+test("a question brings along the facts it is about", () => {
+  const sources = [...entries].map((e) => ({ slug: e.slug, text: `${e.name} ${e.description} ${(e.notes ?? []).map((n) => n.text).join(" ")} ${(e.points ?? []).join(" ")}` }));
+  const top = (q) => closest(q, sources).map((s) => s.slug);
+  assert.ok(top("what was the hardest part of building the voice loop?").includes("uncle"));
+  assert.ok(top("how did you test the artery finder?").includes("aortic-branch-detection"));
+  assert.ok(top("tell me about the verilog display").includes("fpga-stock-market"));
+  assert.deepEqual(top("hi there"), []);
 });

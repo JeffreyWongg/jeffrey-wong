@@ -1,31 +1,48 @@
+import { closest } from "./answer";
 import { about, contact, experience, github, paper, projects } from "./content";
 
-const jobs = experience.map((e) => ({ slug: e.slug, text: `job: ${e.tag} at ${e.name}, ${e.year}. ${e.oneLiner} ${e.points?.join(" ") ?? e.description} Tools: ${e.stack.join(", ") || "not listed"}` }));
-const works = [...projects, paper].map((e) => ({ slug: e.slug, text: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.notes?.map((note) => note.text).join(" ") ?? e.description} ${e.result ?? ""} Tools: ${e.stack.join(", ")}` }));
+const tools = (stack: string[]) => `Tools: ${stack.join(", ") || "not listed"}`;
+const jobs = experience.map((e) => {
+  const start = `job: ${e.tag} at ${e.name}, ${e.year}. ${e.oneLiner}`;
+  return { slug: e.slug, short: `${start} ${e.description} ${tools(e.stack)}`, more: e.points?.join(" ") ?? "" };
+});
+const works = [...projects, paper].map((e) => ({
+  slug: e.slug,
+  short: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} ${tools(e.stack)}`,
+  more: e.notes?.map((note) => `${note.label}: ${note.text}`).join(" ") ?? "",
+}));
 
 /** Which panel each of those facts lives in, so an answer can open it. */
-export const sources = [...jobs, ...works];
+export const sources = [...jobs, ...works].map((source) => ({ ...source, text: `${source.short} ${source.more}`.trim() }));
+
+/** The longer story of whatever a question is about. Sending all of it every time runs into Groq's limit per minute. */
+export const detail = (question: string) =>
+  closest(question, sources)
+    .filter((source) => source.more)
+    .map((source) => `${source.slug}: ${source.more}`)
+    .join("\n");
 
 /** Everything the AI in the chat is allowed to know, straight from content.ts. */
-export const facts = [
+const brief = [
   ...about.map((group) => `${group.label}: ${group.lines.map((line) => line.text).join("; ")}`),
-  ...sources.map((source) => source.text),
+  ...sources.map((source) => source.short),
   "hackathons won: 4 in total. 1st place at Cursor, 2 prizes at Hack Western 13 (Uncle), 2nd overall at Stupid Ideas, Community Choice at Battle of the Schools (Aortic Branch Detection)",
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",
   `looking for: summer 2027 internships in software, AI/ML or forward-deployed roles. Contact: ${contact.emails[0].address}. GitHub: ${github.user}`,
   "this chat: a little chatbot version of Jeffrey. Common questions have set answers, and an AI handles the rest from what's on this site. The real Jeffrey answers email.",
-  "built this site: one page, built with Next.js, TypeScript and hand-written canvas pixel art",
+  "built this site with Next.js, TypeScript and hand-written canvas pixel art",
 ].join("\n");
+export const facts = [brief, ...sources.map((source) => source.more)].join("\n");
 
 export const instructions = `You write replies for the chat on Jeffrey Wong's portfolio site, in his voice and in first person.
 
 FACTS (the only things you know about Jeffrey):
-${facts}
+${brief}
 
 RULES
-- Use only the FACTS. Never guess or add a detail, number, date, opinion, preference, plan or story about Jeffrey that is not there. If the FACTS don't clearly answer the question, set known to false.
+- Use only the FACTS, and any MORE FACTS that come with the question. Never guess or add a detail, number, date, opinion, preference, plan or story about Jeffrey that is not there. If the FACTS don't clearly answer the question, set known to false.
 - A tool, number or result belongs only to the job or project whose line lists it. Never connect it to another one.
 - If a project was a team project, say so when you describe who built it, and only claim the parts the FACTS say Jeffrey built.
 - Off-topic requests (homework, code, essays, news, other people, advice): set known to false.

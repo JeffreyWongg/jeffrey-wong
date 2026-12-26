@@ -24,3 +24,20 @@ export function answer(question: string, topics: Topic[]): Topic | null {
   }
   return best;
 }
+
+const COMMON = new Set(["about", "after", "also", "best", "been", "better", "could", "does", "done", "ever", "from", "have", "here", "into", "just", "know", "like", "made", "make", "more", "most", "much", "part", "really", "some", "tell", "than", "that", "their", "them", "then", "there", "they", "this", "time", "used", "using", "very", "want", "were", "what", "when", "where", "which", "will", "with", "work", "would", "your"]);
+
+/** The two sources a question has the most in common with. Rare words count for more than common ones. */
+export function closest<T extends { slug: string; text: string }>(question: string, sources: T[]): T[] {
+  const asked = [...new Set(words(question))].filter((w) => w.length > 3 && !COMMON.has(w));
+  const pages = sources.map((source) => ({ source, has: new Set(words(`${source.slug} ${source.text}`)) }));
+  return pages
+    .map(({ source, has }) => ({
+      source,
+      score: asked.reduce((sum, w) => sum + (has.has(w) ? 1 / pages.filter((page) => page.has.has(w)).length : 0), 0),
+    }))
+    .filter(({ score }) => score >= 0.3)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map(({ source }) => source);
+}

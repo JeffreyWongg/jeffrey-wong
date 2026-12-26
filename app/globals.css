@@ -126,7 +126,7 @@ main p + p { margin-top: 0.4rem; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the art takes any spare height, so nothing else has to stretch */
   .column .stage { flex: 1 1 auto; max-height: 22rem; display: flex; flex-direction: column; }
-  .stage > button { flex: 1; height: auto; min-height: clamp(108px, 11svh, 210px); }
+  .stage > button { flex: 1; height: auto; min-height: clamp(88px, 9.2svh, 210px); }
   main:has(.solo) .stage { flex: none; } /* nothing below it to fill the window with */
   main:has(:is(.panel:target, .solo)) .stage > button { min-height: 82px; } /* an open page needs the room more */
   main:not(.lost) { justify-content: center; }
@@ -364,7 +364,7 @@ body:has(.pop[open]) { overflow: hidden; }
 
 
 @media (max-height: 955px) and (min-width: 720px) and (not (pointer: coarse)) {
-  .stage > button { min-height: 108px; }
+  .stage > button { min-height: 90px; }
   .asks { display: none; }
   .chat { height: 5.8rem; }
   .jeff { --tall: 5.6rem; }
@@ -380,7 +380,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
   .commits { margin-top: 0.5rem; }
-  .stage > button { min-height: 84px; }
+  .stage > button { min-height: 70px; }
   .chat { margin-top: 0.5rem; }
   .facts > div + div { margin-top: 0.45rem; }
   .panel li a:not(.email) { padding-block: 0; min-height: 1.5rem; align-items: center; }
