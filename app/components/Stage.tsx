@@ -203,7 +203,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     document.addEventListener("pointermove", move, opts);
     document.addEventListener("visibilitychange", run, opts);
     window.addEventListener("hashchange", rest, opts);
-    // the chat asks for a scene while pixel Jeffrey talks
+    // the chat asks for a scene while lil jeff talks
     window.addEventListener(
       "say",
       (e) => {

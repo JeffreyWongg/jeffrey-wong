@@ -702,7 +702,7 @@ const gym: Draw = (c, w, h, t) => {
     }
 };
 
-/** Pixel Jeffrey, for the chat. */
+/** lil jeff, for the chat. */
 const me: Draw = (c, w, h, t) => {
   const r = Math.min(h, w * 0.42) * 0.27;
   const x = w / 2;

@@ -194,7 +194,7 @@ export default function CourtLines() {
         const scale = room > 84 && size(text, 2).w < (y1 - y0) * (i ? 0.52 : 0.9) ? 2 : 1;
         const box = size(text, scale);
         if (box.h + 12 > room) return;
-        put(text, i ? x1 + (room - box.h) / 2 : (room - box.h) / 2, i ? y0 + 24 : (H - box.w) / 2, { hot: true, turn: i ? 1 : -1, scale }); // mini Jeffrey stands at the other end of this one
+        put(text, i ? x1 + (room - box.h) / 2 : (room - box.h) / 2, i ? y0 + 24 : (H - box.w) / 2, { hot: true, turn: i ? 1 : -1, scale }); // lil jeff stands at the other end of this one
       });
       const line = size("X").h;
       const edge = W / 2 - half - 28;

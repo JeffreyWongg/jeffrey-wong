@@ -66,7 +66,7 @@ export default function PanelKeys() {
         type,
         (e) => {
           const open = card();
-          // mini Jeffrey can open a card himself, and typing to him shouldn't close it
+          // lil jeff can open a card himself, and typing to him shouldn't close it
           if (open && e.target instanceof Element && !open.contains(e.target) && !(type === "focusin" && e.target.closest(".chat"))) open.open = false;
         },
         opts,

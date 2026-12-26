@@ -16,7 +16,7 @@ const LIT = "lit";
 export const unlight = () => document.querySelectorAll(`.${LIT}`).forEach((el) => el.classList.remove(LIT));
 
 /**
- * Mini Jeffrey uses the site the way a visitor would: his cursor goes to the real links, clicks them, and stops at the
+ * lil jeff uses the site the way a visitor would: his cursor goes to the real links, clicks them, and stops at the
  * part that answers the question. Every step is reported, so people can see how to get there themselves.
  * `stop` ends it at once; with Reduce motion there is no cursor, only the clicks and the steps.
  */
