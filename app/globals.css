@@ -690,6 +690,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .commits { margin-top: 1.75rem; }
   .foot { display: grid; gap: 0.1rem; margin-top: 1.5rem; padding-top: 0.8rem; } /* one under the other: lil jeff stands on the right */
   .total { display: block; margin-top: 0.3rem; }
+  /* the day under a finger is named below the graph, where the finger doesn't cover it */
+  .tip { inset: calc(100% + 0.3rem) auto auto 0 !important; translate: none; padding: 0; background: none; color: var(--ink); font-weight: 500; line-height: 44px; }
+  .commits:has(.tip:not([hidden])) .total a { visibility: hidden; }
   .total a { display: inline-flex; align-items: center; gap: 0.5ch; min-height: 44px; }
   .scale { margin-top: 0; }
 
