@@ -1,5 +1,7 @@
 import { analytics } from "./content";
 
+const ENOUGH = 100; // a smaller number makes the site look empty, so the footer waits (Jeffrey)
+
 /**
  * How many visits the site has had, from Vercel Web Analytics. The token lives only on the server, and the number is
  * refreshed once an hour. Without a token, or if Vercel doesn't answer, there's no number and the footer leaves it out.
@@ -20,7 +22,7 @@ export async function getVisits(): Promise<number | null> {
     }
     // "visitors" counts a person once a day, however many pages they open
     const visits: unknown = (await res.json())?.data?.visitors;
-    return typeof visits === "number" && visits > 0 ? visits : null;
+    return typeof visits === "number" && visits >= ENOUGH ? visits : null;
   } catch {
     return null;
   }

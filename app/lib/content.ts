@@ -126,7 +126,7 @@ export const about: { label: string; lines: { name?: string; note?: string; when
   {
     label: "skills",
     lines: [
-      { note: "Python, TypeScript, JavaScript, Java, C++, C, SQL" },
+      { note: "Python, TypeScript, JavaScript, Java, C++, C, Ruby, SQL" },
       { note: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS" },
       { note: "PyTorch, LoRA fine-tuning, RAG, multi-agent systems" },
     ],
@@ -158,10 +158,10 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
   {
     label: "projects",
     lines: [
-      [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " lets you talk to your 70-year-old self in vr"],
+      [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " is a vr chat with you at 70, won 2 prizes"],
       [
-        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-        " finds arteries in ct scans",
+        { text: "Aortic Branch Detection", icon: "heart", href: "#aortic-branch-detection", scene: "artery", caption: "finds arteries in ct scans, tested on 32 synthetic ones" },
+        " hits 0.97 precision in tests",
       ],
       [{ text: "Polymolt", icon: "/logos/polymolt.png", href: "#polymolt", scene: "agents", caption: "gpt-4o mini and gemini, trading" }, " lets ai agents trade in a simulated market"],
       [{ text: "Sinatra", icon: "/logos/sinatra.png", href: "#sinatra", scene: "music", caption: "hum something, get a song" }, " turns your humming into real instruments"],
@@ -809,8 +809,8 @@ export const chat = {
     },
     {
       ask: "what do you code in?",
-      keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "typescript", "java", "c++", "skills", "tools"],
-      say: "Mostly Python, TypeScript, C++ and Java. React and Next.js up front, NestJS or FastAPI behind it, and AWS under that.",
+      keys: ["code in", "programming", "language", "languages", "stack", "tech stack", "typescript", "java", "ruby", "c++", "skills", "tools"],
+      say: "Mostly Python, TypeScript, C++ and Java, and I know Ruby too. React and Next.js up front, NestJS or FastAPI behind it, and AWS under that.",
       link: { label: "about", href: "#about" },
     },
     {
