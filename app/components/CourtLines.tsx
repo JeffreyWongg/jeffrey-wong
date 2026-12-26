@@ -12,8 +12,6 @@ const PRESS = 190; // how far the ring from a pressed button reaches, in CSS pix
 const PLAYER = 3; // CSS pixels per sprite pixel
 
 type Paint = Dot & { hot?: boolean; bold?: boolean };
-type Fan = { x: number; y: number; home: boolean; beat: number };
-const CHEER = 2400; // ms
 const SPLASH = 1700; // ms the word stays up after a basket in the background game
 const SHINE = 1500; // ms the lights stay up after a made shot
 
@@ -36,8 +34,6 @@ export default function CourtLines() {
     const game = new Pickup();
     let dots: Paint[] = [];
     let lines: Paint[] = [];
-    let fans: Fan[] = [];
-    let wave = { x: 0, at: -9999 }; // someone clicked a fan
     let basket = { home: true, at: -9999 };
     let tall = false; // the court stands on its end
     let board = "";
@@ -127,21 +123,6 @@ export default function CourtLines() {
             g.fillRect(left + i * PLAYER, top + j * PLAYER, PLAYER, PLAYER);
           }
         });
-      for (const f of fans) {
-        // a basket gets its own fans up; the wave runs outwards from whoever was clicked
-        const since = now - basket.at;
-        const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
-        const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
-        const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
-        g.globalAlpha = open(f.x, innerWidth, half) * Math.min(1, (up ? 0.6 : 0.24 + lit(f.x, f.y) * 0.4) + lights * 0.35);
-        sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
-      }
-      if (roomy) {
-        const [x, y] = at(game.ref.x, game.ref.y);
-        g.globalAlpha = seen(x) * (0.36 + (0.06 + lights * 0.4) * clear(x));
-        const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
-        sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
-      }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
         const [x, y] = at(p.x, p.y);
         const step = Math.floor(p.stride * 2.4) % 2;
@@ -312,15 +293,6 @@ export default function CourtLines() {
       p.beginPath();
       for (const points of MARKS) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
       p.stroke();
-      // fans stand along the far sideline, where there's room for them
-      fans = [];
-      const [left, line] = spot(-47, -25);
-      if (roomy && !tall && line > 54)
-        for (let x = left + 16, i = 0; x < W - left; x += 38, i++) {
-          const jitter = Math.sin(i * 127.1) * 43758.5;
-          const odd = jitter - Math.floor(jitter);
-          if (open(x, innerWidth, half) > 0.05) fans.push({ x: Math.round(x + odd * 10 - 5), y: Math.round(line - 7 - odd * 5), home: odd > 0.45, beat: odd * 6 });
-        }
       const data = p.getImageData(0, 0, w, h).data;
       lines = [];
       for (let y = 0; y < h; y++)
@@ -369,24 +341,17 @@ export default function CourtLines() {
       (e) => {
         if (e.pointerType !== "mouse") return;
         mouse = { x: e.clientX, y: e.clientY };
-        document.body.style.cursor = bare(e.target) && fan(mouse.x, mouse.y) ? "pointer" : "";
         queue();
       },
       opts,
     );
     // the floor can be clicked where nothing is in front of it
     const bare = (target: EventTarget | null) => target instanceof Element && target.matches("html, body, .column, main");
-    const fan = (x: number, y: number) => fans.find((f) => Math.abs(x - f.x) < 19 && y < f.y + 6 && y > f.y - 46);
     document.addEventListener(
       "click",
       (e) => {
         if (!bare(e.target)) return;
         if (still.matches) return;
-        const starter = fan(e.clientX, e.clientY);
-        if (starter) {
-          wave = { x: starter.x, at: performance.now() };
-          return;
-        }
         // a player hops if you click on them, and the floor answers either way
         game.players.forEach((p, i) => {
           const [x, y] = spot(tall ? -p.y : p.x, tall ? p.x : p.y);
@@ -416,7 +381,6 @@ export default function CourtLines() {
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     layout();
     return () => {
-      document.body.style.cursor = "";
       off.abort();
       theme.disconnect();
       cancelAnimationFrame(queued);
