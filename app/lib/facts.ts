@@ -1,5 +1,5 @@
 import { closest } from "./answer";
-import { about, contact, experience, github, paper, projects } from "./content";
+import { about, aboutLine, contact, experience, github, paper, projects } from "./content";
 
 const tools = (stack: string[]) => `Tools: ${stack.join(", ") || "not listed"}`;
 const jobs = experience.map((e) => {
@@ -24,7 +24,10 @@ export const detail = (question: string) =>
 
 /** Everything the AI in the chat is allowed to know, straight from content.ts. */
 const brief = [
-  ...about.map((group) => `${group.label}: ${group.lines.map((line) => line.text).join("; ")}`),
+  `me: ${aboutLine}`,
+  ...about.map((group) => `${group.label}: ${group.lines.map((line) => [line.name, line.note, line.when].filter(Boolean).join(", ")).join("; ")}`),
+  "scholarships, all three from U of T: Edward S. Rogers Sr. Admission Scholarship, University of Toronto Scholarship, Dr. Mradula Verma and Mr. Pawas Verma Family Scholarship",
+  `school timeline: ${contact.timeline}`,
   ...sources.map((source) => source.short),
   "hackathons won: 4 in total. 1st place at Cursor, 2 prizes at Hack Western 13 (Uncle), 2nd overall at Stupid Ideas, Community Choice at Battle of the Schools (Aortic Branch Detection)",
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team project.",

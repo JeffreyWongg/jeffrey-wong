@@ -99,46 +99,37 @@ export const contact = {
   ] satisfies Link[],
 };
 
-export const about: { label: string; lines: { text: string; icon: IconName }[] }[] = [
+export const aboutLine = "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.";
+
+/** One row each: a name, what it was, and when. */
+export const about: { label: string; lines: { name?: string; note: string; when?: string; icon?: IconName }[] }[] = [
+  { label: "school", lines: [{ name: "U of T", note: "computer engineering + co-op", when: "class of 2030", icon: "/logos/uoft.png" }] },
   {
-    label: "me",
-    lines: [{ text: "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.", icon: "user" }],
-  },
-  {
-    label: "school",
-    lines: [{ text: "Computer Engineering + PEY Co-op, U of T, class of 2030. That's four years of classes plus a co-op year after third year.", icon: "/logos/uoft.png" }],
-  },
-  {
-    label: "skills",
+    label: "awards",
     lines: [
-      { text: "Python, TypeScript, JavaScript, Java, C++, C, SQL", icon: "code" },
-      { text: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS", icon: "blocks" },
-      { text: "PyTorch, LoRA fine-tuning, RAG, multi-agent systems, Claude Agent SDK", icon: "chip" },
-    ],
-  },
-  {
-    label: "scholarships",
-    lines: [
-      { text: "Edward S. Rogers Sr. Admission Scholarship", icon: "cap" },
-      { text: "University of Toronto Scholarship", icon: "/logos/uoft.png" },
-      { text: "Dr. Mradula Verma and Mr. Pawas Verma Family Scholarship", icon: "cap" },
-      { text: "Schulich Leader nominee", icon: "/logos/schulich.svg" },
+      { name: "3 U of T scholarships", note: "Rogers, Verma Family, U of T", icon: "/logos/uoft.png" },
+      { name: "Schulich Leader", note: "nominee", icon: "/logos/schulich.svg" },
     ],
   },
   {
     label: "earlier",
     lines: [
-      { text: "First-year ECE class rep, U of T, 2025 to 2026", icon: "/logos/uoft.png" },
-      { text: "Web/tech exec at JAMHacks, 2024 to 2025", icon: "/logos/jamhacks.png" },
-      { text: "Program assistant at Kumon, 2023 to 2025", icon: "/logos/kumon.png" },
-      { text: "Research intern, U of T Computer Science, March 2024", icon: "/logos/uoft.png" },
-      { text: "Youth in Policing, Durham Regional Police, 2022 to 2023", icon: "shield" },
+      { name: "U of T ECE", note: "first-year class rep", when: "2025 to 2026", icon: "/logos/uoft.png" },
+      { name: "JAMHacks", note: "web/tech exec", when: "2024 to 2025", icon: "/logos/jamhacks.png" },
+      { name: "Kumon", note: "program assistant", when: "2023 to 2025", icon: "/logos/kumon.png" },
+      { name: "U of T Computer Science", note: "research intern", when: "mar 2024", icon: "/logos/uoft.png" },
+      { name: "Durham Regional Police", note: "youth in policing", when: "2022 to 2023", icon: "shield" },
     ],
   },
   {
-    label: "speaks",
-    lines: [{ text: "English, Cantonese, and some Mandarin", icon: "talk" }],
+    label: "skills",
+    lines: [
+      { note: "Python, TypeScript, JavaScript, Java, C++, C, SQL" },
+      { note: "React, Next.js, NestJS, FastAPI, PostgreSQL, Docker, AWS" },
+      { note: "PyTorch, LoRA fine-tuning, RAG, multi-agent systems" },
+    ],
   },
+  { label: "speaks", lines: [{ note: "English, Cantonese, some Mandarin" }] },
 ];
 
 export type Sentence = (string | Mention)[];

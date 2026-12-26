@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { about, contact, entries, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
+import { about, aboutLine, contact, entries, experience, paper, projects, resume, type Entry, type Link } from "../lib/content";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 
 const work = [...projects, paper];
+const MAIN = 4; // the projects on the front page lead here too
 const short = (e: Entry) => (e.slug === "paper" ? "IEEE Paper" : e.name);
 
 /** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
@@ -36,8 +37,9 @@ const Go = ({ label, href, icon }: Link) => (
   </a>
 );
 
-const Rows = ({ title, entries, solo }: { title: string; entries: Entry[]; solo?: boolean }) => (
-  <>
+/** A labelled group of the work list. `small` keeps only the names on desktop; pointing at one shows what it is under the art. */
+const Rows = ({ title, entries, small, solo }: { title: string; entries: Entry[]; small?: boolean; solo?: boolean }) => (
+  <div className={small ? "rows small" : "rows"}>
     <h3>{title}</h3>
     <ul>
       {entries.map((e) => (
@@ -45,14 +47,15 @@ const Rows = ({ title, entries, solo }: { title: string; entries: Entry[]; solo?
           <a href={to(`#${e.slug}`, solo)} data-scene={e.scene} data-caption={e.oneLiner.toLowerCase().replace(/\.$/, "")}>
             <b>
               <Icon name={e.icon} />
-              {short(e)}
+              {e.short ?? short(e)}
             </b>
-            <span>{entries === experience ? `${e.tag}, ${e.year}` : e.tag}</span>
+            <span>{e.tag}</span>
+            {entries === experience ? <time>{e.year}</time> : null}
           </a>
         </li>
       ))}
     </ul>
-  </>
+  </div>
 );
 
 /** One project or job. `solo` is its own page, at /work/slug. */
@@ -123,20 +126,24 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
 /** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
 export const Work = ({ solo }: { solo?: boolean }) => (
   <Panel id="work" title="work" solo={solo}>
-    <Rows title="projects" entries={work} solo={solo} />
-    <Rows title="jobs and teams" entries={experience} solo={solo} />
+    <Rows title="projects" entries={work.slice(0, MAIN)} solo={solo} />
+    <Rows title="more" entries={work.slice(MAIN)} small solo={solo} />
+    <Rows title="jobs" entries={experience} solo={solo} />
   </Panel>
 );
 export const About = ({ solo }: { solo?: boolean }) => (
   <Panel id="about" title="about" solo={solo}>
+    <p>{aboutLine}</p>
     <dl>
       {about.map((group) => (
         <div key={group.label}>
           <dt>{group.label}</dt>
           {group.lines.map((line) => (
-            <dd key={line.text}>
-              <Icon name={line.icon} />
-              <span>{line.text}</span>
+            <dd key={line.note}>
+              {line.icon ? <Icon name={line.icon} /> : null}
+              {line.name ? <b>{line.name}</b> : null}
+              <span>{line.note}</span>
+              {line.when ? <time>{line.when}</time> : null}
             </dd>
           ))}
         </div>
