@@ -50,6 +50,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     let done = 0;
     let beat = 0;
     let stop = 0;
+    let fact = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
 
@@ -159,8 +160,11 @@ export default function Stage({ only }: { only?: SceneName }) {
       // the hoop for two beats, then two scenes, then the hoop again
       beat = (beat + 1) % 4;
       if (beat < 2 || !stops.length) return show("ball", null);
-      const [scene, [name]] = stops[stop++ % stops.length];
+      const [scene, [name, line]] = stops[stop++ % stops.length];
       show(scene, name);
+      // then the fact a mouse would see by pointing at the name
+      clearTimeout(fact);
+      fact = window.setTimeout(() => now === scene && caption.textContent === name && show(scene, line), TURN * 0.4);
     }, TURN);
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
@@ -229,6 +233,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       theme.disconnect();
       clearTimeout(leave);
       clearTimeout(done);
+      clearTimeout(fact);
       clearInterval(tour);
       cancelAnimationFrame(frame);
     };
