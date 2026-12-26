@@ -143,11 +143,11 @@ export const headline: Sentence[] = [
     { text: "4x hackathon winner", icon: "trophy", open: "hackathon wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
     ", ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
-  ],
-  [
-    "computer engineering @ ",
+    ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
-    " in toronto, class of 2030",
+    " in toronto, class of 2030. open to ",
+    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
+    ".",
   ],
   ["open to ", { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" }],
 ];
