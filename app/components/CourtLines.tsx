@@ -1,9 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { floor } from "../lib/content";
-import { BAYER, CELL, courtScale, isRoomy, LINES, shows, STROKES, upright } from "../lib/court";
+import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
 import { FRAMES, Pickup } from "../lib/pickup";
 
@@ -12,14 +11,14 @@ const RIPPLE = 1.6; // seconds
 const PLAYER = 3; // CSS pixels per sprite pixel
 
 type Paint = Dot & { hot?: boolean; bold?: boolean };
-type Decal = { slug: string; x: number; y: number; w: number; h: number };
+type Fan = { x: number; y: number; home: boolean; beat: number };
+const CHEER = 2400; // ms
 
 /**
  * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up. The floor is painted like a
- * real one: names on the baselines, projects as the sponsors, and the score of the game being played.
+ * real one, a row of fans watches from the sideline, and the scoreboard keeps the score of the game being played.
  */
 export default function CourtLines() {
-  const router = useRouter();
   const courtRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<HTMLCanvasElement>(null);
 
@@ -34,10 +33,11 @@ export default function CourtLines() {
     const game = new Pickup();
     let dots: Paint[] = [];
     let lines: Paint[] = [];
-    let decals: Decal[] = [];
-    let over: Decal | null = null;
+    let fans: Fan[] = [];
+    let wave = { x: 0, at: -9999 }; // someone clicked a fan
+    let basket = { home: true, at: -9999 };
     let tall = false; // the court stands on its end
-    let score = "";
+    let board = "";
     const hops = new Map<number, number>(); // players someone clicked, and when
     let mouse = { x: -999, y: -999 };
     let ripple: { x: number; y: number; at: number } | null = null;
@@ -60,14 +60,13 @@ export default function CourtLines() {
       const ring = age * 1000;
       const hot = style.caretColor;
       for (const d of dots) {
-        const aimed = over && d.bold && d.x >= over.x - 4 && d.x <= over.x + over.w && d.y >= over.y - 4 && d.y <= over.y + over.h;
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {
           const off = Math.abs(Math.hypot(d.x - ripple.x, d.y - ripple.y) - ring);
           glow = Math.max(glow, Math.max(0, 1 - off / 110) * (1 - age / RIPPLE));
         }
-        c.fillStyle = d.hot || aimed ? hot : ink;
-        c.globalAlpha = aimed ? 1 : Math.min(1, (d.bold ? 0.42 : 0.2) + glow * 0.75);
+        c.fillStyle = d.hot ? hot : ink;
+        c.globalAlpha = Math.min(1, (d.bold ? 0.42 : 0.2) + glow * 0.75);
         c.fillRect(d.x, d.y, d.bold ? 3 : 2, d.bold ? 3 : 2);
       }
       if (ripple && age < RIPPLE) queue();
@@ -84,6 +83,32 @@ export default function CourtLines() {
       const accent = style.caretColor;
       const cheer = ripple !== null;
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
+      const now = performance.now();
+      const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
+        art.forEach((row, j) => {
+          for (let i = 0; i < 9; i++) {
+            const pixel = row[face > 0 ? i : 8 - i];
+            const fill = pixel === "." ? null : pixel === "j" ? shade(i, j) : ink;
+            if (!fill) continue;
+            g.fillStyle = fill;
+            g.fillRect(left + i * PLAYER, top + j * PLAYER, PLAYER, PLAYER);
+          }
+        });
+      for (const f of fans) {
+        // a basket gets its own fans up; the wave runs outwards from whoever was clicked
+        const since = now - basket.at;
+        const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
+        const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
+        const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
+        g.globalAlpha = fade(f.x) * (up ? 0.75 : 0.34 + lit(f.x, f.y) * 0.4);
+        sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
+      }
+      if (roomy) {
+        const [x, y] = at(game.ref.x, game.ref.y);
+        g.globalAlpha = fade(x) * 0.6;
+        const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
+        sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
+      }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
         const [x, y] = at(p.x, p.y);
         const seen = fade(x);
@@ -96,16 +121,8 @@ export default function CourtLines() {
         const left = Math.round(x - (9 * PLAYER) / 2);
         const top = Math.round(y - art.length * PLAYER - hop);
         g.globalAlpha = roomy ? seen * (0.5 + lit(x, y) * 0.5) : 0.2;
-        art.forEach((row, j) => {
-          for (let i = 0; i < 9; i++) {
-            const pixel = row[p.face > 0 ? i : 8 - i];
-            if (pixel === ".") continue;
-            g.fillStyle = pixel === "j" && p.team === 0 ? accent : ink;
-            // away jerseys are hollow, so the teams read apart in one colour
-            if (pixel === "j" && p.team === 1 && (i + j) % 2) continue;
-            g.fillRect(left + i * PLAYER, top + j * PLAYER, PLAYER, PLAYER);
-          }
-        });
+        // away jerseys are hollow, so the teams read apart in one colour
+        sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }
       const [bx, by] = at(game.ball.x, game.ball.y);
       g.globalAlpha = roomy ? fade(bx) * 0.95 : 0.4;
@@ -122,7 +139,11 @@ export default function CourtLines() {
       if (ms - last < 45) return;
       game.step(Math.min(0.1, (ms - last) / 1000));
       last = ms;
-      if (score !== game.score.join()) repaint();
+      if (last && board !== read()) {
+        const [home] = board.split(",");
+        if (game.score.join() !== board.split(",").slice(0, 2).join()) basket = { home: String(game.score[0]) !== home, at: performance.now() };
+        repaint();
+      }
       players();
     };
     const run = () => {
@@ -137,7 +158,6 @@ export default function CourtLines() {
     /** The words around the edge. They sit on the same grid of dots as the lines. */
     const words = () => {
       const out: Paint[] = [];
-      decals = [];
       const W = court.width;
       const H = court.height;
       const snap = (v: number) => Math.round(v / CELL) * CELL;
@@ -161,47 +181,31 @@ export default function CourtLines() {
       // the baselines, as big as the gap beside the court allows
       floor.ends.forEach((text, i) => {
         const room = i ? W - x1 : x0;
-        const scale = room > 84 && size(text, 2).w < (y1 - y0) * 0.9 ? 2 : 1;
+        const scale = room > 84 && size(text, 2).w < (y1 - y0) * (i ? 0.52 : 0.9) ? 2 : 1;
         const box = size(text, scale);
         if (box.h + 12 > room) return;
         put(text, i ? x1 + (room - box.h) / 2 : (room - box.h) / 2, i ? y0 + 24 : (H - box.w) / 2, { hot: true, turn: i ? 1 : -1, scale }); // mini Jeffrey stands at the other end of this one
       });
-      // sponsors along the top, on either side of the page
       const line = size("X").h;
       const edge = W / 2 - half - 28;
       if (y0 < line + 16) return out;
-      const top = (y0 - line) / 2;
-      const names = [...floor.sponsors];
-      let left = x0;
-      let right = x1;
-      for (let i = 0; names.length; i++) {
-        const next = names[0];
-        const box = size(next.text);
-        const x = i % 2 ? right - box.w : left;
-        if (i % 2 ? x < W - edge : x + box.w > edge) {
-          if (i % 2 || names.length < 2) break;
-          continue;
-        }
-        put(next.text, x, top);
-        decals.push({ slug: next.slug, x: snap(x), y: snap(top), ...box });
-        if (i % 2) right = x - 40;
-        else left = x + box.w + 40;
-        names.shift();
-      }
       // the scorer's table
       let x = x0;
+      const clock = String(Math.ceil(game.clock));
       const full = floor.teams.map((team, i) => `${team} ${game.score[i]}`);
-      const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, -32) <= edge;
+      const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, size("24").w) <= edge;
       floor.teams.forEach((team, i) => {
         const text = fits ? full[i] : `${team[0]} ${game.score[i]}`; // both teams or neither: short names when it's tight
         const box = size(text);
         put(text, x, y1 + (H - y1 - line) / 2, { hot: !i });
         x += box.w + 32;
       });
+      put(clock, x, y1 + (H - y1 - line) / 2, { hot: game.clock <= 5 });
       return out;
     };
+    const read = () => [...game.score, Math.ceil(game.clock)].join();
     const repaint = () => {
-      score = game.score.join();
+      board = read();
       dots = [...lines, ...words()];
       queue();
     };
@@ -232,6 +236,20 @@ export default function CourtLines() {
         for (const points of LINES) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
         p.stroke();
       }
+      p.strokeStyle = "rgb(255 255 255 / 0.7)";
+      p.lineWidth = 1.2 / s;
+      p.beginPath();
+      for (const points of MARKS) points.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+      p.stroke();
+      // fans stand along the far sideline, where there's room for them
+      fans = [];
+      const [left, line] = spot(-47, -25);
+      if (roomy && !tall && line > 54)
+        for (let x = left + 16, i = 0; x < W - left; x += 38, i++) {
+          const jitter = Math.sin(i * 127.1) * 43758.5;
+          const odd = jitter - Math.floor(jitter);
+          if (fade(x) > 0.05) fans.push({ x: Math.round(x + odd * 10 - 5), y: Math.round(line - 7 - odd * 5), home: odd > 0.45, beat: odd * 6 });
+        }
       const data = p.getImageData(0, 0, w, h).data;
       lines = [];
       for (let y = 0; y < h; y++)
@@ -241,9 +259,16 @@ export default function CourtLines() {
       const [deep, wide] = tall ? [8, 19] : [19, 8];
       for (const end of [-1, 1]) {
         const [kx, ky] = tall ? spot(0, end * 37.5) : spot(end * 37.5, 0);
+        const [hx, hy] = tall ? spot(0, end * 41.75) : spot(end * 41.75, 0);
         const reach = [(tall ? deep : deep / 2) * feet, (tall ? wide / 2 : wide) * feet];
-        for (let y = Math.ceil((ky - reach[1]) / 8) * 8 + 4; y < ky + reach[1]; y += 8)
-          for (let x = Math.ceil((kx - reach[0]) / 8) * 8 + 4 * ((y >> 3) & 1); x < kx + reach[0]; x += 8) if (fade(x) > 0.4) lines.push({ x, y, hot: true });
+        const gap = roomy ? CELL : CELL * 2;
+        for (let y = Math.ceil((ky - reach[1]) / gap) * gap; y < ky + reach[1]; y += gap)
+          for (let x = Math.ceil((kx - reach[0]) / gap) * gap; x < kx + reach[0]; x += gap) {
+            // rings spreading out from the hoop, with a slow wobble
+            const ring = Math.hypot(x - hx, y - hy) / feet + Math.sin(Math.atan2(y - hy, x - hx) * 9) * 0.35;
+            const deepness = (Math.sin(ring * 2.6) + 1) * 95 * fade(x);
+            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
+          }
       }
       repaint();
       run();
@@ -272,27 +297,24 @@ export default function CourtLines() {
       (e) => {
         if (e.pointerType !== "mouse") return;
         mouse = { x: e.clientX, y: e.clientY };
-        over = bare(e.target) ? hit(mouse.x, mouse.y) : null;
-        document.body.style.cursor = over ? "pointer" : "";
+        document.body.style.cursor = bare(e.target) && fan(mouse.x, mouse.y) ? "pointer" : "";
         queue();
       },
       opts,
     );
     // the floor can be clicked where nothing is in front of it
     const bare = (target: EventTarget | null) => target instanceof Element && target.matches("html, body, .column, main");
-    const hit = (x: number, y: number) => decals.find((d) => x > d.x - 8 && x < d.x + d.w + 8 && y > d.y - 10 && y < d.y + d.h + 10) ?? null;
+    const fan = (x: number, y: number) => fans.find((f) => Math.abs(x - f.x) < 19 && y < f.y + 6 && y > f.y - 46);
     document.addEventListener(
       "click",
       (e) => {
         if (!bare(e.target)) return;
-        const sponsor = hit(e.clientX, e.clientY);
-        if (sponsor) {
-          const here = document.getElementById(sponsor.slug);
-          if (here?.classList.contains("panel") && !here.classList.contains("solo")) location.hash = sponsor.slug;
-          else router.push(`/work/${sponsor.slug}`);
+        if (still.matches) return;
+        const starter = fan(e.clientX, e.clientY);
+        if (starter) {
+          wave = { x: starter.x, at: performance.now() };
           return;
         }
-        if (still.matches) return;
         // a player hops if you click on them, and the floor answers either way
         game.players.forEach((p, i) => {
           const [x, y] = spot(tall ? -p.y : p.x, tall ? p.x : p.y);
@@ -314,7 +336,7 @@ export default function CourtLines() {
       cancelAnimationFrame(queued);
       cancelAnimationFrame(frame);
     };
-  }, [router]);
+  }, []);
 
   return (
     <>

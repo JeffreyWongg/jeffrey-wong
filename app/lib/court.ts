@@ -52,3 +52,16 @@ export const LINES: Point[][] = [
     ];
   }),
 ];
+
+/** The small markings a real court has. Only ever drawn as thin lines, or they'd smudge. */
+export const MARKS: Point[][] = [
+  arc(0, 0, 2, 0, Math.PI * 2),
+  ...[-1, 1].flatMap((e) => [
+    path([43 * e, -3], [43 * e, 3]), // backboard
+    arc(41.75 * e, 0, 4, Math.PI / 2, Math.PI / 2 + e * Math.PI), // no-charge arc
+    ...[-1, 1].flatMap((side) => [
+      ...[40, 36, 33, 30].map((x) => path([x * e, 8 * side], [x * e, 9.2 * side])), // where rebounders stand
+      path([19 * e, 25 * side], [19 * e, 21.5 * side]), // coach's box
+    ]),
+  ]),
+];

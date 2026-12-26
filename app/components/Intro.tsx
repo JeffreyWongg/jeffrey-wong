@@ -5,12 +5,12 @@ import { BAYER, CELL, isRoomy, shows } from "../lib/court";
 import { intro, site } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
-const FILL = 0.5; // how fast the arena lights up, in seconds
-const FLIGHT = 2.2;
+const APPEAR = 0.6; // the arena comes out of the dark, dot by dot, in seconds
+const FLIGHT = 2.6;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 
 /**
- * The stadium fly-in: arena windows light up, then the camera flies in and stops over the court,
+ * The stadium fly-in: the arena comes out of the dark while the camera is already flying in, and stops over the court,
  * which is the page background. It never plays by itself, so nothing stands between a visitor and
  * the page. The "fly in" button under the art starts it, and any tap, scroll or key ends it.
  */
@@ -32,9 +32,8 @@ export default function Intro() {
       stop();
       let frame = 0;
       let gone = 0;
-      let shown = 0; // what the arena shows
+      let shown = 0; // how far out of the dark it is
       let last = performance.now();
-      let took = 0;
       let flying = 0;
       let img: ImageData | null = null;
       let half = 336;
@@ -63,15 +62,14 @@ export default function Intro() {
       const draw = (now: number) => {
         const step = Math.min(0.05, (now - last) / 1000);
         last = now;
-        took += step;
-        shown = Math.min(1, shown + step / FILL);
-        if (shown >= 1) flying += step;
-        const fly = clamp((flying - 0.25) / FLIGHT);
-        text.style.opacity = String(1 - clamp(fly * 4));
+        shown = Math.min(1, shown + step / APPEAR);
+        flying += step;
+        const fly = clamp(flying / FLIGHT);
+        text.style.opacity = String(1 - clamp(fly * 6 - 0.3));
 
         if (img) {
           const { width: w, height: h } = buffer;
-          drawStadium(pen, w, h, { loaded: shown, fly, seconds: took, thin: !isRoomy(canvas.width, half) });
+          drawStadium(pen, w, h, { fly, thin: !isRoomy(canvas.width, half) });
           const src = pen.getImageData(0, 0, w, h).data;
           const style = getComputedStyle(canvas);
           // the last frame matches the page background dot for dot
@@ -88,7 +86,7 @@ export default function Intro() {
           for (let y = 0, i = 0; y < h; y++)
             for (let x = 0; x < w; x++, i += 4) {
               const hide = land ? 1 - land * (1 - shows(x * CELL, W, half)) : 1;
-              if (Math.max(src[i], src[i + 1]) * hide <= BAYER[(y & 3) * 4 + (x & 3)]) continue;
+              if (Math.max(src[i], src[i + 1]) * hide * shown <= BAYER[(y & 3) * 4 + (x & 3)]) continue;
               const color = src[i + 1] > src[i] ? hot : ink;
               for (let b = y * CELL; b < Math.min(H, y * CELL + dot); b++)
                 for (let a = x * CELL; a < Math.min(W, x * CELL + dot); a++) pixels[b * W + a] = color;

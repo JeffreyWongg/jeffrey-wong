@@ -21,6 +21,10 @@ export class Pickup {
   ball = { x: 0, y: 0, z: 3 };
   /** Orange, then the other side. Every basket counts. */
   score: [number, number] = [0, 0];
+  /** Seconds left to shoot. */
+  clock = 24;
+  /** The referee jogs along the sideline with the ball. */
+  ref: Player = { team: 0, x: 0, y: -21.5, face: 1, moving: false, stride: 0 };
   private worth = 2;
   private goals: [number, number][] = [];
   private offense: 0 | 1 = 0;
@@ -69,6 +73,15 @@ export class Pickup {
   }
 
   step(dt: number) {
+    const ref = this.ref;
+    const gap = this.ball.x * 0.85 - ref.x;
+    ref.moving = Math.abs(gap) > (ref.moving ? 1 : 5);
+    ref.stride += dt * 2.6;
+    if (ref.moving) {
+      ref.face = gap > 0 ? 1 : -1;
+      ref.x += ref.face * Math.min(Math.abs(gap), 10 * dt);
+    }
+    if (!this.flight && this.drop <= 0) this.clock = Math.max(1, this.clock - dt);
     const side = this.side();
     this.attackers().forEach((i) => {
       const guard = (i + 3) % 6;
@@ -117,6 +130,7 @@ export class Pickup {
         // the other team takes it the other way
         this.offense = this.offense === 0 ? 1 : 0;
         this.passes = 0;
+        this.clock = 24;
         this.setup();
         this.holder = this.attackers().reduce((a, b) =>
           Math.hypot(this.players[a].x - this.ball.x, this.players[a].y - this.ball.y) <
@@ -132,7 +146,7 @@ export class Pickup {
     const there = this.attackers().every((i) => !this.players[i].moving);
     if (this.wait > 0 && !(there && this.wait > 2.5)) return;
     const from = { x: this.ball.x, y: this.ball.y };
-    if (this.passes >= 2 && Math.random() < 0.5) {
+    if (this.clock < 5 || (this.passes >= 2 && Math.random() < 0.5)) {
       const to = { x: side * HOOP, y: 0 };
       this.worth = Math.hypot(to.x - from.x, to.y - from.y) > 22 ? 3 : 2;
       this.flight = { from, to, t: 0, time: 1.1, arc: 8, target: -1 };

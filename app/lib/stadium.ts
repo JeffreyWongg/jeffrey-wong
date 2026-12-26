@@ -1,6 +1,6 @@
 // A small stadium in 3D, drawn as grey polygons and then turned into dots.
 // Red channel = ink, green channel = accent, like the scenes. Units are feet, z is up.
-import { courtScale, LINES, STROKES, upright } from "./court";
+import { courtScale, LINES, MARKS, STROKES, upright } from "./court";
 
 type P3 = [number, number, number];
 type Quad = { at: P3[]; mid: P3; face: P3; kind: "seat" | "wall" | "window" | "rim"; seg: number; row: number };
@@ -50,31 +50,28 @@ strip("wall", 1, [138, 106, 50], [140, 108, TOP + 4]);
 strip("rim", 0, [140, 108, TOP + 4], [124, 92, TOP - 3]);
 
 export type Shot = {
-  /** 0 to 1: how many of the arena's windows are lit. */
-  loaded: number;
   /** 0 outside, 1 straight above the court. */
   fly: number;
-  seconds: number;
   /** Only the lines themselves, without the glow, as on narrow windows. */
   thin: boolean;
 };
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { loaded, fly, seconds, thin }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { fly, thin }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
 
   const scale = courtScale(w, h);
   const focal = scale * END;
   // start far enough out to fit the whole building
-  const start = focal / ((w * (w > h ? 0.5 : 0.84)) / 280);
+  const start = focal / ((w * (w > h ? Math.min(0.46, (h / w) * 0.8) : 0.84)) / 280);
   const near = smooth(fly) ** 1.15;
   const far = start * (END / start) ** near;
-  const pitch = mix(0.16, Math.PI / 2, smooth(fly * 1.45));
-  // straight on while loading, so the windows fill like a bar; then it swings round on the way in
-  // and on a phone it finishes sideways, like the court behind the page
-  const turn = Math.sin(Math.PI * smooth(fly * 1.05)) * 0.8 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
-  const lift = mix(30, 0, smooth(fly * 1.3));
-  const cy = h * mix(0.46, 0.5, smooth(fly));
+  // it opens looking down into the building, already on its way in
+  const pitch = mix(0.6, Math.PI / 2, smooth(fly * 1.25));
+  // on a phone it finishes sideways, like the court behind the page
+  const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.05))) * 0.8 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
+  const lift = mix(22, 0, smooth(fly * 1.3));
+  const cy = h * mix(0.6, 0.5, smooth(fly));
   const [sp, cp, st, ct] = [Math.sin(pitch), Math.cos(pitch), Math.sin(turn), Math.cos(turn)];
 
   const eye: P3 = [0, far * cp, lift + far * sp];
@@ -85,15 +82,6 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     const d = far - (y * cp + up * sp);
     return [w / 2 + (focal * x) / d, cy - (focal * (up * cp - y * sp)) / d, d];
   };
-
-  // night sky, then the ground
-  if (fly < 0.5) {
-    const seen = 1 - smooth(fly * 2.4);
-    for (let i = 0; i < 26; i++) {
-      c.fillStyle = ink((0.35 + rnd(i + 9) * 0.6) * seen * (0.6 + 0.4 * Math.sin(seconds * 2 + i)));
-      c.fillRect(Math.floor(rnd(i) * w), Math.floor(rnd(i + 200) * h * 0.55), 1, 1);
-    }
-  }
 
   // court floor and lines: they draw themselves in on the way down
   const poly = (points: P3[], fill: string) => {
@@ -125,13 +113,11 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
       });
       c.stroke();
     }
-  }
-
-  // the street outside
-  const lights = 1 - smooth((fly - 0.05) * 3.2);
-  if (lights > 0) {
-    c.fillStyle = ink(0.8 * lights);
-    c.fillRect(0, Math.round(project([0, 100, 0])[1]), w, 1);
+    c.strokeStyle = `rgb(255 0 0 / ${0.7 * smooth((fly - 0.7) / 0.2)})`;
+    c.lineWidth = 1.2;
+    c.beginPath();
+    for (const points of MARKS) points.map(([x, y]) => project([x, y, 0])).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.stroke();
   }
 
   // everything else, furthest first
@@ -141,12 +127,10 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     const f = spin(q.face);
     if (f[0] * (eye[0] - m[0]) + f[1] * (eye[1] - m[1]) + f[2] * (eye[2] - m[2]) <= 0) continue;
     const at = q.at.map(project);
-    const x = (at[0][0] + at[2][0]) / 2;
-    list.push({ q, at, x, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0] });
+    list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0] });
   }
   list.sort((a, b) => b.d - a.d);
-  const [left, right] = [w / 2 - (focal * 138) / far, w / 2 + (focal * 138) / far];
-  for (const { q, at, x, side } of list) {
+  for (const { q, at, side } of list) {
     let fill: string;
     if (q.kind === "seat") {
       const aisle = q.seg % 8 === 0;
@@ -154,39 +138,9 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
       const crowd = rnd(q.seg * 31 + q.row * 7);
       fill = deck ? hot(0.75) : ink(aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14));
     } else if (q.kind === "window") {
-      const lit = (x - left) / (right - left) <= loaded * 1.04 - 0.02;
-      fill = q.seg % 2 ? ink(0.5 - side * 0.14) : lit ? hot(1) : ink(0.09);
+      fill = q.seg % 2 ? ink(0.5 - side * 0.14) : hot(1);
     } else if (q.kind === "rim") fill = ink(0.92);
     else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
     poly(at, fill);
-  }
-
-  // the sign over the door
-  const [x, y, d] = project([0, 112, 74]);
-  const r = ((focal * 25) / d) * (1 - smooth((fly - 0.12) * 4));
-  if (r > 1) {
-    const disc = (size: number, fill: string) => {
-      c.fillStyle = fill;
-      c.beginPath();
-      c.arc(x, y, size, 0, TAU);
-      c.fill();
-    };
-    disc(r * 1.16, "#000");
-    disc(r, hot(0.25 + 0.75 * smooth(loaded * 1.2)));
-    c.save();
-    c.clip();
-    c.strokeStyle = "#000";
-    c.lineWidth = Math.max(1, r * 0.11);
-    c.beginPath();
-    c.moveTo(x - r, y);
-    c.lineTo(x + r, y);
-    c.moveTo(x, y - r);
-    c.lineTo(x, y + r);
-    for (const e of [-1, 1]) {
-      c.moveTo(x + e * r * 1.5 + r, y);
-      c.arc(x + e * r * 1.5, y, r, 0, TAU);
-    }
-    c.stroke();
-    c.restore();
   }
 }
