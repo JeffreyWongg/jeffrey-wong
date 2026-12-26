@@ -178,7 +178,7 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
     label: "work",
     more: { href: "#work", scene: "reel", caption: "a race car, a paper on drones, and more" },
     lines: [
-      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, on ai tools and backends"],
+      [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, building ai tools"],
       [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],
       [{ text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" }, " research intern, summer 2025"],
       [{ text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" }, " web/tech exec, 2024 to 2025"],
@@ -208,7 +208,7 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
   },
   {
     label: "skills",
-    lines: [["Python, TypeScript, C++, React, Next.js, NestJS, PyTorch, AWS"]],
+    lines: [["Python, TypeScript, C++, React, Next.js, PyTorch, AWS"]],
     drops: [
       [
         { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
