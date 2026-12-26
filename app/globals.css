@@ -16,7 +16,7 @@
 
 /* every size on the site is a multiple of this one, so the text grows everywhere at once: 15px for reading */
 html { font-size: 107.15%; }
-:root { --column: 38rem; }
+:root { --column: 39rem; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -49,7 +49,7 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 .brand { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 .brand, h1 a { display: inline-flex; align-items: center; min-height: 44px; }
 /* the name is the biggest thing on the page */
-.top h1, .top .brand { font-size: clamp(2.6rem, 11vw, 3rem); line-height: 0.8; letter-spacing: -0.01em; }
+.top h1, .top .brand { white-space: nowrap; font-size: clamp(2.6rem, 11vw, 3rem); line-height: 0.8; letter-spacing: -0.01em; }
 .brand:hover, h1 a:hover { color: var(--accent); }
 .menu { display: flex; align-items: center; gap: 0.8rem; color: var(--soft); }
 .menu a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
@@ -210,16 +210,18 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   @keyframes tag { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 }
 
-.facts > div { display: grid; grid-template-columns: 5.6rem 1fr; }
+.facts > div { display: grid; grid-template-columns: 4.9rem 1fr; }
 .facts dd { position: relative; }
 /* "more" sits in the same place in every section */
 .all { position: absolute; top: 0; right: 0; z-index: 1; display: flex; align-items: center; height: 1.5rem; color: var(--soft); font-size: 0.75rem; }
 .all:hover { color: var(--accent); }
 .all + .line { padding-right: 3.2rem; }
-.all + .line .quick { position: absolute; top: 0; right: 3.2rem; height: 1.5rem; align-items: center; background: var(--bg); } /* only there on hover, so the words get its room */
+/* only there on hover, so the words get its room */
+.line .quick { position: absolute; top: 0; right: 0; height: 1.5rem; align-items: center; background: var(--bg); }
+.all + .line .quick { right: 3.2rem; }
 .facts > div + div { margin-top: clamp(0.5rem, 1.35svh, 1rem); }
 .facts dt { color: var(--soft); }
-.line { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.line { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
 .line + .line { margin-top: 0.2rem; }
 /* "more": descriptions that open under a line */
 .has-drop { position: relative; display: block; }
