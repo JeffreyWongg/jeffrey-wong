@@ -1,6 +1,6 @@
 // A small stadium in 3D, drawn as grey polygons and then turned into dots.
 // Red channel = ink, green channel = accent, like the scenes. Units are feet, z is up.
-import { courtScale, LINES, STROKES } from "./court";
+import { courtScale, LINES, STROKES, upright } from "./court";
 
 type P3 = [number, number, number];
 type Quad = { at: P3[]; mid: P3; face: P3; kind: "seat" | "wall" | "window" | "rim"; seg: number; row: number };
@@ -55,9 +55,11 @@ export type Shot = {
   /** 0 outside, 1 straight above the court. */
   fly: number;
   seconds: number;
+  /** Only the lines themselves, without the glow, as on narrow windows. */
+  thin: boolean;
 };
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { loaded, fly, seconds }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { loaded, fly, seconds, thin }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
 
@@ -69,7 +71,8 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   const far = start * (END / start) ** near;
   const pitch = mix(0.16, Math.PI / 2, smooth(fly * 1.45));
   // straight on while loading, so the windows fill like a bar; then it swings round on the way in
-  const turn = Math.sin(Math.PI * smooth(fly * 1.05)) * 0.8;
+  // and on a phone it finishes sideways, like the court behind the page
+  const turn = Math.sin(Math.PI * smooth(fly * 1.05)) * 0.8 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
   const lift = mix(30, 0, smooth(fly * 1.3));
   const cy = h * mix(0.46, 0.5, smooth(fly));
   const [sp, cp, st, ct] = [Math.sin(pitch), Math.cos(pitch), Math.sin(turn), Math.cos(turn)];
@@ -86,7 +89,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   // night sky, then the ground
   if (fly < 0.5) {
     const seen = 1 - smooth(fly * 2.4);
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 26; i++) {
       c.fillStyle = ink((0.35 + rnd(i + 9) * 0.6) * seen * (0.6 + 0.4 * Math.sin(seconds * 2 + i)));
       c.fillRect(Math.floor(rnd(i) * w), Math.floor(rnd(i + 200) * h * 0.55), 1, 1);
     }
@@ -108,7 +111,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     const drawn = smooth((fly - 0.3) / 0.52);
     const size = END / far;
     c.lineJoin = "round";
-    for (const [width, bright] of STROKES) {
+    for (const [width, bright] of thin ? STROKES.slice(-1) : STROKES) {
       c.strokeStyle = `rgb(255 0 0 / ${bright})`;
       c.lineWidth = Math.max(width * size, width < 2 ? 1 : 0);
       c.beginPath();
@@ -124,26 +127,9 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     }
   }
 
-  // floodlights: masts behind the building, beams once it is full
+  // the street outside
   const lights = 1 - smooth((fly - 0.05) * 3.2);
   if (lights > 0) {
-    const on = smooth((loaded - 0.9) * 10) * lights;
-    for (const e of [-1, 1]) {
-      const [, by] = project([150 * e, -70, 0]);
-      const [tx, ty] = project([150 * e, -70, 128]);
-      const u = Math.max(1, (focal * 5) / far);
-      c.fillStyle = `rgb(255 0 0 / ${0.2 * on})`;
-      c.beginPath();
-      c.moveTo(tx, ty);
-      c.lineTo(tx - e * u * 40, ty + u * 9);
-      c.lineTo(tx - e * u * 30, ty + u * 22);
-      c.fill();
-      c.fillStyle = ink(0.55 * lights);
-      c.fillRect(tx - u * 0.3, ty, Math.max(1, u * 0.6), by - ty);
-      c.fillStyle = ink((0.35 + 0.65 * on) * lights);
-      c.fillRect(tx - u * 2, ty - u, u * 4, u * 2.4);
-    }
-    // the street
     c.fillStyle = ink(0.8 * lights);
     c.fillRect(0, Math.round(project([0, 100, 0])[1]), w, 1);
   }
@@ -166,8 +152,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
       const aisle = q.seg % 8 === 0;
       const deck = q.row === 4;
       const crowd = rnd(q.seg * 31 + q.row * 7);
-      const flash = rnd(q.seg + q.row * 90 + Math.floor(seconds * 9) * 13) > 0.988 && fly > 0.1;
-      fill = flash ? ink(1) : deck ? hot(0.75) : ink(aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14));
+      fill = deck ? hot(0.75) : ink(aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14));
     } else if (q.kind === "window") {
       const lit = (x - left) / (right - left) <= loaded * 1.04 - 0.02;
       fill = q.seg % 2 ? ink(0.5 - side * 0.14) : lit ? hot(1) : ink(0.09);

@@ -71,7 +71,7 @@ export const pages = {
 };
 
 /** The stadium fly-in, which plays when someone asks for it. */
-export const intro = { ready: "tip-off", skip: "tap or press any key to skip" };
+export const intro = { skip: "tap or press any key to skip" };
 
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
@@ -146,19 +146,15 @@ export type Sentence = (string | Mention)[];
 export const headline: Sentence[] = [
   [
     { text: "4x hackathon winner", icon: "trophy", open: "hackathons", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" },
-    " and ai engineer intern @ ",
+    ", ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
   [
-    "studying computer engineering + co-op @ ",
+    "computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
     " in toronto, class of 2030",
   ],
-  [
-    "open to ",
-    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
-    " in software, ai or forward-deployed roles",
-  ],
+  ["open to ", { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" }],
 ];
 
 /** One description inside a "more" dropdown. */
@@ -533,6 +529,19 @@ export const paper: Entry = {
   links: [{ label: "read the paper", href: "https://drive.google.com/file/d/11leMKK58hA8AK9FxM0Ixf008mpOl9XPN/view", icon: "paper" }],
 };
 
+/** What's painted around the court behind the page. The sponsors are projects, and clicking one opens it. */
+export const floor = {
+  ends: ["JEFFREY WONG", "TORONTO"],
+  sponsors: [
+    { text: "UNCLE", slug: "uncle" },
+    { text: "SINATRA", slug: "sinatra" },
+    { text: "POLYMOLT", slug: "polymolt" },
+    { text: "4WARD", slug: "4ward" },
+    { text: "UNDERGROUND", slug: "underground" },
+  ],
+  teams: ["HOME", "AWAY"],
+};
+
 /** Everything with a page of its own, at /work/slug. */
 export const entries: Entry[] = [...projects, paper, ...experience];
 
@@ -544,6 +553,11 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 
 export const chat = {
   hello: "Hey, I'm Jeffrey! Ask me something and I'll show you around.",
+  /** What he says while nobody has asked yet, one after the other. */
+  nudges: ["Not sure where to start? Ask me about Uncle.", "Ask about any project and I'll take you right to it.", "Or take a shot up there. I haven't missed yet."],
+  tag: "ask me!",
+  poke: "Talk to mini Jeffrey",
+  hide: "hide",
   placeholder: "try \"what's uncle?\"",
   thinking: "typing...",
   byAi: "ai answer",

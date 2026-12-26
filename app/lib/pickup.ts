@@ -19,6 +19,9 @@ const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 export class Pickup {
   players: Player[] = [];
   ball = { x: 0, y: 0, z: 3 };
+  /** Orange, then the other side. Every basket counts. */
+  score: [number, number] = [0, 0];
+  private worth = 2;
   private goals: [number, number][] = [];
   private offense: 0 | 1 = 0;
   private holder = 0;
@@ -99,7 +102,10 @@ export class Pickup {
         if (f.target >= 0) {
           this.holder = f.target;
           this.wait = 1 + Math.random() * 1.4;
-        } else this.drop = 0.7;
+        } else {
+          this.drop = 0.7;
+          this.score[this.offense] += this.worth;
+        }
         this.flight = null;
       }
       return;
@@ -128,6 +134,7 @@ export class Pickup {
     const from = { x: this.ball.x, y: this.ball.y };
     if (this.passes >= 2 && Math.random() < 0.5) {
       const to = { x: side * HOOP, y: 0 };
+      this.worth = Math.hypot(to.x - from.x, to.y - from.y) > 22 ? 3 : 2;
       this.flight = { from, to, t: 0, time: 1.1, arc: 8, target: -1 };
     } else {
       const mates = this.attackers().filter((i) => i !== this.holder);

@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BAYER, CELL, clearOf } from "../lib/court";
+import { BAYER, CELL, isRoomy, shows } from "../lib/court";
 import { intro, site } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
 const FILL = 0.5; // how fast the arena lights up, in seconds
-const FLIGHT = 1.7;
+const FLIGHT = 2.2;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
 
 /**
@@ -16,7 +16,7 @@ const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).m
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const textRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -67,11 +67,11 @@ export default function Intro() {
         shown = Math.min(1, shown + step / FILL);
         if (shown >= 1) flying += step;
         const fly = clamp((flying - 0.25) / FLIGHT);
-        text.style.opacity = String(1 - clamp(fly * 5));
+        text.style.opacity = String(1 - clamp(fly * 4));
 
         if (img) {
           const { width: w, height: h } = buffer;
-          drawStadium(pen, w, h, { loaded: shown, fly, seconds: took });
+          drawStadium(pen, w, h, { loaded: shown, fly, seconds: took, thin: !isRoomy(canvas.width, half) });
           const src = pen.getImageData(0, 0, w, h).data;
           const style = getComputedStyle(canvas);
           // the last frame matches the page background dot for dot
@@ -87,7 +87,7 @@ export default function Intro() {
           const H = img.height;
           for (let y = 0, i = 0; y < h; y++)
             for (let x = 0; x < w; x++, i += 4) {
-              const hide = land ? 1 - land * (1 - clearOf(x * CELL, W, half)) : 1;
+              const hide = land ? 1 - land * (1 - shows(x * CELL, W, half)) : 1;
               if (Math.max(src[i], src[i + 1]) * hide <= BAYER[(y & 3) * 4 + (x & 3)]) continue;
               const color = src[i + 1] > src[i] ? hot : ink;
               for (let b = y * CELL; b < Math.min(H, y * CELL + dot); b++)
@@ -121,10 +121,7 @@ export default function Intro() {
   return (
     <div className="intro" aria-hidden="true">
       <canvas ref={canvasRef} />
-      <strong>{site.name}</strong>
-      <p>
-        <span ref={textRef}>{intro.ready}</span>
-      </p>
+      <strong ref={textRef}>{site.name}</strong>
       <small>{intro.skip}</small>
     </div>
   );
