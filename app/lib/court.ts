@@ -6,7 +6,7 @@ export const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(
 export const upright = (w: number, h: number) => h > w * 1.1;
 
 /** Dots per foot. An NBA court is 94 by 50 feet, with room around it for what's painted on the sidelines. */
-export const courtScale = (w: number, h: number) => (upright(w, h) ? Math.min(h / 104, w / 54) : Math.min(w / 104, h / 60));
+export const courtScale = (w: number, h: number) => (upright(w, h) ? Math.min(h / 104, w / 51) : Math.min(w / 104, h / 60));
 
 const BEHIND = 0.4; // how much of the court still shows behind the reading column
 /** Fainter behind the reading column, 1 out in the open. */
