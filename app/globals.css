@@ -584,7 +584,8 @@ body:has(.pop[open]) { overflow: hidden; }
 
   .top { margin-bottom: 0.5rem; }
   .menu { gap: 0; margin-right: -0.7rem; }
-  .top h1, .top .brand { min-width: 0; font-size: min(clamp(2.6rem, 11vw, 3.75rem), 13vw); }
+  /* one line on every phone: what the four icons leave, divided by how wide the name is */
+  .top h1, .top .brand { min-width: 0; font-size: clamp(1.2rem, (100vw - 13rem) / 4.6, 3.75rem); white-space: nowrap; }
   .menu { flex: none; }
   .menu .word { display: none; }
   .menu a, .theme { width: 44px; justify-content: center; }
