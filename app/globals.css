@@ -91,6 +91,9 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 .quiet:has(.icon) { text-decoration: none; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 .quiet .icon { margin-right: 0.45em; }
+/* the grey box means "this opens a page" */
+.items .quiet.page { background: var(--chip); color: var(--ink); }
+.items .quiet.page:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
 /* small actions sit in brackets, so they never read as part of a sentence */
 .act::before { content: "[" / ""; }
 .act::after { content: "]" / ""; }

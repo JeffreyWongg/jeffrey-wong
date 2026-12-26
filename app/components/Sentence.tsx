@@ -1,9 +1,9 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
 import Icon from "./Icon";
 
-function Name({ text, href, ask, open, scene, caption, icon, quiet }: Mention) {
+function Name({ text, href, ask, open, scene, caption, icon, quiet, page }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
-  const look = quiet ? "quiet" : "name";
+  const look = quiet ? (page ? "quiet page" : "quiet") : "name";
   const inside = (
     <>
       {icon ? <Icon name={icon} /> : null}

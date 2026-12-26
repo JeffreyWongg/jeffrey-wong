@@ -40,7 +40,8 @@ export type Entry = {
  * `quiet` ones are plain text with an underline, so the names stand out.
  * It links somewhere (`href`), asks the chat a question (`ask`), or opens a list on the front page (`open`).
  */
-export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true } & (
+/** `page` marks a quiet name that has a page of its own, so it gets the grey box that says so. */
+export type Mention = { text: string; scene: SceneName; caption: string; icon?: IconName; quiet?: true; page?: true } & (
   | { href: string; ask?: never; open?: never }
   | { ask: string; href?: never; open?: never }
   | { open: string; href?: never; ask?: never }
@@ -182,13 +183,13 @@ export const story: { label: string; lines: Sentence[]; drops?: (string | Drop)[
     label: "past work",
     lines: [
       [
-        { text: "UofT Racing", quiet: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
+        { text: "UofT Racing", quiet: true, page: true, icon: "/logos/utfr.png", href: "#formula-racing", scene: "lidar", caption: "teaching a driverless race car to see the ground" },
         " ",
-        { text: "Ontario Tech", quiet: true, icon: "/logos/ontario-tech.png", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
+        { text: "Ontario Tech", quiet: true, page: true, icon: "/logos/ontario-tech.png", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed" },
         " ",
         { text: "JAMHacks", quiet: true, icon: "/logos/jamhacks.png", href: "#about", scene: "skyline", caption: "web/tech exec, 2024 to 2025" },
         " ",
-        { text: "IEEE Paper", quiet: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
+        { text: "IEEE Paper", quiet: true, page: true, icon: "paper", href: "#paper", scene: "drone", caption: "from social media signals to aerial response, ieee mobiwac 2026" },
       ],
     ],
     drops: [
