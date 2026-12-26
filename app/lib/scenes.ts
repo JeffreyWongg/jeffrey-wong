@@ -673,49 +673,93 @@ const trophy: Draw = (c, w, h, t) => {
   c.fill();
 };
 
-const PIECES = {
-  pawn: ["...........", "....###....", "...#####...", "...#####...", "....###....", "...#####...", "....###....", "....###....", "...#####...", "..#######..", "..#######.."],
-  rook: ["...........", ".##.###.##.", ".#########.", ".#########.", "..#######..", "...#####...", "...#####...", "...#####...", "..#######..", ".#########.", ".#########."],
-  knight: ["....#......", "...###.....", "..######...", ".###.####..", ".#########.", "####.#####.", ".##..#####.", "....#####..", "...######..", "..########.", ".#########."],
-  bishop: [".....#.....", "....###....", "...##.##...", "...#.###...", "...#####...", "....###....", "....###....", "...#####...", "...#####...", "..#######..", ".#########."],
-  queen: ["#....#....#", "#....#....#", "##..###..##", "##.#####.##", "###########", ".#########.", "..#######..", "..#######..", "..#######..", ".#########.", ".#########."],
-  king: [".....#.....", "....###....", ".....#.....", ".###.#.###.", "###########", "###########", ".#########.", "..#######..", "..#######..", ".#########.", ".#########."],
-};
+/** Chess: a pawn walks the board, one square at a time, and gets its crown. */
 const chess: Draw = (c, w, h, t) => {
-  // a pawn hops across the board and becomes a queen
-  const square = w / 8;
-  const p = Math.max(2, Math.floor((h * 0.58) / 11));
-  const piece = (name: keyof typeof PIECES, x: number, y: number, fill: string) => {
-    PIECES[name].forEach((row, j) => {
-      for (let i = 0; i < 11; i++) {
-        if (row[i] !== "#") continue;
-        c.fillStyle = fill;
-        c.fillRect(Math.round(x) + (i - 5.5) * p, Math.round(y) + (j - 11) * p, p, p);
-      }
-    });
+  const s = Math.min(w / 8.6, h * 0.62); // one square
+  const left = (w - s * 8) / 2;
+  const back = h - s * 0.62;
+  const front = h - 3;
+  // two rows of the board, seen from a little above
+  const at = (col: number, y: number) => w / 2 + (left + col * s - w / 2) * (0.93 + 0.07 * ((y - back) / (front - back)));
+  const middle = (back + front) / 2;
+  for (const [row, y0, y1] of [[0, back, middle - 1], [1, middle, front]])
+    for (let col = 0; col < 8; col++) {
+      c.fillStyle = (col + row) % 2 ? ink(0.85) : ink(0.17);
+      c.beginPath();
+      c.moveTo(at(col, y0), y0);
+      c.lineTo(at(col + 1, y0), y0);
+      c.lineTo(at(col + 1, y1), y1);
+      c.lineTo(at(col, y1), y1);
+      c.fill();
+    }
+  line(c, ink(1), 1.5, [[at(0, front), front + 1], [at(8, front), front + 1]]);
+
+  const STEP = 0.62;
+  const now = mod(t, STEP * 7 + 3.4);
+  const step = Math.min(7, Math.floor(now / STEP));
+  const k = step < 7 ? clamp01((now - step * STEP) / (STEP * 0.62)) : 0;
+  const ease = k * k * (3 - 2 * k);
+  const x = left + (step + 0.5 + ease) * s;
+  const foot = middle + s * 0.13 - Math.sin(k * Math.PI) * s * 0.3;
+  const crowned = step === 7 ? clamp01((now - STEP * 7 - 0.3) / 0.45) : 0;
+  const v = Math.min(s, h * 0.42); // the piece is a little narrower than its square
+
+  // its shadow stays on the board
+  c.fillStyle = "#000";
+  c.beginPath();
+  c.ellipse(x, middle + s * 0.13, v * 0.34, v * 0.1, 0, 0, TAU);
+  c.fill();
+
+  const shape = (fill: string, grow: number, half: [number, number][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    half.forEach(([px, py], i) => (i ? c.lineTo(x + (px * v + grow), foot - py * v) : c.moveTo(x + (px * v + grow), foot - py * v)));
+    [...half].reverse().forEach(([px, py]) => c.lineTo(x - (px * v + grow), foot - py * v));
+    c.fill();
   };
-  const floor = h * 0.7;
-  for (let r = 0; r < 2; r++)
-    for (let i = 0; i < 8; i++) {
-      c.fillStyle = ink((i + r) % 2 ? 0.1 : 0.55);
-      c.fillRect(i * square, floor + r * h * 0.15, square, h * 0.15);
+  const both = (half: [number, number][], fill: string) => {
+    shape("#000", 2, half);
+    shape(fill, 0, half);
+  };
+  const ball = (px: number, py: number, r: number, fill: string) => {
+    dot(c, x + px * v, foot - py * v, r * v + 1.5, "#000");
+    dot(c, x + px * v, foot - py * v, r * v, fill);
+  };
+  if (crowned < 0.5) {
+    both([[0.3, 0], [0.3, 0.09], [0.23, 0.14], [0.12, 0.3], [0.09, 0.5], [0.19, 0.55], [0.19, 0.61], [0.08, 0.64]], ink(1));
+    ball(0, 0.77, 0.16, ink(1));
+  } else {
+    const up = clamp01((crowned - 0.5) * 2) * 0.35 + 0.65;
+    const q = (half: [number, number][]) => half.map(([px, py]): [number, number] => [px, py * up]);
+    both(q([[0.34, 0], [0.34, 0.1], [0.27, 0.16], [0.15, 0.36], [0.1, 0.72], [0.12, 0.86], [0.23, 0.9], [0.23, 0.97], [0.14, 1]]), ink(1));
+    // the crown opens upwards: five points, a pearl on each
+    c.fillStyle = "#000";
+    const points = [-0.31, -0.165, 0, 0.165, 0.31];
+    const high = [1.3, 1.38, 1.42, 1.38, 1.3];
+    for (const [grow, fill] of [[2, "#000"], [0, hot(1)]] as const) {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(x - 0.15 * v - grow, foot - v * up + grow);
+      points.forEach((px, i) => {
+        c.lineTo(x + px * v + Math.sign(px) * grow, foot - high[i] * up * v - grow);
+        if (i < 4) c.lineTo(x + ((px + points[i + 1]) / 2) * v, foot - 1.17 * up * v - grow);
+      });
+      c.lineTo(x + 0.15 * v + grow, foot - v * up + grow);
+      c.fill();
     }
-  (["rook", "knight", "bishop", "queen", "king", "bishop", "knight", "rook"] as const).forEach((name, i) => piece(name, (i + 0.5) * square, floor + 1, ink(0.3)));
-  const beat = mod(t * 1.5, 11);
-  const step = Math.min(7, Math.floor(beat));
-  const k = step < 7 ? Math.min(1, Math.max(0, (beat - step - 0.4) / 0.6)) : 0;
-  const x = (step + 0.5 + k) * square;
-  const y = h * 0.93 - Math.sin(k * Math.PI) * h * 0.24;
-  const crowned = beat > 7.5;
-  if (crowned)
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * TAU;
-      const r = h * 0.35 + mod(beat * 22, 26);
-      dot(c, x + Math.cos(a) * r, h * 0.6 + Math.sin(a) * r * 0.7, 1.5, hot(0.9));
+    points.forEach((px, i) => dot(c, x + px * v, foot - (high[i] + 0.03) * up * v, 0.05 * v, ink(1)));
+    c.fillStyle = "#000";
+    c.fillRect(x - 0.13 * v, foot - 0.2 * v, 0.26 * v, 1);
+  }
+  // the moment it happens
+  const burst = step === 7 ? (now - STEP * 7 - 0.45) / 0.7 : -1;
+  if (burst > 0 && burst < 1)
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      const r = v * (0.5 + burst * 0.75);
+      c.fillStyle = i % 2 ? hot(1) : ink(1);
+      c.fillRect(x + Math.cos(a) * r - 1, foot - v * 0.75 + Math.sin(a) * r - 1, 2.5, 2.5);
     }
-  // a dark edge keeps it apart from the row behind
-  for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2]]) piece(crowned ? "queen" : "pawn", x + dx, y + dy, "#000");
-  piece(crowned ? "queen" : "pawn", x, y, hot(1));
 };
 
 /** Minecraft: bridging over the void, one block at a time, with a hotbar and hearts. */
