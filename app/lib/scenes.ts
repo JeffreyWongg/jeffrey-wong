@@ -1076,30 +1076,125 @@ const me: Draw = (c, w, h, t) => {
     }
 };
 
+/** Polymolt: a yes or no question, and AI agents betting on it. Every bet moves the price. */
 const agents: Draw = (c, w, h, t) => {
-  const mx = w / 2;
-  const my = h / 2;
-  const price = 0.5 + 0.28 * Math.sin(t * 0.6) + 0.08 * Math.sin(t * 2.3);
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU + t * 0.12;
-    const x = mx + Math.cos(a) * w * 0.4;
-    const y = my + Math.sin(a) * h * 0.38;
-    line(c, ink(0.28), 1, [[x, y], [mx, my]]);
-    const k = mod(t * 0.7 + rnd(i) * 3, 1.6);
-    if (k < 1) dot(c, x + (mx - x) * k, y + (my - y) * k, 2.4, hot(1));
-    dot(c, x, y, 5.5 + rnd(i) * 3, ink(0.55 + rnd(i + 4) * 0.45));
-    c.fillStyle = "#000";
-    c.fillRect(x - 3, y - 1.5, 2, 2);
-    c.fillRect(x + 1, y - 1.5, 2, 2);
+  const u = Math.min(h / 60, w / 190);
+  const BET = 1.05; // seconds each agent takes
+  const BETS = 8;
+  const LOOP = BET * BETS + 1.8;
+  const round = Math.floor(t / LOOP);
+  const now = mod(t, LOOP);
+  const turn = Math.floor(now / BET);
+  const k = turn < BETS ? now / BET - turn : 1;
+  const bets = ["YNYYNNYY", "NNYNYYNY", "YYNYNYNN"][mod(round, 3)]; // rounds with some back and forth
+  const yes = (j: number) => bets[j] === "Y";
+  // the price after each bet
+  const prices = [0.5];
+  for (let j = 0; j < BETS; j++) prices.push(Math.min(0.91, Math.max(0.12, prices[j] + (yes(j) ? 1 : -1) * (0.07 + rnd(round + j * 7) * 0.12))));
+  const counted = Math.min(BETS, turn + (k > 0.72 ? 1 : 0)); // a bet counts when its coin lands
+  const since = turn < BETS ? clamp01((k - 0.72) / 0.2) : 1;
+  const price = counted > 0 ? prices[counted - 1] + (prices[counted] - prices[counted - 1]) * (counted === turn + 1 ? since : 1) : 0.5;
+
+  // the market
+  const left = Math.round(w * 0.5);
+  const right = Math.round(w - 3);
+  const tall = Math.round(Math.min(h - 4, 92));
+  const top = Math.round((h - tall) / 2);
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x, y, bw, bh);
+  };
+  box(left, top, right - left, tall, ink(1));
+  box(left + 1.5, top + 1.5, right - left - 3, tall - 3, "#000");
+  const pad = 6;
+  const wide = right - left - pad * 2;
+  const short = tall < 50; // a small window: everything closes up
+  words(c, wide > 90 ? "WILL IT HAPPEN?" : "YES OR NO?", left + pad, top + (short ? 4 : 6), 1, ink(1));
+  const big = tall > 80 ? 3 : 2;
+  const y0 = top + (short ? 13 : 18);
+  words(c, `${Math.round(price * 100)}%`, left + pad, y0, big, hot(1));
+  // yes against no
+  const barY = top + tall - (short ? 8 : 12);
+  const split = Math.round(wide * price);
+  box(left + pad, barY, split - 1, short ? 4 : 7, hot(1));
+  box(left + pad + split + 1, barY, wide - split - 1, short ? 4 : 7, ink(0.5));
+  // the chart
+  const x0 = left + pad + 18 * big + 4;
+  const x1 = right - pad;
+  const y1 = barY - (short ? 3 : 5);
+  const at = (j: number, p: number): [number, number] => [x0 + ((x1 - x0) * j) / BETS, y1 - (y1 - y0) * p];
+  for (let x = x0; x < x1; x += 5) box(x, (y0 + y1) / 2, 2, 1, ink(0.7));
+  const path: [number, number][] = prices.slice(0, Math.max(1, counted)).map((p, j) => at(j, p));
+  const tip = at(Math.max(0, counted - 1) + (counted ? (counted === turn + 1 ? since : 1) : 0), price);
+  path.push(tip);
+  line(c, hot(1), 2, path);
+  dot(c, ...tip, 2.4 + Math.sin(t * 7) * 0.7, hot(1));
+
+  // the agents
+  const floor = h / 2 + 28 * u;
+  const gap = Math.min((left - 8) / 4, 27 * u);
+  const first = (left - gap * 3) / 2;
+  box(first - gap * 0.5, floor, gap * 4, 1.5, ink(0.7));
+  for (let i = 0; i < 4; i++) {
+    const mine = turn < BETS && turn % 4 === i;
+    const x = first + gap * i;
+    const hop = mine && k > 0.3 && k < 0.6 ? Math.sin(((k - 0.3) / 0.3) * Math.PI) * 3 : 0;
+    const bob = Math.sin(t * 2.4 + i * 1.7) * 0.7;
+    const part = (px: number, py: number, bw: number, bh: number, fill: string) => box(x + px * u, floor - (py + hop) * u, bw * u, bh * u, fill);
+    // the last bet it made shows on its chest
+    const last = turn - 1 - mod(turn - 1 - i, 4);
+    const lamp = last >= 0 ? (yes(Math.min(last, BETS - 1)) ? hot(1) : "#000") : ink(0.75);
+    part(-5, 2.4, 3, 2.4, ink(0.8));
+    part(2, 2.4, 3, 2.4, ink(0.8));
+    part(-7, 12, 14, 9.8, ink(0.62));
+    part(-2, 9.4, 4, 4, lamp);
+    part(-0.7, 29.6 + bob, 1.4, 4, ink(0.9));
+    part(-1.7, 31.6 + bob, 3.4, 2.8, mine ? hot(1) : ink(0.9));
+    part(-8.6, 26 + bob, 17.2, 13, ink(1));
+    part(-6.8, 23.6 + bob, 13.6, 6, "#000");
+    // it looks at the market, or down at what it's reading before it bets
+    const look = mine && k < 0.3 ? -1 : 0;
+    const blink = mod(t + i * 1.3, 3.1) < 0.12;
+    for (const e of [-3.2, 3]) part(e - 1.1 + (look ? 0 : 0.9), 22.4 + bob + look * 1.2, 2.4, blink ? 0.9 : 3, mine ? hot(1) : ink(1));
+    part(-3, 15.6 + bob, 6, 1.2, "#000");
+    if (!mine) continue;
+    const side = yes(turn);
+    if (k < 0.3) {
+      // the evidence
+      part(-6, 11, 12, 9, "#000");
+      part(-5, 10, 10, 7.4, ink(1));
+      for (let row = 0; row < 2; row++) part(-3.6, 8.6 - row * 2.6, clamp01(k / 0.3 - row * 0.3) * 7, 1.2, "#000");
+      continue;
+    }
+    // the paddle
+    const text = side ? "YES" : "NO";
+    const pw = letter(text).w + 6;
+    const up = clamp01((k - 0.3) / 0.12) * (1 - clamp01((k - 0.92) / 0.08));
+    const py = Math.max(1, floor - (31 + 14 * up) * u - 11);
+    if (up > 0.4) {
+      const px = Math.round(Math.max(1, Math.min(left - pw - 3, x - pw / 2)));
+      box(x - 1, py + 10, 2, floor - 33 * u - py - 10, ink(0.9));
+      box(px - 1.5, py - 1.5, pw + 3, 14, "#000");
+      box(px, py, pw, 11, side ? hot(1) : ink(1));
+      words(c, text, px + 3, py + 2, 1, "#000");
+    }
+    // the coin
+    const f = clamp01((k - 0.44) / 0.28);
+    if (f > 0 && f < 1) {
+      const from: [number, number] = [x + 8 * u, floor - 14 * u];
+      const to: [number, number] = [left + pad + split, barY + 3];
+      const cx = from[0] + (to[0] - from[0]) * f;
+      const cy = from[1] + (to[1] - from[1]) * f - Math.sin(f * Math.PI) * h * 0.24;
+      c.fillStyle = "#000";
+      c.beginPath();
+      c.ellipse(cx, cy, 5 * u, 5 * u, 0, 0, TAU);
+      c.fill();
+      c.fillStyle = hot(1);
+      c.beginPath();
+      c.ellipse(cx, cy, Math.max(1, Math.abs(Math.cos(f * 12)) * 4 * u), 4 * u, 0, 0, TAU);
+      c.fill();
+    }
   }
-  const r = h * 0.25;
-  dot(c, mx, my, r + 3, "#000");
-  dot(c, mx, my, r, ink(0.2));
-  c.fillStyle = ink(1);
-  c.beginPath();
-  c.moveTo(mx, my);
-  c.arc(mx, my, r, -Math.PI / 2, -Math.PI / 2 + TAU * price);
-  c.fill();
 };
 
 const city: Draw = (c, w, h, t) => {

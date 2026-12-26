@@ -39,6 +39,8 @@ const GLYPHS: Record<string, string> = {
   7: "##### ....# ...#. ..#.. ..#.. ..#.. ..#..",
   8: ".###. #...# #...# .###. #...# #...# .###.",
   9: ".###. #...# #...# .#### ....# ....# .###.",
+  "?": ".###. #...# ....# ...#. ..#.. ..... ..#..",
+  "%": "##..# ##..# ...#. ..#.. .#... #..## #..##",
 };
 
 /** A word as filled cells. `scale` makes every pixel a bigger square. Letters it doesn't know are left as a gap. */
