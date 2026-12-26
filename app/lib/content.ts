@@ -508,7 +508,7 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   icon: "paper",
-  tag: "From Social Media Signals to Aerial Response",
+  tag: "a secure drone framework",
   scene: "drone",
   name: "From Social Media Signals to Aerial Response",
   year: "2026",

@@ -343,7 +343,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li a:hover :is(span, time), .panel li a:focus-visible :is(span, time) { color: inherit; }
 .panel li time { margin-left: auto; color: var(--soft); white-space: nowrap; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
-  .rows, .panel#about dl > div { display: grid; grid-template-columns: 5rem 1fr; }
+  .rows, .panel#about dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); }
   .rows + .rows { margin-top: 1.1rem; }
   .rows h3 { padding-top: 0.14rem; }
 }
