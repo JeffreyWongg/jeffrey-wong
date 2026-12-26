@@ -14,7 +14,7 @@ export default function EscBack() {
       if (e.metaKey || e.ctrlKey || e.shiftKey || !(e.target instanceof Element)) return;
       if (e.target.closest("nav a")?.getAttribute("href") === location.pathname && location.pathname !== "/") {
         e.preventDefault();
-        location.assign("/");
+        document.querySelector<HTMLAnchorElement>("h1 a")?.click();
         return;
       }
       if (!e.target.closest(".solo .back")) return;
