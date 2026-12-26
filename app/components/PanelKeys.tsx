@@ -14,6 +14,13 @@ export default function PanelKeys() {
     // How many panels deep we are, kept with each entry in the browser's history. Closing goes back that far, so the
     // browser's own back button then leaves the site instead of opening the panel again.
     const depth = () => Number(history.state?.depth ?? 0);
+    // Next.js reloads the page on "back" when an entry isn't marked as its own, so ours carry its mark along.
+    let mark: object = {};
+    const learn = () => {
+      if (history.state?.__NA) mark = history.state;
+    };
+    learn();
+    const keep = (value: number) => history.replaceState({ ...mark, ...history.state, depth: value }, "");
     let deep = depth();
     const close = () => {
       if (deep > 0) history.go(-deep);
@@ -54,6 +61,7 @@ export default function PanelKeys() {
       (e) => {
         const link = e.target instanceof Element ? e.target.closest('a[href^="#"]') : null;
         if (!link) return;
+        learn();
         if (panel()) spots.set(location.hash, scrollY);
         if (link.matches(".back")) {
           e.preventDefault();
@@ -106,8 +114,8 @@ export default function PanelKeys() {
         const open = panel();
         const before = deep;
         if (!open) deep = 0;
-        else if (swapped) history.replaceState({ ...history.state, depth: (deep = 0) }, "");
-        else if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: ++deep }, "");
+        else if (swapped) keep((deep = 0));
+        else if (history.state?.depth === undefined) keep(++deep);
         else deep = depth();
         swapped = false;
         entitle(open);
