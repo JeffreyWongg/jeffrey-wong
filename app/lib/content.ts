@@ -75,7 +75,7 @@ export const pages = {
 };
 
 /** The stadium fly-in, which plays when someone asks for it. */
-export const intro = { skip: "tap or press any key to skip" };
+export const intro = { skip: "click or press any key to skip", tap: "tap to skip" };
 
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };

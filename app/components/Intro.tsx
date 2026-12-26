@@ -169,7 +169,10 @@ export default function Intro() {
     <div className="intro" aria-hidden="true">
       <canvas ref={canvasRef} />
       <strong ref={textRef}>{site.name}</strong>
-      <small>{intro.skip}</small>
+      <small>
+        <span className="keys">{intro.skip}</span>
+        <span className="taps">{intro.tap}</span>
+      </small>
     </div>
   );
 }
