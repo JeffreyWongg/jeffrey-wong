@@ -154,7 +154,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       const sights = new Map<SceneName, [string, string]>();
       for (const el of document.querySelectorAll<HTMLElement>("main > p [data-scene], .story [data-scene]")) {
         const scene = el.dataset.scene;
-        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, [el.lastChild?.textContent?.trim() ?? "", el.dataset.caption ?? ""]);
+        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, [[...el.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim())?.textContent?.trim() ?? "", el.dataset.caption ?? ""]);
       }
       const stops = [...sights];
       // the hoop for two beats, then two scenes, then the hoop again
