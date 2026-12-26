@@ -20,11 +20,19 @@ export default function Tabs({ away }: { away?: boolean }) {
       last = y;
     };
     const back = () => tuck(false);
+    // the browser's own bars coming back means someone wants to go somewhere
+    let tall = innerHeight;
+    const onResize = () => {
+      if (innerHeight < tall) back();
+      tall = innerHeight;
+    };
+    addEventListener("resize", onResize);
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("hashchange", back);
     return () => {
       removeEventListener("scroll", onScroll);
       removeEventListener("hashchange", back);
+      removeEventListener("resize", onResize);
     };
   }, []);
 
