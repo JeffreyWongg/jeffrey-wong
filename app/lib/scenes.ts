@@ -19,6 +19,7 @@ const rnd = (n: number) => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const mod = (a: number, b: number) => ((a % b) + b) % b;
 
 function dot(c: Ctx, x: number, y: number, r: number, fill: string) {
@@ -210,26 +211,135 @@ const routes: Draw = (c, w, h, t) => {
   }
 };
 
+/** Futurify: a frontend rides in, the AI reads it, and it comes out as a backend that slots into a rack of seven. */
 const modules: Draw = (c, w, h, t) => {
-  // seven modules, lit in dependency order
-  const at: [number, number][] = [[0.08, 0.5], [0.29, 0.24], [0.29, 0.76], [0.52, 0.5], [0.73, 0.22], [0.73, 0.78], [0.93, 0.5]];
-  const edges = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [3, 5], [4, 6], [5, 6]];
-  const step = mod(t * 1.5, 9);
-  const p = at.map(([x, y]): [number, number] => [x * w, y * h]);
-  for (const [a, b] of edges) {
-    line(c, ink(0.35), 1, [p[a], p[b]]);
-    const k = step - b + 1;
-    if (k > 0 && k < 1) dot(c, p[a][0] + (p[b][0] - p[a][0]) * k, p[a][1] + (p[b][1] - p[a][1]) * k, 3, hot(1));
+  const u = h / 60;
+  const floor = h * 0.8;
+  const EVERY = 1.15; // seconds between two modules
+  const LIVE = 2.6; // how long the full rack runs before the next one
+  const LOOP = 7 * EVERY + LIVE;
+  const rackX = w - 74 * u;
+  const rackW = 40 * u;
+  const mill = Math.min(w * 0.4, rackX - 62 * u); // the middle of the machine
+  const now = mod(t, LOOP);
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x, y, bw, bh);
+  };
+  const face = (fill: string, points: [number, number][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.fill();
+  };
+
+  // the belt
+  const speed = 34 * u;
+  box(0, floor, rackX - 6 * u, 1.4, ink(1));
+  box(0, floor + 5 * u, rackX - 6 * u, 1.2, ink(0.6));
+  for (let x = mod(t * speed, 9 * u) - 9 * u; x < rackX - 8 * u; x += 9 * u) dot(c, x + 4 * u, floor + 3 * u, 1.3 * u, ink(0.7));
+
+  // a page of someone's frontend
+  const page = (x: number) => {
+    const [pw, ph] = [27 * u, 22 * u];
+    const [l, top] = [x - pw / 2, floor - ph - 1];
+    box(l, top, pw, ph, ink(1));
+    box(l + 1.2, top + 5 * u, pw - 2.4, ph - 5 * u - 1.2, "#000");
+    for (let i = 0; i < 3; i++) box(l + (2 + i * 3.4) * u, top + 1.6 * u, 1.8 * u, 1.8 * u, "#000");
+    box(l + 3 * u, top + 8 * u, 9 * u, 10 * u, ink(0.5));
+    for (let i = 0; i < 3; i++) box(l + 14.5 * u, top + (8 + i * 3.6) * u, (i === 1 ? 6 : 9.5) * u, 1.7 * u, ink(0.85));
+  };
+  // the same thing as a backend: a server with some depth to it
+  const server = (x: number, bottom: number, size: number) => {
+    const [sw, sh, d] = [22 * u * size, 15 * u * size, 5 * u * size];
+    const [l, top] = [x - sw / 2 - d / 2, bottom - sh];
+    face(ink(0.95), [[l, top], [l + d, top - d], [l + sw + d, top - d], [l + sw, top]]);
+    face(ink(0.28), [[l + sw, top], [l + sw + d, top - d], [l + sw + d, bottom - d], [l + sw, bottom]]);
+    box(l, top, sw, sh, ink(0.62));
+    for (let i = 0; i < 3; i++) {
+      box(l + 2 * u * size, top + (2.2 + i * 4.2) * u * size, sw - 4 * u * size, 2.6 * u * size, "#000");
+      box(l + 3 * u * size, top + (2.7 + i * 4.2) * u * size, 3 * u * size, 1.6 * u * size, hot(1));
+    }
+  };
+
+  const shelf = (i: number) => floor + 4 * u - i * 6.6 * u; // the bottom of slot i, from the floor up
+  let scanning = 0;
+  for (const cycle of [0, 1, 2])
+    for (let i = 0; i < 7; i++) {
+      const left = cycle * LOOP + (i + 1) * EVERY - now; // seconds until it's in the rack
+      if (left <= 0) continue;
+      const x = rackX - 15 * u - (left - 0.4) * speed;
+      if (x < -20 * u) continue;
+      if (left < 0.4) {
+        // up and into its slot
+        const k = 1 - left / 0.4;
+        const y = floor - 1 + (shelf(i) - floor) * k - Math.sin(k * Math.PI) * 10 * u;
+        server(rackX - 15 * u + (15 * u + rackW / 2) * k, y, 1 - k * 0.55);
+      } else if (x < mill) page(x);
+      else server(x, floor - 1, 1);
+      scanning = Math.max(scanning, 1 - Math.abs(x - mill) / (20 * u));
+    }
+
+  // the machine, with a spark for a brain
+  const [mw, mh] = [42 * u, 43 * u];
+  const [ml, mt] = [mill - mw / 2, floor - mh];
+  box(ml - 1, mt - 1, mw + 2, mh + 1, "#000");
+  box(ml, mt, mw, mh, ink(0.2));
+  box(ml, mt, mw, 2.4 * u, ink(1));
+  box(ml, mt, 1.6, mh, ink(1));
+  box(ml + mw - 1.6, mt, 1.6, mh, ink(1));
+  const sweep = mt + 6 * u + (Math.sin(t * 5) * 0.5 + 0.5) * (mh - 12 * u);
+  box(ml + 4 * u, mt + 6 * u, mw - 8 * u, mh - 10 * u, "#000");
+  // lines of code go by behind it
+  for (let i = 0; i < 9; i++) {
+    const y = mt + 7 * u + mod(i * 4 * u + t * 13 * u, mh - 14 * u);
+    box(ml + (6 + (i % 3) * 2.5) * u, y, (7 + rnd(i) * 17) * u, 1.4 * u, ink(0.42));
   }
-  p.forEach(([x, y], i) => {
-    const on = step > i;
-    c.fillStyle = "#000";
-    c.fillRect(x - 15, y - 10, 30, 20);
-    c.fillStyle = on ? ink(0.9) : ink(0.22);
-    c.fillRect(x - 14, y - 9, 28, 18);
-    c.fillStyle = on ? "#000" : ink(0.5);
-    for (let r = 0; r < 3; r++) c.fillRect(x - 10, y - 5 + r * 4, 8 + rnd(i * 5 + r) * 12, 2);
-  });
+  const r = (9 + scanning * 4 + Math.sin(t * 6) * 0.8) * u;
+  const [sx, sy] = [mill, mt + mh * 0.46];
+  dot(c, sx, sy, r * 0.75, "#000");
+  c.fillStyle = hot(1);
+  c.beginPath();
+  c.moveTo(sx, sy - r);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * TAU) / 4;
+    c.quadraticCurveTo(sx, sy, sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+  }
+  c.fill();
+  if (scanning > 0) box(ml + 2, sweep, mw - 4, 1.8, hot(1));
+
+  // the rack
+  const full = clamp01((now - 7 * EVERY) / 0.25);
+  const top = shelf(6) - 9 * u;
+  box(rackX - 2.5 * u, top, rackW + 5 * u, floor + 7 * u - top, ink(1));
+  box(rackX - 1 * u, top + 1.8 * u, rackW + 2 * u, floor + 4.6 * u - top, "#000");
+  for (let i = 0; i < 7; i++) {
+    const y = shelf(i) - 5.4 * u;
+    const age = now - (i + 1) * EVERY;
+    if (age < 0) {
+      box(rackX + 1 * u, y + 2.4 * u, rackW - 2 * u, 0.9, ink(0.35));
+      continue;
+    }
+    const fresh = age < 0.22 || (full && mod(now * 9 - i, 7) < 1.4); // once full, a light runs up the rack
+    box(rackX + 0.6 * u, y, rackW - 1.2 * u, 5.4 * u, fresh ? hot(1) : ink(0.8));
+    if (fresh) continue;
+    for (let k = 0; k < 4; k++) box(rackX + (14 + k * 5.6) * u, y + 1.7 * u, 3.8 * u, 2 * u, "#000");
+    for (let k = 0; k < 2; k++) {
+      box(rackX + (2.6 + k * 4.6) * u, y + 1.2 * u, 3.4 * u, 3 * u, "#000");
+      if (rnd(i * 7 + k + Math.floor(t * 6 + i)) > 0.35) box(rackX + (3.2 + k * 4.6) * u, y + 1.7 * u, 2.2 * u, 2 * u, hot(1));
+    }
+  }
+  // every module that's in answers requests, out to the edge
+  for (let i = 0; i < 7; i++) {
+    if (now < (i + 1) * EVERY + 0.2) continue;
+    const y = shelf(i) - 2.7 * u;
+    const from = rackX + rackW + 4 * u;
+    for (let x = from; x < w; x += 4 * u) box(x, y, 1, 1, ink(0.6));
+    for (let k = 0; k < 2; k++) {
+      const go = mod(t * (0.5 + rnd(i + 3) * 0.5) + rnd(i * 3 + k), 1);
+      box(from + go * (w - from), y - 0.9 * u, 5 * u, 1.9 * u, full || k ? hot(1) : ink(1));
+    }
+  }
 };
 
 const skyline: Draw = (c, w, h, t) => {
