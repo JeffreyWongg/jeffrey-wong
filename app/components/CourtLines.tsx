@@ -206,7 +206,8 @@ export default function CourtLines() {
       const short = floor.teams.map((team, i) => `${team[0]} ${game.score[i]}`);
       const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, size("24").w) <= edge;
       // two-digit scores need the gaps smaller, or the clock runs into the page
-      const space = fits ? 32 : Math.min(32, Math.max(8, (edge - x0 - short.reduce((sum, text) => sum + size(text).w, size("24").w)) / 2));
+      const spare = fits ? 32 : (edge - x0 - short.reduce((sum, text) => sum + size(text).w, size("24").w)) / 2;
+      const space = spare < 20 ? 24 : Math.min(32, spare); // too tight for all three, so the clock goes
       floor.teams.forEach((_, i) => {
         const text = (fits ? full : short)[i]; // both teams or neither: short names when it's tight
         const box = size(text);
