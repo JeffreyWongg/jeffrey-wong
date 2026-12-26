@@ -61,6 +61,7 @@ export const site = {
 };
 
 export const resume = {
+  title: "resume",
   file: "/resume.pdf",
   saveAs: "Jeffrey-Wong-Resume.pdf",
   image: "/work/resume.webp",

@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import { resume } from "../lib/content";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
+import Stage from "./Stage";
 
 /** Every resume link on the page opens this pop-up. Without JavaScript they open the PDF. */
 export default function ResumePop() {
@@ -26,20 +27,28 @@ export default function ResumePop() {
     <dialog
       ref={ref}
       className="pop"
-      aria-label="Resume"
+      aria-label={resume.title}
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
     >
+      <header>
+        <h2>{resume.title}</h2>
+        <button type="button" className="shut act" onClick={() => ref.current?.close()}>
+          close
+        </button>
+      </header>
+      <Stage only="printer" />
       <div className="bar">
         <a href={resume.file} download={resume.saveAs} className="name">
           <Icon name="paper" />
           download
         </a>
         <CopyButton text={resume.file} name="resume link" label="copy link" />
-        <button type="button" className="shut act" onClick={() => ref.current?.close()}>
-          close
-        </button>
+        <a href={resume.file} target="_blank" rel="noopener noreferrer" className="name">
+          <Icon name="next" />
+          open pdf
+        </a>
       </div>
       <p className="taps hint">{resume.hint}</p>
       <a href={resume.file} target="_blank" rel="noopener noreferrer" className="sheet">
