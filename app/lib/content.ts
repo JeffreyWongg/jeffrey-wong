@@ -148,7 +148,7 @@ export const headline: Sentence[] = [
     ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
     " in toronto, class of 2030. open to ",
-    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "ball", caption: "say hi" },
+    { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "mail", caption: "say hi" },
     ".",
   ],
 ];
@@ -160,7 +160,7 @@ export type Drop = { title: string; note: string; text: string; href?: string };
 export const story: { label: string; more?: { href: string; scene: SceneName; caption: string }; lines: Sentence[]; drops?: (string | Drop)[][] }[] = [
   {
     label: "projects",
-    more: { href: "#work", scene: "city", caption: "a mac that's a city, a game on a chip, and more" },
+    more: { href: "#work", scene: "reel", caption: "a mac that's a city, a game on a chip, and more" },
     lines: [
       [{ text: "Uncle", icon: "/logos/uncle-mono.png", href: "#uncle", scene: "future", caption: "you, talking to you at 70, in vr" }, " is a vr chat with you at 70, won 2 prizes"],
       [
@@ -173,7 +173,7 @@ export const story: { label: string; more?: { href: string; scene: SceneName; ca
   },
   {
     label: "work",
-    more: { href: "#work", scene: "city", caption: "a race car, a paper on drones, and more" },
+    more: { href: "#work", scene: "reel", caption: "a race car, a paper on drones, and more" },
     lines: [
       [{ text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" }, " ai engineer intern, on ai tools and backends"],
       [{ text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" }, " engineering exec"],

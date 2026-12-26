@@ -3,7 +3,7 @@ import { ballShade } from "./ball";
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "me" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "day" | "mail";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -998,8 +998,336 @@ const airball: Draw = (c, w, h, t) => {
   misser.ball.miss(c, w, h, t);
 };
 
+/** Work: a row of screens rolls by, each playing a small piece of one project. */
+const reel: Draw = (c, w, h, t) => {
+  const u = h / 60;
+  const [sw, sh] = [54 * u, 38 * u];
+  const gap = 12 * u;
+  const top = 5 * u;
+  const all = 6 * (sw + gap);
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x * u, y * u, bw * u, bh * u);
+  };
+  const dash = (stroke: string, width: number, points: [number, number][]) => line(c, stroke, width * u, points.map(([x, y]): [number, number] => [x * u, y * u]));
+  // every screen is 50 wide and 34 tall inside
+  const plays: (() => void)[] = [
+    // Uncle: a headset, and a voice
+    () => {
+      dot(c, 17 * u, 15 * u, 8 * u, ink(0.75));
+      box(9, 23, 16, 11, ink(0.45));
+      box(15, 10, 13, 8, "#000");
+      box(16, 11, 11, 6, hot(1));
+      for (let i = 0; i < 5; i++) {
+        const tall = 4 + Math.abs(Math.sin(t * 5 + i * 1.3)) * 14;
+        box(32 + i * 3.4, 15 - tall / 2, 1.8, tall, ink(1));
+      }
+    },
+    // Aortic Branch Detection: the scan line finds the branches
+    () => {
+      const scan = mod(t * 13, 44) - 4;
+      const branches: [number, number, number][] = [[8, 10, 6], [15, 40, 9], [21, 11, 19], [26, 41, 25]];
+      dash(ink(0.7), 6, [[25, 0], [26, 14], [25, 34]]);
+      for (const [y, x, end] of branches) {
+        dash(ink(0.7), 2.2, [[25, y], [x, end]]);
+        if (scan > y) dot(c, x * u, end * u, 2.4 * u, hot(1));
+      }
+      box(0, scan, 50, 1, hot(1));
+    },
+    // Polymolt: a market that never closes
+    () => {
+      const go = t * 1.6;
+      for (let i = 0; i < 9; i++) {
+        const n = Math.floor(go) + i;
+        const x = (i - mod(go, 1)) * 6.4 + 1;
+        const y = 17 + Math.sin(n * 0.8) * 7 + rnd(n) * 5;
+        const tall = 5 + rnd(n + 50) * 8;
+        const up = rnd(n + 9) > 0.45;
+        box(x + 1.6, y - tall / 2 - 3, 0.9, tall + 6, ink(0.6));
+        box(x, y - tall / 2, 4, tall, up ? hot(1) : ink(0.9));
+      }
+    },
+    // Sinatra: a hum becomes notes
+    () => {
+      const wave: [number, number][] = [];
+      for (let x = 0; x <= 21; x++) wave.push([x + 1, 17 + Math.sin(x * 0.9 - t * 7) * 9 * Math.sin((x / 21) * Math.PI)]);
+      dash(ink(1), 1.4, wave);
+      box(24, 3, 0.9, 28, ink(0.6));
+      for (let i = 0; i < 6; i++) {
+        const x = mod(i * 5.2 + t * 7, 31) + 23;
+        box(x, 5 + Math.floor(rnd(i + 3) * 6) * 4.4, 5, 2.8, i % 2 ? hot(1) : ink(0.95));
+      }
+    },
+    // 4WARD: four ways to the same place
+    () => {
+      [3, 12, 22, 31].forEach((y, i) => {
+        const way: [number, number][] = [[5, 17], [14, y], [36, y], [45, 17]];
+        dash(ink(0.5), 0.9, way);
+        const k = mod(t * (0.22 + i * 0.05) + i * 0.2, 1) * 3;
+        const [a, b] = [way[Math.floor(k)], way[Math.floor(k) + 1]];
+        dot(c, (a[0] + (b[0] - a[0]) * (k % 1)) * u, (a[1] + (b[1] - a[1]) * (k % 1)) * u, 2 * u, ink(1));
+      });
+      dot(c, 5 * u, 17 * u, 2.6 * u, ink(1));
+      dot(c, 45 * u, 17 * u, 3.4 * u, hot(1));
+    },
+    // the paper: a drone looks for trouble
+    () => {
+      const x = 25 + Math.sin(t * 1.1) * 11;
+      const y = 8 + Math.sin(t * 2.6);
+      c.fillStyle = ink(0.28);
+      c.beginPath();
+      c.moveTo(x * u, y * u);
+      c.lineTo((x - 11) * u, 31 * u);
+      c.lineTo((x + 11) * u, 31 * u);
+      c.fill();
+      box(0, 31, 50, 1, ink(0.8));
+      for (const at of [9, 22, 38]) {
+        const seen = Math.abs(at - x) < 8;
+        box(at - 1, 25, 2.4, 6, seen ? hot(1) : ink(0.7));
+        dot(c, (at + 0.2) * u, 23.4 * u, 1.5 * u, seen ? hot(1) : ink(0.7));
+      }
+      box(x - 4, y - 1.5, 8, 3.4, ink(1));
+      for (const d of [-1, 1]) {
+        dash(ink(1), 1, [[x, y], [x + d * 8, y - 3]]);
+        const spin = 2 + Math.abs(Math.sin(t * 24)) * 3;
+        box(x + d * 8 - spin, y - 4.4, spin * 2, 1, ink(1));
+      }
+    },
+  ];
+  c.fillStyle = ink(0.6);
+  c.fillRect(0, h - 5 * u, w, 1);
+  const from = mod(t * 9 * u, all);
+  for (let lap = 0; lap * all < w + all; lap++)
+    plays.forEach((play, i) => {
+      const x = Math.round(lap * all + i * (sw + gap) - from);
+      if (x > w || x < -sw) return;
+      c.fillStyle = ink(0.9);
+      c.fillRect(x + sw / 2 - 3 * u, top + sh, 6 * u, 8 * u);
+      c.fillRect(x + sw / 2 - 11 * u, h - 8 * u, 22 * u, 2.4 * u);
+      c.fillRect(x, top, sw, sh);
+      c.save();
+      c.beginPath();
+      c.rect(x + 2 * u, top + 2 * u, 50 * u, 34 * u);
+      c.clip();
+      c.fillStyle = "#000";
+      c.fillRect(x, top, sw, sh);
+      c.translate(x + 2 * u, top + 2 * u);
+      play();
+      c.restore();
+    });
+};
+
+/** About: the three things he does in a day. Build, hoop, lift. */
+const day: Draw = (c, w, h, t) => {
+  const u = Math.min(h / 62, w / 200);
+  const down = h - 62 * u; // they stand on the floor, however tall the window is
+  const floor = 57;
+  let at = 0; // the middle of the act being drawn
+  const P = (x: number, y: number): [number, number] => [at + x * u, down + y * u];
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(at + x * u, down + y * u, bw * u, bh * u);
+  };
+  const limb = (fill: string, width: number, ...points: [number, number][]) => line(c, fill, width * u, points.map(([x, y]) => P(x, y)));
+  const head = (x: number, y: number, look: number) => {
+    dot(c, ...P(x, y), 5.4 * u, tone(0.95));
+    // black hair, and glasses
+    c.fillStyle = tone(0.3);
+    c.beginPath();
+    c.arc(...P(x - look * 0.8, y - 1), 5.9 * u, Math.PI * 0.98, TAU * 1.01);
+    c.fill();
+    box(x + (look > 0 ? 0 : -4.6), y - 0.4, 4.6, 2.4, tone(0));
+  };
+  const shoe = (x: number, y: number) => box(x - 1.6, y - 1.6, 5, 2, ink(1));
+
+  const build = () => {
+    const tap = Math.sin(t * 16);
+    // the desk and its screen
+    box(-4, 38, 36, 2, ink(1));
+    box(0, 40, 1.8, 17, ink(0.7));
+    box(28, 40, 1.8, 17, ink(0.7));
+    box(17, 32, 3, 6, ink(0.8));
+    box(6, 9, 27, 23, ink(1));
+    box(7.4, 10.4, 24.2, 20.2, "#000");
+    const typed = mod(t * 9, 60);
+    for (let i = 0; i < 6; i++) {
+      const long = 8 + rnd(i + 4) * 9;
+      const shown = Math.min(long, Math.max(0, typed - i * 8) * 2);
+      box(9 + (i % 3) * 2, 12.4 + i * 3, shown, 1.5, i % 3 === 1 ? hot(1) : ink(0.9));
+    }
+    // the chair and him
+    box(-25, 30, 2, 15, ink(0.6));
+    box(-25, 44, 16, 2, ink(0.6));
+    box(-18, 46, 2, 11, ink(0.6));
+    limb(tone(0.6), 4, [-17, 42], [-5, 43], [-4, 55]);
+    shoe(-4, 57);
+    limb(hot(1), 9, [-17, 43], [-15, 26]);
+    limb(tone(0.9), 2.6, [-14, 28], [-8, 36], [0, 35.4 + tap * 0.8]);
+    head(-13, 17, 1);
+  };
+
+  const hoop = () => {
+    const k = mod(t, 2.6) / 2.6;
+    const jump = k < 0.2 ? -Math.sin((k / 0.2) * Math.PI) * 2.5 : k < 0.55 ? Math.sin(((k - 0.2) / 0.35) * Math.PI) * 11 : 0;
+    const y = -jump;
+    const up = clamp01((k - 0.12) / 0.16) * (1 - clamp01((k - 0.75) / 0.15));
+    const bent = Math.max(0, -jump);
+    const foot = floor - Math.max(0, jump);
+    limb(tone(0.6), 3.6, [-15, 41 + y], [-12 + bent, 48 + y / 2 - bent / 2], [-16, foot]);
+    limb(tone(0.6), 3.6, [-13, 41 + y], [-8 + bent, 48 + y / 2 - bent / 2], [-10, foot]);
+    shoe(-16, foot);
+    shoe(-10, foot);
+    limb(hot(1), 8, [-14, 42 + y], [-14, 26 + y]);
+    const hand: [number, number] = [-5 + up * 0.5, 31 + y - up * 21];
+    limb(tone(0.9), 2.6, [-13, 27 + y], [-7, 31 + y - up * 10], hand);
+    head(-13, 17 + y, 1);
+    // the hoop
+    box(29, 5, 2, 18, ink(1));
+    box(31, 14, 1.6, 43, ink(0.6));
+    const swish = k > 0.78 && k < 0.94 ? Math.sin(k * 90) * 1.2 : 0;
+    for (const x of [17, 20.5, 24, 27.5]) limb(ink(0.75), 0.8, [x, 20], [22.3 + (x - 22.3) * 0.55 + swish, 29]);
+    // the ball: in his hands, through the air, through the net, back
+    let ball: [number, number] = [hand[0] + 2, hand[1] - 3];
+    if (k > 0.36) {
+      const f = clamp01((k - 0.36) / 0.4);
+      const start: [number, number] = [-2.5, -4];
+      ball = [start[0] + (22.3 - start[0]) * f, start[1] + (20 - start[1]) * f + 24 * f * (f - 1) * 0.9];
+      ball[1] = Math.max(4.4, ball[1]);
+      if (k > 0.76) ball = [22.3, 20 + clamp01((k - 0.76) / 0.16) ** 1.6 * 33];
+      if (k > 0.92) ball = [22.3 - ((k - 0.92) / 0.08) * 25, 53 - Math.sin(((k - 0.92) / 0.08) * Math.PI) * 6 - ((k - 0.92) / 0.08) * 25];
+    }
+    dot(c, ...P(...ball), 4.2 * u, "#000");
+    dot(c, ...P(...ball), 3.6 * u, hot(1));
+    box(16, 19, 13, 1.7, hot(1));
+  };
+
+  const lift = () => {
+    const k = (1 - Math.cos(t * 2.4)) / 2;
+    const bar = 27 - k * 19;
+    for (const d of [-1, 1]) {
+      limb(tone(0.6), 3.8, [d * 2.6, 41], [d * 6, 48], [d * 6, floor]);
+      box(d * 6 - 2.6, floor - 1.8, 5.2, 2, ink(1));
+    }
+    limb(hot(1), 10, [0, 42], [0, 26]);
+    head(0, 17.5, 1);
+    box(-4.4, 17.1, 9, 2.2, tone(0));
+    for (const d of [-1, 1]) limb(tone(0.9), 2.8, [d * 5, 27], [d * (13 - k * 2), 30 - k * 11], [d * 11, bar]);
+    limb(ink(1), 1.4, [-29, bar], [29, bar]);
+    for (const d of [-1, 1])
+      for (const [x, tall] of [[20, 17], [23.6, 17], [27, 10]]) {
+        box(d * x - 1.9, bar - tall / 2 - 0.6, 3.8, tall + 1.2, "#000");
+        box(d * x - 1.4, bar - tall / 2, 2.8, tall, ink(x === 23.6 ? 0.6 : 1));
+      }
+  };
+
+  c.lineJoin = "round";
+  c.fillStyle = ink(0.6);
+  c.fillRect(0, down + floor * u, w, 1);
+  [build, hoop, lift].forEach((act, i) => {
+    at = w * (0.17 + i * 0.33);
+    act();
+  });
+  c.lineJoin = "miter";
+};
+
+/** Contact: a message leaves the phone as a paper plane, does a loop, and lands in the mailbox. An answer comes back. */
+const mail: Draw = (c, w, h, t) => {
+  const u = h / 60;
+  const floor = 56;
+  const W = w / u;
+  const px = Math.max(17, W * 0.12);
+  const mx = W - Math.max(24, W * 0.14);
+  const now = mod(t, 6.5);
+  const box = (x: number, y: number, bw: number, bh: number, fill: string) => {
+    c.fillStyle = fill;
+    c.fillRect(x * u, y * u, bw * u, bh * u);
+  };
+  const shape = (fill: string, points: [number, number][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x * u, y * u) : c.moveTo(x * u, y * u)));
+    c.fill();
+  };
+  c.fillStyle = ink(0.6);
+  c.fillRect(0, floor * u, w, 1);
+
+  // the phone, with a message being typed, sent and answered
+  box(px - 11, 9, 22, 45, ink(1));
+  box(px - 9.4, 12, 18.8, 37, "#000");
+  box(px - 2.4, 50.4, 4.8, 1.8, "#000");
+  box(px - 7.6, 14.5, 11, 5, ink(0.45));
+  box(px - 7.6, 21, 8, 5, ink(0.45));
+  if (now < 1) {
+    box(px - 4, 28, 12, 6.4, hot(1));
+    for (let i = 0; i < 3; i++) box(px - 2 + i * 3.2, 30.4 - (Math.floor(now * 9) % 3 === i ? 1 : 0), 1.7, 1.7, "#000");
+  } else {
+    box(px - 4, 28, 12, 6.4, hot(1));
+    box(px - 2.4, 30.4, 8.6, 1.5, "#000");
+  }
+  if (now > 4.9) {
+    box(px - 7.6, 37, 13, 8, ink(1));
+    for (const d of [0, 5]) box(px - 4.4 + d, 38.8, 1.6, 1.6, "#000"); // it smiles
+    for (const [x, y] of [[-5.4, 41.2], [-3.8, 42.6], [-2.2, 42.6], [-0.6, 42.6], [1, 42.6], [2.4, 41.2]]) box(px + x, y, 1.7, 1.4, "#000");
+  }
+
+  // the mailbox
+  const landed = now > 4;
+  box(mx - 2, 38, 4, 18, ink(0.7));
+  shape(ink(0.95), [[mx - 14, 39], [mx - 14, 25], [mx - 11, 20.5], [mx - 6, 19], [mx + 13, 19], [mx + 17, 22], [mx + 18, 27], [mx + 18, 39]]);
+  shape("#000", [[mx - 12.4, 37.4], [mx - 12.4, 25.6], [mx - 10, 22], [mx - 6, 20.6], [mx - 1.4, 22], [mx + 0.6, 25.6], [mx + 0.6, 37.4]]);
+  const raise = clamp01((now - 4) / 0.25);
+  if (raise > 0.5) {
+    box(mx + 8, 9, 1.8, 20, hot(1));
+    box(mx + 8, 9, 8, 6, hot(1));
+  } else {
+    box(mx + 6, 27, 12, 1.8, hot(1));
+    box(mx + 6, 27, 5, 6, hot(1));
+  }
+  if (landed) {
+    // the letter shows in the opening
+    box(mx - 10.6, 28, 9.4, 7, ink(1));
+    line(c, "#000", u, [[(mx - 10.6) * u, 28 * u], [(mx - 5.9) * u, 32 * u], [(mx - 1.2) * u, 28 * u]]);
+    const burst = (now - 4) / 0.6;
+    if (burst < 1)
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI * (0.95 + i * 0.18);
+        const r = 14 + burst * 12;
+        box(mx - 6 + Math.cos(a) * r, 26 + Math.sin(a) * r, 2, 2, hot(1));
+      }
+  }
+
+  // the flight
+  const R = 11;
+  const from: [number, number] = [px + 12, 31];
+  const to: [number, number] = [mx - 8, 30];
+  const spot = (k: number): [number, number] => {
+    const s = clamp01((k - 0.3) / 0.42);
+    const a = s * TAU;
+    const dip = Math.sin(k * Math.PI) * 9;
+    return [from[0] + (to[0] - from[0]) * k + Math.sin(a) * R, from[1] + (to[1] - from[1]) * k + dip - (1 - Math.cos(a)) * R * 1.35];
+  };
+  const k = clamp01((now - 1) / 3);
+  if (now < 1 || now > 5.2) return;
+  const trail = 70;
+  for (let i = 1; i < trail * k; i++) {
+    if (landed && i / trail < (now - 4) / 1.2) continue; // it fades from the start once the letter is in
+    const [x, y] = spot(i / trail);
+    if (i % 2) box(x - 0.6, y - 0.6, 1.2, 1.2, ink(0.9));
+  }
+  if (landed) return;
+  const [x, y] = spot(k);
+  const [bx, by] = spot(k - 0.01);
+  c.save();
+  c.translate(x * u, y * u);
+  c.rotate(Math.atan2(y - by, x - bx));
+  shape("#000", [[12, 0], [-9, -9], [-6, 0], [-9, 8]]);
+  shape(hot(1), [[10, 0], [-7, -7], [-3, -0.6]]);
+  shape(ink(1), [[10, 0], [-3, 0.4], [-7, 6]]);
+  c.restore();
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery,
+  campus, globe, routes, modules, skyline, lidar, drone, future, me, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, day, mail,
 };
 
 /** Dribbles under the cursor. Click to shoot. */

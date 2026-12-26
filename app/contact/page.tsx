@@ -7,7 +7,7 @@ export const metadata = meta({ name: "contact", line: pages.contact, path: "/con
 
 export default function Page() {
   return (
-    <Solo scene="ball">
+    <Solo scene="mail">
       <Contact solo />
     </Solo>
   );
