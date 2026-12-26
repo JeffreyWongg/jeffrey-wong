@@ -48,7 +48,8 @@ export default function Stage({ only }: { only?: SceneName }) {
     let visible = true;
     let leave = 0;
     let done = 0;
-    let turn = 0;
+    let beat = 0;
+    let stop = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
 
@@ -149,15 +150,17 @@ export default function Stage({ only }: { only?: SceneName }) {
     const tour = window.setInterval(() => {
       if (!touch.matches || only || still.matches || !visible || document.hidden || location.hash.length > 1) return;
       if (document.documentElement.dataset.intro || seconds() < quiet || (hold && seconds() < hold.until)) return;
-      const sights = new Map<SceneName, string>();
+      const sights = new Map<SceneName, [string, string]>();
       for (const el of document.querySelectorAll<HTMLElement>("main > p [data-scene], .story [data-scene]")) {
         const scene = el.dataset.scene;
-        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, el.textContent.trim());
+        if (isScene(scene) && scene !== "ball" && !sights.has(scene)) sights.set(scene, [el.lastChild?.textContent?.trim() ?? "", el.dataset.caption ?? ""]);
       }
       const stops = [...sights];
-      turn = (turn + 1) % (stops.length + 1);
-      if (turn) show(...stops[turn - 1]);
-      else show("ball", null);
+      // the hoop for two beats, then two scenes, then the hoop again
+      beat = (beat + 1) % 4;
+      if (beat < 2 || !stops.length) return show("ball", null);
+      const [scene, [name]] = stops[stop++ % stops.length];
+      show(scene, name);
     }, TURN);
     const move = (e: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
@@ -182,7 +185,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (still.matches) return;
       // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
-        turn = 0;
+        beat = 0;
         clearTimeout(leave);
         show("ball", null);
       }
