@@ -16,8 +16,8 @@ export default function CopyButton({ text, name, label: idle = "copy" }: { text:
     setTimeout(() => setLabel(idle), 1800);
   };
   return (
-    <button type="button" className="name" onClick={copy} aria-label={`Copy ${name}`}>
-      <Icon name="copy" />
+    <button type="button" className="name" data-state={label === idle ? undefined : label} onClick={copy} aria-label={`Copy ${name}`}>
+      <Icon name={label === "copied" ? "check" : "copy"} />
       {/* a hidden label holds the width, so the button doesn't move when it changes */}
       <span className="swap">
         <span aria-hidden="true">{idle}</span>
