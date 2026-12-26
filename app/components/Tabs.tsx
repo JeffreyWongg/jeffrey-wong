@@ -14,7 +14,7 @@ export default function Tabs({ away }: { away?: boolean }) {
     const tuck = (yes: boolean) => ref.current?.classList.toggle("tucked", yes);
     const onScroll = () => {
       const y = scrollY;
-      const end = y + innerHeight >= document.documentElement.scrollHeight - 4;
+      const end = y + innerHeight >= document.documentElement.scrollHeight - 120;
       if (!end && Math.abs(y - last) < 6) return; // a resting finger isn't scrolling
       tuck(y > last && y > 40 && !end);
       last = y;
