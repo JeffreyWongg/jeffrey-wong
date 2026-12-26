@@ -133,6 +133,7 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
 .stage > button, .art { display: block; position: relative; width: 100%; height: clamp(108px, 13.9svh, 210px); }
+.stage > button[aria-disabled="true"] { cursor: default; } /* only the hoop is a button */
 .stage canvas {
   position: absolute;
   inset: 0;

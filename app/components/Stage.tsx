@@ -119,6 +119,7 @@ export default function Stage({ only }: { only?: SceneName }) {
         now = name;
         changed = seconds();
       }
+      canvas.parentElement?.setAttribute("aria-disabled", String(name !== "ball" && !touch.matches));
       caption.dataset.idle = text === null ? "1" : "0";
       caption.textContent = text ?? (ball.made ? `${ball.made} for ${ball.made}` : still.matches ? "" : IDLE);
       if (still.matches) paint();
@@ -177,21 +178,17 @@ export default function Stage({ only }: { only?: SceneName }) {
     const theme = new MutationObserver(() => paint());
 
     shootRef.current = () => {
-      quiet = seconds() + 9;
+      if (still.matches) return;
+      // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
         turn = 0;
         clearTimeout(leave);
         show("ball", null);
       }
-      // on a project's page the hoop comes back for a few seconds
-      if (now !== "ball" && !still.matches) {
-        hold = { scene: "ball", until: seconds() + 6 };
-        clearTimeout(leave);
-        show("ball", null);
-        clearTimeout(done);
-        done = window.setTimeout(rest, 6050);
-      }
-      if (now === "ball" && !still.matches) ball.shoot(seconds());
+      // anywhere else, the scene that's showing stays
+      if (now !== "ball") return;
+      quiet = seconds() + 9;
+      ball.shoot(seconds());
     };
     size.observe(canvas);
     seen.observe(canvas);
