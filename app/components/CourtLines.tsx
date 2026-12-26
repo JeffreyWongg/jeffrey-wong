@@ -170,14 +170,20 @@ export default function CourtLines() {
       const age = now - basket.at;
       if (age > SPLASH) return;
       const word = "SPLASH!";
-      const pixel = roomy ? 3 : 4;
+      const pixel = 3;
       const wide = (word.length * 6 - 1) * pixel;
-      const [hx, hy] = at(basket.home ? 41.75 : -41.75, 0);
+      let [hx, hy] = at(basket.home ? 41.75 : -41.75, 0);
+      if (!roomy) {
+        // on a phone the only open space is the scene with the hoop
+        const box = document.querySelector('.stage > button[data-now="ball"]')?.getBoundingClientRect();
+        if (!box?.height) return;
+        [hx, hy] = [box.left + box.width * 0.42, box.top + 86];
+      }
       const left = Math.max(8, Math.min(field.width - wide - 8, Math.round(hx - wide / 2)));
-      const top = Math.max(60, Math.min(field.height - 160, Math.round(hy - 78)));
+      const top = roomy ? Math.max(60, Math.min(field.height - 160, Math.round(hy - 78))) : Math.round(hy - 78);
       const fading = Math.min(1, (SPLASH - age) / 400);
       g.fillStyle = getComputedStyle(field).caretColor;
-      g.globalAlpha = fading * (roomy ? 0.95 : 0.28);
+      g.globalAlpha = fading * 0.95;
       [...word].forEach((char, i) => {
         const k = (age - i * 55) / 260;
         if (k < 0) return;
@@ -190,7 +196,7 @@ export default function CourtLines() {
         const angle = Math.PI * (1.08 + (i / 11) * 0.84);
         const far = 26 + s * (46 + (i % 3) * 16);
         const size = i % 2 ? pixel : pixel * 2;
-        g.globalAlpha = (1 - s) * (roomy ? 0.95 : 0.28);
+        g.globalAlpha = (1 - s) * 0.95;
         g.fillRect(Math.round(hx + Math.cos(angle) * far), Math.round(hy - 8 + Math.sin(angle) * far * 0.8 + s * s * 60), size, size);
       }
     };
