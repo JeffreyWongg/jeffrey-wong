@@ -121,7 +121,7 @@ export const about: { label: string; lines: { name?: string; note?: string; when
       { name: "JAMHacks", note: "web/tech exec", when: "2024 to 2025", icon: "/logos/jamhacks.png" },
       { name: "Kumon", note: "program assistant", when: "2023 to 2025", icon: "/logos/kumon.png" },
       { name: "U of T Computer Science", note: "research intern", when: "mar 2024", icon: "/logos/uoft.png" },
-      { name: "Durham Regional Police", note: "youth in policing", when: "2022 to 2023", icon: "shield" },
+      { name: "Durham Regional Police", note: "youth in policing", when: "2022 to 2023", icon: "/logos/drps.png" },
     ],
   },
   {
