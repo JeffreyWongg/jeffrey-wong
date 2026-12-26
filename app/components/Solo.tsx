@@ -1,4 +1,5 @@
 import CourtLines from "./CourtLines";
+import EscBack from "./EscBack";
 import Foot from "./Foot";
 import ResumePop from "./ResumePop";
 import Stage from "./Stage";
@@ -24,6 +25,7 @@ export default function Solo({ scene, children }: { scene: SceneName; children: 
       </div>
       <Tabs away />
       <ResumePop />
+      <EscBack />
     </>
   );
 }

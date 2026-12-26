@@ -11,14 +11,18 @@ export default function CopyButton({ text, name, label: idle = "copy" }: { text:
       await navigator.clipboard.writeText(text.startsWith("/") ? location.origin + text : text);
       setLabel("copied");
     } catch {
-      setLabel("can't copy");
+      setLabel("failed");
     }
     setTimeout(() => setLabel(idle), 1800);
   };
   return (
     <button type="button" className="name" onClick={copy} aria-label={`Copy ${name}`}>
       <Icon name="copy" />
-      <span aria-live="polite">{label}</span>
+      {/* a hidden label holds the width, so the button doesn't move when it changes */}
+      <span className="swap">
+        <span aria-hidden="true">{idle.length < 6 ? "copied" : idle}</span>
+        <span aria-live="polite">{label}</span>
+      </span>
     </button>
   );
 }

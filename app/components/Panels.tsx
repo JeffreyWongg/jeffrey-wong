@@ -78,7 +78,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : null}
       {e.result ? (
         <p className="result">
-          <Icon name="trophy" />
+          <Icon name={e.slug === "paper" ? "paper" : "trophy"} />
           {e.result}
         </p>
       ) : null}

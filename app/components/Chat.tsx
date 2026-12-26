@@ -248,6 +248,10 @@ export default function Chat() {
         aria-label="Ask Jeffrey"
         onPointerEnter={warm}
         onFocus={warm}
+        onMouseDown={(e) => {
+          // on phones the box moves when the input loses focus, and the tap would land beside the button
+          if (e.target instanceof Element && e.target.closest(".asks, form button")) e.preventDefault();
+        }}
         onKeyDown={(e) => {
           if (e.key !== "Escape" || (!open && side !== "up")) return;
           e.preventDefault();

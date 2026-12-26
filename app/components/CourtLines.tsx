@@ -193,14 +193,17 @@ export default function CourtLines() {
       let x = x0;
       const clock = String(Math.ceil(game.clock));
       const full = floor.teams.map((team, i) => `${team} ${game.score[i]}`);
+      const short = floor.teams.map((team, i) => `${team[0]} ${game.score[i]}`);
       const fits = x0 + full.reduce((sum, text) => sum + size(text).w + 32, size("24").w) <= edge;
-      floor.teams.forEach((team, i) => {
-        const text = fits ? full[i] : `${team[0]} ${game.score[i]}`; // both teams or neither: short names when it's tight
+      // two-digit scores need the gaps smaller, or the clock runs into the page
+      const space = fits ? 32 : Math.min(32, Math.max(8, (edge - x0 - short.reduce((sum, text) => sum + size(text).w, size("24").w)) / 2));
+      floor.teams.forEach((_, i) => {
+        const text = (fits ? full : short)[i]; // both teams or neither: short names when it's tight
         const box = size(text);
         put(text, x, y1 + (H - y1 - line) / 2, { hot: !i });
-        x += box.w + 32;
+        x += box.w + space;
       });
-      put(clock, x, y1 + (H - y1 - line) / 2, { hot: game.clock <= 5 });
+      if (x + size(clock).w <= edge) put(clock, x, y1 + (H - y1 - line) / 2, { hot: game.clock <= 5 });
       return out;
     };
     const read = () => [...game.score, Math.ceil(game.clock)].join();

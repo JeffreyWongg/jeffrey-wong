@@ -11,6 +11,14 @@ export default function PanelKeys() {
   useEffect(() => {
     let opener: Element | null = null;
     let place = 0; // where the page was before a panel opened, so phones can return to it
+    // How many panels deep we are, kept with each entry in the browser's history. Closing goes back that far, so the
+    // browser's own back button then leaves the site instead of opening the panel again.
+    const depth = () => Number(history.state?.depth ?? 0);
+    let deep = depth();
+    const close = () => {
+      if (deep > 0) history.go(-deep);
+      else location.replace("#");
+    };
     const off = new AbortController();
     const opts = { signal: off.signal };
     // Phones open the Instagram, LinkedIn or YouTube app from an ordinary link, but a new-tab link can get
@@ -40,7 +48,10 @@ export default function PanelKeys() {
         if (!link) return;
         if (link.closest("nav") && panel() && link.getAttribute("href") === location.hash) {
           e.preventDefault();
-          location.hash = "";
+          close();
+        } else if (panel() && link.getAttribute("href") === "#") {
+          e.preventDefault();
+          close();
         } else if (!link.closest(".panel, h1")) {
           opener = link;
           if (!panel()) place = scrollY;
@@ -71,7 +82,7 @@ export default function PanelKeys() {
           drop.querySelector("summary")?.focus({ preventScroll: true });
           return;
         }
-        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) location.hash = "";
+        if (e.key === "Escape" && panel() && !document.querySelector("dialog[open]")) close();
       },
       opts,
     );
@@ -81,7 +92,14 @@ export default function PanelKeys() {
         document.documentElement.dataset.arrived = ""; // the front page makes its entrance once
         if (location.hash === "#main") return; // the skip link: the browser moves focus by itself
         const open = panel();
+        if (!open) deep = 0;
+        else if (history.state?.depth === undefined) history.replaceState({ ...history.state, depth: ++deep }, "");
+        else deep = depth();
         entitle(open);
+        // a name that leads to one line of a longer page points that line out
+        document.querySelector("#about .lit")?.classList.remove("lit");
+        const find = open?.id === "about" && opener instanceof HTMLElement ? opener.textContent?.trim() : null;
+        if (find) [...document.querySelectorAll("#about dd b")].find((b) => b.textContent === find)?.parentElement?.classList.add("lit");
         if (open) {
           const drop = card();
           if (drop) drop.open = false;
