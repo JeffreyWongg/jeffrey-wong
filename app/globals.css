@@ -700,6 +700,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .asks .name { flex: none; height: auto; min-height: 44px; padding: 0 0.9rem; font-size: 0.8125rem; }
   .chat input { height: 48px; font-size: 16px; } /* smaller makes iOS zoom in */
   .chat:has(input:focus) { bottom: 0; }
+  /* iPhones float their own buttons between this and the keyboard, so its background carries on behind them */
+  .chat:has(input:focus)::after { content: ""; position: absolute; inset: 100% 0 auto; height: 60vh; background: var(--bg); }
   body:has(.chat.open) .panel { padding-bottom: 15rem; }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }
   .chat.open:not(:has(input:focus)) .dock { display: flex; }
