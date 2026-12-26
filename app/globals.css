@@ -14,6 +14,8 @@
 [data-theme="home"] { color-scheme: light; }
 [data-theme="away"] { color-scheme: dark; }
 
+/* every size on the site is a multiple of this one, so the text grows everywhere at once: 15px for reading */
+html { font-size: 107.15%; }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -142,8 +144,9 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
 }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
-     art's height depends on the window only, and is what the fullest page (About) can spare. */
-  .stage > :is(button, .art) { height: clamp(4rem, min(86svh - 527px, 57svh - 298px), 19.6rem); }
+     art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
+  :root { --spare: 73svh - 538px; }
+  .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
   main { position: relative; }
   main:has(.solo) { padding-top: 2lh; }
   /* a page's title takes the two lines of the introduction */
@@ -447,7 +450,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .total b { color: var(--ink); font-weight: 500; }
 .total a:hover { color: var(--accent); }
 /* from a quiet day to the busiest one */
-.scale { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; white-space: nowrap; }
+.scale { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
 .ramp { display: flex; gap: 2px; }
 .ramp i { width: 0.625rem; height: 0.625rem; }
 .tip { position: absolute; z-index: 2; translate: -50% 0; padding: 0.1rem 0.5rem; background: var(--ink); color: var(--bg); font-size: 0.75rem; white-space: nowrap; pointer-events: none; }
@@ -471,7 +474,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .facts > div + div { margin-top: clamp(1rem, 1.9svh, 1.6rem); }
 }
 /* a laptop with the browser bars showing */
-@media (max-height: 910px) and (min-width: 720px) and (not (pointer: coarse)) {
+@media (max-height: 962px) and (min-width: 720px) and (not (pointer: coarse)) {
+  :root { --spare: min(93svh - 622px, 190px); }
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
@@ -484,9 +488,15 @@ body:has(.pop[open]) { overflow: hidden; }
 @media (max-height: 740px) and (min-width: 720px) and (not (pointer: coarse)) {
   .line + .line { margin-top: 0; }
 }
+/* too short for bigger text and the art */
+@media (max-height: 759px) and (min-width: 720px) and (not (pointer: coarse)) {
+  html { font-size: 100%; }
+  :root { --spare: 93svh - 588px; }
+}
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
-  html { font-size: 125%; }
+  html { font-size: 134%; }
+  :root { --spare: 74svh - 684px; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
