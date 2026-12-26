@@ -246,7 +246,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 .panel .end { margin-top: 1rem; }
 .panel .end > div { margin-top: 0.15rem; }
 .panel .end dd { color: var(--soft); }
-.panel .end .out { display: flex; flex-wrap: wrap; gap: 0 1.4rem; }
+.panel .end .out { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; }
 .points li { position: relative; padding-left: 1.2rem; }
 .points li + li { margin-top: 0.25rem; }
 .points li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 5px; height: 5px; background: var(--accent); }
@@ -329,8 +329,6 @@ body:has(.pop[open]) { overflow: hidden; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the links are part of the list, so they read as text; the way on sits at the end of their line */
   .panel .end .out .name { display: inline-flex; align-items: center; min-height: 1.75rem; }
-  .panel .end .out .name:not(:hover, :focus-visible) { background: none; }
-  .panel .end .out .name { padding-inline: 0.35em; margin-inline: -0.35em; }
   .panel > .onward { display: flex; width: fit-content; min-height: 1.75rem; margin: -1.75rem 0 0 auto; }
   .panel:is(:not(:has(.out)), :has(.out .name:nth-child(3))) > .onward { margin-top: 0; } /* three links need the whole line */
 }
