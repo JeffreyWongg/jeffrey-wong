@@ -13,6 +13,7 @@ const PLAYER = 3; // CSS pixels per sprite pixel
 type Paint = Dot & { hot?: boolean; bold?: boolean };
 type Fan = { x: number; y: number; home: boolean; beat: number };
 const CHEER = 2400; // ms
+const SHINE = 1500; // ms the lights stay up after a made shot
 
 /**
  * A dotted court behind the page, with a quiet pickup game on it. The cursor lights it up. The floor is painted like a
@@ -41,6 +42,12 @@ export default function CourtLines() {
     const hops = new Map<number, number>(); // players someone clicked, and when
     let mouse = { x: -999, y: -999 };
     let ripple: { x: number; y: number; at: number } | null = null;
+    let scored = -9999; // when someone last made a shot at the big hoop
+    /** The house lights: 0 while the page is being read, 1 right after a made shot. */
+    const shine = () => {
+      const age = performance.now() - scored;
+      return age < SHINE ? Math.min(1, age / 120, (SHINE - age) / 600) : 0;
+    };
     let queued = 0;
     let frame = 0;
     let last = 0;
@@ -59,6 +66,8 @@ export default function CourtLines() {
       const age = ripple ? (performance.now() - ripple.at) / 1000 : RIPPLE;
       const ring = age * 1000;
       const hot = style.caretColor;
+      const up = shine();
+      const [faint, strong] = roomy ? [0.14 + up * 0.3, 0.26 + up * 0.5] : [0.2, 0.42];
       for (const d of dots) {
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {
@@ -66,7 +75,7 @@ export default function CourtLines() {
           glow = Math.max(glow, Math.max(0, 1 - off / 110) * (1 - age / RIPPLE));
         }
         c.fillStyle = d.hot ? hot : ink;
-        c.globalAlpha = Math.min(1, (d.bold ? 0.42 : 0.2) + glow * 0.75);
+        c.globalAlpha = Math.min(1, (d.bold ? strong : faint) + glow * 0.75);
         c.fillRect(d.x, d.y, d.bold ? 3 : 2, d.bold ? 3 : 2);
       }
       if (ripple && age < RIPPLE) queue();
@@ -82,6 +91,7 @@ export default function CourtLines() {
       const ink = style.color;
       const accent = style.caretColor;
       const cheer = ripple !== null;
+      const lights = shine();
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
       const now = performance.now();
       const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
@@ -100,12 +110,12 @@ export default function CourtLines() {
         const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
         const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
         const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
-        g.globalAlpha = fade(f.x) * (up ? 0.75 : 0.34 + lit(f.x, f.y) * 0.4);
+        g.globalAlpha = fade(f.x) * Math.min(1, (up ? 0.6 : 0.24 + lit(f.x, f.y) * 0.4) + lights * 0.35);
         sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
       }
       if (roomy) {
         const [x, y] = at(game.ref.x, game.ref.y);
-        g.globalAlpha = fade(x) * 0.6;
+        g.globalAlpha = fade(x) * (0.42 + lights * 0.4);
         const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
         sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
       }
@@ -120,12 +130,12 @@ export default function CourtLines() {
         const hop = happy ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
         const left = Math.round(x - (9 * PLAYER) / 2);
         const top = Math.round(y - art.length * PLAYER - hop);
-        g.globalAlpha = roomy ? seen * (0.5 + lit(x, y) * 0.5) : 0.2;
+        g.globalAlpha = roomy ? seen * Math.min(1, 0.36 + lit(x, y) * 0.5 + lights * 0.5) : 0.2;
         // away jerseys are hollow, so the teams read apart in one colour
         sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }
       const [bx, by] = at(game.ball.x, game.ball.y);
-      g.globalAlpha = roomy ? fade(bx) * 0.95 : 0.4;
+      g.globalAlpha = roomy ? fade(bx) * (0.7 + lights * 0.3) : 0.4;
       g.fillStyle = accent;
       const y = Math.round(by - 4 - game.ball.z * 6);
       const x = Math.round(bx);
@@ -290,7 +300,8 @@ export default function CourtLines() {
       "swish",
       (e) => {
         if (still.matches || !(e instanceof CustomEvent)) return;
-        ripple = { x: e.detail.x, y: e.detail.y, at: performance.now() };
+        scored = performance.now();
+        ripple = { x: e.detail.x, y: e.detail.y, at: scored };
         queue();
       },
       opts,
