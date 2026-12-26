@@ -157,24 +157,26 @@ export type Drop = { title: string; note: string; text: string; href?: string };
 
 /** The four projects shown as pictures. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
-  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
-  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents trade on the news", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
-  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "hum something, get a song", scene: "music", caption: "hum something, get a song" },
+  { slug: "uncle", still: "uncle", name: "Uncle", line: "you at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
+  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents betting", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
+  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "hum it, get a song", scene: "music", caption: "hum something, get a song" },
 ];
 
-/** The sentences under the pictures. `label` is what the chat calls each one. */
-export const story: { label: string; lines: Sentence[]; drop?: Drop[] }[] = [
+/** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens: a string is
+ * the slug of a project or job below. */
+export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[] }[] = [
   {
     label: "projects",
     lines: [
       [
         "also ",
         { text: "Underground", icon: "city", href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
-        ", your mac as a 3d city, and a ",
-        { text: "stock game on a chip", quiet: true, href: "#fpga-stock-market", scene: "chart", caption: "out-trade a bot over 64 simulated days" },
+        ", your mac as a city, and an ",
+        { text: "FPGA stock game", quiet: true, href: "#fpga-stock-market", scene: "chart", caption: "out-trade a bot over 64 simulated days" },
       ],
     ],
+    drop: ["4ward", "beavertrails", "underground", "fpga-stock-market"],
   },
   {
     label: "work",
@@ -190,9 +192,9 @@ export const story: { label: string; lines: Sentence[]; drop?: Drop[] }[] = [
         { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         ", co-wrote an ",
         { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
-        " on drones",
       ],
     ],
+    drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
   },
   {
     label: "wins",
@@ -204,7 +206,7 @@ export const story: { label: string; lines: Sentence[]; drop?: Drop[] }[] = [
         { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "western", caption: "1st in two tracks: canada life, and mlh best use of entire" },
         ", ",
         { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
-        " and ",
+        ", ",
         { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
       ],
     ],
@@ -213,6 +215,16 @@ export const story: { label: string; lines: Sentence[]; drop?: Drop[] }[] = [
       { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
       { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
       { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
+    ],
+  },
+  {
+    label: "skills",
+    lines: [["builds with Python, TypeScript, C++, React, PyTorch and AWS"]],
+    drop: [
+      { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
+      { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
+      { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
+      { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
     ],
   },
   {

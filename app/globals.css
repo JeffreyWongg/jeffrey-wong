@@ -95,7 +95,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 /* and a smaller one: the same font on a dotted line */
 .quiet { display: inline; font: 400 1.1667rem/1 var(--font-jersey), monospace; letter-spacing: 0.01em; color: var(--ink); white-space: nowrap; padding-bottom: 3px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--soft) 70%, transparent) 0 2px, transparent 2px 4px) 0 100% / 100% 2px no-repeat; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); }
-/* a trophy for each win, in the page's own colours */
+/* a trophy for each win, in the colour of the place */
 .cups { display: inline-flex; gap: 1px; margin-right: 0.25em; }
 .quiet .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; padding: 0; }
 .gold { color: light-dark(#a87b00, #f6c945); }
@@ -109,8 +109,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 /* every icon sits in the same box, so the words after them line up */
 :is(.name, .quiet, .panel li b, .emails li > *) .icon, .emails li > .icon { width: 1rem; height: 1rem; }
 :is(.name, .quiet, .panel li b) svg.icon, .emails li > svg.icon { padding: 1px; }
-/* logos are printed in the page's ink, and show their own colours when pointed at */
-.icon[src] { filter: grayscale(1) sepia(0.35); }
+/* logos keep their own colours; the single-colour ones follow the text */
 .icon[src*="-mono"] { filter: brightness(0) opacity(0.9); }
 [data-theme="away"] .icon[src*="-mono"] { filter: brightness(0) invert(0.93) sepia(0.2); }
 [data-theme="away"] .icon[src*="polymolt"] { filter: invert(1); }
@@ -120,7 +119,6 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 }
 
 @media (hover: hover) and (min-width: 720px) {
-  :is(a, button):is(:hover, :focus-visible) .icon[src]:not([src*="-mono"], [src*="polymolt"]) { filter: none; }
   .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0) invert(1); }
   [data-theme="away"] .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); }
   @media (prefers-color-scheme: dark) { html:not([data-theme]) .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); } }
@@ -164,10 +162,8 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
   /* the rows share out any height that's left */
   .story { display: flex; flex-direction: column; justify-content: space-between; max-height: 38rem; }
   .told { bottom: calc(100% + 0.2rem); }
-  .lines .drop[open] summary { z-index: 4; top: auto; bottom: calc(100% + 0.5rem); right: 0.9rem; }
+  .lines .drop summary { top: auto; bottom: 0; height: 1.75rem; }
   .told p { line-height: 1.5; }
-  .lines .drop:not([open]) summary { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the names open it */
-  .lines .drop:not([open]) summary:focus-visible { width: auto; height: auto; clip-path: none; background: var(--bg); }
   html { scrollbar-gutter: stable; } /* long pages shouldn't push everything sideways */
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
@@ -454,7 +450,6 @@ body:has(.pop[open]) { overflow: hidden; }
 .days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); touch-action: pan-y; cursor: crosshair; }
 .days i { height: var(--day, var(--week)); background: var(--empty) content-box; padding: 0 2px 2px 0; }
 /* a busier day has more dots, like everything else that's printed here */
-:root { --day3: light-dark(#8a4a22, #b8672f); }
 :is(.days, .ramp) [data-level] { background-origin: content-box; background-clip: content-box; background-color: var(--empty); background-size: 4px 4px; }
 :is(.days, .ramp) [data-level="1"] { background-image: conic-gradient(from 270deg at 2px 2px, var(--accent) 25%, transparent 0); }
 :is(.days, .ramp) [data-level="2"] { background-image: conic-gradient(var(--accent) 25%, transparent 0 50%, var(--accent) 0 75%, transparent 0); }
@@ -610,6 +605,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* beside the section's name, above the box */
 
   /* on phones the whole row opens and closes, and "full page" leads on */
+  .drop summary { position: relative; display: inline-flex; min-height: 44px; margin-block: -0.35rem; font-size: 0.8125rem; } /* on its own line, where a thumb can hit it */
   .drop summary::after { width: 8px; height: 8px; }
   .told { margin: 0.6rem 0 0.3rem; font-size: 0.875rem; }
   .whole { display: inline-block; padding-block: 0.6rem; }
