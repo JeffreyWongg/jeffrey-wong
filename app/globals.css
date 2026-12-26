@@ -312,6 +312,9 @@ body:has(.pop[open]) { overflow: hidden; }
 .shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
 /* two pictures: the second is a photo and shows whole, the first fills what's left */
 .shot:has(img + img) { display: grid; grid-template-columns: 38fr 62fr; gap: 4px; background: none; }
+.shot { clip-path: var(--cut); }
+.shot:has(img + img) { clip-path: none; }
+.shot:has(img + img) img { clip-path: var(--cut); }
 .shot img { width: 100%; height: clamp(110px, 18.5svh, 220px); object-fit: cover; object-position: 50% 20%; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
