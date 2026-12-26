@@ -526,7 +526,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .taps { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
-[data-intro] .intro small { animation: off 0.3s 1.6s forwards; }
+[data-intro] .intro small { animation: off 0.1s 1.6s steps(1) forwards; }
 
 [data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 [data-intro="out"] .column { animation: arrive 0.6s steps(6); }
