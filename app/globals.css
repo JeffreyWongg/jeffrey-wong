@@ -715,7 +715,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .dock button { min-height: 44px; color: var(--accent); }
 
   /* a panel takes the whole screen */
-  body:has(:is(.panel:target, .solo)) :is(.menu, .under-art, .chat:not(.open, [data-side="up"]), .story, main > p:not(.panel p)) { display: none; }
+  body:has(:is(.panel:target, .solo)) :is(.menu a, .under-art, .story, main > p:not(.panel p)) { display: none; }
+  body:has(.panel:target) .chat[data-side="auto"]:not(.open) .me { translate: 0 var(--duck); animation: none; }
+  body:has(.panel:target) .chat .tag { display: none; }
   body:has(:is(.panel:target, .solo)) .column { padding-top: 0; }
   /* nothing runs behind the words: an open page is plain, and so are the lists on the front page */
   main > p, .facts dd:not(:has(.items)), .items .quiet { background: var(--bg); }
