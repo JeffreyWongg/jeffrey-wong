@@ -149,6 +149,10 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   /* at least 24px to click on, everywhere */
   .items > p { line-height: 1.5rem; }
   .line .quiet { padding-block: 3px; }
+  .line .quiet.page { padding: 0.1em 0.35em; border: solid transparent; border-width: 2px 0; background-clip: padding-box; margin-inline: -0.35em; } /* the box takes its room from the gaps, so the row stays one line */
+  .line .quiet.page:first-child { margin-left: 0; }
+  /* the best work stands a little apart; the hoop above gives up the space */
+  .facts > [data-kind="projects"] + div { margin-top: clamp(0.45rem, 10svh - 4.05rem, 2.2rem); }
   .line button.quiet { margin-block: -3px; } /* or the row would grow with it */
   .told > div { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
   .told p { grid-column: 1 / -1; color: var(--soft); }
@@ -334,21 +338,22 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes frames { from { background-position: 0 0; } to { background-position: 100% 0; } }
   @keyframes bob { 50% { translate: 0 -3px; } }
 }
+/* the frame is as quiet as the other boxes until someone points at him or types */
+:root { --frame: light-dark(#c3c9d4, #343c4c); }
 /* a dialog box, like in an old game: its corners are cut one pixel-art dot deep */
 .talk { --line: var(--frame); position: relative; display: none; width: min(20rem, 100vw - 2rem); padding: 0.7rem 0.8rem 0.8rem; background: var(--bg); box-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line); }
 .talk::after { content: ""; position: absolute; right: 3.2rem; top: calc(100% + 3px); width: 15px; height: 9px; background: var(--line); clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 33%, 0 33%); }
+.chat:is(:hover, :focus-within) .talk { --line: var(--ink); }
 .chat.open .talk { --line: var(--accent); }
+.talk, .talk::after { transition: box-shadow 0.15s, background-color 0.15s; }
 .chat:is(.open, [data-side="up"]) .talk { display: block; }
 .chat:is(.open, [data-side="up"]) .tag { display: none; }
 .said { font-size: 0.8125rem; line-height: 1.55; }
-/* the frame is as quiet as the other boxes until someone points at him or types */
-:root { --frame: light-dark(#c3c9d4, #343c4c); }
 .leave { float: right; margin: -0.1rem 0 0 0.8rem; min-height: 24px; color: var(--soft); font-size: 0.75rem; }
 .leave:hover { color: var(--accent); }
 .asked { color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
 .unsaid { visibility: hidden; }
 .said a { margin-left: 0.6rem; white-space: nowrap; }
-.talk, .talk::after { transition: box-shadow 0.15s, background-color 0.15s; }
 .said a:hover { color: var(--accent); }
 .said small { margin-left: 0.6rem; color: var(--soft); font-size: 0.6875rem; }
 .asks { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
