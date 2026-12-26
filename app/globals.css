@@ -563,6 +563,7 @@ body:has(.pop[open]) { overflow: hidden; }
   html { -webkit-tap-highlight-color: transparent; scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   body { font-size: 0.9375rem; line-height: 1.6; }
   a, button { touch-action: manipulation; }
+  .court { image-rendering: pixelated; }
   /* --edge lines the page, the tab bar and lil jeff up on wide screens */
   :root { --edge: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), 50vw - 21rem); }
   .column { max-width: none; padding: 0.5rem var(--edge) calc(6.5rem + env(safe-area-inset-bottom)); }

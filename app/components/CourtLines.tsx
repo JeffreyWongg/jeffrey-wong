@@ -160,9 +160,8 @@ export default function CourtLines() {
       g.fillStyle = accent;
       const y = Math.round(by - 4 - game.ball.z * 6);
       const x = Math.round(bx);
-      g.fillRect(x - 3, y - 6, 6, 12);
-      g.fillRect(x - 6, y - 3, 12, 6);
-      g.fillRect(x - 5, y - 5, 10, 10);
+      // a round shape in strips that don't overlap, or the see-through ones would add up in the middle
+      for (const [top, tallness, wide] of [[-6, 1, 6], [-5, 2, 10], [-3, 6, 12], [3, 2, 10], [5, 1, 6]]) g.fillRect(x - wide / 2, y + top, wide, tallness);
       splash(at, now);
     };
 
