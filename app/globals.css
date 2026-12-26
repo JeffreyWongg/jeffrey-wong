@@ -641,7 +641,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .line:not(.items) .name::after, .line:not(.items) .quiet:has(.icon)::after { content: ""; position: absolute; inset: 0; }
   .line:not(.items) .quiet:not(:has(.icon)) { position: relative; z-index: 1; }
   .line:not(.items) .icon { position: absolute; left: 1rem; top: calc(50% - 13px); width: 26px; height: 26px; margin: 0; }
-  .line:not(.items) p { color: var(--soft); }
+  .line:not(.items) > p { color: var(--soft); font-size: 0.875rem; line-height: 1.5; }
+  .line:not(.items) .name { font-size: 0.9375rem; }
   .line:not(.items) p a { color: var(--ink); }
   .quick { display: none; }
   /* beside the section's name, above the box */
