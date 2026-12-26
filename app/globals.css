@@ -715,7 +715,8 @@ body:has(.pop[open]) { overflow: hidden; }
   .dock button { min-height: 44px; color: var(--accent); }
 
   /* a panel takes the whole screen */
-  body:has(:is(.panel:target, .solo)) :is(.menu, .stage, .chat:not(.open, [data-side="up"]), .story, main > p:not(.panel p)) { display: none; }
+  body:has(:is(.panel:target, .solo)) :is(.menu, .under-art, .chat:not(.open, [data-side="up"]), .story, main > p:not(.panel p)) { display: none; }
+  body:has(:is(.panel:target, .solo)) .column { padding-top: 0; }
   /* nothing runs behind the words: an open page is plain, and so are the lists on the front page */
   main > p, .facts dd:not(:has(.items)), .items .quiet { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
@@ -733,12 +734,13 @@ body:has(.pop[open]) { overflow: hidden; }
   .shot img { height: auto; max-height: 60svh; } /* its own shape, so nothing is cut off */
   .shot:has(img + img) img:first-child { height: 0; min-height: 100%; }
   .shot img + img { height: auto; }
-  /* pages without a picture show their pixel art instead */
-  body:has(:is(.panel.bare:target, .bare.solo)) .stage { display: block; position: absolute; z-index: 1; inset: 4.4rem var(--edge) auto; margin: 0; }
-  body:has(.panel.bare.solo) .stage { top: calc(4.4rem + 40px); }
-  body:has(:is(.panel.bare:target, .bare.solo)) .stage > :is(button, .art) { height: 8.5rem; pointer-events: none; }
-  body:has(:is(.panel.bare:target, .bare.solo)) .under-art { display: none; }
-  .panel.bare header { margin-bottom: 10.4rem; }
+  /* every page has its pixel art right under the title, from edge to edge; it's taller where there's no picture */
+  :root { --title: calc(0.6rem + 45px); --strip: 5rem; }
+  :root:has(:is(.panel.bare:target, .bare.solo)) { --strip: 8.5rem; }
+  body:has(:is(.panel:target, .solo)) .stage { position: absolute; z-index: 1; inset: var(--title) 0 auto; margin: 0; }
+  body:has(.panel.solo) .stage { top: calc(var(--title) + 44px); }
+  body:has(:is(.panel:target, .solo)) .stage > :is(button, .art) { height: var(--strip); pointer-events: none; }
+  .panel header { margin-bottom: calc(var(--strip) + 0.8rem); }
   .lead { font-size: 1.0625rem; line-height: 1.45; }
   .panel p + p { margin-top: 0.75rem; }
   /* the main link takes the full width, the rest sit two by two */
