@@ -98,9 +98,9 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 /* a trophy for each win, in the page's own colours */
 .cups { display: inline-flex; gap: 1px; margin-right: 0.25em; }
 .quiet .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; padding: 0; }
-.gold { color: var(--accent); }
-.silver { color: var(--ink); }
-.bronze { color: var(--day3); }
+.gold { color: light-dark(#a87b00, #f6c945); }
+.silver { color: light-dark(#7d7a75, #cfccc6); }
+.bronze { color: light-dark(#9a5426, #c27c48); }
 /* small actions sit in brackets, so they never read as part of a sentence */
 .act::before { content: "[" / ""; }
 .act::after { content: "]" / ""; }
