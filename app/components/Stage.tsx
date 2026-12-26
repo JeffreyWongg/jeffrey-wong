@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
+import { pageBall } from "../lib/ball";
 import { Ball, scenes, setPaper, type SceneName } from "../lib/scenes";
 
 const PX = 2; // one art pixel = 2 CSS pixels
@@ -62,7 +63,10 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
 
     const paint = () => {
-      if (!w || !h) return;
+      if (!w || !h) {
+        if (!only) pageBall.now = null;
+        return;
+      }
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
       const style = getComputedStyle(canvas);
@@ -87,6 +91,10 @@ export default function Stage({ only }: { only?: SceneName }) {
           img.data[i + 3] = 255;
         }
       out.putImageData(img, 0, 0);
+      if (only) return;
+      const box = now === "ball" ? canvas.getBoundingClientRect() : null;
+      const at = ball.spot;
+      pageBall.now = box ? { x: box.left + at.x * PX, y: box.top + at.y * PX, r: at.r * PX, spin: at.spin } : null;
     };
 
     const tick = (ms: number) => {
@@ -213,6 +221,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     run();
 
     return () => {
+      if (!only) pageBall.now = null;
       off.abort();
       size.disconnect();
       seen.disconnect();

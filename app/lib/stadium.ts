@@ -52,11 +52,13 @@ strip("rim", 0, [140, 108, TOP + 4], [124, 92, TOP - 3]);
 export type Shot = {
   /** 0 outside, 1 straight above the court. */
   fly: number;
+  /** How far the ring of light from the ball's bounce has spread, in feet. 0 before it lands. */
+  ring: number;
   /** Only the lines themselves, without the glow, as on narrow windows. */
   thin: boolean;
 };
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { fly, thin }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { fly, ring, thin }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
 
@@ -91,12 +93,14 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
     c.fill();
   };
+  // the arena is dim until the light reaches it, and brightest right where the ring passes
+  const lit = (feet: number) => mix(0.36, 1, ring ? smooth((ring - feet) / 16) : 0);
+  const flash = (feet: number) => (ring ? Math.max(0, 1 - Math.abs(ring - feet) / 13) : 0);
   const above = sp > 0.3;
   if (above) {
     const glow = 1 - smooth((fly - 0.7) / 0.28);
     poly([[-54, -32, 0], [54, -32, 0], [54, 32, 0], [-54, 32, 0]].map((p) => project(p as P3)), ink(0.16 * glow));
-    for (const e of [-1, 1]) poly([[47 * e, -8, 0], [28 * e, -8, 0], [28 * e, 8, 0], [47 * e, 8, 0]].map((p) => project(p as P3)), hot(0.55 * glow));
-    const drawn = smooth((fly - 0.3) / 0.52);
+    for (const e of [-1, 1]) poly([[47 * e, -8, 0], [28 * e, -8, 0], [28 * e, 8, 0], [47 * e, 8, 0]].map((p) => project(p as P3)), hot(0.55 * glow * lit(38)));
     const size = END / far;
     c.lineJoin = "round";
     for (const [width, bright] of thin ? STROKES.slice(-1) : STROKES) {
@@ -104,11 +108,16 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
       c.lineWidth = Math.max(width * size, width < 2 ? 1 : 0);
       c.beginPath();
       LINES.forEach((points) => {
-        const last = Math.floor(points.length * drawn);
-        for (let i = 0; i < last; i++) {
-          const [x, y] = project([points[i][0], points[i][1], 0]);
-          if (i) c.lineTo(x, y);
-          else c.moveTo(x, y);
+        // the ring draws the lines as it goes
+        let drawing = false;
+        for (const [px, py] of points) {
+          const reached = Math.hypot(px, py) < ring;
+          if (reached) {
+            const [x, y] = project([px, py, 0]);
+            if (drawing) c.lineTo(x, y);
+            else c.moveTo(x, y);
+          }
+          drawing = reached;
         }
       });
       c.stroke();
@@ -117,6 +126,19 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     c.lineWidth = 1.2;
     c.beginPath();
     for (const points of MARKS) points.map(([x, y]) => project([x, y, 0])).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.stroke();
+  }
+
+  if (ring > 0 && ring < 62) {
+    c.strokeStyle = hot(1);
+    c.lineWidth = 2;
+    c.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const a = (i / 60) * TAU;
+      const [x, y] = project([Math.cos(a) * ring, Math.sin(a) * ring, 0]);
+      if (i) c.lineTo(x, y);
+      else c.moveTo(x, y);
+    }
     c.stroke();
   }
 
@@ -132,15 +154,24 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   list.sort((a, b) => b.d - a.d);
   for (const { q, at, side } of list) {
     let fill: string;
+    const feet = Math.hypot(q.mid[0], q.mid[1]);
+    const up = lit(feet);
+    const peak = flash(feet) * 0.6;
     if (q.kind === "seat") {
       const aisle = q.seg % 8 === 0;
       const deck = q.row === 4;
       const crowd = rnd(q.seg * 31 + q.row * 7);
-      fill = deck ? hot(0.75) : ink(aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14));
+      fill = deck ? hot(0.75 * up + peak) : ink(aisle ? 0.05 : (0.2 + crowd * 0.4 * (1 - q.row / 14)) * up + peak);
     } else if (q.kind === "window") {
-      fill = q.seg % 2 ? ink(0.5 - side * 0.14) : hot(1);
-    } else if (q.kind === "rim") fill = ink(0.92);
-    else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
+      fill = q.seg % 2 ? ink((0.5 - side * 0.14) * up) : hot(up);
+    } else if (q.kind === "rim") fill = ink(0.92 * mix(up, 1, 0.25));
+    else fill = ink(((q.row ? 0.62 : 0.4) - side * 0.16) * up);
     poly(at, fill);
   }
+
+  /** Where something `z` feet above centre court is on screen, and how big a foot is there. */
+  return (z: number) => {
+    const [x, y, d] = project([0, 0, z]);
+    return { x, y, foot: focal / d };
+  };
 }

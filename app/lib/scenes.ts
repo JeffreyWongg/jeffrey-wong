@@ -1,3 +1,4 @@
+import { ballShade } from "./ball";
 // Tiny greyscale drawings. Stage.tsx dithers them down to 1-bit pixels.
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
@@ -898,6 +899,7 @@ export class Ball {
   private x = -1;
   private y = 0;
   private spin = 0;
+  private r = 0;
   private last = 0;
   private shot: { t0: number; x: number; y: number; scored: boolean } | null = null;
   private sprite: HTMLCanvasElement | null = null;
@@ -1002,7 +1004,13 @@ export class Ball {
       }
   }
 
+  /** Where it is, in art pixels. */
+  get spot() {
+    return { x: this.x, y: this.y, r: this.r, spin: this.spin };
+  }
+
   private sphere(c: Ctx, r: number) {
+    this.r = r;
     const size = Math.ceil(r * 2) + 2;
     this.sprite ??= document.createElement("canvas");
     const s = this.sprite;
@@ -1010,24 +1018,12 @@ export class Ball {
     const g = s.getContext("2d");
     if (!g) return;
     const img = g.createImageData(size, size);
-    const cos = Math.cos(this.spin);
-    const sin = Math.sin(this.spin);
     for (let j = 0; j < size; j++)
       for (let i = 0; i < size; i++) {
-        const x = (i + 0.5 - size / 2) / r;
-        const y = (j + 0.5 - size / 2) / r;
-        const d = x * x + y * y;
-        if (d > 1) continue;
-        const z = Math.sqrt(1 - d);
-        // roll, then tilt so the seams read as 3D
-        const a = x * cos + y * sin;
-        const b = y * cos - x * sin;
-        const p = a * 0.86 + z * 0.51;
-        const q = z * 0.86 - a * 0.51;
-        const seam = Math.min(Math.abs(p), Math.abs(b), Math.abs(Math.hypot(q * 0.9, b) - 0.62) * 0.9);
-        const light = Math.max(0, -x * 0.5 - y * 0.62 + z * 0.6);
+        const shade = ballShade((i + 0.5 - size / 2) / r, (j + 0.5 - size / 2) / r, this.spin);
+        if (shade < 0) continue;
         const k = (j * size + i) * 4;
-        img.data[k + 1] = seam < 0.055 ? 0 : 255 * Math.min(1, 0.26 + light * 0.95);
+        img.data[k + 1] = shade;
         img.data[k + 3] = 255;
       }
     g.putImageData(img, 0, 0);
