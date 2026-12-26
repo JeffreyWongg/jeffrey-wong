@@ -41,6 +41,7 @@ export default function ResumePop() {
           close
         </button>
       </div>
+      <p className="taps hint">{resume.hint}</p>
       <a href={resume.file} target="_blank" rel="noopener noreferrer" className="sheet">
         <Image src={resume.image} alt={resume.alt} width={1445} height={1870} sizes="(max-width: 860px) 100vw, 820px" />
       </a>

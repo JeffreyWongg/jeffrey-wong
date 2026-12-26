@@ -568,6 +568,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .court { image-rendering: pixelated; }
   .keys { display: none; }
   .taps { display: inline; }
+  .hint { display: block; padding: 0 0.7rem 0.6rem; color: var(--soft); font-size: 0.8125rem; }
   /* --edge lines the page, the tab bar and lil jeff up on wide screens */
   :root { --edge: max(1.1rem, env(safe-area-inset-left), env(safe-area-inset-right), 50vw - 21rem); }
   .column { max-width: none; padding: 0.5rem var(--edge) calc(6.5rem + env(safe-area-inset-bottom)); }

@@ -64,6 +64,7 @@ export const resume = {
   file: "/resume.pdf",
   saveAs: "Jeffrey-Wong-Resume.pdf",
   image: "/work/resume.webp",
+  hint: "tap the page to open it full size",
   alt: "Jeffrey Wong's one-page resume. Opens the PDF, which has the text.",
 };
 
