@@ -147,6 +147,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 .panel .tiles li a::after { content: none; }
 .panel ul.tiles { border: 0; background: none; overflow: visible; }
 .panel .tiles li + li { border: 0; }
+.panel .tiles canvas { height: clamp(52px, 8.4svh, 104px); } /* two rows of them */
 .panel .tiles + .rows { margin-top: 1rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
@@ -605,7 +606,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel li a::after { content: ""; position: absolute; right: 1.1rem; top: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; rotate: 45deg; }
   .panel li a:active { background: var(--chip); }
   .tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.8rem; margin-bottom: 1.5rem; }
-  .tile canvas { height: 6rem; }
+  .tile canvas, .panel .tiles canvas { height: 6rem; }
   :root { --day: 9px; }
   .tile span { font-size: 0.8125rem; }
   .lines + .lines { margin-top: 0.9rem; }
