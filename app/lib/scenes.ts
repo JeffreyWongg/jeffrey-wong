@@ -930,7 +930,6 @@ const gym: Draw = (c, w, h, t) => {
     c.fillStyle = fill;
     c.fillRect((mid + x) * u, y * u, bw * u, bh * u);
   };
-  const limb = (fill: string, width: number, ...points: [number, number][]) => line(c, fill, width * u, points.map(([x, y]): [number, number] => [(mid + x) * u, y * u]));
   const oval = (x: number, y: number, rx: number, ry: number, fill: string, from = 0, to = TAU) => {
     c.fillStyle = fill;
     c.beginPath();
@@ -960,44 +959,18 @@ const gym: Draw = (c, w, h, t) => {
     box(d * 27 - 5, 54.4, 10, 1.8, ink(0.38));
     box(d * 27 - (d > 0 ? 1.4 : 3), 21, 4.4, 1.8, ink(0.7));
   }
-  c.lineJoin = "round";
-  c.lineCap = "round";
-  // knees out wide, feet planted
-  for (const d of [-1, 1]) {
-    limb(tone(0.5), 5.4, [d * 6, 39], [d * 16, 39.5], [d * 17, 53]);
-    box(d * 17 - 3.4, 53, 6.8, 3.2, ink(1));
-  }
-  // chest and shoulders, then the bench he's lying on
-  oval(0, 38, 14, 8.4, "#000");
-  oval(0, 38, 13, 7.6, hot(1));
-  box(-8, 43.4, 16, 3.8, "#000");
-  box(-7, 44, 14, 3.2, ink(1));
-  box(-1.6, 47, 3.2, 9, ink(0.7));
-  box(-6.4, 54.4, 12.8, 1.8, ink(0.7));
-  // his head hangs towards us: hair at the bottom, glasses, a big effort
-  oval(0, 38.6, 6.6, 6.4, tone(0));
-  oval(0, 38.6, 5.8, 5.6, tone(0.97));
-  oval(0, 39.8, 6, 5, tone(0.26), 0, Math.PI);
-  for (const d of [-1, 1]) box(d * 2.6 - 1.9, 37.2, 3.8, 2.2, tone(0));
-  box(-1, 37.8, 2, 0.8, tone(0));
-  box(-1.4, 34.4, 2.8, fight ? 1.9 : 0.9, tone(0));
+  // the bench, end on
+  box(-9, 41.4, 18, 5.4, "#000");
+  box(-8, 42, 16, 4.4, ink(1));
+  box(-1.8, 46.4, 3.6, 9, ink(0.6));
+  box(-7, 54.4, 14, 1.8, ink(0.6));
+  // chalk comes off the bar when it sticks
   if (fight)
     for (let i = 0; i < 4; i++) {
       const s = mod(t * 1.7 + i / 4, 1);
       const d = i % 2 ? 1 : -1;
       box(d * (9 + s * 8), 35 - Math.sin(s * Math.PI) * 7 + s * 5, 1.5, 1.5, ink(1));
     }
-
-  // arms: elbows drop out to the sides, then lock
-  for (const d of [-1, 1]) {
-    const hand: [number, number] = [d * 14.5 + strain, bar + d * tilt];
-    const elbow: [number, number] = [d * (21.5 - raised * 6.5), 38 - raised * 14];
-    limb("#000", 6, [d * 11, 35.6], elbow, hand);
-    limb(tone(0.92), 4.4, [d * 11, 35.6], elbow, hand);
-  }
-  c.lineCap = "butt";
-  c.lineJoin = "miter";
-
   // the bar bends under the plates
   const bend = 1 + (1 - raised) * 0.4 + (fight ? 0.7 : 0);
   c.strokeStyle = ink(1);
@@ -1012,8 +985,6 @@ const gym: Draw = (c, w, h, t) => {
       box(d * at - 2 + strain, y - 0.6, 4, tall + 1.2, "#000");
       box(d * at - 1.4 + strain, y, 2.8, tall, fill);
     }
-    oval(d * 14.5 + strain, bar + d * tilt, 2.7, 2.7, tone(0));
-    oval(d * 14.5 + strain, bar + d * tilt, 2.1, 2.1, tone(0.97));
   }
 
   // the count
