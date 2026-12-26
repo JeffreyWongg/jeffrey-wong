@@ -170,9 +170,10 @@ main:not(.lost) > p .name:is(:hover, :focus-visible) { color: var(--on-accent); 
   /* names are bright words, not boxes, so the rows read as one list */
   .line .name:not(:hover, :focus-visible), .line .quiet.page:not(:hover, :focus-visible) { background: none; }
   .line:not(.items) .name { margin-left: -0.4em; }
-  [data-kind="wins"] .items > p { font-size: 0.8125rem; }
-  [data-kind="wins"] .has-drop.items > p { padding-right: 2.8rem; }
-  [data-kind="wins"] .gap { margin-right: 0.1em; } /* so all of them fit on the line */
+  /* two by two, lined up */
+  [data-kind="wins"] .items > p { display: grid; grid-template-columns: 10rem auto; justify-content: start; }
+  [data-kind="wins"] .gap { display: none; }
+  [data-kind="wins"] .cups { min-width: 1.9rem; justify-content: flex-end; }
   .line .quiet { padding-block: 3px; }
   .line .quiet.page { padding: 0.1em 0.35em; border: solid transparent; border-width: 2px 0; background-clip: padding-box; margin-inline: -0.35em; } /* the box takes its room from the gaps, so the row stays one line */
   .line .quiet.page:first-child { margin-left: 0; }
