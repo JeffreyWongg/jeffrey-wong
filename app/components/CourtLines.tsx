@@ -64,7 +64,7 @@ export default function CourtLines() {
       const ring = age * 1000;
       const hot = style.caretColor;
       const up = shine();
-      const faint = roomy ? 0.17 + up * 0.3 : 0.12;
+      const faint = roomy ? 0.22 + up * 0.3 : 0.12;
       for (const d of dots) {
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {
@@ -106,10 +106,11 @@ export default function CourtLines() {
       const cheer = ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
-      // the game runs the whole width of the page, and is quieter behind the words
+      // the game runs the whole width of the page, and goes behind the reading column like behind a wall
       const clear = (x: number) => open(x, innerWidth, half);
-      const seen = (x: number) => 0.55 + 0.45 * clear(x); // any brighter and grey text on top gets hard to read
+      const seen = (x: number) => clear(x);
       const now = performance.now();
+      const size = roomy ? PLAYER - 1 : PLAYER; // dots with a gap, like the floor
       const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
         art.forEach((row, j) => {
           for (let i = 0; i < 9; i++) {
@@ -117,7 +118,7 @@ export default function CourtLines() {
             const fill = pixel === "." ? null : pixel === "j" ? shade(i, j) : ink;
             if (!fill) continue;
             g.fillStyle = fill;
-            g.fillRect(left + i * PLAYER, top + j * PLAYER, PLAYER, PLAYER);
+            g.fillRect(left + i * PLAYER, top + j * PLAYER, size, size);
           }
         });
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
@@ -129,7 +130,7 @@ export default function CourtLines() {
         const hop = happy ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
         const left = Math.round(x - (9 * PLAYER) / 2);
         const top = Math.round(y - art.length * PLAYER - hop);
-        g.globalAlpha = roomy ? seen(x) * Math.min(1, 0.36 + (lit(x, y) * 0.5 + lights * 0.5) * clear(x)) : 0.2;
+        g.globalAlpha = roomy ? seen(x) * Math.min(1, 0.6 + (lit(x, y) * 0.5 + lights * 0.5) * clear(x)) : 0.2;
         // away jerseys are hollow, so the teams read apart in one colour
         sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }

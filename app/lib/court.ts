@@ -8,9 +8,6 @@ export const upright = (w: number, h: number) => h > w * 1.1;
 /** Dots per foot. An NBA court is 94 by 50 feet, with room around it for what's painted on the sidelines. */
 export const courtScale = (w: number, h: number) => (upright(w, h) ? Math.min(h / 104, w / 51) : Math.min(w / 104, h / 60));
 
-const BEHIND = 0.4; // how much of the court still shows behind the reading column
-/** Fainter behind the reading column, 1 out in the open. */
-const clearOf = (x: number, width: number, half: number) => BEHIND + (1 - BEHIND) * open(x, width, half);
 /** 0 behind the words, 1 out in the open. */
 export const open = (x: number, width: number, half: number) => Math.min(1, Math.max(0, (Math.abs(x - width / 2) - half) / 150));
 
@@ -18,7 +15,7 @@ export const open = (x: number, width: number, half: number) => Math.min(1, Math
 export const isRoomy = (width: number, half: number) => width / 2 - half > 200;
 
 /** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead, thinner. */
-export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? clearOf(x, width, half) : 0.7);
+export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? open(x, width, half) : 0.7);
 
 /** Line width in dots, and how bright: two soft glows, then the line itself. */
 export const STROKES: [number, number][] = [[16, 0.12], [7, 0.16], [1.6, 0.8]];
