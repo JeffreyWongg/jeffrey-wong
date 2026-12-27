@@ -449,7 +449,7 @@ export const experience: Entry[] = [
     year: "May 2026 to now",
     line: "7 modules, an app with 1,000+ clients",
     oneLiner: "7 backend modules in a production app that manages 1,000+ clients.",
-    brief: "I own 7 NestJS modules in a production ERP app that manages 1,000+ clients, and built AI tooling that turns React frontends into NestJS backends.",
+    brief: "I own 7 NestJS modules in an app that manages 1,000+ clients, and built AI tooling that writes backends from React frontends.",
     description:
       "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     points: [
@@ -470,7 +470,7 @@ export const experience: Entry[] = [
     name: "Hack the 6ix",
     year: "Oct 2026 to now",
     oneLiner: "Toronto's largest summer hackathon.",
-    brief: "On the engineering team for Toronto's largest summer hackathon, building the dashboard for a trading card game with puzzles in it.",
+    brief: "Building the dashboard for a trading card game with puzzles in it.",
     description: "I'm on the engineering team, building the dashboard for a trading card game with puzzles in it, and fixing form validation.",
     stack: [],
     links: [{ label: "hackthe6ix.com", href: "https://hackthe6ix.com", icon: "globe" }],
@@ -484,7 +484,7 @@ export const experience: Entry[] = [
     short: "UofT Racing",
     year: "Sep 2025 to Apr 2026",
     oneLiner: "Ground detection, 10% more accurate.",
-    brief: "Redesigned how the driverless car finds the ground in LiDAR scans, making it 10% more accurate.",
+    brief: "Made driverless ground detection 10% more accurate, in C++.",
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
     points: [
@@ -503,7 +503,7 @@ export const experience: Entry[] = [
     name: "Ontario Tech",
     year: "Jun to Aug 2025",
     oneLiner: "Sending drones where they're needed.",
-    brief: "Wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
+    brief: "Sent drones where they're needed, using live signals from Bluesky.",
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
@@ -522,7 +522,7 @@ export const experience: Entry[] = [
 export const paper: Entry = {
   slug: "paper",
   short: "IEEE Paper",
-  brief: "Drones that check reports of violence. I co-wrote it and designed the two-stage video model.",
+  brief: "Drones that check reports of violence. I designed the video model.",
   icon: "paper",
   tag: "a secure drone framework",
   scene: "drone",
