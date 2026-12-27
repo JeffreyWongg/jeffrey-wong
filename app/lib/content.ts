@@ -212,7 +212,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
         { key: "wins" },
         { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
         ", ",
-        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "western", caption: "1st in two tracks: canada life, and mlh best use of entire" },
+        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "2 prizes: canada life, and mlh best use of entire" },
         ", ",
         { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         ", ",
@@ -221,7 +221,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     ],
     drop: [
       { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-      { title: "Hack Western 13", note: "Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
+      { title: "Hack Western 13", note: "2 prizes: Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
       { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
       { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
     ],
