@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const entry = await find(params);
   return (
-    <Solo scene={entry.scene}>
+    <Solo name={entry.slug} scene={entry.scene}>
       <Detail entry={entry} solo />
     </Solo>
   );

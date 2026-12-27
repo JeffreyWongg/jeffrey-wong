@@ -700,8 +700,8 @@ body:has(.pop[open]) { overflow: hidden; }
 
   /* a panel takes the whole screen */
   body:has(:is(.panel:target, .solo)) :is(.menu a, .under-art, .story, main > p:not(.panel p)) { display: none; }
-  body:has(.panel:target) .chat[data-side="auto"]:not(.open) .me { translate: 0 var(--duck); animation: none; }
-  body:has(.panel:target) .chat .tag { display: none; }
+  body:has(:is(.panel:target, .solo)) .chat[data-side="auto"]:not(.open) .me { translate: 0 var(--duck); animation: none; }
+  body:has(:is(.panel:target, .solo)) .chat .tag { display: none; }
   body:has(:is(.panel:target, .solo)) .column { padding-top: 0; }
   /* the game carries on behind an open page, but quietly */
   body:has(:is(.panel:target, .solo)) .court { opacity: 0.45; }

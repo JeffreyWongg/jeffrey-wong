@@ -7,7 +7,7 @@ export const metadata = meta({ name: "work", line: pages.work, path: "/work" });
 
 export default function Page() {
   return (
-    <Solo scene="reel">
+    <Solo name="work" scene="reel">
       <Work solo />
     </Solo>
   );
