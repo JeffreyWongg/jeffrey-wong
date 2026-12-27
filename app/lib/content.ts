@@ -192,8 +192,8 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
       ],
       [
         { key: "past" },
-        "driverless car lidar @ ",
-        { text: "UofT Racing", href: "#formula-racing", scene: "lidar", caption: "ground detection in c++, 10% more accurate", icon: "/logos/utfr.png" },
+        "race car lidar @ ",
+        { text: "UofT Racing", href: "#formula-racing", scene: "lidar", caption: "driverless ground detection in c++, 10% more accurate", icon: "/logos/utfr.png" },
         ", research @ ",
         { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
       ],

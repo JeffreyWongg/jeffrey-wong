@@ -160,7 +160,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile { display: block; }
 .tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
 .tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
-.tile b .cups { display: inline-flex; margin: 0 0 0 0.35em; vertical-align: 0.1em; background: none; }
+.tile b:has(.cups) { display: flex; align-items: center; }
+.tile b .cups { margin: 0 0 0 0.35em; }
 .tile b .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; }
 .tile > span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 .tile:is(:hover, :focus-visible) canvas { background: var(--accent); color: var(--on-accent); caret-color: var(--on-accent); }
