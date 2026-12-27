@@ -503,7 +503,7 @@ export const experience: Entry[] = [
     name: "Ontario Tech",
     year: "Jun to Aug 2025",
     oneLiner: "Sending drones where they're needed.",
-    brief: "Sent drones where they're needed, using live signals from Bluesky.",
+    brief: "Wrote a pipeline that sends drones out, using live Bluesky posts.",
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
