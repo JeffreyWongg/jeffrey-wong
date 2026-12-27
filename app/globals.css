@@ -146,7 +146,9 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel .tiles li a.tile { display: block; padding: 0; margin: 0; }
 .panel .tiles li a.tile:is(:hover, :focus-visible) { background: none; }
 .panel .tiles li b { font: 400 1.4rem/1 var(--font-jersey), monospace; }
-.panel .tiles li span { white-space: normal; }
+.panel .tiles li span { white-space: normal; overflow: visible; }
+.panel .tiles li .cups .gold { color: light-dark(#a87b00, #f6c945); }
+.panel .tiles li .cups .bronze { color: light-dark(#9a5426, #c27c48); }
 .panel .tiles li a.tile:is(:hover, :focus-visible) span { color: var(--soft); }
 .panel .tiles li a::after { content: none; }
 .panel ul.tiles { border: 0; background: none; overflow: visible; }
@@ -158,7 +160,9 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile { display: block; }
 .tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
 .tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
-.tile span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
+.tile b .cups { display: inline-flex; margin: 0 0 0 0.35em; vertical-align: 0.1em; background: none; }
+.tile b .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; }
+.tile > span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 .tile:is(:hover, :focus-visible) canvas { background: var(--accent); color: var(--on-accent); caret-color: var(--on-accent); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
 .lines { position: relative; }
@@ -636,7 +640,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .story > [data-kind="work"] { margin-top: 0.9rem; }
   .tile canvas, .panel .tiles canvas { height: 6rem; }
   :root { --day: 9px; }
-  .tile span { font-size: 0.8125rem; }
+  .tile > span { font-size: 0.8125rem; }
   .lines + .lines { margin-top: 0.9rem; }
   .lines p, main:not(.lost) > p { line-height: 1.85rem; }
   /* a row each, instead of a sentence that wraps: what it is on the left, the place or the job on the right */
@@ -712,7 +716,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* the game carries on behind an open page, but quietly */
   body:has(:is(.panel:target, .solo)) .court { opacity: 0.45; }
   /* the players run behind the words like behind a wall, and show in the gaps between them */
-  :is(main > p, .under-art, .tile b, .tile span, .lines > p, .lines .drop, .total, .foot, .panel > p, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
+  :is(main > p, .under-art, .tile b, .tile > span, .lines > p, .lines .drop, .total, .foot, .panel > p, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */
   body:has(.panel:target) .top { position: absolute; margin: 0; }

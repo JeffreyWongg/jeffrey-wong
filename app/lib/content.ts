@@ -26,6 +26,8 @@ export type Entry = {
   description: string;
   /** A shorter name for the "more" card. */
   short?: string;
+  /** One short line under its name in the phone list. */
+  line?: string;
   /** A sentence or two for the "more" card on the front page; the description is used without it. */
   brief?: string;
   /** The longer version, for a job's own page. */
@@ -159,9 +161,9 @@ export const headline: Sentence[] = [
 export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"]; /** one line, for phones */ brief?: string };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
-export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
-  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
-  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string; cups?: Cups }[] = [
+  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr", cups: { colours: ["gold", "gold"], say: "won 2 prizes at Hack Western" } },
+  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans", cups: { colours: ["bronze"], say: "won Community Choice at Battle of the Schools" } },
   { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
   { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "turns humming into real instruments", scene: "music", caption: "hum something, get a song" },
   { slug: "4ward", still: "forward", name: "4WARD", line: "four ai agents plan your toronto trip", scene: "routes", caption: "four ai agents race to plan your trip across toronto" },
@@ -445,6 +447,7 @@ export const experience: Entry[] = [
     scene: "modules",
     name: "Futurify",
     year: "May 2026 to now",
+    line: "7 modules, an app with 1,000+ clients",
     oneLiner: "7 backend modules in a production app that manages 1,000+ clients.",
     brief: "I own 7 NestJS modules in a production ERP app that manages 1,000+ clients, and built AI tooling that turns React frontends into NestJS backends.",
     description:

@@ -1,4 +1,5 @@
 import type { Mention, Sentence as Parts } from "../lib/content";
+import Cups from "./Cups";
 import Icon from "./Icon";
 
 function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Mention) {
@@ -10,13 +11,7 @@ function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Ment
       {cups ? (
         <>
           <span className="sr-only">{cups.say}: </span>
-          <span className="cups">
-            {cups.colours.map((colour, i) => (
-              <span key={i} className={colour}>
-                <Icon name="trophy" size={13} />
-              </span>
-            ))}
-          </span>
+          <Cups colours={cups.colours} />
         </>
       ) : null}
       {text}
