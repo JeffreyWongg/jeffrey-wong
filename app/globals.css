@@ -151,12 +151,12 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel .tiles li a::after { content: none; }
 .panel ul.tiles { border: 0; background: none; overflow: visible; }
 .panel .tiles li + li { border: 0; }
-.panel .tiles canvas { height: clamp(52px, 8.4svh, 104px); } /* two rows of them */
+.panel .tiles canvas { height: clamp(48px, 7.2svh, 104px); } /* two rows of them */
 .panel .made + .rows { margin-top: 1rem; }
 .made h3 { font-size: 0.8125rem; line-height: 1.5; margin-bottom: 0.2rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
-.tile canvas { display: block; width: 100%; height: clamp(60px, 10svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
+.tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
 .tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .tile span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 .tile:is(:hover, :focus-visible) canvas { background: var(--accent); color: var(--on-accent); caret-color: var(--on-accent); }
@@ -177,6 +177,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .panel h2 { font-size: 2.25rem; }
   .panel > header + * { margin-top: 0 !important; }
   .under { flex: 1; }
+  .under #work .made { position: relative; }
+  .under #work .made h3 { position: absolute; top: -1.8rem; line-height: 1.6rem; } /* in the row under the picture, where the hoop has its caption */
   /* the rows share out any height that's left */
   .story { display: flex; flex-direction: column; justify-content: space-between; max-height: 38rem; }
   .told { bottom: 100%; } /* right against its own row, so no strip of the row before shows */
@@ -486,7 +488,7 @@ body:has(.pop[open]) { overflow: hidden; }
 /* room to breathe between the sections */
 /* a laptop with the browser bars showing */
 @media (max-height: 962px) and (min-width: 720px) and (not (pointer: coarse)) {
-  :root { --spare: clamp(92px, 93svh - 594px, 204px); }
+  :root { --spare: clamp(88px, 78svh - 516px, 204px); }
   body { line-height: 1.55; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
@@ -499,7 +501,7 @@ body:has(.pop[open]) { overflow: hidden; }
 /* too short for bigger text and the art */
 @media (max-height: 759px) and (min-width: 720px) and (not (pointer: coarse)) {
   html { font-size: 100%; }
-  :root { --spare: 93svh - 588px; }
+  :root { --spare: 93svh - 596px; }
 }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
