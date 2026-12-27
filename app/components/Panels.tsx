@@ -144,7 +144,10 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
 /** The three menu pages. Like projects, each opens in place on the front page and has an address of its own. */
 export const Work = ({ solo }: { solo?: boolean }) => (
   <Panel id="work" title="work" scene="reel" solo={solo}>
-    <Tiles items={tiles} solo={solo} />
+    <div className="made">
+      <h3>projects</h3>
+      <Tiles items={tiles} solo={solo} />
+    </div>
     <Rows title="jobs" entries={experience} solo={solo} />
     <Rows title="paper" entries={[paper]} solo={solo} />
   </Panel>

@@ -152,7 +152,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel ul.tiles { border: 0; background: none; overflow: visible; }
 .panel .tiles li + li { border: 0; }
 .panel .tiles canvas { height: clamp(52px, 8.4svh, 104px); } /* two rows of them */
-.panel .tiles + .rows { margin-top: 1rem; }
+.panel .made + .rows { margin-top: 1rem; }
+.made h3 { font-size: 0.8125rem; line-height: 1.5; margin-bottom: 0.2rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
 .tile canvas { display: block; width: 100%; height: clamp(60px, 10svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
@@ -727,6 +728,10 @@ body:has(.pop[open]) { overflow: hidden; }
   .onward { display: flex; justify-content: center; min-height: 50px; margin-top: 0.6rem; border: 1px solid var(--chip); }
 
   .rows + .rows { margin-top: 1.5rem; }
+  /* on a phone the eight pictures are two screens tall, so the jobs come first */
+  #work:is(:target, .solo) { display: flex; flex-direction: column; }
+  #work .made { order: 1; margin-top: 1.5rem; }
+  .panel .made + .rows { margin-top: 0; }
   .rows { scroll-margin-top: 4.5rem; } /* clear of the title bar */
   .panel .rows li a { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
   .panel li a:hover { background: none; color: inherit; }
