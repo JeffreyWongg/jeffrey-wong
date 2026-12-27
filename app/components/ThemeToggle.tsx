@@ -3,9 +3,8 @@
 import { useEffect, type MouseEvent } from "react";
 import Icon from "./Icon";
 
-/** The browser's own bar takes the page colour. Next.js only knows the system setting, so a picked theme is passed on here. */
+/** The browser's own bar takes the page colour. */
 const tint = () => {
-  if (!document.documentElement.dataset.theme) return;
   const color = getComputedStyle(document.body).backgroundColor;
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute("content", color);
 };
@@ -15,8 +14,7 @@ export default function ThemeToggle() {
   const flip = (e: MouseEvent<HTMLButtonElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     const root = document.documentElement;
-    const dark = root.dataset.theme ? root.dataset.theme === "away" : matchMedia("(prefers-color-scheme: dark)").matches;
-    const next = dark ? "home" : "away";
+    const next = root.dataset.theme === "home" ? "away" : "home";
     try {
       localStorage.setItem("theme", next);
     } catch {}

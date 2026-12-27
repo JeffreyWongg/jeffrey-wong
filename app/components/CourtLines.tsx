@@ -410,7 +410,6 @@ export default function CourtLines() {
       },
       { ...opts, capture: true },
     );
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", recolor, opts);
     const theme = new MutationObserver(recolor);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     layout();

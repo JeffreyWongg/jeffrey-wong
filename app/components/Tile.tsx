@@ -27,15 +27,7 @@ export default function Tile({ still }: { still: StillName }) {
     };
     const size = new ResizeObserver(paint);
     size.observe(canvas);
-    const theme = new MutationObserver(paint);
-    theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
-    const system = matchMedia("(prefers-color-scheme: dark)");
-    system.addEventListener("change", paint);
-    return () => {
-      size.disconnect();
-      theme.disconnect();
-      system.removeEventListener("change", paint);
-    };
+    return () => size.disconnect();
   }, [still]);
 
   return <canvas ref={ref} aria-hidden="true" />;

@@ -1,19 +1,31 @@
 @import "tailwindcss";
 
-:root {
-  color-scheme: light dark;
-  /* one paper, one ink, one orange (DESIGN-RULES: a basketball arena at night, printed in dots) */
-  --bg: light-dark(#f4ecdd, #13100c);
-  --ink: light-dark(#1f1811, #f1e8d8);
-  --soft: light-dark(#65584a, #b0a290);
-  --chip: light-dark(#e4d8c3, #2b241c);
-  --empty: light-dark(#e9dfcd, #1d1813);
-  --accent: light-dark(#b8400a, #ff8038);
-  --on-accent: light-dark(#fff8ec, #13100c);
-  --glass: color-mix(in oklab, var(--bg) 55%, transparent);
+:root { color-scheme: dark; }
+/* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
+   so they look the same on the light page: bright dots on black. */
+:root, .stage canvas, .tile canvas, .days, .ramp {
+  --bg: #13100c;
+  --ink: #f1e8d8;
+  --soft: #b0a290;
+  --chip: #2b241c;
+  --empty: #1d1813;
+  --accent: #ff8038; /* orange words and lines */
 }
-[data-theme="home"] { color-scheme: light; }
-[data-theme="away"] { color-scheme: dark; }
+:root {
+  --ball: #ff8038; /* orange shapes: the ball, buttons, tags. The same on both pages */
+  --on-accent: #13100c;
+}
+/* the maple floor by day */
+[data-theme="home"] {
+  color-scheme: light;
+  --bg: #dcc7a3;
+  --ink: #1d150d;
+  --soft: #54442f;
+  --chip: #cab286;
+  --empty: #cfb98f;
+  --accent: #8f2d04;
+}
+:root { --glass: color-mix(in oklab, var(--bg) 55%, transparent); }
 
 /* every size on the site is a multiple of this one, so the text grows everywhere at once: 15px for reading */
 html { font-size: 107.15%; }
@@ -29,7 +41,7 @@ body {
 }
 /* light and dark: ThemeToggle.tsx draws the circle */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection { background: var(--ball); color: var(--on-accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .panel:focus, main:focus { outline: none; }
 button { cursor: pointer; }
@@ -59,7 +71,7 @@ h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
 .menu a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
 .menu a:hover, .theme:hover { color: var(--ink); }
 /* the resume is what recruiters came for */
-.menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--accent); color: var(--on-accent); font-weight: 500; }
+.menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--ball); color: var(--on-accent); font-weight: 500; }
 .menu .cv:hover { background: var(--ink); color: var(--bg); }
 body:has(#work:is(:target, .solo)) .menu [href$="work"],
 body:has(#about:is(:target, .solo)) .menu [href$="about"],
@@ -67,10 +79,6 @@ body:has(#contact:is(:target, .solo)) .menu [href$="contact"] { color: var(--acc
 .theme span { align-items: center; gap: 0.45rem; }
 .theme .home { display: inline-flex; }
 .theme .away { display: none; }
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .theme .home { display: none; }
-  html:not([data-theme]) .theme .away { display: inline-flex; }
-}
 [data-theme="away"] .theme .home { display: none; }
 [data-theme="away"] .theme .away { display: inline-flex; }
 
@@ -95,16 +103,16 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
-.name:hover, .name:focus-visible { --fill: var(--accent); color: var(--on-accent); }
+.name:hover, .name:focus-visible { --fill: var(--ball); color: var(--on-accent); }
 /* and a smaller one: the same font on a dotted line */
 .quiet { display: inline; font: 400 1.1667rem/1 var(--font-jersey), monospace; letter-spacing: 0.01em; color: var(--ink); white-space: nowrap; padding-bottom: 3px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--soft) 70%, transparent) 0 2px, transparent 2px 4px) 0 100% / 100% 2px no-repeat; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); }
 /* a trophy for each win, in the colour of the place */
 .cups { display: inline-flex; gap: 1px; margin-right: 0.25em; }
 .quiet .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; padding: 0; }
-.gold { color: light-dark(#a87b00, #f6c945); }
-.silver { color: light-dark(#7d7a75, #cfccc6); }
-.bronze { color: light-dark(#9a5426, #c27c48); }
+.gold { color: light-dark(#7d5900, #f6c945); }
+.silver { color: light-dark(#66625c, #cfccc6); }
+.bronze { color: light-dark(#86441a, #c27c48); }
 /* small actions sit in brackets, so they never read as part of a sentence */
 .act::before { content: "[" / ""; }
 .act::after { content: "]" / ""; }
@@ -117,15 +125,10 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .icon[src*="-mono"] { filter: brightness(0) opacity(0.9); }
 [data-theme="away"] .icon[src*="-mono"] { filter: brightness(0) invert(0.93) sepia(0.2); }
 [data-theme="away"] .icon[src*="polymolt"] { filter: invert(1); }
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme]) .icon[src*="-mono"] { filter: brightness(0) invert(0.93) sepia(0.2); }
-  html:not([data-theme]) .icon[src*="polymolt"] { filter: invert(1); }
-}
 
 @media (hover: hover) and (min-width: 720px) {
   .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0) invert(1); }
   [data-theme="away"] .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); }
-  @media (prefers-color-scheme: dark) { html:not([data-theme]) .name:is(:hover, :focus-visible) .icon[src*="-mono"] { filter: brightness(0); } }
 }
 
 .stage { margin-block: clamp(0.5rem, 1.8svh, 1rem) clamp(0.35rem, 1.2svh, 0.75rem); }
@@ -147,8 +150,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel .tiles li a.tile:is(:hover, :focus-visible) { background: none; }
 .panel .tiles li b { font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .panel .tiles li span { white-space: normal; overflow: visible; }
-.panel .tiles li .cups .gold { color: light-dark(#a87b00, #f6c945); }
-.panel .tiles li .cups .bronze { color: light-dark(#9a5426, #c27c48); }
+.panel .tiles li .cups .gold { color: light-dark(#7d5900, #f6c945); }
+.panel .tiles li .cups .bronze { color: light-dark(#86441a, #c27c48); }
 .panel .tiles li a.tile:is(:hover, :focus-visible) span { color: var(--soft); }
 .panel .tiles li a::after { content: none; }
 .panel ul.tiles { border: 0; background: none; overflow: visible; }
@@ -168,7 +171,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile b .cups { margin: 0 0 0 0.35em; }
 .tile b .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; }
 .tile > span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
-.tile:is(:hover, :focus-visible) canvas { background: var(--accent); color: var(--on-accent); caret-color: var(--on-accent); }
+.tile:is(:hover, :focus-visible) canvas { background: var(--ball); color: var(--on-accent); caret-color: var(--on-accent); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
 .lines { position: relative; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -237,7 +240,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* what you're pointing at: a tag in the corner of the picture it describes, clear of the heading and buttons below */
-.stage p[data-idle="0"]:not(:empty) { position: absolute; z-index: 1; left: 0; bottom: 100%; max-width: 100%; padding: 0 0.6em; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; line-height: 1.4rem; }
+.stage p[data-idle="0"]:not(:empty) { position: absolute; z-index: 1; left: 0; bottom: 100%; max-width: 100%; padding: 0 0.6em; background: var(--ball); color: var(--on-accent); font-size: 0.75rem; line-height: 1.4rem; }
 @media (prefers-reduced-motion: no-preference) {
   .stage p[data-idle="0"]:not(:empty) { animation: tag 0.16s steps(4); }
   @keyframes tag { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -306,7 +309,7 @@ button.name { display: inline; line-height: 1.3; }
 .pop .stage p { display: none; }
 .pop .bar { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-block: 0.9rem; }
 .pop .bar > * { min-height: 2.5rem; display: inline-flex; align-items: center; padding-inline: 0.8em; }
-.pop .bar > :first-child { --fill: var(--accent); color: var(--on-accent); }
+.pop .bar > :first-child { --fill: var(--ball); color: var(--on-accent); }
 .pop .bar > :first-child:hover { --fill: var(--ink); color: var(--bg); }
 .pop .sheet { display: block; background: #f1e8d8; clip-path: var(--cut); }
 .pop img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; } /* its white turns into the page's cream */
@@ -335,7 +338,7 @@ body:has(.pop[open]) { overflow: hidden; }
 #about dd time { margin-left: auto; white-space: nowrap; }
 .soft { color: var(--soft); }
 .result { font-weight: 500; }
-.result .icon { color: light-dark(#a87b00, #f6c945); }
+.result .icon { color: light-dark(#7d5900, #f6c945); }
 .swap { display: inline-grid; justify-items: start; }
 .swap > * { grid-area: 1 / 1; }
 .swap > :first-child { visibility: hidden; }
@@ -374,7 +377,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li a:not(.email) { display: flex; gap: 0.7rem; padding: 0.14rem 0.4rem; margin-inline: -0.4rem; }
 .panel li b { font: 400 1.1667rem/1.35 var(--font-jersey), monospace; white-space: nowrap; } /* names that open are in the pixel font */
 .panel li span { color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.panel li a:hover, .panel li a:focus-visible { background: var(--accent); color: var(--on-accent); }
+.panel li a:hover, .panel li a:focus-visible { background: var(--ball); color: var(--on-accent); }
 .panel li a:hover :is(span, time), .panel li a:focus-visible :is(span, time) { color: inherit; }
 .panel li time { margin-left: auto; color: var(--soft); white-space: nowrap; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -391,7 +394,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat > * { pointer-events: auto; }
 .jeff { --tall: 6.5rem; width: var(--tall); height: var(--tall); margin-inline: calc(var(--tall) * -0.17); /* the art has a clear margin */ background: url("/jeff/idle.webp") 0 0 / 3000% 100% no-repeat; }
 .me { position: relative; display: block; }
-.tag { position: absolute; right: calc(100% - 0.2rem); top: 1.1rem; padding: 0.05rem 0.55rem; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 500; white-space: nowrap; box-shadow: 2px 0 var(--accent), -2px 0 var(--accent); }
+.tag { position: absolute; right: calc(100% - 0.2rem); top: 1.1rem; padding: 0.05rem 0.55rem; background: var(--ball); color: var(--on-accent); font-size: 0.75rem; font-weight: 500; white-space: nowrap; box-shadow: 2px 0 var(--ball), -2px 0 var(--ball); }
 /* his hair is black, so on the dark page he gets a thin light edge */
 :root { --rim: light-dark(transparent, #7a6a55); }
 .jeff { filter: drop-shadow(1px 0 var(--rim)) drop-shadow(-1px 0 var(--rim)) drop-shadow(0 -1px var(--rim)); }
@@ -406,7 +409,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes bob { 50% { translate: 0 -3px; } }
 }
 /* the frame is as quiet as the other boxes until someone points at him or types */
-:root { --frame: light-dark(#cdbfa6, #43382b); }
+:root { --frame: light-dark(#a98f63, #43382b); }
 /* a dialog box, like in an old game: its corners are cut one pixel-art dot deep */
 .talk { --line: var(--frame); position: relative; display: none; width: min(20rem, 100vw - 2rem); padding: 0.7rem 0.8rem 0.8rem; background: var(--bg); box-shadow: 3px 0 var(--line), -3px 0 var(--line), 0 3px var(--line), 0 -3px var(--line); }
 .talk::after { content: ""; position: absolute; right: 3.2rem; top: calc(100% + 3px); width: 15px; height: 9px; background: var(--line); clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 33%, 0 33%); }
@@ -430,7 +433,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat input { flex: 1; min-width: 0; height: 36px; padding-left: 0.7rem; background: none; outline: none; caret-color: var(--accent); }
 .chat input::placeholder { color: var(--soft); opacity: 1; }
 .chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
-.chat form button:hover, .chat form:focus-within button { background: var(--accent); color: var(--on-accent); }
+.chat form button:hover, .chat form:focus-within button { background: var(--ball); color: var(--on-accent); }
 .dock { display: none; }
 /* what he did to get there, so the next person can do it too */
 .steps { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-block: 0.15rem 0.1rem; color: var(--soft); font-size: 0.75rem; }
@@ -442,7 +445,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .hand svg { flex: none; transition: scale 0.1s; transform-origin: 0 0; }
 .hand .edge { fill: var(--bg); }
 .hand .fill { fill: var(--accent); }
-.hand span { margin: 0 0 -0.6rem -0.2rem; padding: 0 0.4rem; background: var(--accent); color: var(--on-accent); font-size: 0.6875rem; line-height: 1.5; white-space: nowrap; }
+.hand span { margin: 0 0 -0.6rem -0.2rem; padding: 0 0.4rem; background: var(--ball); color: var(--on-accent); font-size: 0.6875rem; line-height: 1.5; white-space: nowrap; }
 .hand::before { content: ""; position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border: 2px solid var(--accent); opacity: 0; }
 .hand[data-press] svg { scale: 0.8; }
 .hand[data-press]::before { animation: tap 0.3s steps(4); }
@@ -495,6 +498,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .days { grid-auto-flow: column; grid-template-rows: repeat(7, auto); touch-action: pan-y; cursor: crosshair; }
 .days i { height: var(--day, var(--week)); background: var(--empty) content-box; padding: 0 2px 2px 0; }
 /* a busier day has more dots, like everything else that's printed here */
+.days, .ramp { background: var(--bg); } /* one board, so the gaps between the lamps are dark too */
 :is(.days, .ramp) [data-level] { background-origin: content-box; background-clip: content-box; background-color: var(--empty); background-size: 4px 4px; }
 :is(.days, .ramp) [data-level="1"] { background-image: conic-gradient(from 270deg at 2px 2px, var(--accent) 25%, transparent 0); }
 :is(.days, .ramp) [data-level="2"] { background-image: conic-gradient(var(--accent) 25%, transparent 0 50%, var(--accent) 0 75%, transparent 0); }
@@ -530,7 +534,7 @@ body:has(.pop[open]) { overflow: hidden; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
-.panel .emails .email:focus-visible { background: var(--accent); color: var(--on-accent); }
+.panel .emails .email:focus-visible { background: var(--ball); color: var(--on-accent); }
 @media (min-width: 720px) and (not (pointer: coarse)) { .panel .emails .email:hover { color: var(--on-accent); } }
 
 /* the page arrives in order, top to bottom, so there's one thing to look at at a time */
@@ -594,7 +598,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* a tap shouldn't leave the hover colour behind */
   .name:hover { --fill: var(--chip); color: var(--ink); }
   .quiet:hover, .menu a:hover, .theme:hover, .whole:hover, .onward:hover { color: inherit; }
-  .name:active { --fill: var(--accent); color: var(--on-accent); }
+  .name:active { --fill: var(--ball); color: var(--on-accent); }
   .tile:hover canvas { background: var(--empty); color: var(--ink); caret-color: var(--accent); }
   .tile:hover b { color: inherit; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
@@ -767,7 +771,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .end > div:has(.out) dt { display: none; }
   .panel .end .out { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .panel .end .out .name { display: flex; align-items: center; justify-content: center; min-height: 50px; }
-  .panel .end .out .name:first-child { background: var(--accent); color: var(--on-accent); }
+  .panel .end .out .name:first-child { background: var(--ball); color: var(--on-accent); }
   .panel .end .out .name:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
   .links .name:active, .out .name:active { opacity: 0.6; }
   .onward { display: flex; justify-content: center; min-height: 50px; margin-top: 0.6rem; border: 1px solid var(--chip); }
@@ -815,7 +819,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .emails .second .soft { display: none; } /* the address says it */
   .panel .emails .name { flex: none; min-width: 44px; min-height: 44px; margin: 0; padding-inline: 0.5rem; }
   .panel .emails .name .icon { margin: 0; }
-  .panel .emails .name[data-state="copied"] { background: var(--accent); color: var(--on-accent); }
+  .panel .emails .name[data-state="copied"] { background: var(--ball); color: var(--on-accent); }
   /* only the icon shows; the words are still read out, and appear if copying fails */
   .panel .emails .name:not([data-state="failed"]) .swap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lost .links { justify-items: start; grid-template-columns: auto; }

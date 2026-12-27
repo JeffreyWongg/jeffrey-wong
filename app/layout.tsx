@@ -25,20 +25,17 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light dark",
+  colorScheme: "dark light",
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F4ECDD" },
-    { media: "(prefers-color-scheme: dark)", color: "#13100C" },
-  ],
+  themeColor: "#13100C", // ThemeToggle changes it with the lights
 };
 
-// Runs before first paint so a saved theme never flashes.
-const theme = `try{var t=localStorage.getItem("theme");if(t==="home"||t==="away")document.documentElement.dataset.theme=t}catch(e){}`;
+// Everyone arrives at night. Runs before first paint, so someone who chose the light page never sees the dark one flash.
+const theme = `try{var t=localStorage.getItem("theme");if(t==="home")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${mono.variable} ${jersey.variable}`} suppressHydrationWarning>
+    <html lang="en" data-theme="away" className={`${mono.variable} ${jersey.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: theme }} />
       </head>
