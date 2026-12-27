@@ -116,7 +116,6 @@ export const about: { label: string; lines: { name?: string; note?: string; when
       { name: "Edward S. Rogers Sr. Admission Scholarship", icon: "/logos/uoft.png" },
       { name: "University of Toronto Scholarship", under: true },
       { name: "Dr. Mradula Verma and Mr. Pawas Verma Family Scholarship", under: true },
-      { name: "Schulich Leader", note: "nominee", icon: "/logos/schulich.svg" },
     ],
   },
   {
@@ -656,7 +655,7 @@ export const chat = {
     {
       ask: "what scholarships do you have?",
       keys: ["scholarship", "scholarships", "award", "awards", "rogers", "verma", "schulich"],
-      say: "Three, and I really appreciate them: the Edward S. Rogers Sr. Admission Scholarship, the University of Toronto Scholarship and the Verma Family Scholarship. I was a Schulich Leader nominee too.",
+      say: "Three, and I really appreciate them: the Edward S. Rogers Sr. Admission Scholarship, the University of Toronto Scholarship and the Verma Family Scholarship.",
       link: { label: "about", href: "#about" },
       scene: "trophy",
     },
