@@ -2090,17 +2090,17 @@ function paintArena(c: Ctx, w: number, h: number, back: number, rim: { x: number
   for (let y = 0; y < back; y++)
     for (let x = 0; x < w; x++) {
       const side = Math.abs(x / w - 0.5) * 2;
-      c.fillStyle = ink((y / back) ** 1.6 * (1 - side ** 2 * 0.62) * 0.92);
+      c.fillStyle = ink((y / (back - 6)) ** 1.8 * (1 - side ** 2 * 0.5) * 1.1);
       c.fillRect(x, y, 1, 1);
     }
-  // the front row, from the shoulders up
-  const r = Math.max(2.5, back * 0.055);
-  for (let x = -r, n = 0; x < w + r * 3; x += r * 2.9, n++) {
+  // the front row, from the shoulders up. A low picture has no room for heads, so it keeps the clean glow
+  const r = Math.max(3.4, back * 0.055);
+  for (let x = -r, n = 0; back > 45 && x < w + r * 3; x += r * 3.3, n++) {
     const px = x + (rnd(n + 3) - 0.5) * r;
-    const py = back - 7 - r * 1.9 - rnd(n * 3 + 5) * r * 1.3;
+    const py = back - 7 - r * 1.9 - rnd(n * 3 + 5) * r * 0.9;
     dot(c, px, py, r, "#000");
     c.beginPath();
-    c.ellipse(px, back - 4, r * 1.75, back - 4 - py - r * 0.9, 0, 0, TAU);
+    c.ellipse(px, back - 4, r * 1.6, back - 4 - py - r * 0.9, 0, 0, TAU);
     c.fill();
   }
   // the lamps
