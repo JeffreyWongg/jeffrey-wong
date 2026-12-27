@@ -337,9 +337,9 @@ export default function CourtLines() {
         const gap = roomy ? CELL : CELL * 2;
         for (let y = Math.ceil((ky - reach[1]) / gap) * gap; y < ky + reach[1]; y += gap)
           for (let x = Math.ceil((kx - reach[0]) / gap) * gap; x < kx + reach[0]; x += gap) {
-            // rings spreading out from the hoop, with a slow wobble
-            const ring = Math.hypot(x - hx, y - hy) / feet + Math.sin(Math.atan2(y - hy, x - hx) * 9) * 0.35;
-            const deepness = (Math.sin(ring * 2.6) + 1) * 95 * fade(x);
+            // a few plain rings spreading out from the hoop
+            const ring = Math.hypot(x - hx, y - hy) / feet;
+            const deepness = (Math.sin(ring * 1.15) + 1) * 80 * fade(x);
             if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
           }
       }
