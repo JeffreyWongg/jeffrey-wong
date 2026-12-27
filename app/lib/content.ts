@@ -141,7 +141,8 @@ export const about: { label: string; lines: { name?: string; note?: string; when
   { label: "speaks", lines: [{ note: "English, Cantonese, some Mandarin" }] },
 ];
 
-export type Sentence = (string | Mention)[];
+/** `key` is the small label in front of a row. They are all five letters with the colon, so the rows line up. */
+export type Sentence = (string | Mention | { key: string })[];
 
 export const headline: Sentence[] = [
   ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" }],
@@ -176,8 +177,8 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     label: "projects",
     lines: [
       [
-        "also ",
-        { text: "Underground", icon: "city", href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
+        { key: "also" },
+        { text: "Underground", quiet: true, href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
         ", your mac as a city, and an ",
         { text: "FPGA stock game", quiet: true, href: "#fpga-stock-market", scene: "chart", caption: "out-trade a bot over 64 simulated days" },
       ],
@@ -188,16 +189,18 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     label: "work",
     lines: [
       [
+        { key: "work" },
         "engineering exec @ ",
         { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
-        ", was web/tech exec @ ",
-        { text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" },
-      ],
-      [
-        "research intern @ ",
-        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
         ", co-wrote an ",
         { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+      ],
+      [
+        { key: "past" },
+        "research intern @ ",
+        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
+        ", web/tech exec @ ",
+        { text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" },
       ],
     ],
     drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
@@ -206,7 +209,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     label: "wins",
     lines: [
       [
-        "wins: ",
+        { key: "wins" },
         { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
         ", ",
         { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "1st place in two tracks" }, href: "#uncle", scene: "western", caption: "1st in two tracks: canada life, and mlh best use of entire" },
@@ -225,7 +228,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
   },
   {
     label: "skills",
-    lines: [["builds with Python, TypeScript, C++, React, PyTorch and AWS"]],
+    lines: [[{ key: "code" }, "Python, TypeScript, C++, React, PyTorch and AWS"]],
     drop: [
       { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
       { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
@@ -237,7 +240,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     label: "hobbies",
     lines: [
       [
-        "off the laptop: ",
+        { key: "play" },
         { text: "basketball", quiet: true, ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
         ", ",
         { text: "the gym", quiet: true, ask: "do you lift?", scene: "gym", caption: "one more rep" },

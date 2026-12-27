@@ -80,6 +80,9 @@ main p + p { margin-top: 0.4rem; }
 main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what he does comes first */
 
+/* the small label a row starts with, so an eye looking for "work" can jump to it */
+.key { color: var(--ink); font-weight: 500; white-space: pre; }
+
 /* a name you can open: the pixel font on a tag */
 .name {
   --fill: var(--chip);
@@ -176,6 +179,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story { display: flex; flex-direction: column; justify-content: space-between; max-height: 38rem; }
   .told { bottom: 100%; } /* right against its own row, so no strip of the row before shows */
   .lines .drop summary { top: auto; bottom: 0; height: 1.75rem; }
+  .lines[data-kind="work"] .drop summary { top: 0; bottom: auto; } /* the second line needs the room */
+  .story > .tiles { margin-bottom: 0.4rem; } /* the row after the pictures gets the same space as the others */
   .told p { line-height: 1.5; }
   html { scrollbar-gutter: stable; } /* long pages shouldn't push everything sideways */
   /* "more" opens a card over the page: nothing moves, and the rest steps back */

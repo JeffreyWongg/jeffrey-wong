@@ -37,5 +37,13 @@ function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Ment
 }
 
 export default function Sentence({ parts }: { parts: Parts }) {
-  return <p>{parts.map((part) => (typeof part === "string" ? part : <Name key={part.text} {...part} />))}</p>;
+  return (
+    <p>
+      {parts.map((part) => {
+        if (typeof part === "string") return part;
+        if ("key" in part) return <span key={part.key} className="key">{part.key}: </span>;
+        return <Name key={part.text} {...part} />;
+      })}
+    </p>
+  );
 }
