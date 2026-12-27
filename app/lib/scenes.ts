@@ -2083,43 +2083,53 @@ function arena(c: Ctx, w: number, h: number, back: number, rim: { x: number; y: 
   }
   c.drawImage(painted.canvas, 0, 0);
 }
-/** An empty arena before the game, lit from above. */
+/** A full arena just before tip-off: a dark roof, a glow over the far stands, the crowd dark against it, a floor that shines. */
 function paintArena(c: Ctx, w: number, h: number, back: number, rim: { x: number; y: number; half: number }) {
-  // three tiers of seats, darker the higher they go, with a clean dark gap between them
-  const tiers = [[0.3, 0.05], [0.56, 0.12], [0.84, 0.21]];
-  tiers.forEach(([to, v], n) => {
-    const from = n ? tiers[n - 1][0] + 0.05 : 0;
-    const g = c.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, ink(v * 0.3));
-    g.addColorStop(0.5, ink(v * 1.5));
-    g.addColorStop(1, ink(v * 0.3));
-    c.fillStyle = g;
-    c.fillRect(0, Math.round(back * from), w, Math.round(back * (to - from)));
-  });
-  // a row of lamps
-  for (let i = 0; i < 9; i++) {
-    c.fillStyle = tone(1);
-    c.fillRect(Math.round((w * (i + 0.5)) / 9) - 4, 4, 8, 2);
+  const lamps = 7;
+  const lamp = (i: number) => (w * (i + 0.5)) / lamps;
+  for (let y = 0; y < back; y++)
+    for (let x = 0; x < w; x++) {
+      const side = Math.abs(x / w - 0.5) * 2;
+      c.fillStyle = ink((y / back) ** 1.6 * (1 - side ** 2 * 0.62) * 0.92);
+      c.fillRect(x, y, 1, 1);
+    }
+  // the front row, from the shoulders up
+  const r = Math.max(2.5, back * 0.055);
+  for (let x = -r, n = 0; x < w + r * 3; x += r * 2.9, n++) {
+    const px = x + (rnd(n + 3) - 0.5) * r;
+    const py = back - 7 - r * 1.9 - rnd(n * 3 + 5) * r * 1.3;
+    dot(c, px, py, r, "#000");
+    c.beginPath();
+    c.ellipse(px, back - 4, r * 1.75, back - 4 - py - r * 0.9, 0, 0, TAU);
+    c.fill();
+  }
+  // the lamps
+  for (let i = 0; i < lamps; i++) {
+    c.fillStyle = ink(1);
+    c.fillRect(Math.round(lamp(i)) - 4, 3, 8, 2);
   }
   dot(c, rim.x, rim.y + rim.half * 0.4, rim.half * 1.35, "#000"); // clear air behind the net
   // the boards along the floor
   c.fillStyle = "#000";
-  c.fillRect(0, back - 6, w, 6);
+  c.fillRect(0, back - 7, w, 7);
   c.fillStyle = ink(0.75);
   c.fillRect(0, back - 6, w, 1);
-  // hardwood: brightest under the lamps, planks running away from us
+  // hardwood: planks running away from us, with the lamps shining in the varnish
   const deep = h - back;
   for (let y = 0; y < deep; y++)
-    for (let x = 0; x < w; x += 2) {
-      const off = Math.hypot((x / w - 0.5) * 1.5, (y / deep - 0.45) * 0.55);
-      const plank = Math.floor(((x - w / 2) / (0.55 + (y / deep) * 0.6) + 2000) / 13);
-      c.fillStyle = tone(1.02 - off * 0.75 - rnd(plank) * 0.12);
-      c.fillRect(x, back + y, 2, 1);
+    for (let x = 0; x < w; x++) {
+      const k = y / deep;
+      const plank = Math.floor(((x - w / 2) / (0.55 + k * 0.6) + 2000) / 13);
+      let shine = 0;
+      for (let i = 0; i < lamps; i++) shine = Math.max(shine, 1 - Math.abs(x - (w / 2 + (lamp(i) - w / 2) * (0.92 + k * 0.16))) / (w / lamps / 1.7));
+      const edge = 1 - Math.abs(x / w - 0.5) * 0.7;
+      c.fillStyle = ink((0.34 + Math.max(0, shine) * 0.62 * (1 - k * 0.45) - rnd(plank) * 0.13) * edge);
+      c.fillRect(x, back + y, 1, 1);
     }
   // the lane under the hoop
   const flat = (x: number, k: number): [number, number] => [w / 2 + (x - w / 2) * (0.92 + k * 0.16), back + deep * k];
   const end = rim.x + rim.half + 9;
-  line(c, tone(0.25), 1, [flat(end, 0.2), flat(end - w * 0.24, 0.2), flat(end - w * 0.24, 0.8), flat(end, 0.8)]);
+  line(c, "#000", 1, [flat(end, 0.2), flat(end - w * 0.24, 0.2), flat(end - w * 0.24, 0.8), flat(end, 0.8)]);
 }
 
 export class Ball {
