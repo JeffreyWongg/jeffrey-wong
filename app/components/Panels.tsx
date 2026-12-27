@@ -177,12 +177,13 @@ export const Contact = ({ solo }: { solo?: boolean }) => (
     <p>{contact.line}</p>
     <p>{contact.timeline}</p>
     <ul className="emails">
-      {contact.emails.map((email) => (
-        <li key={email.address}>
+      {contact.emails.map((email, i) => (
+        <li key={email.address} className={i ? "second" : undefined}>
           <Icon name={email.icon} />
           <a href={`mailto:${email.address}`} className="email">
             {email.address}
           </a>
+          {i ? <span className="soft">{email.note}</span> : null}
           <CopyButton text={email.address} name={`${email.note} email`} />
         </li>
       ))}

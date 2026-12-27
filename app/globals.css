@@ -305,6 +305,8 @@ body:has(.pop[open]) { overflow: hidden; }
 .emails .swap { justify-items: center; }
 .panel .emails .name span { color: inherit; }
 .email { font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; min-width: 0; }
+.panel .emails .second .email { font-size: 0.8125rem; font-weight: 400; color: var(--soft); } /* the first one is the one to use */
+.emails .second .soft { font-size: 0.75rem; }
 .panel dl > div { display: grid; grid-template-columns: 7.5rem 1fr; margin-top: 0.45rem; }
 .panel dt { color: var(--soft); grid-row: 1; }
 .panel dd { grid-column: 2; display: flex; align-items: baseline; gap: 0.6rem; }
