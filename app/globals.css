@@ -78,6 +78,7 @@ main { flex: 1; display: flex; flex-direction: column; }
 main p + p { margin-top: 0.4rem; }
 /* sentences: the words step back, the names are what you read */
 main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
+main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what he does comes first */
 
 /* a name you can open: the pixel font on a tag */
 .name {
@@ -160,14 +161,15 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
      art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
-  :root { --spare: 73svh - 552px; }
+  :root { --spare: 73svh - 552px; --intro: 3lh; }
   .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
   main { position: relative; }
   main > p + p { margin-top: 0 !important; }
-  main:has(.solo) { padding-top: 2lh; }
+  main:has(.solo) { padding-top: var(--intro); }
   main:has(.solo) > .stage { margin-bottom: 0.8rem; } /* there is no row of buttons here to make the gap */
-  /* a page's title takes the two lines of the introduction */
-  .panel > header { position: absolute; inset: 0 0 auto; height: 2lh; margin: 0; }
+  /* a page's title takes the lines of the introduction */
+  .panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; }
+  .panel h2 { font-size: 2.25rem; }
   .panel > header + * { margin-top: 0 !important; }
   .under { flex: 1; }
   /* the rows share out any height that's left */

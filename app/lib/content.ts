@@ -144,13 +144,14 @@ export const about: { label: string; lines: { name?: string; note?: string; when
 export type Sentence = (string | Mention)[];
 
 export const headline: Sentence[] = [
+  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" }],
   [
     "computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "university college, con hall and robarts", icon: "/logos/uoft.png" },
     ", ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
   ],
-  ["looking for ", { text: "summer 2027 internships", icon: "bag", href: "#contact", scene: "mail", caption: "say hi" }, ", ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" }],
+  ["open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "say hi" }, " in software, AI/ML or forward-deployed"],
 ];
 
 /** One item in the card that "more" opens. */
