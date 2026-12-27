@@ -268,8 +268,8 @@ export const projects: Entry[] = [
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
     notes: [
       { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice. Built in 36 hours by a team of three." },
-      { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes the replies, and a simulation of 5,000 possible lives fills in the numbers. 0 made-up numbers in 200 test chats." },
       { label: "my part", text: "The live voice loop, from what you say to your cloned voice, and fine-tuning the model with LoRA. My teammates built the simulation and the 3D head." },
+      { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes the replies, and a simulation of 5,000 possible lives fills in the numbers. 0 made-up numbers in 200 test chats." },
       { label: "hard part", text: "The wait before it speaks. Sending the reply sentence by sentence cut the median from 2.8 to 2.3 seconds." },
     ],
     result: "Won Canada Life and MLH Best Use of Entire at Hack Western 13",
@@ -293,8 +293,8 @@ export const projects: Entry[] = [
       "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
       { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where it starts, which way it goes and how wide it is. Built by a team of three." },
-      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch, then a rule-based scorer keeps or drops each one with a written reason. 8.3 seconds per scan on average." },
       { label: "my part", text: "Reading the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
+      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch, then a rule-based scorer keeps or drops each one with a written reason. 8.3 seconds per scan on average." },
       { label: "hard part", text: "The real scans came with no confirmed answers, so I built 32 synthetic ones. It reached 0.97 precision and 0.94 recall on those, which tests the geometry, not accuracy on patients." },
     ],
     result: "Won Community Choice at Battle of the Schools",
@@ -317,8 +317,8 @@ export const projects: Entry[] = [
       "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
     notes: [
       { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents trade on the answer. It's a simulation, with no real money." },
-      { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
       { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
+      { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
     ],
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
     links: [
@@ -339,8 +339,8 @@ export const projects: Entry[] = [
       "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
     notes: [
       { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
-      { label: "how it works", text: "Basic Pitch turns the recording into notes, the app snaps them to your key and grid, and FluidSynth plays them as any General MIDI instrument." },
       { label: "my part", text: "The chat assistant, which can add a track when you ask for one, and the Three.js visualizer with video export. I also worked on the Supabase accounts that save your songs." },
+      { label: "how it works", text: "Basic Pitch turns the recording into notes, the app snaps them to your key and grid, and FluidSynth plays them as any General MIDI instrument." },
     ],
     stack: ["React", "TypeScript", "FastAPI", "Supabase", "Basic Pitch", "Gemini"],
     links: [
@@ -360,8 +360,8 @@ export const projects: Entry[] = [
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
     notes: [
       { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. Built by a team of three." },
-      { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini. A routing engine built on real transit schedules works out every time and fare, so none of the numbers come from the AI." },
       { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
+      { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini. A routing engine built on real transit schedules works out every time and fare, so none of the numbers come from the AI." },
     ],
     stack: ["Python", "FastAPI", "Next.js", "Gemini", "Playwright", "TimescaleDB"],
     links: [
@@ -382,8 +382,8 @@ export const projects: Entry[] = [
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
     notes: [
       { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route with lesser-known stops you can look around in 360 degrees. Built by a team of four." },
-      { label: "how it works", text: "Gemini turns a short survey into an itinerary, and Mapbox checks every location before it goes on the 3D globe." },
       { label: "my part", text: "The itinerary planning, the accounts with Auth0, and a step that takes TikToks as input." },
+      { label: "how it works", text: "Gemini turns a short survey into an itinerary, and Mapbox checks every location before it goes on the 3D globe." },
     ],
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
@@ -403,7 +403,7 @@ export const projects: Entry[] = [
     description:
       "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
     notes: [
-      { label: "what it is", text: "Apps are districts, builds are construction sites, crashes are collapses, and network traffic drives out to the companies your Mac talks to. I'm building it on my own." },
+      { label: "what it is", text: "Your Mac as a living 3D city: apps are districts, builds are construction sites, crashes are collapses, and network traffic drives out to the companies your Mac talks to. I'm building it on my own." },
       { label: "how it works", text: "A Rust backend reads what your Mac is doing and feeds a Three.js city. You can rewind the last 24 hours, and nothing leaves your Mac." },
       { label: "the \"why\"", text: "Click anything to see why it's happening. The answer comes from real events and rules, not an AI." },
     ],
@@ -423,8 +423,8 @@ export const projects: Entry[] = [
       "A two-person build on a DE1-SoC board. You and the bot each start with $10,000, and whoever is worth more at the end wins. I built the VGA display, with its live price graph and trade markers, and the keyboard input. The code is private, so ask me about it.",
     notes: [
       { label: "what it is", text: "A trading game on a DE1-SoC board. You and a bot each start with $10,000, and whoever is worth more after 64 simulated days wins." },
-      { label: "how it works", text: "All hardware, written in Verilog, with no software running. It draws straight to a VGA monitor and reads a PS/2 keyboard." },
       { label: "my part", text: "I made the display, with its live price graph and trade markers, and the keyboard input. It was a two-person build. The code is private, so ask me about it." },
+      { label: "how it works", text: "All hardware, written in Verilog, with no software running. It draws straight to a VGA monitor and reads a PS/2 keyboard." },
     ],
     stack: ["Verilog", "DE1-SoC", "VGA", "PS/2"],
     links: [],
@@ -522,8 +522,8 @@ export const paper: Entry = {
     "It proposes a system that finds reports of violent crime in public social media posts, then sends a drone to check. I co-authored it and designed the two-stage model that looks for violence in drone video in near real time.",
   notes: [
     { label: "what it is", text: "It helps police check reports of violence before sending officers: it finds reports in public social media posts, then sends the closest drone." },
-    { label: "how it works", text: "Posts are filtered, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
     { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and designed the two-stage video model (YOLO and LSTM): a light model flags possible violence, and a slower one checks the full clip." },
+    { label: "how it works", text: "Posts are filtered, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
     { label: "limits", text: "It's a design, so it has no field results yet. Privacy is left as future work, starting with blurred faces." },
   ],
   result: "Presented at IEEE MobiWac 2026",
