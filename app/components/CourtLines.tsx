@@ -332,15 +332,12 @@ export default function CourtLines() {
       const [deep, wide] = tall ? [8, 19] : [19, 8];
       for (const end of [-1, 1]) {
         const [kx, ky] = tall ? spot(0, end * 37.5) : spot(end * 37.5, 0);
-        const [hx, hy] = tall ? spot(0, end * 41.75) : spot(end * 41.75, 0);
         const reach = [(tall ? deep : deep / 2) * feet, (tall ? wide / 2 : wide) * feet];
         const gap = roomy ? CELL : CELL * 2;
         for (let y = Math.ceil((ky - reach[1]) / gap) * gap; y < ky + reach[1]; y += gap)
           for (let x = Math.ceil((kx - reach[0]) / gap) * gap; x < kx + reach[0]; x += gap) {
-            // a few plain rings spreading out from the hoop
-            const ring = Math.hypot(x - hx, y - hy) / feet;
-            const deepness = (Math.sin(ring * 1.15) + 1) * 80 * fade(x);
-            if (deepness > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
+            // one flat coat, like the court the fly-in lands on
+            if (92 * fade(x) > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
           }
       }
       repaint();

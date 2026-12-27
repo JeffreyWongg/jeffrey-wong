@@ -17,8 +17,8 @@ export const isRoomy = (width: number, half: number) => width / 2 - half > 200;
 /** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead, thinner. */
 export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? open(x, width, half) : 0.7);
 
-/** Line width in dots, and how bright: two soft glows, then the line itself. */
-export const STROKES: [number, number][] = [[16, 0.12], [7, 0.16], [1.6, 0.8]];
+/** Line width in dots, and how bright: a soft edge, then the line itself. */
+export const STROKES: [number, number][] = [[5, 0.14], [1.6, 0.95]];
 
 type Point = [number, number];
 const arc = (x: number, y: number, r: number, from: number, to: number): Point[] => {
