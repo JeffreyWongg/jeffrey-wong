@@ -172,7 +172,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
   .under { flex: 1; }
   /* the rows share out any height that's left */
   .story { display: flex; flex-direction: column; justify-content: space-between; max-height: 38rem; }
-  .told { bottom: calc(100% + 0.2rem); }
+  .told { bottom: 100%; } /* right against its own row, so no strip of the row before shows */
   .lines .drop summary { top: auto; bottom: 0; height: 1.75rem; }
   .told p { line-height: 1.5; }
   html { scrollbar-gutter: stable; } /* long pages shouldn't push everything sideways */
