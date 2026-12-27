@@ -28,10 +28,10 @@ const person = JSON.stringify({
   sameAs: contact.links.map((link) => link.href),
 });
 
-// Runs before the first paint, so the stadium covers the page from the start instead of dropping in late. It plays when
-// someone arrives or reloads, but not when they come back from another page here, follow a link to a section, or have
-// Reduce motion on.
-const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="wait"}catch(e){}`;
+// Runs before the first paint, so the stadium covers the page from the start instead of dropping in late. It plays once,
+// the first time someone comes; after that the page is simply there, and the "fly in" button plays it again. Links to a
+// section and Reduce motion skip it, and don't use it up.
+const arrive = `try{if(!location.hash&&!localStorage.getItem("flown")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){localStorage.setItem("flown","1");document.documentElement.dataset.intro="wait"}}catch(e){}`;
 
 export default function Home() {
   return (
