@@ -720,10 +720,10 @@ body:has(.pop[open]) { overflow: hidden; }
 
   .rows + .rows { margin-top: 1.5rem; }
   .rows { scroll-margin-top: 4.5rem; } /* clear of the title bar */
-  .panel li a:not(.email) { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
+  .panel .rows li a { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
   .panel li a:hover { background: none; color: inherit; }
   .panel li a:hover :is(span, time) { color: var(--soft); }
-  .panel li :is(b, span, time) { display: block; margin: 0; white-space: normal; text-align: left; }
+  .panel .rows li :is(b, span, time) { display: block; margin: 0; white-space: normal; text-align: left; }
   .panel li :is(span, time) { font-size: 0.875rem; }
   .panel li a .icon { position: absolute; left: 1rem; top: calc(50% - 13px); width: 26px; height: 26px; margin: 0; }
 
