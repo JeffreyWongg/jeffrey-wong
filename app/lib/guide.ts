@@ -107,8 +107,8 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       }
       const page = panel();
       if (!page) return;
-      const parts = [...page.querySelectorAll<HTMLElement>(".notes > div, .points li, .result, dl:not(.notes) > div, .emails li")].filter(seen).map((el) => ({ slug: "", text: el.textContent, el }));
-      const part = closest(goal.hint, parts)[0]?.el ?? (href === "#contact" ? parts[0]?.el : undefined) ?? page.querySelector<HTMLElement>(".lead");
+      const parts = [...page.querySelectorAll<HTMLElement>(".notes > div, .points li, .what, .result, dl:not(.notes) > div, .emails li")].filter(seen).map((el) => ({ slug: "", text: el.textContent, el }));
+      const part = closest(goal.hint, parts)[0]?.el ?? (href === "#contact" ? parts[0]?.el : undefined) ?? page.querySelector<HTMLElement>(".lead, .what");
       if (!part) return;
       await go(part);
       light(part);

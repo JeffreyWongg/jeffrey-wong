@@ -63,6 +63,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const list = experience.includes(e) ? experience : work;
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
+  const [what, ...rest] = e.notes ?? []; // the first note says what it is, so it opens the page without a label
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
   const shown = pictures.map((p) => (
     <Image key={p.src} src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 719px) 100vw, 640px" style={p.focus ? { objectPosition: p.focus } : undefined} />
@@ -82,16 +83,22 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
           {e.result}
         </p>
       ) : null}
-      <p className="lead">{e.oneLiner}</p>
+      {job ? (
+        <p className="lead">
+          {e.tag}, <span className="soft">{e.year}</span>
+        </p>
+      ) : (
+        <p className="what">{what?.text ?? e.oneLiner}</p>
+      )}
       {e.points ? (
         <ul className="points">
           {e.points.map((point) => (
             <li key={point}>{point}</li>
           ))}
         </ul>
-      ) : e.notes ? (
+      ) : rest.length ? (
         <dl className="notes">
-          {e.notes.map((note) => (
+          {rest.map((note) => (
             <div key={note.label}>
               <dt>{note.label}</dt>
               <dd>{note.text}</dd>
@@ -102,11 +109,13 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
         <p>{e.description}</p>
       )}
       <dl className="notes end">
-        <div>
-          <dt>when</dt>
-          {/* a short line, so lowercase; the tools keep their names */}
-          <dd>{[job ? e.tag : e.status, e.year].filter(Boolean).join(", ").toLowerCase()}</dd>
-        </div>
+        {job ? null : (
+          <div>
+            <dt>when</dt>
+            {/* a short line, so lowercase; the tools keep their names */}
+            <dd>{[e.status, e.year].filter(Boolean).join(", ").toLowerCase()}</dd>
+          </div>
+        )}
         {e.stack.length ? (
           <div>
             <dt>{job ? "tools" : "built with"}</dt>
