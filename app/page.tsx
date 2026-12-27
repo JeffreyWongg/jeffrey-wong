@@ -3,6 +3,7 @@ import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import Drop from "./components/Drop";
 import Foot from "./components/Foot";
+import List from "./components/List";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
@@ -55,6 +56,7 @@ export default function Home() {
                   {group.lines.map((parts, i) => (
                     <Sentence key={i} parts={parts} />
                   ))}
+                  {group.list ? <List title={group.label} items={group.list} /> : null}
                   {group.drop ? <Drop items={group.drop} about={group.label} /> : null}
                 </div>
               ))}

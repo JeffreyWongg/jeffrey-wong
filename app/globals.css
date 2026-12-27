@@ -537,7 +537,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
 .intro small { position: absolute; inset: auto 0 1.5rem; text-align: center; font-size: 0.75rem; color: var(--soft); }
 .intro small span { padding: 0.15rem 0.7rem; background: var(--bg); }
-.taps { display: none; }
+.taps, .list { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 [data-intro] .intro small { animation: off 0.1s 1.6s steps(1) forwards; }
@@ -633,12 +633,27 @@ body:has(.pop[open]) { overflow: hidden; }
   .tile span { font-size: 0.8125rem; }
   .lines + .lines { margin-top: 0.9rem; }
   .lines p, main:not(.lost) > p { line-height: 2.1rem; }
-  /* beside the section's name, above the box */
+  /* a row each, instead of a sentence that wraps: what it is on the left, the place or the job on the right */
+  .lines:has(.list) > :is(p, .drop) { display: none; }
+  .list { display: block; }
+  .list h2 { margin-bottom: 0.35rem; font: 500 0.875rem/1.5 var(--font-mono-text), monospace; }
+  .list ul { border: 1px solid var(--chip); background: var(--bg); }
+  .list li + li { border-top: 1px solid var(--chip); }
+  .list li > * { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 0.65rem; min-height: 46px; padding: 0.4rem 0.8rem; }
+  .list a:active { background: var(--chip); }
+  .list b { font: 400 1.25rem/1.2 var(--font-jersey), monospace; }
+  .list .icon { width: 20px; height: 20px; }
+  .list .cups { margin: 0; min-width: 20px; }
+  .list .cups .icon { width: 14px; height: 14px; }
+  .list .soft { justify-self: end; font-size: 0.8125rem; text-align: right; }
+  .list small { grid-column: 1 / -1; margin-top: 0.1rem; color: var(--soft); font-size: 0.8125rem; line-height: 1.45; }
 
   /* on phones the whole row opens and closes, and "full page" leads on */
   .drop summary { position: relative; display: inline-flex; min-height: 44px; margin-block: -0.35rem; font-size: 0.8125rem; } /* on its own line, where a thumb can hit it */
   .drop summary::after { width: 8px; height: 8px; }
   .told { margin: 0.6rem 0 0.3rem; font-size: 0.875rem; }
+  .told p { line-height: 1.5; }
+  .told p:first-child { color: var(--ink); }
   .whole { display: inline-block; padding-block: 0.6rem; }
   .panel ul.points { border: 0; background: none; overflow: visible; }
   .panel .points li { border: 0; }

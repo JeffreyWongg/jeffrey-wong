@@ -95,7 +95,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       if (location.hash !== href) {
         const top = menu(href);
         // a name on the front page is the shortest way; otherwise it's in the list under "work"
-        let link = top ?? find(`.story :is(.tile, .name, .quiet)[href="${href}"], #work a[href="${href}"]`);
+        let link = top ?? find(`.story :is(.tile, .name, .quiet, .list a)[href="${href}"], #work a[href="${href}"]`);
         if (!link) {
           const work = menu("#work");
           if (work) await press(work, chat.steps.click(nav[0].label));
@@ -129,10 +129,10 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       await wait(900);
       return;
     }
-    const more = goal.unfold ? spot.querySelector<HTMLElement>("details:not([open]) summary") : null;
+    const more = goal.unfold ? find(`[data-kind="${at}"] details:not([open]) summary`) : null; // on a phone the list is already there
     if (more) await press(more, chat.steps.more(at ?? ""));
     else {
-      await go(spot.querySelector<HTMLElement>("a, button") ?? spot);
+      await go([...spot.querySelectorAll("a, button")].find(seen) ?? spot);
       light(spot);
       step(chat.steps.read(at ?? ""));
     }

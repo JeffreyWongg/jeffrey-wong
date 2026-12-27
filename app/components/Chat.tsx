@@ -36,8 +36,9 @@ function unfold(at: string) {
   if (location.hash.length > 1) location.hash = "";
   for (const other of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) other.open = false;
   drop.open = true;
-  const box = drop.getBoundingClientRect();
-  if (box.top < 0 || box.bottom > innerHeight * 0.75) drop.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const spot = drop.checkVisibility() ? drop : drop.parentElement!; // on a phone the list is always open
+  const box = spot.getBoundingClientRect();
+  if (box.top < 0 || box.bottom > innerHeight * 0.75) spot.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
 const small = () => matchMedia("(max-width: 719px) or (pointer: coarse)").matches;

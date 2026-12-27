@@ -156,7 +156,7 @@ export const headline: Sentence[] = [
 ];
 
 /** One item in the card that "more" opens. */
-export type Drop = { title: string; note: string; text: string; href?: string };
+export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"] };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
@@ -170,9 +170,16 @@ export const tiles: { slug: string; still: StillName; name: string; line: string
   { slug: "fpga-stock-market", still: "fpga", name: "FPGA stock game", line: "out-trade a bot, all in hardware", scene: "chart", caption: "out-trade a bot over 64 simulated days, all in hardware" },
 ];
 
+const wins: Drop[] = [
+  { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
+  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", href: "#uncle" },
+  { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
+  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
+];
+
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens: a string is
- * the slug of a project or job below. */
-export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[] }[] = [
+ * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
+export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   {
     label: "projects",
     lines: [
@@ -184,6 +191,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
       ],
     ],
     drop: ["4ward", "beavertrails", "underground", "fpga-stock-market"],
+    list: ["underground", "fpga-stock-market", { title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
   },
   {
     label: "work",
@@ -204,6 +212,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
       ],
     ],
     drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
+    list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech", { title: "JAMHacks", note: "web/tech exec", text: "", href: "#about", icon: "/logos/jamhacks.png" }],
   },
   {
     label: "wins",
@@ -219,12 +228,8 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
         { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
       ],
     ],
-    drop: [
-      { title: "Cursor", note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-      { title: "Hack Western 13", note: "2 prizes: Canada Life, MLH Best Use of Entire", text: "Uncle: talk to your 70-year-old self in VR.", href: "#uncle" },
-      { title: "Stupid Ideas", note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
-      { title: "Battle of the Schools", note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
-    ],
+    drop: wins,
+    list: wins,
   },
   {
     label: "skills",
