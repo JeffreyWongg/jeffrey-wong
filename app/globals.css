@@ -563,8 +563,6 @@ body:has(.pop[open]) { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 
 [data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
-[data-intro="out"] .column { animation: arrive 0.6s steps(6); }
-@keyframes arrive { from { opacity: 0; } }
 
 /* 404 */
 .lost { justify-content: center; padding-bottom: 14svh; }
