@@ -704,7 +704,8 @@ body:has(.pop[open]) { overflow: hidden; }
   body:has(:is(.panel:target, .solo)) .column { padding-top: 0; }
   /* the game carries on behind an open page, but quietly */
   body:has(:is(.panel:target, .solo)) .court { opacity: 0.45; }
-  /* nothing runs behind the words: an open page is plain, and so are the lists on the front page */
+  /* the players run behind the words like behind a wall, and show in the gaps between them */
+  :is(main > p, .under-art, .tile b, .tile span, .lines > p, .lines .drop, .total, .foot, .panel > p, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */
   body:has(.panel:target) .top { position: absolute; margin: 0; }
