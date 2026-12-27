@@ -235,8 +235,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .replay { color: var(--soft); }
 @media (prefers-reduced-motion: reduce) { .replay { display: none; } }
 .stage p { flex: 1; min-width: 0; font-size: 0.8125rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* what you're pointing at: a tag on the floor line, over the buttons if it needs the room */
-.stage p[data-idle="0"]:not(:empty) { position: absolute; z-index: 1; left: 0; top: 0; max-width: 100%; padding: 0 0.6em; background: var(--accent); color: var(--on-accent); line-height: 1.6rem; }
+/* what you're pointing at: a tag in the corner of the picture it describes, clear of the heading and buttons below */
+.stage p[data-idle="0"]:not(:empty) { position: absolute; z-index: 1; left: 0; bottom: 100%; max-width: 100%; padding: 0 0.6em; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; line-height: 1.4rem; }
 @media (prefers-reduced-motion: no-preference) {
   .stage p[data-idle="0"]:not(:empty) { animation: tag 0.16s steps(4); }
   @keyframes tag { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
@@ -601,7 +601,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }
   /* the tag sits on the scene, so it never covers the buttons */
-  .stage p[data-idle="0"]:not(:empty) { top: auto; bottom: calc(100% + 2px); white-space: normal; font-size: 0.75rem; }
+  .stage p[data-idle="0"]:not(:empty) { bottom: calc(100% + 2px); white-space: normal; font-size: 0.75rem; }
   .stage > button { height: clamp(120px, 20svh, 260px); }
   /* the court would get lost in the drawing; only the hoop stands on it */
   .stage > :is(button, .art):not([data-now="ball"]) { background: var(--bg); }
