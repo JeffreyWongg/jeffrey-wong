@@ -755,8 +755,8 @@ export const chat = {
       scene: "trophy",
     },
     {
-      keys: ["relocate", "relocating", "relocation", "would you relocate", "willing to relocate", "open to relocating", "would you move", "willing to move", "move to", "work remotely", "remote work", "onsite", "on site", "work permit", "visa", "sponsorship"],
-      say: "I'm in Toronto now. Moving, remote work, visas and grades aren't things I should answer for him, so email the real Jeffrey about those.",
+      keys: ["relocate", "relocating", "relocation", "would you relocate", "willing to relocate", "open to relocating", "would you move", "willing to move", "work remotely", "remote work", "onsite", "on site"],
+      say: "I'm in Toronto now. I don't want to guess about moving, remote work or grades, so email me about those and you'll get a real answer.",
       link: { label: "contact", href: "#contact" },
     },
     {

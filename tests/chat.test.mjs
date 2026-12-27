@@ -7,7 +7,7 @@ import { chat, entries } from "../app/lib/content.ts";
 const say = (question) => answer(question, chat.topics)?.say ?? null;
 
 const cases = [
-  ["what do you do?", /computer engineering/i],
+  ["what do you do?", /futurify/i],
   ["tell me about yourself", /computer engineering/i],
   ["what do you do at futurify?", /7 backend modules/i],
   ["tell me about your job", /7 backend modules/i],
@@ -64,6 +64,10 @@ const cases = [
   ["can you hoop?", /basketball/i],
   ["are you good at chess?", /chess\.com/i],
   ["do you speak french?", /cantonese/i],
+  ["why should i care, as a recruiter with thirty seconds?", /the short version/i],
+  ["give me the short version", /the short version/i],
+  ["would you relocate?", /toronto now/i],
+  ["would you relocate, and what's your gpa?", /moving, remote work or grades/i],
 ];
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
 
