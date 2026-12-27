@@ -444,12 +444,12 @@ export const experience: Entry[] = [
     scene: "modules",
     name: "Futurify",
     year: "May 2026 to now",
-    oneLiner: "7 backend modules in a production ERP app.",
-    brief: "I own 7 NestJS modules in a production ERP app, and built AI tooling that turns React frontends into NestJS backends.",
+    oneLiner: "7 backend modules in a production app that manages 1,000+ clients.",
+    brief: "I own 7 NestJS modules in a production ERP app that manages 1,000+ clients, and built AI tooling that turns React frontends into NestJS backends.",
     description:
-      "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
+      "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     points: [
-      "I own 7 NestJS modules in a production ERP app, across dev, test and production.",
+      "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, across dev, test and production.",
       "Moved the backend from Supabase edge functions to NestJS, and shipped an OAuth 2.0 integration with the Jobber API that replaced mock data with live records.",
       "Put the services in Docker and deployed them to AWS (ECS Fargate, ALB, ECR).",
       "Built AI tooling that turns React frontends into NestJS backends: API specs, module specs and class diagrams, then deploys in dependency order.",
@@ -732,7 +732,7 @@ export const chat = {
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "I own 7 backend modules in a production app there, and I build AI tools that write backend code from React frontends. My page on it has the details.",
+      say: "I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
@@ -750,7 +750,7 @@ export const chat = {
     },
     {
       keys: ["why should i care", "should i care", "as a recruiter", "im a recruiter", "thirty seconds", "30 seconds", "ten seconds", "10 seconds", "in a minute", "one minute", "short version", "quick version", "elevator pitch", "pitch me", "sell me", "tldr", "tl dr"],
-      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in a live app. Four hackathon wins, and one IEEE paper I co-wrote. I'm looking for a Summer 2027 internship in software, AI/ML or forward-deployed. My resume is one page.",
+      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm looking for a Summer 2027 internship in software, AI/ML or forward-deployed. My resume is one page.",
       link: { label: "contact me", href: "#contact" },
       scene: "trophy",
     },
