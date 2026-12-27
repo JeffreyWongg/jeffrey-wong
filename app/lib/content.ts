@@ -158,14 +158,14 @@ export type Drop = { title: string; note: string; text: string; href?: string };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
-  { slug: "uncle", still: "uncle", name: "Uncle", line: "you at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
-  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
-  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents betting", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
-  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "hum it, get a song", scene: "music", caption: "hum something, get a song" },
-  { slug: "4ward", still: "forward", name: "4WARD", line: "plans your trip", scene: "routes", caption: "four ai agents race to plan your trip across toronto" },
-  { slug: "beavertrails", still: "beaver", name: "BeaverTrails", line: "trips in canada", scene: "globe", caption: "plans your trip, then lets you look around first" },
-  { slug: "underground", still: "underground", name: "Underground", line: "your mac as a city", scene: "city", caption: "your mac as a living 3d city" },
-  { slug: "fpga-stock-market", still: "fpga", name: "FPGA stock game", line: "out-trade a bot", scene: "chart", caption: "out-trade a bot over 64 simulated days, all in hardware" },
+  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr" },
+  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans" },
+  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
+  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "turns humming into real instruments", scene: "music", caption: "hum something, get a song" },
+  { slug: "4ward", still: "forward", name: "4WARD", line: "four ai agents plan your toronto trip", scene: "routes", caption: "four ai agents race to plan your trip across toronto" },
+  { slug: "beavertrails", still: "beaver", name: "BeaverTrails", line: "plans your trip across canada", scene: "globe", caption: "plans your trip, then lets you look around first" },
+  { slug: "underground", still: "underground", name: "Underground", line: "shows your mac as a living 3d city", scene: "city", caption: "your mac as a living 3d city" },
+  { slug: "fpga-stock-market", still: "fpga", name: "FPGA stock game", line: "out-trade a bot, all in hardware", scene: "chart", caption: "out-trade a bot over 64 simulated days, all in hardware" },
 ];
 
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens: a string is
