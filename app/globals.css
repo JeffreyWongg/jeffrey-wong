@@ -192,7 +192,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story > .made h2 { position: absolute; left: 0; bottom: 100%; margin-bottom: clamp(0.35rem, 1.2svh, 0.75rem); white-space: nowrap; }
   .stage p[data-idle="1"] { text-align: right; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
   .under #work .made { position: relative; }
-  .under #work .made h3 { position: absolute; top: -1.8rem; line-height: 1.6rem; } /* in the row under the picture, where the hoop has its caption */
+  .under #work .made h3 { position: absolute; bottom: 100%; margin-bottom: clamp(0.35rem, 1.2svh, 0.75rem); line-height: 1.6rem; } /* in the row under the picture, where the hoop has its caption */
+  @media (max-height: 962px) { .under #work .made h3 { margin-bottom: 0.1rem; } }
   /* the rows share out any height that's left */
   .story { display: flex; flex-direction: column; justify-content: space-between; max-height: 38rem; }
   .told { bottom: 100%; } /* right against its own row, so no strip of the row before shows */
