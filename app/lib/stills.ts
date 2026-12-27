@@ -10,9 +10,9 @@ const TAU = Math.PI * 2;
 /** Lamp light on the wall behind, falling off towards the corners. */
 function wall(c: Ctx, w: number, h: number) {
   const g = c.createRadialGradient(w / 2, h * 0.45, h * 0.1, w / 2, h * 0.45, w * 0.62);
-  g.addColorStop(0, ink(0.4));
-  g.addColorStop(0.6, ink(0.17));
-  g.addColorStop(1, ink(0.02));
+  g.addColorStop(0, ink(0.22));
+  g.addColorStop(0.55, ink(0.09));
+  g.addColorStop(1, ink(0));
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
 }
