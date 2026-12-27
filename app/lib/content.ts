@@ -439,7 +439,7 @@ export const experience: Entry[] = [
     scene: "modules",
     name: "Futurify",
     year: "May 2026 to now",
-    oneLiner: "7 backend modules in a production app.",
+    oneLiner: "7 backend modules in a production ERP app.",
     brief: "I own 7 NestJS modules in a production ERP app, and built AI tooling that turns React frontends into NestJS backends.",
     description:
       "I own 7 NestJS modules in a production ERP app, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
