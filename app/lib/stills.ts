@@ -23,37 +23,47 @@ const block = (c: Ctx, fill: string | CanvasGradient, x: number, y: number, w: n
   c.fill();
 };
 
-/** A headset, and the moustache you'll have by then. */
+/** Who you meet in the headset: yourself at 70, with the brows, the round glasses and the moustache. */
 const uncle: Still = (c, w, h) => {
   wall(c, w, h);
   const u = Math.min(h / 44, w / 75);
   c.setTransform(u, 0, 0, u, w / 2, h / 2);
-  // strap
-  block(c, "#000", -34, -10, 68, 11, 3);
-  block(c, ink(0.55), -33, -9, 66, 9, 2);
-  // body: dark outline, lit from above
-  block(c, "#000", -25, -17, 50, 26, 9);
-  const shell = c.createLinearGradient(0, -16, 0, 8);
-  shell.addColorStop(0, ink(1));
-  shell.addColorStop(0.5, ink(0.92));
-  shell.addColorStop(1, ink(0.5));
-  block(c, shell, -23, -15, 46, 22, 8);
-  // cameras
-  for (const x of [-14, 0, 14]) block(c, "#000", x - 2.5, -9, 5, 10, 2.5);
-  // moustache
-  c.fillStyle = "#000";
-  const curl = (grow: number, fill: string) => {
-    c.fillStyle = fill;
-    for (const side of [-1, 1]) {
+  c.lineCap = "round";
+  for (const side of [-1, 1]) {
+    // glasses: dark round the outside so they stand off the wall, dark inside so they read as glass
+    c.beginPath();
+    c.arc(side * 11.5, -3.5, 10.5, 0, TAU);
+    c.fillStyle = "#000";
+    c.fill();
+    c.beginPath();
+    c.arc(side * 11.5, -3.5, 7.8, 0, TAU);
+    c.lineWidth = 3;
+    c.strokeStyle = ink(1);
+    c.stroke();
+    block(c, ink(1), side * 11.5, -6, 3.4, 5, 0);
+    // arms, and a bushy brow
+    for (const [fill, grow] of [["#000", 1.2], [ink(1), 0]] as const) {
+      block(c, fill, side * 25 - 5.5 - grow, -6.5 - grow, 11 + grow * 2, 3 + grow * 2, 0);
+      c.fillStyle = fill;
       c.beginPath();
-      c.moveTo(0, 11 - grow);
-      c.bezierCurveTo(side * 6, 8 - grow, side * 13, 11 - grow, side * (18 + grow), 9 - grow);
-      c.bezierCurveTo(side * (17 + grow), 17 + grow, side * 7, 19 + grow, 0, 14 + grow);
+      c.ellipse(side * 12, -17.5, 8.5 + grow, 2.6 + grow, side * 0.16, 0, TAU);
       c.fill();
     }
-  };
-  curl(1.5, "#000");
-  curl(0, hot(1));
+  }
+  block(c, "#000", -5, -6.5, 10, 5, 0);
+  block(c, ink(1), -4, -5.5, 8, 2.6, 0);
+  // the moustache, curled up at the ends so nobody takes it for a mouth
+  for (const [fill, grow] of [["#000", 1.4], [hot(1), 0]] as const)
+    for (const side of [-1, 1]) {
+      c.fillStyle = fill;
+      c.beginPath();
+      c.moveTo(0, 8.5 - grow);
+      c.bezierCurveTo(side * 6, 5.5 - grow, side * 12, 11 - grow, side * 17, 10.5 - grow);
+      c.bezierCurveTo(side * 20, 10, side * 21, 7, side * (18 - grow), 5.5 - grow);
+      c.bezierCurveTo(side * (25 + grow), 2 - grow, side * (30 + grow), 14 + grow, side * 18, 17 + grow);
+      c.bezierCurveTo(side * 10, 19 + grow, side * 4, 17 + grow, 0, 13 + grow);
+      c.fill();
+    }
   c.resetTransform();
 };
 
