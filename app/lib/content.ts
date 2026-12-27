@@ -578,13 +578,15 @@ export const chat = {
   },
   lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
   send: "email it to me",
+  /** Offered first, wherever he is. */
+  first: "are you free next summer?",
   topics: [
     { keys: ["hi", "hey", "hello", "yo", "sup", "help", "what can i ask"], say: "Hey! Ask me about my projects, my jobs, or whether I can hoop." },
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
-      say: "I'm lil jeff, the small version of Jeffrey! I study computer engineering at U of T, and I'm an AI Engineer Intern at Futurify. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
-      link: { label: "about", href: "#about" },
+      say: "I'm lil jeff, the small version of Jeffrey! I'm an AI Engineer Intern at Futurify, where I own 7 backend modules, and I study computer engineering at U of T. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
+      link: { label: "my job", href: "#futurify" },
     },
     {
       ask: "what's uncle?",
@@ -745,6 +747,17 @@ export const chat = {
       keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
       say: "Yes, I'm looking for a Summer 2027 internship in software, AI/ML or anything forward-deployed. Right now I'm an AI Engineer Intern at Futurify, and I've won four hackathons. Email is the best way to reach me. Thank you for checking me out!",
       link: { label: "contact me", href: "#contact" },
+    },
+    {
+      keys: ["why should i care", "should i care", "as a recruiter", "im a recruiter", "thirty seconds", "30 seconds", "ten seconds", "10 seconds", "in a minute", "one minute", "short version", "quick version", "elevator pitch", "pitch me", "sell me", "tldr", "tl dr"],
+      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in a live app. Four hackathon wins, and one IEEE paper I co-wrote. I'm looking for a Summer 2027 internship in software, AI/ML or forward-deployed. My resume is one page.",
+      link: { label: "contact me", href: "#contact" },
+      scene: "trophy",
+    },
+    {
+      keys: ["relocate", "relocating", "relocation", "would you relocate", "willing to relocate", "open to relocating", "would you move", "willing to move", "move to", "work remotely", "remote work", "onsite", "on site", "work permit", "visa", "sponsorship"],
+      say: "I'm in Toronto now. Moving, remote work, visas and grades aren't things I should answer for him, so email the real Jeffrey about those.",
+      link: { label: "contact", href: "#contact" },
     },
     {
       ask: "why should we hire you?",
