@@ -144,7 +144,7 @@ export const about: { label: string; lines: { name?: string; note?: string; when
 export type Sentence = (string | Mention | { key: string })[];
 
 export const headline: Sentence[] = [
-  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "cursor, hack western, stupid ideas, battle of the schools" }],
+  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }],
   [
     "ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
