@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
 import { guide, unlight } from "../lib/guide";
+import { to } from "../lib/paths";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
@@ -47,7 +48,9 @@ const tight = () => matchMedia("(max-width: 1239px) or (pointer: coarse)").match
 
 const prompts = chat.topics.filter((t): t is Topic & { ask: string } => !!t.ask);
 
-export default function Chat() {
+/** `away` is the name of the page when he stands on one of its own. There he answers and leaves a link instead of
+ * showing people around, because the parts of the front page aren't there to click. */
+export default function Chat({ away }: { away?: string }) {
   const [lines, setLines] = useState<Line[]>([{ id: 0, who: "me", text: chat.hello }]);
   const [typed, setTyped] = useState(chat.hello.length);
   const [draft, setDraft] = useState("");
@@ -64,6 +67,7 @@ export default function Chat() {
   const [steps, setSteps] = useState<string[]>([]);
   const talkRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
+  const [page, setPage] = useState(away ?? ""); // what's open, so he doesn't offer to explain what they are reading
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -72,6 +76,14 @@ export default function Chat() {
     const timer = setTimeout(() => setTyped((n) => wordEnd(last.text, n)), PACE);
     return () => clearTimeout(timer);
   }, [typing, typed, last.text]);
+
+  useEffect(() => {
+    if (away) return;
+    const look = () => setPage(location.hash.slice(1));
+    look();
+    addEventListener("hashchange", look);
+    return () => removeEventListener("hashchange", look);
+  }, [away]);
 
   // he stretches when the page opens, then settles
   useEffect(() => {
@@ -90,7 +102,7 @@ export default function Chat() {
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
     const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}` };
     const hand = handRef.current;
-    if (!lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return;
+    if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return;
     const run = new AbortController();
     tour.current = run;
     const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
@@ -201,7 +213,9 @@ export default function Chat() {
     };
   }, []);
 
-  const fresh = prompts.filter((t) => !used.includes(t.ask));
+  // what recruiters want to know comes first, and never a question about the page they're on
+  const fits = prompts.filter((t) => !page || t.link?.href !== `#${page}`).sort((a, b) => Number(b.ask === chat.first) - Number(a.ask === chat.first));
+  const fresh = fits.filter((t) => !used.includes(t.ask));
 
   const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
   const shut = () => {
@@ -257,8 +271,8 @@ export default function Chat() {
             {open ? last.text.slice(0, typed) : chat.hello}
             {/* the rest holds its place, so the box opens at its full size */}
             {open && typing ? <span className="unsaid" aria-hidden="true">{last.text.slice(typed)}</span> : null}
-            {open && last.link && !typing && (last.stayed || !led(last.link.href)) ? (
-              <a className="act" href={last.link.href} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+            {open && last.link && !typing && (away || last.stayed || !led(last.link.href)) ? (
+              <a className="act" href={to(last.link.href, !!away)} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
             ) : null}
@@ -275,7 +289,7 @@ export default function Chat() {
             {open ? last.text : null}
           </p>
           <div className="asks">
-            {(fresh.length ? fresh : prompts).slice(0, SHOWN).map((t) => (
+            {(fresh.length ? fresh : fits).slice(0, SHOWN).map((t) => (
               <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
                 {t.ask}
               </button>

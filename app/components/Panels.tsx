@@ -1,17 +1,12 @@
 import Image from "next/image";
 import { about, aboutLine, contact, entries, experience, paper, projects, resume, tiles, type Entry, type Link } from "../lib/content";
+import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
 import Tiles from "./Tiles";
 
 const work = [...projects, paper];
 const short = (e: Entry) => (e.slug === "paper" ? "IEEE Paper" : e.name);
-
-/** Inside the front page, links open other panels. On a page of its own (`solo`), they lead to other pages. */
-const to = (hash: string, solo?: boolean) => {
-  if (!solo || !hash.startsWith("#")) return hash;
-  return entries.some((e) => hash === `#${e.slug}`) ? `/work/${hash.slice(1)}` : `/${hash.slice(1)}`;
-};
 
 function Panel({ id, title, icon, scene, bare, solo, children }: { id: string; bare?: boolean; solo?: boolean; title: string; icon?: Entry["icon"]; scene?: string; children: React.ReactNode }) {
   return (
