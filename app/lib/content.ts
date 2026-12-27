@@ -91,7 +91,7 @@ export const nav: Link[] = [
 export const contact = {
   line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
   /** Why the graduation year and the internship year are so far apart. */
-  timeline: "Summer 2027 is the summer after my second year. I graduate in 2030 because my degree adds a PEY Co-op year, 12 to 16 months of full-time work after third year.",
+  timeline: "Summer 2027, after second year. Graduating in 2030, with a co-op year.",
   emails: [
     { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
     { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
