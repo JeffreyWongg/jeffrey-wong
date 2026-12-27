@@ -160,6 +160,9 @@ export const headline: Sentence[] = [
 /** One item in the card that "more" opens. */
 export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"]; /** one line, for phones */ brief?: string };
 
+/** The heading over those pictures, and the way to the rest of them. */
+export const made = { title: "projects", all: "see all 8" };
+
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string; cups?: Cups }[] = [
   { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr", cups: { colours: ["gold", "gold"], say: "won 2 prizes at Hack Western" } },

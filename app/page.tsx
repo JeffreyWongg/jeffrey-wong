@@ -13,7 +13,7 @@ import Stage from "./components/Stage";
 import Tabs from "./components/Tabs";
 import Tiles from "./components/Tiles";
 import Top from "./components/Top";
-import { contact, headline, site, story, tiles } from "./lib/content";
+import { contact, headline, made, site, story, tiles } from "./lib/content";
 
 /** Tells search engines who this page is about. All of it is hard-coded in content.ts. */
 const person = JSON.stringify({
@@ -52,7 +52,12 @@ export default function Home() {
           <Stage />
           <div className="under">
             <div className="story">
-              <Tiles items={tiles.slice(0, 4)} />
+              <div className="made">
+                <h2>
+                  {made.title} <a href="#work" className="act">{made.all}</a>
+                </h2>
+                <Tiles items={tiles.slice(0, 4)} />
+              </div>
               {story.map((group) => (
                 <div key={group.label} className="lines" data-kind={group.label}>
                   {group.lines.map((parts, i) => (

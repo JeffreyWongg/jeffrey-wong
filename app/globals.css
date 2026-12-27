@@ -156,6 +156,10 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel .tiles canvas { height: clamp(48px, 7.2svh, 104px); } /* two rows of them */
 .panel .made + .rows { margin-top: 1rem; }
 .made h3 { font-size: 0.8125rem; line-height: 1.5; margin-bottom: 0.2rem; }
+.made h2 { font: 500 0.8125rem/1.6rem var(--font-mono-text), monospace; }
+.made h2 a { position: relative; margin-left: 0.4rem; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
+.made h2 a::after { content: "]" / ""; }
+.made h2 a:hover { color: var(--accent); }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
 .tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
@@ -183,6 +187,10 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .panel h2 { font-size: 2.25rem; }
   .panel > header + * { margin-top: 0 !important; }
   .under { flex: 1; }
+  /* the pictures' heading takes the left of the row above them, and what the hoop says moves over to its buttons */
+  .story > .made { position: relative; }
+  .story > .made h2 { position: absolute; left: 0; bottom: 100%; margin-bottom: clamp(0.35rem, 1.2svh, 0.75rem); white-space: nowrap; }
+  .stage p[data-idle="1"] { text-align: right; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
   .under #work .made { position: relative; }
   .under #work .made h3 { position: absolute; top: -1.8rem; line-height: 1.6rem; } /* in the row under the picture, where the hoop has its caption */
   /* the rows share out any height that's left */
@@ -190,7 +198,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .told { bottom: 100%; } /* right against its own row, so no strip of the row before shows */
   .lines .drop summary { top: auto; bottom: 0; height: 1.75rem; }
   .lines[data-kind="work"] .drop summary { top: 0; bottom: auto; } /* the second line needs the room */
-  .story > .tiles { margin-bottom: 0.4rem; } /* the row after the pictures gets the same space as the others */
+  .story > .made { margin-bottom: 0.4rem; } /* the row after the pictures gets the same space as the others */
   .told p { line-height: 1.5; }
   html { scrollbar-gutter: stable; } /* long pages shouldn't push everything sideways */
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
@@ -499,6 +507,7 @@ body:has(.pop[open]) { overflow: hidden; }
   main p + p { margin-top: 0.25rem; }
   .column { padding-bottom: 0.5rem; }
   .stage { margin-block: 0.4rem 0.15rem; }
+  .story > .made h2 { margin-bottom: 0.15rem; }
   .commits { margin-top: 0.4rem; }
   :root { --day: 8px; } /* as wide as ever, but not as tall */
   #about dl > div { margin-top: 0.5rem; }
@@ -636,7 +645,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.8rem; margin-bottom: 1rem; }
   /* the way to all the projects follows the pictures */
   .story { display: flex; flex-direction: column; }
-  .story > .tiles { order: -2; }
+  .story > .made { order: -2; }
   .story > [data-kind="projects"] { order: -1; }
   .story > [data-kind="work"] { margin-top: 0.9rem; }
   .tile canvas, .panel .tiles canvas { height: 6rem; }
