@@ -268,7 +268,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .panel .notes { margin-top: 0.4rem; }
 .panel .notes > div { margin-top: 0.7rem; }
 .panel .notes dd { display: block; }
-.panel > p, .notes dd, .points li { font-size: 0.9375rem; line-height: 1.6; }
+.panel > p, .notes dd, .points li { font-size: 0.9375rem; line-height: 1.6; text-wrap: pretty; }
 .panel .notes + .result { margin-top: 0.9rem; }
 /* the small print: when, with what, and where to see it */
 .panel .end { margin-top: 1rem; }
