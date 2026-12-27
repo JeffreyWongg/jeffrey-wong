@@ -167,10 +167,11 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
      art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
   :root { --spare: 73svh - 552px; --intro: 5.25rem; }
   .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
-  main:has(:is(.panel:target, .solo) > .shot) > .stage > :is(button, .art) { height: clamp(3rem, (var(--spare)) / 2, 8rem); } /* a page with a photo has two pictures, so the drawing makes room */
+  main:has(:is(.panel:target, .solo) > .shot) > .stage > :is(button, .art) { height: clamp(4rem, (var(--spare)) / 2, 8rem); } /* a page with a photo has two pictures, so the drawing makes room */
   main { position: relative; }
   main > p + p { margin-top: 0 !important; }
   main:has(.solo) { padding-top: var(--intro); }
+  main:has(.solo:not(:has(> .shot))) > .stage > .art { height: clamp(3rem, (var(--spare)) - 14px, 19.6rem); }
   main:has(.solo) > .stage { margin-bottom: 0.8rem; } /* there is no row of buttons here to make the gap */
   /* a page's title takes the lines of the introduction */
   .panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; }
