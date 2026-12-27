@@ -3,11 +3,11 @@
 import { useEffect, useRef } from "react";
 import { ballShade, pageBall } from "../lib/ball";
 import { BAYER, CELL, isRoomy, shows } from "../lib/court";
-import { intro, site } from "../lib/content";
+import { site } from "../lib/content";
 import { clamp, drawStadium } from "../lib/stadium";
 
-const APPEAR = 0.6; // the arena comes out of the dark, dot by dot, in seconds
-const FLIGHT = 3;
+const APPEAR = 0.3; // the arena comes out of the dark, dot by dot, in seconds
+const FLIGHT = 1.5;
 const HIT = 0.52; // the ball reaches centre court this far into the flight
 const PIXEL = 2; // the ball is drawn as finely as the one on the page
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
@@ -93,7 +93,7 @@ export default function Intro() {
         shown = Math.min(1, shown + step / APPEAR);
         flying += step;
         const fly = clamp(flying / FLIGHT);
-        text.style.opacity = String(1 - clamp(fly * 6 - 0.3));
+        text.style.opacity = String(1 - clamp(fly * 6 - 1.8));
 
         if (img) {
           const { width: w, height: h } = buffer;
@@ -169,10 +169,6 @@ export default function Intro() {
     <div className="intro" aria-hidden="true">
       <canvas ref={canvasRef} />
       <strong ref={textRef}>{site.name}</strong>
-      <small>
-        <span className="keys">{intro.skip}</span>
-        <span className="taps">{intro.tap}</span>
-      </small>
     </div>
   );
 }

@@ -78,9 +78,6 @@ export const pages = {
   contact: "Open to Summer 2027 internships in software, AI/ML or forward-deployed roles.",
 };
 
-/** The stadium fly-in, which plays when someone asks for it. */
-export const intro = { skip: "click or press any key to skip", tap: "tap to skip" };
-
 /** The 404 page. */
 export const lostPage = { title: "airball", line: "404. nothing at this address, not even rim.", back: "back to the court" };
 
