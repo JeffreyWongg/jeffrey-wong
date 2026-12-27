@@ -165,6 +165,7 @@ main:not(.lost) > p, .lines p { color: var(--soft); line-height: 1.75rem; }
   main { position: relative; }
   main > p + p { margin-top: 0 !important; }
   main:has(.solo) { padding-top: 2lh; }
+  main:has(.solo) > .stage { margin-bottom: 0.8rem; } /* there is no row of buttons here to make the gap */
   /* a page's title takes the two lines of the introduction */
   .panel > header { position: absolute; inset: 0 0 auto; height: 2lh; margin: 0; }
   .panel > header + * { margin-top: 0 !important; }
