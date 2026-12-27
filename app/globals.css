@@ -164,7 +164,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
      art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
-  :root { --spare: 73svh - 552px; --intro: 3lh; }
+  :root { --spare: 73svh - 552px; --intro: 5.25rem; }
   .stage > :is(button, .art) { height: clamp(3rem, var(--spare), 19.6rem); }
   main { position: relative; }
   main > p + p { margin-top: 0 !important; }
