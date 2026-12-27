@@ -698,9 +698,9 @@ body:has(.pop[open]) { overflow: hidden; }
   /* every page has its pixel art right under the title, from edge to edge; it's taller where there's no picture */
   :root { --title: calc(0.6rem + 45px); --strip: 5rem; }
   :root:has(:is(.panel.bare:target, .bare.solo)) { --strip: 8.5rem; }
-  body:has(:is(.panel:target, .solo)) .stage { position: absolute; z-index: 1; inset: var(--title) 0 auto; margin: 0; }
-  body:has(.panel.solo) .stage { top: calc(var(--title) + 44px); }
-  body:has(:is(.panel:target, .solo)) .stage > :is(button, .art) { height: var(--strip); pointer-events: none; }
+  body:has(:is(.panel:target, .solo)) main > .stage { position: absolute; z-index: 1; inset: var(--title) 0 auto; margin: 0; }
+  body:has(.panel.solo) main > .stage { top: calc(var(--title) + 44px); }
+  body:has(:is(.panel:target, .solo)) main > .stage > :is(button, .art) { height: var(--strip); pointer-events: none; }
   .panel header { margin-bottom: calc(var(--strip) + 0.8rem); }
   .lead { font-size: 1.0625rem; line-height: 1.45; }
   .panel p + p { margin-top: 0.75rem; }
