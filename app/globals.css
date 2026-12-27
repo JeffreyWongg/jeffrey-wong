@@ -629,6 +629,11 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel li a::after { content: ""; position: absolute; right: 1.1rem; top: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; rotate: 45deg; }
   .panel li a:active { background: var(--chip); }
   .tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.8rem; margin-bottom: 1rem; }
+  /* the way to all the projects follows the pictures */
+  .story { display: flex; flex-direction: column; }
+  .story > .tiles { order: -2; }
+  .story > [data-kind="projects"] { order: -1; }
+  .story > [data-kind="work"] { margin-top: 0.9rem; }
   .tile canvas, .panel .tiles canvas { height: 6rem; }
   :root { --day: 9px; }
   .tile span { font-size: 0.8125rem; }

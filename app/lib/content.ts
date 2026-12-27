@@ -181,38 +181,39 @@ const wins: Drop[] = [
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
 export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   {
-    label: "projects",
-    lines: [
-      [
-        { key: "also" },
-        { text: "Underground", quiet: true, href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
-        ", your mac as a city, and an ",
-        { text: "FPGA stock game", quiet: true, href: "#fpga-stock-market", scene: "chart", caption: "out-trade a bot over 64 simulated days" },
-      ],
-    ],
-    drop: ["4ward", "beavertrails", "underground", "fpga-stock-market"],
-    list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
-  },
-  {
     label: "work",
     lines: [
       [
         { key: "work" },
-        "engineering exec @ ",
-        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
-        ", co-wrote an ",
-        { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "presented at ieee mobiwac 2026" },
+        "7 modules of an app with 1,000+ clients @ ",
+        { text: "Futurify", href: "#futurify", scene: "modules", caption: "backend modules in nestjs, deployed on aws", icon: "/logos/futurify-mono.svg" },
       ],
       [
         { key: "past" },
-        "research intern @ ",
+        "driverless car lidar @ ",
+        { text: "UofT Racing", href: "#formula-racing", scene: "lidar", caption: "ground detection in c++, 10% more accurate", icon: "/logos/utfr.png" },
+        ", research @ ",
         { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
-        ", web/tech exec @ ",
-        { text: "JAMHacks", href: "#about", scene: "waterloo", caption: "canada's largest high school hackathon, at waterloo", icon: "/logos/jamhacks.png" },
       ],
     ],
     drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
-    list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech", { title: "JAMHacks", note: "web/tech exec", text: "", href: "#about", icon: "/logos/jamhacks.png" }],
+    list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
+  },
+  {
+    label: "projects",
+    lines: [
+      [
+        { key: "also" },
+        "engineering exec @ ",
+        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
+        ", ",
+        { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
+        ", ",
+        { text: "Underground", quiet: true, href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
+      ],
+    ],
+    drop: ["paper", "4ward", "beavertrails", "underground", "fpga-stock-market"],
+    list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
   },
   {
     label: "wins",
@@ -517,6 +518,8 @@ export const experience: Entry[] = [
 
 export const paper: Entry = {
   slug: "paper",
+  short: "IEEE Paper",
+  brief: "Drones that check reports of violence. I co-wrote it and designed the two-stage video model.",
   icon: "paper",
   tag: "a secure drone framework",
   scene: "drone",
@@ -827,8 +830,8 @@ export const chat = {
     {
       keys: ["jamhacks", "jam hacks"],
       say: "Canada's largest high school hackathon, at the University of Waterloo. I was a web/tech exec there from 2024 to 2025.",
+      link: { label: "about", href: "#about" },
       scene: "waterloo",
-      at: "work",
     },
     {
       keys: ["based", "where are you", "live", "located", "location", "city are you in"],
