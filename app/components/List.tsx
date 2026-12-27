@@ -12,7 +12,7 @@ export default function List({ title, items }: { title: string; items: (string |
   });
   return (
     <div className="list">
-      <h2 className="key">{title}</h2>
+      {rows.length > 1 ? <h2 className="key">{title}</h2> : null}
       <ul>
         {rows.map((row) => {
           const inside = (
@@ -29,7 +29,7 @@ export default function List({ title, items }: { title: string; items: (string |
               ) : null}
               <b>{row.title}</b>
               {row.note ? <span className="soft">{row.note}</span> : null}
-              {row.text ? <small>{row.text}</small> : null}
+              {row.brief ? <small>{row.brief}</small> : null}
             </>
           );
           return <li key={row.title}>{row.href ? <a href={row.href}>{inside}</a> : <div>{inside}</div>}</li>;

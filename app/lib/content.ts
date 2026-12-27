@@ -156,7 +156,7 @@ export const headline: Sentence[] = [
 ];
 
 /** One item in the card that "more" opens. */
-export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"] };
+export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"]; /** one line, for phones */ brief?: string };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string }[] = [
@@ -171,10 +171,10 @@ export const tiles: { slug: string; still: StillName; name: string; line: string
 ];
 
 const wins: Drop[] = [
-  { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict." },
-  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", href: "#uncle" },
-  { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends." },
-  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", href: "#aortic-branch-detection" },
+  { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict.", brief: "Stock Defender: AI lawyers argue a stock" },
+  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "Uncle: talk to yourself at 70, in VR", href: "#uncle" },
+  { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends.", brief: "Chud GO: Pokemon GO, but with friends" },
+  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "Aortic: finds arteries in CT scans", href: "#aortic-branch-detection" },
 ];
 
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens: a string is
@@ -191,7 +191,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
       ],
     ],
     drop: ["4ward", "beavertrails", "underground", "fpga-stock-market"],
-    list: ["underground", "fpga-stock-market", { title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
+    list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
   },
   {
     label: "work",
