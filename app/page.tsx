@@ -22,6 +22,8 @@ const person = JSON.stringify({
   name: site.name,
   url: site.url,
   description: site.description,
+  jobTitle: "AI Engineer Intern",
+  worksFor: { "@type": "Organization", name: "Futurify", url: "https://futurify.io" },
   affiliation: { "@type": "CollegeOrUniversity", name: "University of Toronto" },
   sameAs: contact.links.map((link) => link.href),
 });

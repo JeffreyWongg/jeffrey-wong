@@ -59,7 +59,7 @@ export const site = {
   title: "Jeffrey Wong",
   url: "https://jeffreywong.vercel.app",
   description:
-    "4x hackathon winner. Jeffrey Wong studies computer engineering at the University of Toronto and is an AI Engineer Intern at Futurify. Open to Summer 2027 internships.",
+    "Jeffrey Wong builds AI tools and the backends that run them. AI Engineer Intern at Futurify, computer engineering at the University of Toronto, 4x hackathon winner. Open to Summer 2027 internships.",
 };
 
 export const resume = {
