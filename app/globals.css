@@ -3,7 +3,7 @@
 :root { color-scheme: dark; }
 /* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
    so they look the same on the light page: bright dots on black. */
-:root, .stage canvas, .tile canvas, .booth, .shot, .tabs, .days, .ramp {
+:root, .stage canvas, .tile canvas, .shot, .tabs, .days, .ramp {
   --bg: #13100c;
   --ink: #f1e8d8;
   --soft: #b0a290;
@@ -181,7 +181,6 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .lines .quiet { font-size: 1.0625rem; }
 .lines[data-kind="projects"] { display: none; }
 /* four side by side: the name, and under it what it was */
-.booth, .job { display: none; }
 .key i { font-style: normal; }
 .four li { display: grid; justify-items: start; align-content: start; }
 .four .quiet { white-space: nowrap; }
@@ -548,23 +547,22 @@ body:has(.pop[open]) { overflow: hidden; }
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
-.side { display: contents; }
-/* With open court beside the page he has a picture of his own: a broadcast booth, level with the big picture and as tall.
-   It belongs to the page, so it scrolls with it, and waits at the top of the window on a long one. */
-@media (min-width: 1400px) and (not (pointer: coarse)) {
-  .side { --booth: max(var(--art), 240px); display: block; position: absolute; z-index: 3; left: calc(100% + 1rem + clamp(0rem, 50vw - 45rem, 1rem)); top: max(-2.6rem, var(--intro) + 0.7rem + var(--art) - var(--booth)); bottom: 0; width: 280px; pointer-events: none; }
-  .chat { position: sticky; top: 1.2rem; right: auto; bottom: auto; flex-direction: column-reverse; align-items: stretch; gap: 0; }
-  .me .jeff { display: none; }
-  .booth { display: block; width: 280px; height: var(--booth); image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--pane); clip-path: var(--cut); }
-  .chat .talk { z-index: 1; width: auto; margin: 0.65rem 3px 3px; max-height: calc(100svh - var(--booth) - 8rem); overflow-y: auto; }
+/* His drawing stops at the waist, so he always stands behind something: the menu on phones, and here the big picture. He
+   leans over its top edge, in the space beside the intro, on every page. */
+@media (min-width: 1240px) and (not (pointer: coarse)) {
+  .chat { display: contents; }
+  .me { --shown: calc(var(--intro) + 1.1rem); position: absolute; z-index: 1; right: 0.5rem; top: calc(var(--intro) + 0.7rem - var(--shown)); height: var(--shown); clip-path: inset(-10rem -40rem 0 -10rem); }
+  .jeff { --tall: 144px; height: calc(var(--shown) + 10px); background-size: calc(var(--tall) * 30) var(--tall); image-rendering: pixelated; } /* his real size, dot for dot */
+  .tag, .tag[data-hook] { display: block; left: calc(100% + 0.9rem); right: auto; top: 1.6rem; bottom: auto; max-width: min(15rem, 50vw - var(--column) / 2 - 1.5rem); }
+  .tag::after { top: 0.7rem; left: -14px; right: auto; rotate: 90deg; }
+  .chat .talk { position: fixed; z-index: 3; right: 1rem; bottom: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
   .talk::after { content: none; }
   .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
-  .job { display: block; margin-top: 0.65rem; color: var(--soft); font-size: 0.75rem; line-height: 1.5; text-wrap: balance; }
-  .chat:is(.open, [data-side="up"]) .job { display: none; }
-  /* the question on offer comes out from under his desk */
-  .me { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0.85rem; }
-  .tag { position: relative; inset: auto; margin-left: 3px; max-width: none; white-space: nowrap; }
-  .tag::after { right: auto; left: 2.2rem; top: auto; bottom: calc(100% + 3px); rotate: 180deg; }
+  :is(.panel, .solo) header { padding-right: 8.5rem; } /* the back link makes room for him */
+}
+/* with open court beside the page, he talks out there, next to his face */
+@media (min-width: 1400px) and (not (pointer: coarse)) {
+  .chat .talk { left: calc(50% + var(--column) / 2 + 0.4rem); right: auto; top: 5.4rem; bottom: auto; width: min(20rem, 50vw - var(--column) / 2 - 1.6rem); max-height: calc(100svh - 6.6rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }
@@ -578,7 +576,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
-  @media (min-width: 1400px) and (not (pointer: coarse)) { .me { animation: none; } }
+  @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { animation: frames 5s steps(30, jump-none) infinite alternate, hop 0.45s steps(6) 0.5s backwards; } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 

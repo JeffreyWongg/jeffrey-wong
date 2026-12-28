@@ -29,7 +29,7 @@ export async function greet(hand: HTMLElement, stop: AbortSignal, say: (text: st
   const [hey, ask, over] = chat.greet;
   const put = (x: number, y: number) => (hand.style.translate = `${Math.round(x)}px ${Math.round(y)}px`);
   try {
-    const me = find(".booth, .chat .jeff, .tabs .face")?.getBoundingClientRect();
+    const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
     const stage = document.querySelector(".stage")?.getBoundingClientRect();
     if (!me || !stage) return;
     hand.dataset.hello = "";
@@ -71,7 +71,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
 
   /** The part of the window he isn't standing on. */
   const room = () => {
-    const dock = document.querySelector(".chat.open")?.getBoundingClientRect();
+    const dock = document.querySelector(".chat.open .talk")?.getBoundingClientRect();
     const page = document.querySelector(".column")?.getBoundingClientRect();
     const over = dock && page && dock.left < page.right - 40; // on a wide window he stands beside the page
     return over && dock.top > innerHeight * 0.3 ? dock.top : innerHeight;
@@ -115,7 +115,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   };
 
   // he starts from himself
-  const me = find(".booth, .chat .jeff, .tabs .face")?.getBoundingClientRect();
+  const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
   if (me && hand.dataset.on === undefined) {
     hand.style.transition = "none";
     hand.style.translate = `${Math.round(me.left + me.width / 2)}px ${Math.round(me.top + me.height / 2)}px`;

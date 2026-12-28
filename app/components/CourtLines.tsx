@@ -188,8 +188,8 @@ export default function CourtLines() {
       }
       const left = Math.max(8, Math.min(field.width - wide - 8, Math.round(hx - wide / 2)));
       // on lil jeff's side it lands under whatever he has out, never on his words
-      const side = roomy && !basket.home ? document.querySelector(".side > .chat")?.getBoundingClientRect() : null;
-      const under = side && side.right > left && side.left < left + wide ? side.bottom + 24 : 60;
+      const side = roomy && !basket.home ? document.querySelector(".chat .talk")?.getBoundingClientRect() : null;
+      const under = side?.height && side.right > left && side.left < left + wide ? side.bottom + 24 : 60;
       const top = roomy ? Math.min(field.height - 40, Math.max(under, Math.min(field.height - 160, Math.round(hy - 78)))) : Math.round(hy - 78);
       const fading = Math.min(1, (SPLASH - age) / 400);
       g.fillStyle = getComputedStyle(field).caretColor;
