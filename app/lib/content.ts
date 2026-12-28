@@ -156,14 +156,14 @@ export const about: { label: string; lines: { name?: string; note?: string; when
 export type Sentence = (string | Mention | { key: string })[];
 
 export const headline: Sentence[] = [
-  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }],
+  ["I build AI tools and the backends that run them."],
   [
     "ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
-    ", computer engineering '30 @ ",
+    ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "class of 2030, with a co-op year", icon: "/logos/uoft.png" },
   ],
-  ["open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "say hi" }, " in software, AI/ML or forward-deployed"],
+  [{ text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }, ", open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "in software, ai/ml or forward-deployed" }],
 ];
 
 /** One item in the card that "more" opens. */
@@ -194,7 +194,7 @@ const wins: Drop[] = [
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
  * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
-/** `four` is for exactly four names, each with a note under it, and `more` below that when the window is tall enough. */
+/** `four` is a short list, one line each: the name, what it was, and `more` at the end of the line. */
 export type Spot = Mention & { note: string; more: string };
 export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   // phones only: the way to the rest of the projects
@@ -208,7 +208,6 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
       { text: "UofT Racing", note: "perception dev", more: "until apr 2026", quiet: true, href: "#formula-racing", scene: "lidar", caption: "made driverless ground detection 10% more accurate", icon: "/logos/utfr.png" },
       { text: "Ontario Tech", note: "research intern", more: "summer 2025", quiet: true, href: "#ontario-tech", scene: "drone", caption: "a pipeline that sends drones out, using live bluesky posts", icon: "/logos/ontario-tech.png" },
     ],
-    drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
     list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
   },
   {
@@ -226,12 +225,6 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
   {
     label: "skills",
     lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, NestJS, PyTorch, PostgreSQL, Docker, AWS"]],
-    drop: [
-      { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
-      { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
-      { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
-      { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
-    ],
   },
   {
     label: "paper",

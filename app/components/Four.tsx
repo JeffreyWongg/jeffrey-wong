@@ -2,8 +2,7 @@ import type { Spot } from "../lib/content";
 import Cups from "./Cups";
 import { Name } from "./Sentence";
 
-/** Four things side by side, on the same four columns as the pictures: the name, and under it what it was. A trophy
- * sits with the prize it stands for, so the names all start at the edge. */
+/** A short list, one line each and read left to right: the name, what it was, and when or for what. */
 export default function Four({ label, items }: { label: string; items: Spot[] }) {
   return (
     <>
