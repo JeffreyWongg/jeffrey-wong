@@ -178,7 +178,8 @@ const wins: Drop[] = [
   { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "Aortic: finds arteries in CT scans", href: "#aortic-branch-detection" },
 ];
 
-/** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens: a string is
+/** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
+ * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
 export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   {
@@ -189,6 +190,13 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
         "7 modules of an app with 1,000+ clients @ ",
         { text: "Futurify", href: "#futurify", scene: "modules", caption: "backend modules in nestjs, deployed on aws", icon: "/logos/futurify-mono.svg" },
       ],
+    ],
+    drop: ["futurify"],
+    list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
+  },
+  {
+    label: "past",
+    lines: [
       [
         { key: "past" },
         "race car lidar @ ",
@@ -197,11 +205,10 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
         { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
       ],
     ],
-    drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
-    list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
+    drop: ["formula-racing", "ontario-tech"],
   },
   {
-    label: "projects",
+    label: "also",
     lines: [
       [
         { key: "also" },
@@ -213,7 +220,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
         { text: "Underground", quiet: true, href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
       ],
     ],
-    drop: ["paper", "4ward", "beavertrails", "underground", "fpga-stock-market"],
+    drop: ["hack-the-6ix", "paper", "underground"],
     list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
   },
   {
@@ -562,6 +569,11 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   tag: "ask me!",
+  /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
+  hooks: ["are you free next summer?", "what's your best project?", "what do you do?"],
+  /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
+  greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
+  tab: "ask me", // under his face in the phone's tab bar
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
   placeholder: "ask me anything",

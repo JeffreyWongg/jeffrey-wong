@@ -29,7 +29,7 @@ export default function NotFound() {
         </main>
         <Foot />
       </div>
-      <Tabs away />
+      <Tabs away alone />
       <ResumePop />
     </>
   );

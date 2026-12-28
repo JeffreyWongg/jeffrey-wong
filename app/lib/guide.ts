@@ -16,6 +16,46 @@ const LIT = "lit";
 export const unlight = () => document.querySelectorAll(`.${LIT}`).forEach((el) => el.classList.remove(LIT));
 
 /**
+ * The first hello. His cursor glides from him to the picture in the middle of the page, says who he is, and goes back,
+ * so people see where he stands. It never blocks a click, and `stop` ends it at once.
+ */
+export async function greet(hand: HTMLElement, stop: AbortSignal, say: (text: string) => void) {
+  const wait = (ms: number) =>
+    new Promise<void>((done, fail) => {
+      if (stop.aborted) return fail(stop.reason);
+      const timer = setTimeout(done, ms);
+      stop.addEventListener("abort", () => (clearTimeout(timer), fail(stop.reason)), { once: true });
+    });
+  const [hey, ask, over] = chat.greet;
+  const put = (x: number, y: number) => (hand.style.translate = `${Math.round(x)}px ${Math.round(y)}px`);
+  try {
+    const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
+    const stage = document.querySelector(".stage")?.getBoundingClientRect();
+    if (!me || !stage) return;
+    hand.dataset.hello = "";
+    say(hey);
+    hand.style.transition = "none";
+    put(me.left + me.width / 2, me.top + me.height / 2);
+    hand.getBoundingClientRect(); // so the next move starts here
+    hand.style.transition = "";
+    hand.dataset.on = "";
+    put(stage.left + stage.width * 0.42, stage.top + stage.height * 0.4);
+    await wait(2100);
+    say(ask);
+    await wait(1700);
+    say(over);
+    put(me.left - 8, me.top + me.height * 0.55);
+    await wait(900);
+    hand.dataset.press = "";
+    await wait(1100);
+  } finally {
+    delete hand.dataset.on;
+    delete hand.dataset.press;
+    delete hand.dataset.hello;
+  }
+}
+
+/**
  * lil jeff uses the site the way a visitor would: his cursor goes to the real links, clicks them, and stops at the
  * part that answers the question. Every step is reported, so people can see how to get there themselves.
  * `stop` ends it at once; with Reduce motion there is no cursor, only the clicks and the steps.
@@ -75,7 +115,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   };
 
   // he starts from himself
-  const me = document.querySelector(".chat .jeff")?.getBoundingClientRect();
+  const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
   if (me && hand.dataset.on === undefined) {
     hand.style.transition = "none";
     hand.style.translate = `${Math.round(me.left + me.width / 2)}px ${Math.round(me.top + me.height / 2)}px`;

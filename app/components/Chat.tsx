@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
-import { guide, unlight } from "../lib/guide";
+import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
@@ -19,6 +19,16 @@ const warm = () => {
   if (warmed) return;
   warmed = true;
   for (const mood of ["idle", "working", "star", "ball"]) new Image().src = `/jeff/${mood}.webp`;
+};
+
+/** Notes about this visitor, kept in their own browser: whether he said hello this visit, and whether they've asked him anything. */
+const noted = (store: "localStorage" | "sessionStorage", key: string, write = false) => {
+  try {
+    if (write) window[store].setItem(key, "1");
+    return window[store].getItem(key) !== null;
+  } catch {
+    return true; // no storage, so don't risk greeting them over and over
+  }
 };
 
 /** Panels and the resume open by themselves, so those answers need no link. */
@@ -68,6 +78,9 @@ export default function Chat({ away }: { away?: string }) {
   const talkRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
   const [page, setPage] = useState(away ?? ""); // what's open, so he doesn't offer to explain what they are reading
+  const [turn, setTurn] = useState(0); // whose go it is on his tag
+  const [about, setAbout] = useState<string | null>(null); // the question about what they last pointed at
+  const [label, setLabel] = useState(chat.cursor); // what his cursor says
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
 
@@ -83,6 +96,62 @@ export default function Chat({ away }: { away?: string }) {
     look();
     addEventListener("hashchange", look);
     return () => removeEventListener("hashchange", look);
+  }, [away]);
+
+  // his tag goes round the questions once, then stays on the first
+  const quiet = open || side === "up";
+  useEffect(() => {
+    if (quiet || turn > chat.hooks.length || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = setTimeout(() => setTurn(turn + 1), turn ? 5000 : 7000);
+    return () => clearTimeout(timer);
+  }, [turn, quiet]);
+
+  // and it picks up what someone is pointing at
+  useEffect(() => {
+    if (matchMedia("(pointer: coarse)").matches) return;
+    let back = 0;
+    const onOver = (e: PointerEvent) => {
+      const href = e.target instanceof Element ? e.target.closest(".story a[href^='#']")?.getAttribute("href") : null;
+      const ask = href && prompts.find((t) => t.link?.href === href && !chat.hooks.includes(t.ask))?.ask;
+      if (!href) return;
+      setAbout(ask || null);
+      clearTimeout(back);
+      back = window.setTimeout(() => setAbout(null), 8000);
+    };
+    document.addEventListener("pointerover", onOver);
+    return () => {
+      document.removeEventListener("pointerover", onOver);
+      clearTimeout(back);
+    };
+  }, []);
+
+  // the first hello, once a visit, and never to someone who already knows him
+  useEffect(() => {
+    const hand = handRef.current;
+    if (away || !hand || location.hash || small() || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (noted("localStorage", "asked") || noted("sessionStorage", "met")) return;
+    const run = new AbortController();
+    let timer = 0;
+    const start = () => {
+      if (document.documentElement.dataset.intro || document.hidden) return void (timer = window.setTimeout(start, 400)); // not over the fly-in
+      timer = window.setTimeout(() => {
+        if (run.signal.aborted || scrollY > 40 || location.hash) return;
+        noted("sessionStorage", "met", true);
+        void greet(hand, run.signal, setLabel)
+          .then(() => setTurn((n) => Math.max(n, 1)))
+          .catch(() => {}) // they got on with it, so he does too
+          .finally(() => setTimeout(() => setLabel(chat.cursor), 250));
+      }, 1600);
+    };
+    start();
+    const enough = () => run.abort();
+    const ends = ["pointerdown", "keydown", "wheel"] as const;
+    for (const name of ends) document.addEventListener(name, enough, { passive: true });
+    return () => {
+      enough();
+      clearTimeout(timer);
+      for (const name of ends) document.removeEventListener(name, enough);
+    };
   }, [away]);
 
   // he stretches when the page opens, then settles
@@ -120,6 +189,7 @@ export default function Chat({ away }: { away?: string }) {
   const ask = async (question: string) => {
     const q = question.trim().slice(0, 200);
     if (!q || waiting) return;
+    noted("localStorage", "asked", true);
     const topic = answer(q, chat.topics);
     // a longer question usually wants more than the scripted line, so that becomes the backup
     const scripted = topic && (q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
@@ -188,9 +258,19 @@ export default function Chat({ away }: { away?: string }) {
       if (el?.dataset.ask) void latest.current(el.dataset.ask);
       const list = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-open]")?.dataset.open : null;
       if (list) unfold(list);
+      if (e.target instanceof Element && e.target.closest("[data-chat]")) {
+        // his tab opens him, and closes him again
+        const showing = talkRef.current?.checkVisibility();
+        if (showing) {
+          take();
+          unlight();
+        }
+        setOpen(false);
+        setSide(showing ? "down" : "up");
+      }
     };
     const onDown = (e: PointerEvent) => {
-      if (!(e.target instanceof Node) || boxRef.current?.contains(e.target)) return;
+      if (!(e.target instanceof Node) || boxRef.current?.contains(e.target) || (e.target instanceof Element && e.target.closest("[data-chat]"))) return;
       take();
       if (!tight()) return;
       setOpen(false); // there's no room for both
@@ -233,8 +313,10 @@ export default function Chat({ away }: { away?: string }) {
     shut();
     setSide("down");
   };
-  const poke = () => {
+  const hook = about ?? (turn ? chat.hooks[(turn - 1) % chat.hooks.length] : null);
+  const poke = (e: React.MouseEvent) => {
     warm();
+    if (hook && e.target instanceof Element && e.target.closest(".tag")) return void ask(hook);
     if (!talkRef.current?.checkVisibility()) return more();
     // he likes the attention
     const tricks: Mood[] = ["star", "ball", "wake"];
@@ -311,8 +393,8 @@ export default function Chat({ away }: { away?: string }) {
           </div>
         </div>
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
-          <span className="tag" aria-hidden="true">
-            {chat.tag}
+          <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">
+            {hook ?? chat.tag}
           </span>
           <MiniJeff mood={mood} talking={open && typing} />
         </button>
@@ -322,7 +404,7 @@ export default function Chat({ away }: { away?: string }) {
         <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />
         <path className="fill" d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v2h1v2h1v1H7v-1H6v-2H5v-2H4v1H3v1H2v1H1z" />
       </svg>
-      <span>{chat.cursor}</span>
+      <span>{label}</span>
     </div>
     </>
   );

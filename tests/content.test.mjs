@@ -34,3 +34,11 @@ test("rows that open a list name one that exists", () => {
   const rows = new Set(content.story.map((group) => group.label));
   for (const [, row] of source.matchAll(/\bopen: "([^"]+)", scene/g)) assert.ok(rows.has(row), row);
 });
+test("each [more] covers only the names on its own row, in order", () => {
+  for (const group of content.story) {
+    const slugs = (group.drop ?? []).filter((item) => typeof item === "string");
+    if (!slugs.length) continue;
+    const named = group.lines.flat().map((part) => part.href?.slice(1)).filter(Boolean);
+    assert.deepEqual(slugs, named, group.label);
+  }
+});

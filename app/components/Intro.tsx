@@ -15,7 +15,7 @@ const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).m
 /**
  * The stadium fly-in follows one basketball. It drops into a dim arena, the light from its bounce draws the court and
  * fills the stands, and it lands where the ball on the page is. The court it ends on is the page background. It
- * plays the first time someone comes (page.tsx decides that before the first paint), and again from the "fly in" button under the
+ * plays when someone arrives (page.tsx decides that before the first paint), and again from the "fly in" button under the
  * art. Any tap, scroll or key ends it.
  */
 export default function Intro() {
