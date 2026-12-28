@@ -169,6 +169,9 @@ export const headline: Sentence[] = [
 /** One item in the card that "more" opens. */
 export type Drop = { title: string; note: string; text: string; href?: string; icon?: IconName; cups?: Cups["colours"]; /** one line, for phones */ brief?: string };
 
+/** What the link in that card is called: a page here, or a post elsewhere. */
+export const ways = { page: "full page", post: "linkedin post" };
+
 /** The heading over those pictures, and the way to the rest of them. */
 export const made = { title: "projects", all: "see all 8" };
 
@@ -184,10 +187,15 @@ export const tiles: { slug: string; still: StillName; name: string; line: string
   { slug: "fpga-stock-market", still: "fpga", name: "FPGA stock game", line: "out-trade a bot, all in hardware", scene: "chart", caption: "out-trade a bot over 64 simulated days, all in hardware" },
 ];
 
+/** His own LinkedIn posts about the two wins that have no page here. */
+const posts = {
+  cursor: "https://www.linkedin.com/posts/jeffrey-wongg_we-won-a-hackathon-in-30-minutes-this-activity-7441211833656463360-jVat",
+  stupid: "https://www.linkedin.com/posts/jeffrey-wongg_we-had-the-second-stupidest-idea-in-all-of-activity-7444375417744015360-lFIS",
+};
 const wins: Drop[] = [
-  { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict.", brief: "Stock Defender: AI lawyers argue a stock" },
+  { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict. Built in 30 minutes by four first-years.", brief: "Stock Defender: built in 30 minutes", href: posts.cursor },
   { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "Uncle: talk to yourself at 70, in VR", href: "#uncle" },
-  { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends.", brief: "Chud GO: Pokemon GO, but with friends" },
+  { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends.", brief: "Chud GO: Pokemon GO, but with friends", href: posts.stupid },
   { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "Aortic: finds arteries in CT scans", href: "#aortic-branch-detection" },
 ];
 
@@ -214,9 +222,9 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     label: "awards",
     lines: [],
     four: [
-      { text: "Cursor", note: "1st place", more: "for Stock Defender", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "stock defender: two ai lawyers put a stock on trial" },
+      { text: "Cursor", note: "1st place", more: "for Stock Defender", quiet: true, cups: { colours: ["gold"], say: "1st place" }, href: posts.cursor, scene: "cursor", caption: "built in 30 minutes. stock defender: two ai lawyers put a stock on trial" },
       { text: "Hack Western", note: "2 prizes", more: "for Uncle", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "uncle: canada life, and mlh best use of entire" },
-      { text: "Stupid Ideas", note: "2nd overall", more: "for Chud GO", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "chud go: pokemon go, but you catch your friends" },
+      { text: "Stupid Ideas", note: "2nd overall", more: "for Chud GO", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, href: posts.stupid, scene: "chud", caption: "chud go: pokemon go, but you catch your friends" },
       { text: "Battle of the Schools", note: "community choice", more: "for Aortic", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "for the artery finder" },
     ],
     drop: wins,

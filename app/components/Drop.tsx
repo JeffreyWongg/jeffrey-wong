@@ -1,4 +1,4 @@
-import { entries, experience, type Drop as Item } from "../lib/content";
+import { entries, experience, ways, type Drop as Item } from "../lib/content";
 
 /** A "more" button with short descriptions: a card that floats over the page on desktop, so nothing moves, and an
  * unfolding row on phones. Plain HTML, so it works without JavaScript; PanelKeys adds Esc and click-away. */
@@ -25,8 +25,8 @@ export default function Drop({ items, about }: { items: (string | Item)[]; about
             </p>
             <p>{item.text}</p>
             {item.href ? (
-              <a href={item.href} className="whole act">
-                full page<span className="sr-only"> on {item.title}</span>
+              <a href={item.href} className="whole act" {...(item.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+                {item.href.startsWith("http") ? ways.post : ways.page}<span className="sr-only"> on {item.title}</span>
               </a>
             ) : null}
           </div>

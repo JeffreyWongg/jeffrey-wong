@@ -25,7 +25,7 @@ export default function List({ title, items }: { title: string; items: (string |
               {row.brief ? <small>{row.brief}</small> : null}
             </>
           );
-          return <li key={row.title}>{row.href ? <a href={row.href}>{inside}</a> : <div>{inside}</div>}</li>;
+          return <li key={row.title}>{row.href ? <a href={row.href} {...(row.href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : null)}>{inside}</a> : <div>{inside}</div>}</li>;
         })}
       </ul>
     </div>
