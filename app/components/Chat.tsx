@@ -6,10 +6,9 @@ import { chat, contact, experience, projects, type Link, type Topic } from "../l
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
 import { onward, tour as plan, type Stop } from "../lib/tour";
-import Booth from "./Booth";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
-type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number } };
+type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number }; lost?: boolean };
 
 const PACE = 38; // ms per word
 const SHOWN = 3;
@@ -193,9 +192,13 @@ export default function Chat({ away }: { away?: string }) {
     if (!q || waiting) return;
     noted("localStorage", "asked", true);
     // a tour: one page at a time, and they say when to move on
-    const going = last.trip && last.trip.at + 1 < last.trip.stops.length && onward(q) ? last.trip : null;
-    const stops = going?.stops ?? plan(q, chat.topics, projects, experience);
-    const trip = stops?.length ? { stops, at: going ? going.at + 1 : 0 } : undefined;
+    const seen = lines.flatMap((line) => (line.link?.href.startsWith("#") ? line.link.href.slice(1) : []));
+    const step = onward(q);
+    const going = last.trip && step && last.trip.stops[last.trip.at + step] ? last.trip : null;
+    const ended = !going && step > 0 && !!last.trip;
+    // "next" at the end of a tour moves on to whatever they haven't seen yet
+    const stops = going?.stops ?? plan(ended ? "show me more projects" : q, chat.topics, projects, experience, seen);
+    const trip = stops?.length ? { stops, at: going ? going.at + step : 0 } : undefined;
     const stop = trip?.stops[trip.at];
     const topic = stop?.topic ?? answer(q, chat.topics);
     // a longer question usually wants more than the scripted line, so that becomes the backup
@@ -211,7 +214,7 @@ export default function Chat({ away }: { away?: string }) {
     here.current = true;
     if (small()) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
-      const reply: Line = { id: id + 1, who: "me", text: stop && trip ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.link, trip };
+      const reply: Line = { id: id + 1, who: "me", text: stop && trip && trip.stops.length > 1 ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.link, trip };
       setLines([...past, reply]);
       if (topic.ask) setUsed([...used, topic.ask]);
       speak(reply, topic, q);
@@ -248,6 +251,7 @@ export default function Chat({ away }: { away?: string }) {
         : topic && !passed
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
           : { id: id + 2, who: "me", text: busy ? chat.busy : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+    reply.lost = !byAi && !(topic && !passed);
     reply.stayed = !here.current;
     setLines([...past, reply]);
     // facts like hackathons have no page, so he goes where the scripted answer would
@@ -336,7 +340,6 @@ export default function Chat({ away }: { away?: string }) {
 
   return (
     <>
-      <div className="side">
       <section
         ref={boxRef}
         className={open ? "chat open" : side === "up" ? "chat up" : "chat idle"}
@@ -382,6 +385,11 @@ export default function Chat({ away }: { away?: string }) {
               {chat.next(next.name)}
             </button>
           ) : null}
+          {open && last.lost ? (
+            <button type="button" className="stop name" onClick={() => void ask(chat.instead)}>
+              {chat.instead}
+            </button>
+          ) : null}
           <p className="sr-only" aria-live="polite">
             {open ? last.text : null}
           </p>
@@ -407,16 +415,13 @@ export default function Chat({ away }: { away?: string }) {
             </button>
           </div>
         </div>
-        <p className="job">{chat.job}</p>
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
           <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">
             {hook ?? chat.tag}
           </span>
           <MiniJeff mood={mood} talking={open && typing} />
-          <Booth mood={mood} talking={open && typing} />
         </button>
       </section>
-      </div>
     <div ref={handRef} className="hand" aria-hidden="true">
       <svg viewBox="0 0 11 16" width="22" height="32" shapeRendering="crispEdges">
         <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />

@@ -1,48 +1,126 @@
 import type { Topic } from "./content";
 
 export type Stop = { name: string; topic: Topic };
-type Page = { slug: string; name: string };
+type Page = { slug: string; name: string; oneLiner: string; description: string; result?: string; stack: string[] };
 
-const list = (s: string) => s.split(" ");
-const PROJECTS = list("project projects things stuff apps builds");
-const JOBS = list("job jobs role roles experience experiences internships");
-const MANY = list("projects apps builds jobs roles experience experiences internships");
-const ROUND = list("tour around");
-const VERBS = list("give show guide walk take bring lead run pick choose list see tour tell");
-const COUNTS: Record<string, number> = { two: 2, couple: 2, three: 3, few: 3, some: 3, several: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, all: 99, every: 99, everything: 99 };
-const FILLER = list("a an the me my i id us you your youve jeffrey jeffreys of to and or then through thru about on in at by for with them these those each one it please pls can could would will want like let lets hey hi yo ok okay so just now quick best top favorite favourite coolest cool good great interesting main different made built worked have his site portfolio");
-const KNOWN = [...PROJECTS, ...JOBS, ...ROUND, ...VERBS, ...Object.keys(COUNTS), ...FILLER];
+const list = (s: string) => new Set(s.split(" "));
+const PROJECTS = list("projects apps builds creations");
+const JOBS = list("jobs roles experience experiences employers positions career");
+const SITE = list("tour around site website portfolio everything start begin first");
+const ONE = list("project job role app"); // "your best project" is a question about one, not a tour
+const ALL = list("all every each everything whole entire everyone both");
+const MORE = list("another more rest other others else remaining different");
+const PICK = list("best top favorite favourite coolest main biggest greatest");
+const FEW: Record<string, number> = { couple: 2, few: 3, some: 3, several: 3, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+/** Words that don't change what's being asked for. */
+const FILLER = list(
+  "a an the me my i im id ill us we you u your ur youve youre yours jeffrey jeffreys jeff lil of to and or then through thru threw about on in at by for with from up off over them those these this that thats it its eme em al teh one ones by please pls plz can could would will should want wanna like love let lets hey hi yo hello ok okay so just now quick quickly really cool good great interesting made make built build done do did does have has had got is are was were be been there here what whats which where any only give show guide walk take bring lead run pick choose list see look view check hear tell talk explain describe present introduce go going get know summarize find visit open browse explore time order minute past previous far ever use uses used using which",
+);
+const VOCAB = [...new Set([...PROJECTS, ...JOBS, ...SITE, ...ONE, ...ALL, ...MORE, ...PICK, ...Object.keys(FEW), ...FILLER])];
+/** Real words that sit one letter from something above. */
+const REAL = list("alone learn learned hard hate fail failed hire team well paid worst proud people open source money write wrote happy lead real");
+const split = (s: string) => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9+]+/g, " ").trim().split(" ").filter(Boolean);
 
-/** One slip apart: a letter added, missing, wrong or swapped with its neighbour. */
-function near(a: string, b: string) {
-  if (Math.abs(a.length - b.length) > 1) return false;
-  let i = 0;
-  while (i < a.length && a[i] === b[i]) i++;
-  const [x, y] = [a.slice(i), b.slice(i)];
-  return x.slice(1) === y || x === y.slice(1) || x.slice(1) === y.slice(1) || (x.length > 1 && x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2));
+/** How many slips apart two words are: letters added, missing, wrong, or swapped with a neighbour. */
+function slips(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i ? (j ? 0 : i) : j)));
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const same = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + same);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
 }
-/** The word someone meant. Short words have to be right, or nearly anything would pass. */
-const meant = (word: string) => (KNOWN.includes(word) ? word : word.length > 2 ? KNOWN.find((known) => known.length > 1 && near(word, known)) : undefined);
+/** The word someone meant. Short words have to be right, long ones may have two slips. */
+function meant(word: string, known: Set<string>) {
+  if (known.has(word) || REAL.has(word) || word.length < 4) return word;
+  let best = word;
+  let least = word.length > 6 ? 3 : 2;
+  for (const other of [...VOCAB, ...known]) {
+    if (other.length < 4 && word.length > 4) continue;
+    const n = slips(word, other);
+    if (n < least) [best, least] = [other, n];
+  }
+  return best;
+}
+
+const NOT = /\b(how|why|when|who|whos|dont|didnt|isnt|arent|not|never|without|(write|make|create|build|code) (me|us))\b/;
+const SHOW = /\b(show|guide|walk|take|run|see|explore|go)\b/;
+const BUILT = /\bwhat (all |else )?(have |has |did |do )?(you|u|jeffrey) (built|build|made|make|created|shipped|ship)\b/;
+const WORKED = /\bwhere (all )?(have |has |did )?(you|u|jeffrey) (work|worked)\b/;
 
 /**
- * The stops for "give me 3 projects and guide me through them", typos and all. He only takes it as a tour when he
- * understands every word, so "projects that use rust" or "3 projects you regret" still go to the AI.
+ * The pages someone wants to be taken through, or null if they're asking something else. It works out who the question is
+ * about (projects, jobs, named ones, the whole site), how many, and which: a word that isn't part of the asking, like
+ * "python" or "won", has to be on a page for that page to count. If it's on none, it's a real question, for the AI.
  */
-export function tour(question: string, topics: Topic[], projects: Page[], experience: Page[]): Stop[] | null {
-  const words = question.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ");
-  const said = words.map((word) => (/^\d$/.test(word) ? word : meant(word)));
-  if (said.some((word) => !word)) return null;
-  const has = (group: string[]) => said.some((word) => group.includes(word!));
-  const count = said.map((word) => COUNTS[word!] ?? Number(word)).find((n) => n > 0);
-  const jobs = has(JOBS);
-  const wanted = jobs || has(PROJECTS);
-  // "your best project" is one project, and "tell me about your job" is one job
-  if (!has(VERBS) && !(count && wanted)) return null;
-  if (!has(ROUND) && !(wanted && (count ? count > 1 : said.some((word) => MANY.includes(word!))))) return null;
-  return (jobs ? experience : projects)
-    .slice(0, count ?? 3)
-    .flatMap(({ slug, name }) => topics.filter((topic) => topic.link?.href === `#${slug}`).slice(0, 1).map((topic) => ({ name, topic })));
+export function tour(question: string, topics: Topic[], projects: Page[], jobs: Page[], seen: string[] = []): Stop[] | null {
+  const pages = [...projects, ...jobs];
+  const text = new Map(pages.map((page) => [page, new Set(split([page.name, page.oneLiner, page.description, page.result ?? "", ...page.stack].join(" ")))]));
+  const known = new Set([...VOCAB, ...pages.flatMap((page) => [...text.get(page)!])]);
+  let said = split(question).map((word) => meant(word, known)).join(" ");
+  if (!said || NOT.test(said) || NOT.test(split(question).join(" "))) return null;
+
+  said = said.replace(/\bwork (experience|history)\b/g, "experience").replace(BUILT, "projects").replace(WORKED, "jobs").replace(/\b(winners?|winning|wins)\b/g, "won");
+  if (SHOW.test(said)) said = said.replace(/\b(your|ur|his|the) work$/, "jobs");
+
+  // pages they named: by the whole name, or its first word if nothing else could be meant
+  const named: { page: Page; at: number }[] = [];
+  for (const page of pages) {
+    const full = split(page.name);
+    const alone = full[0].length > 3 && full[0] !== "hack" ? full[0] : null;
+    for (const name of [full.join(" "), alone, full[0] === "fpga" ? "fpga" : null]) {
+      const at = name ? ` ${said} `.indexOf(` ${name} `) : -1;
+      if (at < 0) continue;
+      named.push({ page, at });
+      said = ` ${said} `.replace(` ${name} `, ` ${"_".repeat(name!.length)} `).trim();
+      break;
+    }
+  }
+
+  const words = said.split(" ").filter((word) => !word.startsWith("_"));
+  const has = (group: Set<string>) => words.some((word) => group.has(word));
+  const number = words.map((word) => (/^\d$/.test(word) ? Number(word) : FEW[word])).find((n) => n > 0);
+  const rest = words.filter((word) => !/^\d$/.test(word) && !(word in FEW) && ![PICK, PROJECTS, JOBS, SITE, ONE, ALL, MORE, FILLER].some((group) => group.has(word)));
+
+  let stops: Page[];
+  if (named.length > 1) {
+    if (rest.length) return null; // "compare uncle and sinatra"
+    stops = named.sort((a, b) => a.at - b.at).map(({ page }) => page);
+  } else {
+    if (named.length) return null;
+    const every = has(ALL);
+    const more = has(MORE) && (seen.length > 0 || has(ONE) || SHOW.test(said));
+    const wantsProjects = has(PROJECTS) || (words.includes("project") && (every || more || (number ?? 0) > 1 || words.includes("random")));
+    const wantsJobs = has(JOBS) || (words.includes("job") && (every || more));
+    const wantsSite = has(SITE);
+    if (!wantsProjects && !wantsJobs && !wantsSite && !more) return null;
+    const filters = rest.filter((word) => word !== "random");
+    const pool = wantsJobs && !wantsProjects ? jobs : wantsJobs || (wantsSite && !wantsProjects && every) ? [...jobs, ...projects] : projects;
+    stops = filters.length ? pool.filter((page) => filters.every((word) => text.get(page)!.has(word) || text.get(page)!.has(`${word}s`))) : pool;
+    if (!stops.length) return null;
+    if (filters.length && !wantsProjects && !wantsJobs) return null;
+    if (more) {
+      const fresh = stops.filter((page) => !seen.includes(page.slug));
+      if (fresh.length) stops = fresh;
+    }
+    if (filters.length && words.some((word) => word.startsWith("experience"))) return null; // "your experience with python"
+    const single = words.includes("project") && !number && !every;
+    if (words.includes("random")) return go([stops[Math.floor(Math.random() * stops.length)]], topics);
+    const few = number ?? (single ? 1 : undefined) ?? (has(PICK) ? 3 : undefined) ?? (wantsSite && !wantsProjects && !wantsJobs && !every && !more ? 3 : undefined);
+    if (few && !(every && !/\d/.test(said))) stops = stops.slice(0, few);
+  }
+  return go(stops, topics);
+}
+function go(stops: Page[], topics: Topic[]): Stop[] {
+  return stops.flatMap(({ slug, name }) => topics.filter((topic) => topic.link?.href === `#${slug}`).slice(0, 1).map((topic) => ({ name, topic })));
 }
 
-/** "next", said in the middle of a tour. */
-export const onward = (question: string) => /^(next|yes|yeah|yep|ok|okay|sure|continue|go on|keep going|more|another)( one| please)?[.!]*$/i.test(question.trim());
+const ON = /^(next|skip|yes|yea|yeah|yep|yup|ok|okay|k|sure|continue|go|go on|go ahead|keep going|move on|carry on|more|another|and then|then what|whats next|next up|cool|nice)( it| one| project| job| please| pls)?$/;
+const BACK = /^(back|go back|previous|last one|the last one|before)( one| project| job| please)?$/;
+/** Halfway through a tour: 1 for "next", -1 for "go back", 0 for anything else. */
+export const onward = (question: string) => {
+  const said = split(question).join(" ");
+  return ON.test(said) ? 1 : BACK.test(said) ? -1 : 0;
+};

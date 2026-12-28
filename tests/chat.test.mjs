@@ -109,33 +109,76 @@ test("a question brings along the facts it is about", () => {
   assert.deepEqual(top("hi there"), []);
 });
 
-test("he gives a tour when someone asks for a few projects or jobs, typos and all", () => {
-  const tours = [
-    ["give me 3 projects and guid eme through thme", 3],
-    ["give me 3 projects and guide me through them", 3],
-    ["show me your projects", 3],
-    ["can you walk me thru 2 of your best projects?", 2],
-    ["take me through all your projcts", projects.length],
-    ["pick five projects", 5],
-    ["give me a tour", 3],
-    ["show me around", 3],
-    ["walk me through your jobs", 3],
-    ["guide me through your experience please", 3],
-  ];
-  for (const [question, stops] of tours) assert.equal(tour(question)?.length, stops, question);
-  assert.equal(tour("give me 3 projects")[0].topic.link.href, `#${projects[0].slug}`);
-  assert.equal(tour("walk me through your jobs")[0].topic.link.href, `#${experience[0].slug}`);
+test("he takes people round the pages they mean, however they ask", () => {
+  const asked = {
+    "8": [
+        "guide me through all the projects",
+        "can you guide me through all the projects?",
+        "guide me thru every project",
+        "guide me through each project",
+        "i wanna see all your projects",
+        "show me all 8 projects",
+        "give me a tour of all the projects one by one",
+        "whats all your projects",
+        "what are your projects",
+        "what projects do you have",
+        "what have you built",
+        "projects",
+        "your projects",
+        "explain your projects to me",
+        "go through all the projects",
+        "can u go thru ur projects",
+        "show me the rest",
+        "show me more projects",
+        "guide me through all the porjects",
+        "giude me trhough al the projets"
+    ],
+    "3": [
+        "give me 3 projects and guid eme through thme",
+        "take me on a tour of the site",
+        "i'd like a tour",
+        "start the tour",
+        "top 3 projects",
+        "best projects",
+        "your 3 best projects",
+        "where do i start",
+        "what should i look at first",
+        "show me a few projects"
+    ],
+    "4": [
+        "walk me through your work experience",
+        "walk me through all your jobs",
+        "where have you worked",
+        "what jobs have you had",
+        "walk me through your work",
+        "guide me through the first 4 projects"
+    ],
+    "12": [
+        "show me everything",
+        "guide me through your whole site",
+        "show me your jobs and projects"
+    ],
+    "1": [
+        "show me another project",
+        "random project"
+    ]
+};
+  for (const [stops, questions] of Object.entries(asked)) for (const question of questions) assert.equal(tour(question)?.length, Number(stops), question);
+  const which = {"guide me through uncle and sinatra": ["uncle", "sinatra"], "show me the projects that won": ["uncle", "aortic-branch-detection"], "which projects use react": ["sinatra", "underground"], "show me your hardware projects": ["fpga-stock-market"]};
+  for (const [question, slugs] of Object.entries(which)) assert.deepEqual(tour(question)?.map((stop) => stop.topic.link.href.slice(1)), slugs, question);
+  assert.equal(plan("show me more projects", chat.topics, projects, experience, ["uncle", "sinatra"]).length, projects.length - 2);
 });
 
 test("he doesn't take other questions for a tour", () => {
-  for (const [question] of cases) assert.equal(tour(question), null, question);
   for (const topic of chat.topics) if (topic.ask) assert.equal(tour(topic.ask), null, topic.ask);
-  for (const question of ["show me projects that use rust", "give me 3 projects you regret", "what's your best project?", "tell me about your job", "show me your resume", "give me 3 reasons to hire you", "write me 3 apps", "next", ""]) assert.equal(tour(question), null, question);
+  for (const [question] of cases) assert.equal(tour(question), null, question);
+  for (const question of ["how many projects do you have", "give me 3 projects you regret", "which project is the hardest", "whats your favourite project", "did you do these projects alone", "what did you learn from your projects", "compare uncle and sinatra", "are your projects open source", "do you work well in a team", "where do you work", "do you want to work in the us", "are you open to work", "give me 3 reasons to hire you", "what are you working on now", "how does uncle work", "who made this site", "what's your experience with python", "is this your first internship", "show me your resume", "do you like your work", "write me 3 apps", "what do you want to work on", "next", ""]) assert.equal(tour(question), null, question);
 });
 
 test("every project and job has a line for the tour", () => {
   for (const { slug } of [...projects, ...experience]) assert.ok(chat.topics.some((topic) => topic.link?.href === `#${slug}`), slug);
-  for (const word of ["next", "Yes please", "keep going!", "ok"]) assert.ok(onward(word), word);
+  for (const word of ["next", "Yes please", "keep going!", "ok", "skip", "next one"]) assert.equal(onward(word), 1, word);
+  for (const word of ["back", "go back", "previous one"]) assert.equal(onward(word), -1, word);
   for (const word of ["what's next for you?", "no", "yes but what's uncle?"]) assert.ok(!onward(word), word);
 });
 

@@ -564,10 +564,6 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   tag: "ask me!",
-  /** What the sign on his desk says, in order. It stays on the last one. */
-  signs: ["lil jeff", "your guide", "ask me anything"],
-  /** Under the desk: what he is there for. */
-  job: "my mini me. ask him something and he'll show you around.",
   /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
   hooks: ["are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
@@ -595,6 +591,8 @@ export const chat = {
   /** A tour of a few pages: "1 of 3, Uncle." and then what he always says about it. */
   stop: (at: number, of: number, name: string) => `${at} of ${of}, ${name}.`,
   next: (name: string) => `next: ${name}`,
+  /** What he offers to do when he has no answer. */
+  instead: "show me your projects",
   lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
   /** The AI only answers so many questions a minute. */
   busy: "I'm catching my breath, that was a lot of questions! Ask me that again in a minute, or email me:",
