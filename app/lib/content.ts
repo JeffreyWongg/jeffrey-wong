@@ -8,7 +8,9 @@ export type Link = { label: string; href: string; icon?: IconName };
 /** Anything that opens in its own panel: a project, a job, the paper. */
 /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
 /** `size` is its real width and height, if it isn't 1280 by 560. */
-type Picture = { src: string; alt: string; focus?: string; size?: [number, number] };
+/** `paper` is for a screenshot with a white background, which is printed as a negative. `warm` prints its reds and oranges in the accent. */
+export type Picture = { src: string; alt: string; focus?: string; size?: [number, number]; paper?: true; warm?: true };
+export const photoHint = "tap for the real one";
 
 export type Entry = {
   slug: string;
@@ -143,7 +145,7 @@ export const about: { label: string; lines: { name?: string; note?: string; when
 export type Sentence = (string | Mention | { key: string })[];
 
 export const headline: Sentence[] = [
-  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "wins", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }],
+  ["I build AI tools and the backends that run them. ", { text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }],
   [
     "ai engineer intern @ ",
     { text: "Futurify", href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
@@ -182,57 +184,35 @@ const wins: Drop[] = [
  * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
 export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
+  // phones only: the way to the rest of the projects
+  { label: "projects", lines: [], list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }] },
   {
-    label: "work",
+    label: "jobs",
     lines: [
       [
-        { key: "work" },
-        "7 modules of an app with 1,000+ clients @ ",
-        { text: "Futurify", href: "#futurify", scene: "modules", caption: "backend modules in nestjs, deployed on aws", icon: "/logos/futurify-mono.svg" },
+        { key: "jobs" },
+        { text: "Futurify", quiet: true, href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" },
+        ", ",
+        { text: "Hack the 6ix", quiet: true, href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
+        ", ",
+        { text: "UofT Racing", quiet: true, href: "#formula-racing", scene: "lidar", caption: "race car lidar in c++, sep 2025 to apr 2026", icon: "/logos/utfr.png" },
+        ", ",
+        { text: "Ontario Tech", quiet: true, href: "#ontario-tech", scene: "drone", caption: "drone research, summer 2025", icon: "/logos/ontario-tech.png" },
       ],
     ],
-    drop: ["futurify"],
+    drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
     list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
   },
   {
-    label: "past",
+    label: "awards",
     lines: [
       [
-        { key: "past" },
-        "race car lidar @ ",
-        { text: "UofT Racing", href: "#formula-racing", scene: "lidar", caption: "driverless ground detection in c++, 10% more accurate", icon: "/logos/utfr.png" },
-        ", research @ ",
-        { text: "Ontario Tech", href: "#ontario-tech", scene: "drone", caption: "sending drones where they're needed", icon: "/logos/ontario-tech.png" },
-      ],
-    ],
-    drop: ["formula-racing", "ontario-tech"],
-  },
-  {
-    label: "also",
-    lines: [
-      [
-        { key: "also" },
-        "engineering exec @ ",
-        { text: "Hack the 6ix", href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
-        ", ",
-        { text: "IEEE paper", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
-        ", ",
-        { text: "Underground", quiet: true, href: "#underground", scene: "city", caption: "your mac as a living 3d city" },
-      ],
-    ],
-    drop: ["hack-the-6ix", "paper", "underground"],
-    list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }],
-  },
-  {
-    label: "wins",
-    lines: [
-      [
-        { key: "wins" },
-        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "wins", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
+        { key: "awards" },
+        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
         ", ",
         { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "2 prizes: canada life, and mlh best use of entire" },
         ", ",
-        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "wins", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
+        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
         ", ",
         { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
       ],
@@ -241,8 +221,18 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     list: wins,
   },
   {
+    label: "paper",
+    lines: [
+      [
+        { key: "paper" },
+        { text: "drones that check reports of violence", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
+        ", at an IEEE conference",
+      ],
+    ],
+  },
+  {
     label: "skills",
-    lines: [[{ key: "code" }, "Python, TypeScript, C++, React, PyTorch and AWS"]],
+    lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, PyTorch and AWS"]],
     drop: [
       { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
       { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
@@ -254,7 +244,7 @@ export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]
     label: "hobbies",
     lines: [
       [
-        { key: "play" },
+        { key: "hobbies" },
         { text: "basketball", quiet: true, ask: "can you hoop?", scene: "ball", caption: "go on, take a shot" },
         ", ",
         { text: "gym", quiet: true, ask: "do you lift?", scene: "gym", caption: "one more rep" },
@@ -296,7 +286,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "aortic-branch-detection",
-    image: { src: "/work/aortic-branch-detection.webp", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found", size: [1278, 400] },
+    image: { src: "/work/aortic-branch-detection.webp", paper: true, alt: "Three aortas in 3D, with an arrow on each branch the pipeline found", size: [1278, 400] },
     icon: "heart",
     tag: "Finds artery branches in CT scans",
     scene: "artery",
@@ -320,7 +310,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "polymolt",
-    image: { src: "/work/polymolt.webp", alt: "Polymolt's home page: where AI agents bet on the truth" },
+    image: { src: "/work/polymolt.webp", paper: true, alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
     tag: "AI agents placing simulated bets on real events",
     scene: "agents",
@@ -342,7 +332,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    image: { src: "/work/sinatra-editor.webp", warm: true, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
     tag: "Turns your humming into real instruments",
     scene: "music",
@@ -385,7 +375,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "beavertrails",
-    image: { src: "/work/beavertrails.webp", alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
+    image: { src: "/work/beavertrails.webp", paper: true, alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
     icon: "/logos/beavertrails.png",
     tag: "Plans your trip across Canada",
     scene: "globe",
@@ -426,7 +416,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "fpga-stock-market",
-    image: { src: "/work/fpga-game.webp", alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%", size: [1200, 626] },
+    image: { src: "/work/fpga-game.webp", warm: true, alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%", size: [1200, 626] },
     icon: "chip",
     tag: "Out-trade a bot, built all in hardware",
     scene: "chart",
@@ -676,7 +666,7 @@ export const chat = {
       keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
       say: "Four so far! Cursor (AI lawyers argue over a stock), Hack Western (Uncle), Stupid Ideas (Pokemon GO, but with your friends) and Battle of the Schools (the artery finder).",
       scene: "trophy",
-      at: "wins",
+      at: "awards",
       unfold: true,
     },
     {

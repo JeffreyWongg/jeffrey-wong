@@ -156,7 +156,7 @@ export default function PanelKeys() {
           scrollTo(0, returned ? (spots.get(location.hash) ?? 0) : 0);
           // on a phone the line can be below the screen
           if (!returned) document.querySelector("#about:target .lit")?.scrollIntoView({ block: "center" });
-          if (!returned && open.id === "work" && opener?.closest('[data-kind="work"], [data-kind="past"]')) open.querySelector(".rows")?.scrollIntoView();
+          if (!returned && open.id === "work" && opener?.closest('[data-kind="jobs"]')) open.querySelector(".rows")?.scrollIntoView();
           return;
         }
         if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });

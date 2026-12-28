@@ -309,7 +309,6 @@ export default function Chat({ away }: { away?: string }) {
     setTimeout(() => inputRef.current?.focus(), 60);
   };
   const leave = () => {
-    if (open && !tight()) return shut(); // back to hello
     shut();
     setSide("down");
   };
@@ -317,7 +316,7 @@ export default function Chat({ away }: { away?: string }) {
   const poke = (e: React.MouseEvent) => {
     warm();
     if (hook && e.target instanceof Element && e.target.closest(".tag")) return void ask(hook);
-    if (!talkRef.current?.checkVisibility()) return more();
+    if (!open && side !== "up") return more();
     // he likes the attention
     const tricks: Mood[] = ["star", "ball", "wake"];
     setMood((now) => tricks[(tricks.indexOf(now) + 1) % tricks.length]);
@@ -329,7 +328,7 @@ export default function Chat({ away }: { away?: string }) {
     <>
       <section
         ref={boxRef}
-        className={open ? "chat open" : "chat"}
+        className={open ? "chat open" : side === "up" ? "chat up" : "chat idle"}
         data-side={side}
         aria-label="Ask lil jeff"
         onPointerEnter={warm}

@@ -3,7 +3,7 @@
 :root { color-scheme: dark; }
 /* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
    so they look the same on the light page: bright dots on black. */
-:root, .stage canvas, .tile canvas, .days, .ramp {
+:root, .stage canvas, .tile canvas, .print canvas, .days, .ramp {
   --bg: #13100c;
   --ink: #f1e8d8;
   --soft: #b0a290;
@@ -117,7 +117,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .act::before { content: "[" / ""; }
 .act::after { content: "]" / ""; }
 .icon { display: inline-block; flex: none; vertical-align: -0.15em; object-fit: contain; }
-.name .icon, .panel li .icon, .result .icon { margin-right: 0.45em; }
+.name .icon, .lines .quiet > .icon, .panel li .icon, .result .icon { margin-right: 0.45em; }
 /* every icon sits in the same box, so the words after them line up */
 :is(.name, .quiet, .panel li b, .emails li > *) .icon, .emails li > .icon { width: 1rem; height: 1rem; }
 :is(.name, .quiet, .panel li b) svg.icon, .emails li > svg.icon { padding: 1px; }
@@ -175,6 +175,9 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile:is(:hover, :focus-visible) canvas { background: var(--ball); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
 .lines { position: relative; }
+.lines .key { display: inline-block; width: 5.4rem; } /* every row starts at the same place */
+.lines .quiet { font-size: 1.0625rem; }
+.lines[data-kind="projects"] { display: none; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* The name, the art and the first line of text sit in the same place on every page, so nothing moves between them. The
      art's height depends on the window only: --spare is what the fullest page leaves, measured at each size. */
@@ -348,12 +351,15 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel h2 { display: flex; align-items: center; gap: 0.6rem; }
 .panel h3 { color: var(--soft); }
 .shot { display: block; margin-bottom: 0.7rem; background: var(--chip); }
+/* photos are printed in dots like the drawings, and the real one shows through when someone points at it */
+.print { position: relative; display: block; width: 100%; height: clamp(110px, 18.5svh, 220px); overflow: hidden; clip-path: var(--cut); }
+.print img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.print canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); transition: opacity 0.25s steps(5); }
+.print[data-real] canvas { opacity: 0; }
+@media (hover: hover) { .print:hover canvas { opacity: 0; } .print[data-real]:not(:hover) canvas { opacity: 1; } }
+@media (scripting: none) { .print canvas { display: none; } }
 /* two pictures: the second is a photo and shows whole, the first fills what's left */
-.shot:has(img + img) { display: grid; grid-template-columns: 38fr 62fr; gap: 4px; background: none; }
-.shot { clip-path: var(--cut); }
-.shot:has(img + img) { clip-path: none; }
-.shot:has(img + img) img { clip-path: var(--cut); }
-.shot img { width: 100%; height: clamp(110px, 18.5svh, 220px); object-fit: cover; object-position: 50% 20%; }
+.shot:has(.print + .print) { display: grid; grid-template-columns: 38fr 62fr; gap: 6px; background: none; }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   /* the picture takes whatever height the page has spare, up to its full shape */
@@ -361,11 +367,11 @@ body:has(.pop[open]) { overflow: hidden; }
   main:has(.panel:target) > p { visibility: hidden; } /* an open page doesn't need the introduction again */
   .panel .shot { position: relative; flex: 1 1 96px; min-height: 96px; max-height: 18.4rem; }
   .panel:has(.notes) .shot { min-height: 11rem; } /* these pages scroll, so the picture needn't shrink */
-  .panel .shot img { position: absolute; inset: 0; height: 100%; }
-  .panel .shot:has(img + img) { flex: none; min-height: 0; max-height: none; }
-  .panel .shot:has(img + img) img { position: static; height: 100%; min-height: 0; }
-  .panel .shot:has(img + img) img:first-child { height: 0; min-height: 100%; } /* as tall as the photo, no taller */
-  .panel .shot img + img { height: auto; }
+  .panel .shot .print { position: absolute; inset: 0; height: 100%; }
+  .panel .shot:has(.print + .print) { flex: none; min-height: 0; max-height: none; }
+  .panel .shot:has(.print + .print) .print { position: relative; height: 100%; min-height: 0; }
+  .panel .shot:has(.print + .print) .print:first-child { height: 0; min-height: 100%; } /* as tall as the photo, no taller */
+  .panel .shot .print + .print { height: auto; }
 }
 .onward:hover { color: var(--accent); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -463,15 +469,20 @@ body:has(.pop[open]) { overflow: hidden; }
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
-/* with open court beside the page there's room to say hello, and to stand tall */
+/* with open court beside the page he sits at the scorer's table, next to the picture, where people are already looking */
 @media (min-width: 1240px) and (not (pointer: coarse)) {
-  .chat { left: calc(50% + var(--column) / 2 + 1.1rem); right: 1.1rem; align-items: center; }
-  .talk { width: min(21rem, 100%); }
-  .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
-  .talk::after { right: calc(50% - 7px); }
-  .tag { right: 50%; transform: translateX(50%); max-width: 14rem; }
-  .tag::after { right: calc(50% - 7px); }
+  .chat { left: calc(50% + var(--column) / 2 + 1.6rem); right: 1.1rem; top: 10.2rem; bottom: auto; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; }
+  .me { margin-left: 1rem; clip-path: inset(-5rem -10rem 0); }
   .jeff { --tall: 144px; image-rendering: pixelated; } /* his real size, dot for dot */
+  .chat .talk { display: block; z-index: 1; width: min(20rem, 100%); max-height: calc(100svh - 21rem); overflow-y: auto; padding-top: 0.8rem; border-top: 6px solid var(--line); }
+  .talk::after { content: none; }
+  .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
+  .chat.idle form { margin-top: 0; }
+  .chat.idle :is(.leave, .said) { display: none; }
+  .chat.idle:not(:focus-within) .asks { display: none; }
+  .chat.idle .asks { margin: 0 0 0.6rem; }
+  .tag { right: auto; left: 1rem; max-width: none; white-space: nowrap; }
+  .tag::after { right: auto; left: 2.6rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }
@@ -485,6 +496,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
+  @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { translate: none; } .me:active .jeff { translate: 0 -6px; } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
@@ -666,9 +678,10 @@ body:has(.pop[open]) { overflow: hidden; }
   .story > .made { order: -2; }
   .made h2 { font-size: 0.875rem; }
   .made h2 a { display: none; } /* the button under the pictures does this */
-  .story > [data-kind="also"] { order: -1; }
-  .story > [data-kind="past"] { display: none; } /* the work list has them */
-  .story > [data-kind="work"] { margin-top: 0.9rem; }
+  .story > [data-kind="projects"] { display: block; order: -1; }
+  .story > [data-kind="paper"] { display: none; } /* the list of jobs has it */
+  .story > [data-kind="jobs"] { margin-top: 0.9rem; }
+  .lines .key { width: auto; }
   .tile canvas, .panel .tiles canvas { height: 6rem; }
   :root { --day: 9px; }
   .tile > span { font-size: 0.8125rem; }
@@ -759,9 +772,11 @@ body:has(.pop[open]) { overflow: hidden; }
   .back { order: -1; width: 44px; justify-content: center; font-size: 0; color: var(--ink); }
   .back::before { width: 11px; height: 11px; margin: 0 0 0 5px; }
   .shot { margin: 0 calc(var(--edge) * -1) 1rem; }
-  .shot img { height: auto; max-height: 60svh; } /* its own shape, so nothing is cut off */
-  .shot:has(img + img) img:first-child { height: 0; min-height: 100%; }
-  .shot img + img { height: auto; }
+  .print { height: auto; max-height: 60svh; } /* its own shape, so nothing is cut off */
+  .print:not([data-real])::after { content: attr(data-hint); position: absolute; right: 0; bottom: 0; padding: 0.15rem 0.5rem; background: var(--bg); color: var(--soft); font-size: 0.6875rem; white-space: nowrap; }
+  .print:not(:last-child)::after { display: none; }
+  .print:not(:last-child) img { position: absolute; inset: 0; } /* the photo beside it sets the height */
+  .shot:has(.print + .print) .print:first-child { height: 0; min-height: 100%; }
   /* every page has its pixel art right under the title, from edge to edge; it's taller where there's no picture */
   :root { --title: calc(0.6rem + 45px); --strip: 5rem; }
   :root:has(:is(.panel.bare:target, .bare.solo)) { --strip: 8.5rem; }

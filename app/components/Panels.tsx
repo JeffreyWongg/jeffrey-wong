@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { about, aboutLine, contact, entries, experience, paper, projects, resume, tiles, type Entry, type Link } from "../lib/content";
 import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
+import Print from "./Print";
 import Tiles from "./Tiles";
 
 const work = [...projects, paper];
@@ -60,17 +60,14 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const job = list === experience;
   const [what, ...rest] = e.notes ?? []; // the first note says what it is, so it opens the page without a label
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
-  const shown = pictures.map((p) => (
-    <Image key={p.src} src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 719px) 100vw, 640px" style={p.focus ? { objectPosition: p.focus } : undefined} />
-  ));
   return (
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>
-      {shown.length && e.links[0] ? (
-        <a href={e.links[0].href} target="_blank" rel="noopener noreferrer" className="shot">
-          {shown}
-        </a>
-      ) : shown.length ? (
-        <div className="shot">{shown}</div>
+      {pictures.length ? (
+        <div className="shot">
+          {pictures.map((p) => (
+            <Print key={p.src} picture={p} />
+          ))}
+        </div>
       ) : null}
       {e.result ? (
         <p className="result">
