@@ -592,7 +592,12 @@ export const chat = {
     home: "went home",
     shoot: "took a shot",
   },
+  /** A tour of a few pages: "1 of 3, Uncle." and then what he always says about it. */
+  stop: (at: number, of: number, name: string) => `${at} of ${of}, ${name}.`,
+  next: (name: string) => `next: ${name}`,
   lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
+  /** The AI only answers so many questions a minute. */
+  busy: "I'm catching my breath, that was a lot of questions! Ask me that again in a minute, or email me:",
   send: "email it to me",
   /** Offered first, wherever he is. */
   first: "are you free next summer?",

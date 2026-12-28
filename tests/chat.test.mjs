@@ -1,9 +1,11 @@
 // What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, closest } from "../app/lib/answer.ts";
-import { chat, entries } from "../app/lib/content.ts";
+import { answer, closest, plain, quoted } from "../app/lib/answer.ts";
+import { chat, entries, experience, projects } from "../app/lib/content.ts";
+import { onward, tour as plan } from "../app/lib/tour.ts";
 
+const tour = (question) => plan(question, chat.topics, projects, experience);
 const say = (question) => answer(question, chat.topics)?.say ?? null;
 
 const cases = [
@@ -105,4 +107,40 @@ test("a question brings along the facts it is about", () => {
   assert.ok(top("how did you test the artery finder?").includes("aortic-branch-detection"));
   assert.ok(top("tell me about the verilog display").includes("fpga-stock-market"));
   assert.deepEqual(top("hi there"), []);
+});
+
+test("he gives a tour when someone asks for a few projects or jobs, typos and all", () => {
+  const tours = [
+    ["give me 3 projects and guid eme through thme", 3],
+    ["give me 3 projects and guide me through them", 3],
+    ["show me your projects", 3],
+    ["can you walk me thru 2 of your best projects?", 2],
+    ["take me through all your projcts", projects.length],
+    ["pick five projects", 5],
+    ["give me a tour", 3],
+    ["show me around", 3],
+    ["walk me through your jobs", 3],
+    ["guide me through your experience please", 3],
+  ];
+  for (const [question, stops] of tours) assert.equal(tour(question)?.length, stops, question);
+  assert.equal(tour("give me 3 projects")[0].topic.link.href, `#${projects[0].slug}`);
+  assert.equal(tour("walk me through your jobs")[0].topic.link.href, `#${experience[0].slug}`);
+});
+
+test("he doesn't take other questions for a tour", () => {
+  for (const [question] of cases) assert.equal(tour(question), null, question);
+  for (const topic of chat.topics) if (topic.ask) assert.equal(tour(topic.ask), null, topic.ask);
+  for (const question of ["show me projects that use rust", "give me 3 projects you regret", "what's your best project?", "tell me about your job", "show me your resume", "give me 3 reasons to hire you", "write me 3 apps", "next", ""]) assert.equal(tour(question), null, question);
+});
+
+test("every project and job has a line for the tour", () => {
+  for (const { slug } of [...projects, ...experience]) assert.ok(chat.topics.some((topic) => topic.link?.href === `#${slug}`), slug);
+  for (const word of ["next", "Yes please", "keep going!", "ok"]) assert.ok(onward(word), word);
+  for (const word of ["what's next for you?", "no", "yes but what's uncle?"]) assert.ok(!onward(word), word);
+});
+
+test("an AI answer can skip sentences when it quotes, but not change one", () => {
+  const known = plain("Uncle, Nov 2026. A Quest app. A team project. I built the voice loop. Tools: Node.js, Python");
+  for (const quote of ["I built the voice loop", "Uncle, Nov 2026. A Quest app. ... I built the voice loop.", "A Quest app. Tools: Node.js, Python"]) assert.ok(quoted(quote, known), quote);
+  for (const quote of ["I built the whole app", "A Quest app. I built the 3D head.", "I built the voice loop in Python", "I built the voice loo", "", "..."]) assert.ok(!quoted(quote, known), quote);
 });

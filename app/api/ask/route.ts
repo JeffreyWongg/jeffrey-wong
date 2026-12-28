@@ -1,3 +1,4 @@
+import { plain, quoted } from "../../lib/answer";
 import { detail, facts, instructions, sources } from "../../lib/facts";
 
 const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
@@ -10,7 +11,6 @@ const SHAPE = {
   required: ["known", "quotes", "say"],
   additionalProperties: false,
 };
-const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const KNOWN = plain(facts);
 const NUMBERS = new Set(facts.match(/\d+(?:[.,]\d+)*/g));
 const PLACES = sources.map((source) => ({ slug: source.slug, text: plain(source.text) }));
@@ -51,6 +51,27 @@ function shorten(say: string) {
   return end > 0 ? say.slice(0, end + 1) : `${say.slice(0, LONGEST_ANSWER).replace(/\s\S*$/, "")}...`;
 }
 
+type Reply = { quotes: string[]; say: string };
+const content = async (res: Response) => String((await res.json())?.choices?.[0]?.message?.content ?? "{}");
+
+/** Lets an answer through only if it's backed by the facts. `wrong` says what to fix, when it's worth asking again. */
+function check(raw: string): { reply?: Reply; wrong?: string } {
+  let reply: { known?: unknown; quotes?: unknown; say?: unknown };
+  try {
+    reply = JSON.parse(raw);
+  } catch {
+    return {};
+  }
+  const { quotes, say } = reply;
+  if (!reply.known || typeof say !== "string" || !say.trim() || !Array.isArray(quotes)) return {};
+  // no real quote from the facts, no answer, and at least one has to be a phrase
+  const backed = quotes.every((quote): quote is string => typeof quote === "string" && quoted(quote, KNOWN));
+  if (!backed || !quotes.some((quote) => plain(quote).includes(" "))) return { wrong: "Your quotes were not word for word from the FACTS." };
+  // every number has to be on the site
+  if (!(say.match(/\d+(?:[.,]\d+)*/g) ?? []).every((n) => NUMBERS.has(n))) return { wrong: "You used a number that is not in the FACTS." };
+  return { reply: { quotes, say } };
+}
+
 /** The chat's backup, for questions the script in content.ts can't answer. */
 export async function POST(request: Request) {
   const key = process.env.GROQ_API_KEY;
@@ -74,8 +95,9 @@ export async function POST(request: Request) {
   if (!allowed(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return no(429);
 
   const more = detail(`${question} ${before}`);
+  const began = Date.now();
   try {
-    const call = () => fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const call = (again: { role: string; content: string }[] = [], ms = 6000) => fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -84,14 +106,15 @@ export async function POST(request: Request) {
           { role: "system", content: instructions }, // always the same, so Groq can reuse it
           ...(more ? [{ role: "system", content: `MORE FACTS\n${more}` }] : []),
           { role: "user", content: before ? `(I asked before: "${before}")\n${question}` : question },
+          ...again,
         ],
         temperature: 0.3,
         reasoning_effort: "low",
         include_reasoning: false,
-        max_completion_tokens: 500,
+        max_completion_tokens: 700,
         response_format: { type: "json_schema", json_schema: { name: "answer", strict: true, schema: SHAPE } },
       }),
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(ms),
     });
     let res = await call();
     // too many questions this minute: if the wait is short, try once more
@@ -100,20 +123,25 @@ export async function POST(request: Request) {
       await new Promise((done) => setTimeout(done, wait * 1000 + 100));
       res = await call();
     }
+    if (res.status === 400) res = await call([], 3500); // now and then it breaks the answer's format
     if (!res.ok) {
       console.error("groq", res.status);
-      return no(502);
+      return no(res.status === 429 ? 429 : 502);
     }
-    const data = await res.json();
-    const reply = JSON.parse(data?.choices?.[0]?.message?.content ?? "{}");
-    // no real quote from the facts, no answer
-    const backed = Array.isArray(reply.quotes) && reply.quotes.length > 0 && reply.quotes.every((quote: unknown) => typeof quote === "string" && plain(quote).length > 3 && KNOWN.includes(plain(quote)));
-    // at least one quote has to be a phrase, and every number has to be on the site
-    const solid = backed && reply.quotes.some((quote: string) => plain(quote).includes(" "));
-    const counted = (String(reply.say).match(/\d+(?:[.,]\d+)*/g) ?? []).every((n) => NUMBERS.has(n));
-    if (!reply.known || !solid || !counted || typeof reply.say !== "string" || !reply.say.trim()) return Response.json({ say: null });
+    let raw = await content(res);
+    let checked = check(raw);
+    // it knew the answer but quoted it carelessly, so it gets one more go, against the same rules
+    if (checked.wrong && Date.now() - began < 5000) {
+      const second = await call([{ role: "assistant", content: raw }, { role: "user", content: `${checked.wrong} Answer my question again, following every rule.` }], 3500).catch(() => null);
+      if (second?.ok) {
+        raw = await content(second);
+        checked = check(raw);
+      }
+    }
+    const reply = checked.reply;
+    if (!reply) return Response.json({ say: null });
     const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
-    const place = PLACES.find((p) => reply.quotes.some((quote: string) => p.text.includes(plain(quote))));
+    const place = PLACES.find((p) => reply.quotes.some((quote: string) => quoted(quote, p.text)));
     return Response.json({ say: shorten(say), place: place?.slug });
   } catch (error) {
     console.error("groq", error instanceof Error ? error.name : "failed");

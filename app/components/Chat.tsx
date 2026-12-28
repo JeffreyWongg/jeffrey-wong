@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { answer } from "../lib/answer";
-import { chat, contact, type Link, type Topic } from "../lib/content";
+import { chat, contact, experience, projects, type Link, type Topic } from "../lib/content";
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
+import { onward, tour as plan, type Stop } from "../lib/tour";
 import Desk from "./Desk";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
-type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
+type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number } };
 
 const PACE = 38; // ms per word
 const SHOWN = 3;
@@ -191,9 +192,14 @@ export default function Chat({ away }: { away?: string }) {
     const q = question.trim().slice(0, 200);
     if (!q || waiting) return;
     noted("localStorage", "asked", true);
-    const topic = answer(q, chat.topics);
+    // a tour: one page at a time, and they say when to move on
+    const going = last.trip && last.trip.at + 1 < last.trip.stops.length && onward(q) ? last.trip : null;
+    const stops = going?.stops ?? plan(q, chat.topics, projects, experience);
+    const trip = stops?.length ? { stops, at: going ? going.at + 1 : 0 } : undefined;
+    const stop = trip?.stops[trip.at];
+    const topic = stop?.topic ?? answer(q, chat.topics);
     // a longer question usually wants more than the scripted line, so that becomes the backup
-    const scripted = topic && (q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
+    const scripted = topic && (stop || q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     tour.current?.abort();
@@ -205,7 +211,7 @@ export default function Chat({ away }: { away?: string }) {
     here.current = true;
     if (small()) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
-      const reply: Line = { id: id + 1, who: "me", text: topic.say, link: topic.link };
+      const reply: Line = { id: id + 1, who: "me", text: stop && trip ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.link, trip };
       setLines([...past, reply]);
       if (topic.ask) setUsed([...used, topic.ask]);
       speak(reply, topic, q);
@@ -220,6 +226,7 @@ export default function Chat({ away }: { away?: string }) {
     const before = lines.findLast((line) => line.who === "you")?.text;
     let say: unknown = null;
     let place: unknown = null;
+    let busy = false;
     let passed = false; // it was asked, and the answer isn't on the site
     try {
       const res = await fetch("/api/ask", {
@@ -230,6 +237,7 @@ export default function Chat({ away }: { away?: string }) {
       });
       if (res.ok) ({ say, place } = await res.json());
       passed = res.ok && !say;
+      busy = res.status === 429;
     } catch {}
     // an AI answer opens the project or job it came from
     const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
@@ -239,7 +247,7 @@ export default function Chat({ away }: { away?: string }) {
         ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
         : topic && !passed
           ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
-          : { id: id + 2, who: "me", text: chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+          : { id: id + 2, who: "me", text: busy ? chat.busy : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     reply.stayed = !here.current;
     setLines([...past, reply]);
     // facts like hackathons have no page, so he goes where the scripted answer would
@@ -298,6 +306,7 @@ export default function Chat({ away }: { away?: string }) {
   const fits = prompts.filter((t) => !page || t.link?.href !== `#${page}`).sort((a, b) => Number(b.ask === chat.first) - Number(a.ask === chat.first));
   const fresh = fits.filter((t) => !used.includes(t.ask));
 
+  const next = last.trip?.stops[last.trip.at + 1];
   const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
   const shut = () => {
     tour.current?.abort();
@@ -366,6 +375,11 @@ export default function Chat({ away }: { away?: string }) {
                 <li key={i}>{step}</li>
               ))}
             </ol>
+          ) : null}
+          {open && next ? (
+            <button type="button" className="stop name" onClick={() => void ask("next")}>
+              {chat.next(next.name)}
+            </button>
           ) : null}
           <p className="sr-only" aria-live="polite">
             {open ? last.text : null}

@@ -518,6 +518,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat input::placeholder { color: var(--soft); opacity: 1; }
 .chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
 .chat form button:hover, .chat form:focus-within button { background: var(--ball); color: var(--on-accent); }
+.stop { align-self: flex-start; }
 .dock { display: none; }
 /* what he did to get there, so the next person can do it too */
 .steps { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-block: 0.15rem 0.1rem; color: var(--soft); font-size: 0.75rem; }
@@ -814,6 +815,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }
   .chat.open:not(:has(input:focus)) .dock { display: flex; }
   .dock button { min-height: 44px; color: var(--accent); }
+  .stop { min-height: 44px; }
 
   /* a panel takes the whole screen */
   body:has(:is(.panel:target, .solo)) :is(.menu a, .under-art, .story, main > p:not(.panel p)) { display: none; }

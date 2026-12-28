@@ -25,6 +25,14 @@ export function answer(question: string, topics: Topic[]): Topic | null {
   return best;
 }
 
+export const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/** Is every sentence of a quote word for word from the facts? It may skip sentences, but not change one. `known` is already plain. */
+export function quoted(quote: string, known: string) {
+  const parts = quote.split(/\.{3}|…|[.!?:]\s+/).map(plain).filter(Boolean);
+  return plain(quote).length > 3 && parts.every((part) => ` ${known} `.includes(` ${part} `));
+}
+
 const COMMON = new Set(["about", "after", "also", "best", "been", "better", "could", "does", "done", "ever", "from", "have", "here", "into", "just", "know", "like", "made", "make", "more", "most", "much", "part", "really", "some", "tell", "than", "that", "their", "them", "then", "there", "they", "this", "time", "used", "using", "very", "want", "were", "what", "when", "where", "which", "will", "with", "work", "would", "your"]);
 
 /** The two sources a question has the most in common with. Rare words count for more than common ones. */
