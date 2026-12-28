@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as content from "../app/lib/content.ts";
+import { bulbs } from "../app/lib/led.ts";
 
 const source = readFileSync(new URL("../app/lib/content.ts", import.meta.url), "utf8");
 const entries = [...content.projects, ...content.experience, content.paper];
@@ -40,5 +41,11 @@ test("each [more] covers only the names on its own row, in order", () => {
     if (!slugs.length) continue;
     const named = [...(group.four ?? []), ...group.lines.flat()].map((part) => part.href?.slice(1)).filter(Boolean);
     assert.deepEqual(slugs, named, group.label);
+  }
+});
+test("the sign on the desk has a shape for every letter it uses, and fits", () => {
+  for (const sign of content.chat.signs) {
+    for (const letter of sign.replaceAll(" ", "")) assert.ok(bulbs(letter).lit.length, `${letter} in "${sign}"`);
+    assert.ok(bulbs(sign).wide <= 88, sign);
   }
 });

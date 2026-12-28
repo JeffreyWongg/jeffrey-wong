@@ -213,22 +213,22 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     list: wins,
   },
   {
+    label: "skills",
+    lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, NestJS, PyTorch, PostgreSQL, Docker, AWS"]],
+    drop: [
+      { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
+      { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
+      { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
+      { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
+    ],
+  },
+  {
     label: "paper",
     lines: [
       [
         { key: "ieee paper" },
         { text: "drones that check reports of violence", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
       ],
-    ],
-  },
-  {
-    label: "skills",
-    lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, PyTorch, AWS"]],
-    drop: [
-      { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
-      { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },
-      { title: "ai", note: "", text: "PyTorch, Hugging Face, LoRA, vLLM, RAG, YOLO, LSTM, OpenCV, Claude Agent SDK, OpenAI and Gemini APIs" },
-      { title: "cloud and tools", note: "", text: "AWS (ECS Fargate, ECR, ALB), Docker, PostgreSQL, Supabase, Astra DB, Git, Linux, OpenAPI" },
     ],
   },
   {
@@ -551,7 +551,9 @@ export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   tag: "ask me!",
   /** What the sign on his desk says, in order. It stays on the last one. */
-  signs: ["lil jeff", "at your service", "ask me anything"],
+  signs: ["lil jeff", "your guide", "ask me anything"],
+  /** Under the desk: what he is there for. */
+  job: "my mini me. ask him something and he'll show you around.",
   /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
   hooks: ["are you free next summer?", "what's your best project?", "what do you do?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */

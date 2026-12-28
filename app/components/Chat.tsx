@@ -392,6 +392,7 @@ export default function Chat({ away }: { away?: string }) {
             </button>
           </div>
         </div>
+        <p className="job">{chat.job}</p>
         <Desk onOpen={more} />
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
           <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">

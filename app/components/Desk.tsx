@@ -69,6 +69,14 @@ export default function Desk({ onOpen }: { onOpen: () => void }) {
       block(0, -10, -0.75, 20, 1.5);
       pen.restore();
 
+      // his microphone: a foam top, a bent neck and a foot
+      block(1, 55, TOP - 19, 5, 6);
+      block(0, 55, TOP - 19, 1, 1);
+      block(0, 59, TOP - 19, 1, 1);
+      block(1, 58, TOP - 13, 2, 2);
+      block(1, 60, TOP - 12, 2, 10);
+      block(1, 57, TOP - 2, 8, 2);
+
       // the shot clock, the table top, the frame round the sign, and two feet
       block(1, 107, TOP - 20, 26, 17);
       block(0, 108, TOP - 19, 24, 15);
