@@ -7,7 +7,7 @@
   <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him behind a scorer's table with a lit sign.">
 </picture>
 
-A basketball arena at night, printed in dots. It fits on one screen, and everything on it opens in place.
+A basketball arena at night, printed in dots. The best parts come first, the rest is a smooth scroll away, and everything opens in place.
 
 ![Eight of the site's animations, one after another: a headset talking to a moustache, robots betting, a barbell, a bedroom, a printer, project screens, a block bridge and a paper plane.](.github/readme/scenes.gif)
 
