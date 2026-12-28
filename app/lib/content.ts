@@ -216,15 +216,14 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     label: "paper",
     lines: [
       [
-        { key: "paper" },
+        { key: "ieee paper" },
         { text: "drones that check reports of violence", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
-        ", at an IEEE conference",
       ],
     ],
   },
   {
     label: "skills",
-    lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, PyTorch and AWS"]],
+    lines: [[{ key: "skills" }, "Python, TypeScript, C++, React, PyTorch, AWS"]],
     drop: [
       { title: "languages", note: "", text: "Python, TypeScript, JavaScript, C++, C, Java, Ruby, SQL" },
       { title: "web", note: "", text: "React, Next.js, Node.js, NestJS, FastAPI, Three.js" },

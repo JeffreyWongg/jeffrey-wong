@@ -36,7 +36,7 @@ export default function Sentence({ parts }: { parts: Parts }) {
     <p>
       {parts.map((part) => {
         if (typeof part === "string") return part;
-        if ("key" in part) return <span key={part.key} className="key">{part.key}: </span>;
+        if ("key" in part) return <span key={part.key} className="key">{part.key}<i>: </i></span>;
         return <Name key={part.text} {...part} />;
       })}
     </p>
