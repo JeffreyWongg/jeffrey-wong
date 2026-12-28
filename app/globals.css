@@ -39,6 +39,9 @@ body {
   font: 400 0.875rem/1.65 var(--font-mono-text), ui-monospace, monospace;
   font-feature-settings: "ss05"; /* the plain f */
 }
+/* the pictures are slightly see-through, so the game goes on behind them too */
+:root { --pane: color-mix(in oklab, #1d1813 62%, transparent); }
+[data-theme="home"] { --pane: #1d1813; }
 /* light and dark: ThemeToggle.tsx draws the circle */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::selection { background: var(--ball); color: var(--on-accent); }
@@ -141,7 +144,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   image-rendering: pixelated;
   color: var(--ink);
   caret-color: var(--accent);
-  background: var(--empty);
+  background: var(--pane);
   clip-path: var(--cut);
 }
 /* the projects: four stills, printed like the big picture */
@@ -160,7 +163,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .made h2 .name { display: inline-flex; align-items: center; height: 1.45rem; font-size: 1.0625rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
-.tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--empty); clip-path: var(--cut); }
+.tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--pane); clip-path: var(--cut); }
 .tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .tile b:has(.cups) { display: flex; align-items: center; }
 .tile b .cups { margin: 0 0 0 0.35em; }

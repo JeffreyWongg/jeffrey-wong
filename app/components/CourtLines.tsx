@@ -114,9 +114,11 @@ export default function CourtLines() {
       const cheer = ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
       const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
-      // the game runs the whole width of the page, and goes behind the reading column like behind a wall
+      // The game runs the whole width of the page. Behind the words it is faint enough to read over: 4.5:1 for the grey text.
+      const night = Number(ink.match(/\d+/)?.[0]) > 128;
+      const [pale, warm] = night ? [0.18, 0.32] : [0.13, 0.22];
       const clear = (x: number) => open(x, innerWidth, half);
-      const seen = (x: number) => clear(x);
+      const seen = (x: number, full: number, least: number) => least + (Math.max(full, least) - least) * clear(x);
       const now = performance.now();
       const size = roomy ? PLAYER - 1 : PLAYER; // dots with a gap, like the floor
       const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
@@ -140,7 +142,7 @@ export default function CourtLines() {
       }
       if (roomy) {
         const [x, y] = at(game.ref.x, game.ref.y);
-        g.globalAlpha = seen(x) * (HIDDEN + lit(x, y) * 0.75);
+        g.globalAlpha = clear(x) * (HIDDEN + lit(x, y) * 0.75);
         const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
         sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
       }
@@ -153,12 +155,13 @@ export default function CourtLines() {
         const hop = happy ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
         const left = Math.round(x - (9 * PLAYER) / 2);
         const top = Math.round(y - art.length * PLAYER - hop);
-        g.globalAlpha = roomy ? seen(x) * Math.min(1, 0.6 + (lit(x, y) * 0.5 + lights * 0.5) * clear(x)) : 0.2;
+        const least = p.team === 0 ? warm : pale;
+        g.globalAlpha = roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least;
         // away jerseys are hollow, so the teams read apart in one colour
         sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }
       const [bx, by] = at(game.ball.x, game.ball.y);
-      g.globalAlpha = roomy ? seen(bx) * (0.55 + (0.15 + lights * 0.3) * clear(bx)) : 0.4;
+      g.globalAlpha = roomy ? seen(bx, 0.7 + lights * 0.3, 0.45) : 0.45;
       g.fillStyle = accent;
       const y = Math.round(by - 4 - game.ball.z * 6);
       const x = Math.round(bx);
