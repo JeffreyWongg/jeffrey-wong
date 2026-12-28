@@ -72,7 +72,9 @@ export default function CourtLines() {
       const ring = age * 1000;
       const hot = style.caretColor;
       const up = shine();
-      const faint = roomy ? 0.22 + up * 0.3 : 0.12;
+      // by day the lines are real white paint on the boards, so they can be stronger than lights in the dark
+      const day = document.documentElement.dataset.theme === "home";
+      const faint = day ? (roomy ? 0.85 : 0.4) : roomy ? 0.22 + up * 0.3 : 0.12;
       for (const d of dots) {
         let glow = lit(d.x, d.y);
         if (ripple && age < RIPPLE) {
@@ -81,7 +83,7 @@ export default function CourtLines() {
         }
         c.fillStyle = d.hot ? hot : ink;
         const hush = calm(d.x);
-        c.globalAlpha = Math.min(1, ((d.secret ? HIDDEN : faint - up * 0.3 * (1 - hush)) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
+        c.globalAlpha = Math.min(1, ((d.secret ? HIDDEN : (day && d.hot ? faint * 0.7 : faint) - up * 0.3 * (1 - hush)) + glow * 0.75 * hush) * (0.6 + 0.4 * hush));
         c.fillRect(d.x, d.y, 2, 2);
       }
       // There are no court dots behind the words, so a pressed button brings its own: a ring that starts at the cursor.
@@ -185,7 +187,10 @@ export default function CourtLines() {
         [hx, hy] = [box.left + box.width * 0.42, box.top + 86];
       }
       const left = Math.max(8, Math.min(field.width - wide - 8, Math.round(hx - wide / 2)));
-      const top = roomy ? Math.max(60, Math.min(field.height - 160, Math.round(hy - 78))) : Math.round(hy - 78);
+      // on lil jeff's side it lands under whatever he has out, never on his words
+      const side = roomy && !basket.home ? document.querySelector(".side > .chat")?.getBoundingClientRect() : null;
+      const under = side && side.right > left && side.left < left + wide ? side.bottom + 24 : 60;
+      const top = roomy ? Math.min(field.height - 40, Math.max(under, Math.min(field.height - 160, Math.round(hy - 78)))) : Math.round(hy - 78);
       const fading = Math.min(1, (SPLASH - age) / 400);
       g.fillStyle = getComputedStyle(field).caretColor;
       g.globalAlpha = fading * 0.95;
@@ -427,7 +432,7 @@ export default function CourtLines() {
 
   return (
     <>
-      <canvas ref={courtRef} aria-hidden="true" className="court" />
+      <canvas ref={courtRef} aria-hidden="true" className="court floor" />
       <canvas ref={gameRef} aria-hidden="true" className="court" />
     </>
   );
