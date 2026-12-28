@@ -32,7 +32,7 @@ html { font-size: 107.15%; }
 /* 53 weeks of 12px squares, so the picture, the tiles and the graph share both edges */
 :root { --week: 12px; --column: calc(var(--week) * 53 + 2rem); }
 /* one dot, and the corner every box has: a square with one dot missing */
-:root { --dot: 2px; --cut: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
+:root { --cut: polygon(0 4px, 4px 4px, 4px 0, calc(100% - 4px) 0, calc(100% - 4px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 4px), 0 calc(100% - 4px)); }
 body {
   background: var(--bg);
   color: var(--ink);
@@ -62,11 +62,10 @@ button { cursor: pointer; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 0 1rem; margin-bottom: clamp(0.25rem, 2svh, 1.25rem); }
 h1, h2 { font: 400 1.75rem/1 var(--font-jersey), monospace; }
-.brand { font: 400 1.75rem/1 var(--font-jersey), monospace; }
-.brand, h1 a { display: inline-flex; align-items: center; min-height: 44px; }
+h1 a { display: inline-flex; align-items: center; min-height: 44px; }
 /* the name is the biggest thing on the page */
-.top h1, .top .brand { white-space: nowrap; font-size: clamp(2.6rem, 11vw, 3rem); line-height: 0.8; letter-spacing: -0.01em; }
-.brand:hover, h1 a:hover { color: var(--accent); }
+.top h1 { white-space: nowrap; font-size: clamp(2.6rem, 11vw, 3rem); line-height: 0.8; letter-spacing: -0.01em; }
+h1 a:hover { color: var(--accent); }
 .menu { display: flex; align-items: center; gap: 0.8rem; color: var(--soft); }
 .menu a, .theme { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; transition: color 0.15s; }
 .menu a:hover, .theme:hover { color: var(--ink); }
@@ -235,9 +234,6 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
   .told { position: absolute; z-index: 3; left: 0; right: 0; margin: 0; padding: 0.8rem 0.9rem; border: 0; background: var(--bg); box-shadow: 2px 0 var(--soft), -2px 0 var(--soft), 0 2px var(--soft), 0 -2px var(--soft); }
-  /* at least 24px to click on, everywhere */
-  /* names are bright words, not boxes, so the rows read as one list */
-  /* two by two, lined up */
   /* the best work stands a little apart; the hoop above gives up the space */
   .told > div { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
   .told p { grid-column: 1 / -1; color: var(--soft); }
@@ -272,9 +268,6 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .stage p[data-idle="0"]:not(:empty) { animation: tag 0.16s steps(4); }
   @keyframes tag { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 }
-
-/* "more" sits in the same place in every section */
-/* only there on hover, so the words get its room */
 /* "more": descriptions that open under a line */
 .drop summary { position: absolute; top: 0; right: 0; display: flex; align-items: center; gap: 0.5rem; height: 1.5rem; list-style: none; color: var(--soft); font-size: 0.75rem; cursor: pointer; }
 .drop summary::-webkit-details-marker { display: none; }
@@ -557,9 +550,6 @@ body:has(.pop[open]) { overflow: hidden; }
 :is(.days, .ramp) [data-level="3"] { background-image: conic-gradient(from 270deg at 2px 2px, transparent 25%, var(--accent) 0); }
 :is(.days, .ramp) [data-level="4"] { background-color: var(--accent); }
 .days [data-lit] { outline: 2px solid var(--ink); outline-offset: -1px; }
-
-
-/* room to breathe between the sections */
 /* a laptop with the browser bars showing */
 @media (max-height: 1000px) and (min-width: 720px) and (not (pointer: coarse)) {
   :root { --spare: clamp(72px, 78svh - 595px, 176px); }
@@ -588,7 +578,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .foot { margin-top: 0.4rem; padding-top: 0.25rem; }
 }
 @media (min-height: 760px) and (max-height: 859px) and (min-width: 720px) and (not (pointer: coarse)) {
-  :root { --spare: clamp(72px, 100svh - 710px, 132px); }
+  :root { --spare: clamp(50px, 100svh - 710px, 132px); }
 }
 /* room for one more line: when each job was, and what each prize was for. The picture gives up the space */
 .four li > .also { display: none; }
@@ -687,7 +677,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .top { margin-bottom: 0.5rem; }
   .menu { gap: 0; margin-right: -0.7rem; }
   /* one line on every phone: what the four icons leave, divided by how wide the name is */
-  .top h1, .top .brand { min-width: 0; font-size: clamp(1.2rem, (100vw - 13rem) / 4.6, 3.75rem); white-space: nowrap; }
+  .top h1 { min-width: 0; font-size: clamp(1.2rem, (100vw - 13rem) / 4.6, 3.75rem); white-space: nowrap; }
   .menu { flex: none; }
   .menu .word { display: none; }
   .menu a, .theme { width: 44px; justify-content: center; }
@@ -765,8 +755,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel ul.points { border: 0; background: none; overflow: visible; }
   .panel .points li { border: 0; }
 
-  /* the wins are a list like the projects, with the place on the right */
-
   .commits { margin-top: 1.75rem; }
   .foot { display: grid; gap: 0.1rem; margin-top: 1.5rem; padding-top: 0.8rem; } /* one under the other: lil jeff stands on the right */
   .foot a { display: flex; align-items: center; justify-self: start; min-height: 44px; }
@@ -776,8 +764,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .commits:has(.tip:not([hidden])) .total a { visibility: hidden; }
   .total a { display: inline-flex; align-items: center; gap: 0.5ch; min-height: 44px; }
   .scale { margin-top: 0; }
-
-  /* lil jeff */
   /* he lives in the tab bar, and his box opens on top of it */
   .chat { right: 0; left: 0; bottom: calc(61px + env(safe-area-inset-bottom)); padding-inline: var(--edge); gap: 0; }
   .chat:not(.open, [data-side="up"]) { display: none; }
