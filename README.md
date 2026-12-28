@@ -16,7 +16,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Take a shot.** Click the hoop. The court behind the page lights up when it goes in.
 - **Point at a project.** The big picture turns into that project's animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
-- **Ask lil jeff something.** He has his own broadcast booth beside the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour of a few projects and he takes them one at a time. On phones his desk is the menu, and he's behind it.
+- **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
 - **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
 - **Press "fly in" or "music".** One replays the arena fly-in. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
@@ -24,7 +24,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 ## How it works
 
 - **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos on project pages stay real.
-- **A sign with its own alphabet.** Every letter on lil jeff's desk is drawn bulb by bulb (`app/lib/led.ts`).
+- **A sign with its own alphabet.** Every letter under a photo is drawn bulb by bulb (`app/lib/led.ts`).
 - **AI that has to show its source.** Common questions get written answers. The rest go to a model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A real contribution graph,** refreshed every hour. Busier days have more dots.
 - **Made for phones too,** with a menu that floats clear of the browser's own bar, and full-screen pages. It also respects reduced motion.
