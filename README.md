@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, a few sentences about Jeffrey, a contribution graph, and a pixel version of him in the corner.">
+  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him behind a scorer's table with a lit sign.">
 </picture>
 
 A basketball arena at night, printed in dots. It fits on one screen, and everything on it opens in place.
@@ -16,13 +16,15 @@ A basketball arena at night, printed in dots. It fits on one screen, and everyth
 - **Take a shot.** Click the hoop. The court behind the page lights up when it goes in.
 - **Point at a project.** The big picture turns into that project's animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
-- **Ask lil jeff something.** His own cursor clicks through the site to show you the answer.
+- **Ask lil jeff something.** He sits at the scorer's table beside the page, and his own cursor clicks through the site to show you the answer. On phones he has a tab of his own.
+- **Point at a photo on a project page.** It's printed in dots until you do.
 - **Press "fly in" or "music".** One replays the arena fly-in. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
 
-- **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art.
+- **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos go through it too.
+- **A sign with its own alphabet.** Every letter on the scorer's table is drawn bulb by bulb (`app/lib/led.ts`).
 - **AI that has to show its source.** Common questions get written answers. The rest go to a model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A real contribution graph,** refreshed every hour. Busier days have more dots.
 - **Made for phones too,** with a tab bar and full-screen pages. It also respects reduced motion.
@@ -66,13 +68,16 @@ ANALYTICS_TOKEN=your-token
 | `app/work`, `app/about`, `app/contact` | The same things at addresses of their own, for sharing and search |
 | `app/components/` | The pieces of the page |
 | `app/lib/dither.ts` | Turns every picture into dots |
+| `app/lib/led.ts` | The letters on the lit sign |
 | `app/lib/scenes.ts` | The animations, and the hoop |
 | `app/lib/stills.ts` | The small project pictures |
 | `app/lib/stadium.ts` | The 3D arena in the fly-in |
 | `app/lib/pickup.ts` | The three-on-three game behind the page |
 | `app/lib/lofi.ts` | The music |
+| `app/lib/guide.ts` | lil jeff's cursor |
 | `app/api/ask/route.ts` | The AI answers, with their limits and fact checks |
 | `app/globals.css` | Colours and styles |
+| `tests/` | The checks that run on every push |
 
 ## Credits
 
