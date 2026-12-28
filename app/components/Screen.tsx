@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import type { Picture } from "../lib/content";
+import { useEffect, useRef, useState } from "react";
+import { clipButton, type Picture } from "../lib/content";
 import { GRID, inks } from "../lib/dither";
 import { bulbs } from "../lib/led";
 
@@ -16,6 +16,9 @@ const DOWN = 11;
  * When a page opens, the screen comes on in the site's dots and clears from left to right. */
 export default function Screen({ picture: p }: { picture: Picture }) {
   const box = useRef<HTMLDivElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [started, setStarted] = useState(false);
 
   useEffect(() => {
     const img = box.current?.querySelector("img");
@@ -79,11 +82,20 @@ export default function Screen({ picture: p }: { picture: Picture }) {
         }
     };
 
+    // the video is only fetched once someone opens its page, and stops when they leave
+    const roll = (open: boolean) => {
+      const video = film.current;
+      if (!video) return;
+      if (!open) video.pause();
+      else if (!calm.matches) video.play().catch(() => {}); // the photo and the button stay if the browser says no
+    };
+    let open = false;
+
     // a photo that is already on show when the page loads stays put
     let shown = img.complete && img.clientWidth > 0;
     const size = new ResizeObserver(() => {
       caption();
-      const open = img.clientWidth > 0;
+      if (open !== img.clientWidth > 0) roll((open = !open));
       if (open && !shown && img.complete) warmUp();
       if (!open || img.complete) shown = open;
     });
@@ -105,7 +117,13 @@ export default function Screen({ picture: p }: { picture: Picture }) {
     <div ref={box} className="screen">
       <div className="view">
         <Image src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 719px) 100vw, 640px" style={p.focus ? { objectPosition: p.focus } : undefined} />
+        {p.clip ? <video ref={film} src={p.clip.src} aria-label={p.clip.alt} data-on={started ? "" : undefined} muted loop playsInline preload="none" onPlaying={() => (setStarted(true), setPlaying(true))} onPause={() => setPlaying(false)} /> : null}
         <canvas width={1} height={1} aria-hidden="true" />
+        {p.clip ? (
+          <button type="button" className="pause" onClick={() => (playing ? film.current?.pause() : film.current?.play())}>
+            {playing ? clipButton.pause : clipButton.play}
+          </button>
+        ) : null}
       </div>
       <canvas className="sign" width={1} height={1} aria-hidden="true" />
     </div>

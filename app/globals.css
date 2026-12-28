@@ -380,6 +380,12 @@ body:has(.pop[open]) { overflow: hidden; }
 .view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
 .view img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
 .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; color: var(--ink); caret-color: var(--bg); }
+.view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.view video[data-on] { opacity: 1; }
+.pause { position: absolute; right: 0; bottom: 0; min-height: 28px; padding: 0 0.7em; background: var(--chip); color: var(--ink); font: 400 1rem/1 var(--font-jersey), monospace; }
+.pause:hover { background: var(--ball); color: var(--on-accent); }
+@media (pointer: coarse) { .pause { min-height: 40px; } }
+@media (scripting: none) { .pause { display: none; } }
 .sign { display: block; flex: none; width: 100%; height: 22px; margin-top: 6px; caret-color: var(--ball); }
 .onward { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; color: var(--soft); }
 @media (min-width: 720px) and (not (pointer: coarse)) {
@@ -387,7 +393,7 @@ body:has(.pop[open]) { overflow: hidden; }
   :is(.panel:target, .solo):has(.shot) { display: flex; flex-direction: column; }
   main:has(.panel:target) > p { visibility: hidden; } /* an open page doesn't need the introduction again */
   .panel .shot { flex: 1 1 140px; min-height: 140px; max-height: 20rem; }
-  .panel:has(.notes) .shot { min-height: 15rem; } /* these pages scroll, so the picture needn't shrink */
+  .panel:has(.notes) .shot { min-height: 14rem; } /* these pages scroll, so the picture needn't shrink */
   .panel .shot:has(.screen + .screen) { flex: none; max-height: none; }
   .shot:not(:has(.screen + .screen)) .view img, .screen:first-child:not(:last-child) .view img { position: absolute; inset: 0; } /* the second photo shows whole and sets the height; the others fill what there is */
 }

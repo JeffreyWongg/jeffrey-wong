@@ -8,8 +8,10 @@ export type Link = { label: string; href: string; icon?: IconName };
 /** Anything that opens in its own panel: a project, a job, the paper. */
 /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
 /** `size` is its real width and height, if it isn't 1280 by 560. */
+/** `clip` is a short silent video that plays over the photo. */
 /** `sign` is what the lit caption under it says: letters, numbers and spaces only. */
-export type Picture = { src: string; alt: string; sign: string; focus?: string; size?: [number, number] };
+export type Picture = { src: string; alt: string; sign: string; focus?: string; size?: [number, number]; clip?: { src: string; alt: string } };
+export const clipButton = { play: "play", pause: "pause" };
 
 /** What his boss at Futurify posted about him on LinkedIn. The exact words, first two lines only. No name or link until they say yes. */
 export const praise = {
@@ -332,7 +334,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", sign: "hum in and song out", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    image: { src: "/work/sinatra-editor.webp", sign: "ask frank for chords", clip: { src: "/work/sinatra-demo.mp4", alt: "Sinatra's assistant is asked for a good chord progression, suggests Am, G, C, F, and adds it to the song as a piano track" }, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
     tag: "Turns your humming into real instruments",
     scene: "music",
