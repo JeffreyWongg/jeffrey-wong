@@ -254,7 +254,6 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .told .whole { grid-area: 1 / 2; }
   .told .soft { font-size: 0.75rem; }
   .lines, .tiles, .commits, .stage, .foot { transition: opacity 0.15s; }
-  .story:has(.drop[open]) > * { animation: none !important; }
   .story:has(.drop[open]) > :not(:has(.drop[open])) { opacity: 0.3; }
   main:has(.drop[open]):not(:has(.chat.open)) .stage { opacity: 0.3; }
   body:has(.drop[open]) .foot { opacity: 0.3; }
@@ -349,7 +348,21 @@ button.name { display: inline; line-height: 1.3; }
 :is(.panel:target, .solo) { display: block; }
 .under:has(:is(.panel:target, .solo)) .story { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.panel:target, .solo) > * { animation: in 0.18s steps(3) backwards; }
+  /* a page prints in the way every picture here does: as dots that grow until they touch, from the top down */
+  :is(.panel:target, .solo) > *, [data-arrived] .story > * { animation: dots 0.34s step-end backwards; }
+  :is(.panel:target, .solo, [data-arrived] .story) > :nth-child(2) { animation-delay: 0.04s; }
+  :is(.panel:target, .solo, [data-arrived] .story) > :nth-child(3) { animation-delay: 0.08s; }
+  :is(.panel:target, .solo, [data-arrived] .story) > :nth-child(n + 4) { animation-delay: 0.12s; }
+  @keyframes dots {
+    0% { mask: radial-gradient(circle, #000 0.9px, transparent 1.3px) 0 0 / 6px 6px; }
+    17% { mask: radial-gradient(circle, #000 1.5px, transparent 1.9px) 0 0 / 6px 6px; }
+    33% { mask: radial-gradient(circle, #000 2.1px, transparent 2.5px) 0 0 / 6px 6px; }
+    50% { mask: radial-gradient(circle, #000 2.8px, transparent 3.2px) 0 0 / 6px 6px; }
+    67% { mask: radial-gradient(circle, #000 3.6px, transparent 4.0px) 0 0 / 6px 6px; }
+    83% { mask: radial-gradient(circle, #000 4.6px, transparent 5.0px) 0 0 / 6px 6px; }
+    100% { mask: none; }
+  }
+  html[data-arrived] .stage > :is(button, .art) { transition: height 0.34s cubic-bezier(0.3, 0, 0.1, 1); } /* the big picture eases to its new size */
   @keyframes in { from { opacity: 0; } }
 }
 .panel header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
