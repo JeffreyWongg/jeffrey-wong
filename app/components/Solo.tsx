@@ -2,6 +2,7 @@ import Chat from "./Chat";
 import CourtLines from "./CourtLines";
 import EscBack from "./EscBack";
 import Foot from "./Foot";
+import Glide from "./Glide";
 import ResumePop from "./ResumePop";
 import Stage from "./Stage";
 import Tabs from "./Tabs";
@@ -27,6 +28,7 @@ export default function Solo({ scene, name, children }: { scene: SceneName; name
       </div>
       <Tabs away />
       <ResumePop />
+      <Glide />
       <EscBack />
     </>
   );

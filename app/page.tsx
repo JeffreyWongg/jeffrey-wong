@@ -3,6 +3,7 @@ import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import Drop from "./components/Drop";
 import Four from "./components/Four";
+import Glide from "./components/Glide";
 import Foot from "./components/Foot";
 import List from "./components/List";
 import Intro from "./components/Intro";
@@ -78,6 +79,7 @@ export default function Home() {
         <Foot />
       </div>
       <Tabs />
+      <Glide />
       <PanelKeys />
       <ResumePop />
     </>
