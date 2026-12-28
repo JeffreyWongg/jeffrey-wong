@@ -1,4 +1,4 @@
-import { about, aboutLine, contact, entries, experience, paper, projects, resume, tiles, type Entry, type Link } from "../lib/content";
+import { about, aboutLine, contact, entries, experience, paper, praise, projects, resume, tiles, type Entry, type Link } from "../lib/content";
 import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
@@ -53,6 +53,13 @@ const Rows = ({ title, entries, solo }: { title: string; entries: Entry[]; solo?
   </div>
 );
 
+const Quote = ({ text, by }: { text: string; by: string }) => (
+  <figure className="quote">
+    <blockquote>&ldquo;{text}&rdquo;</blockquote>
+    <figcaption>{by}</figcaption>
+  </figure>
+);
+
 /** One project or job. `solo` is its own page, at /work/slug. */
 export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const list = experience.includes(e) ? experience : work;
@@ -82,6 +89,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : (
         <p className="what">{what?.text ?? e.oneLiner}</p>
       )}
+      {e.quote ? <Quote {...e.quote} /> : null}
       {e.points ? (
         <ul className="points">
           {e.points.map((point) => (
@@ -168,6 +176,8 @@ export const Contact = ({ solo }: { solo?: boolean }) => (
   <Panel id="contact" title="contact" scene="mail" solo={solo}>
     <p>{contact.line}</p>
     <p>{contact.timeline}</p>
+    <p>{contact.status}</p>
+    <Quote {...praise} />
     <ul className="emails">
       {contact.emails.map((email, i) => (
         <li key={email.address} className={i ? "second" : undefined}>

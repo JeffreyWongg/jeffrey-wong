@@ -12,7 +12,15 @@ export type Link = { label: string; href: string; icon?: IconName };
 export type Picture = { src: string; alt: string; focus?: string; size?: [number, number]; paper?: true; warm?: true };
 export const photoHint = "tap for the real one";
 
+/** What his boss at Futurify posted about him on LinkedIn. The exact words, first two lines only. No name or link until they say yes. */
+export const praise = {
+  text: "A year ago I told people I'd never hire a fresh grad. Jeffrey Wong made me eat my words.",
+  by: "the founder and CEO of Futurify, on LinkedIn",
+};
+
 export type Entry = {
+  /** Someone else's words about the work, shown under the title. */
+  quote?: { text: string; by: string };
   slug: string;
   icon: IconName;
   image?: Picture;
@@ -93,7 +101,9 @@ export const nav: Link[] = [
 export const contact = {
   line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
   /** Why the graduation year and the internship year are so far apart. */
-  timeline: "Summer 2027, after second year. Graduating in 2030, with a co-op year.",
+  timeline: "Summer 2027, after second year. Graduating in 2030, with a co-op year. Need someone sooner, or for longer? I'm free anytime.",
+  /** Where he can work: a citizen of Canada who needs help to work in the US. */
+  status: "I'm a Canadian citizen, so I can start in Canada right away. For a job in the US, I'd need help with a work visa.",
   emails: [
     { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
     { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
@@ -163,10 +173,10 @@ export const made = { title: "projects", all: "see all 8" };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string; cups?: Cups }[] = [
-  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "you, talking to you at 70, in vr", cups: { colours: ["gold", "gold"], say: "won 2 prizes at Hack Western" } },
-  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans", scene: "artery", caption: "0.97 precision on 32 synthetic scans", cups: { colours: ["bronze"], say: "won Community Choice at Battle of the Schools" } },
-  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "gpt-4o mini and gemini agents, betting yes or no" },
-  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "turns humming into real instruments", scene: "music", caption: "hum something, get a song" },
+  { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "my part: the live voice and the fine-tuning. 0 made-up numbers in 200 chats", cups: { colours: ["gold", "gold"], say: "won 2 prizes at Hack Western" } },
+  { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans in 8.3 s", scene: "artery", caption: "my part: the first branch finder and the scorer. 0.97 precision on 32 synthetic scans", cups: { colours: ["bronze"], say: "won Community Choice at Battle of the Schools" } },
+  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "my part: the market maker, the database and the search the agents use" },
+  { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "turns humming into real instruments", scene: "music", caption: "my part: the chat assistant and the 3d visualizer" },
   { slug: "4ward", still: "forward", name: "4WARD", line: "four ai agents plan your toronto trip", scene: "routes", caption: "four ai agents race to plan your trip across toronto" },
   { slug: "beavertrails", still: "beaver", name: "BeaverTrails", line: "plans your trip across canada", scene: "globe", caption: "plans your trip, then lets you look around first" },
   { slug: "underground", still: "underground", name: "Underground", line: "shows your mac as a living 3d city", scene: "city", caption: "your mac as a living 3d city" },
@@ -183,8 +193,8 @@ const wins: Drop[] = [
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
  * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
-/** `four` is for exactly four names, each with a note under it. */
-export type Spot = Mention & { note: string };
+/** `four` is for exactly four names, each with a note under it, and `more` below that when the window is tall enough. */
+export type Spot = Mention & { note: string; more: string };
 export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   // phones only: the way to the rest of the projects
   { label: "projects", lines: [], list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }] },
@@ -192,10 +202,10 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     label: "jobs",
     lines: [],
     four: [
-      { text: "Futurify", note: "ai engineer intern", quiet: true, href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
-      { text: "Hack the 6ix", note: "engineering exec", quiet: true, href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
-      { text: "UofT Racing", note: "race car lidar", quiet: true, href: "#formula-racing", scene: "lidar", caption: "sep 2025 to apr 2026", icon: "/logos/utfr.png" },
-      { text: "Ontario Tech", note: "drone research", quiet: true, href: "#ontario-tech", scene: "drone", caption: "summer 2025", icon: "/logos/ontario-tech.png" },
+      { text: "Futurify", note: "ai engineer intern", more: "since may 2026", quiet: true, href: "#futurify", scene: "modules", caption: "i own 7 modules of a live app with 1,000+ clients", icon: "/logos/futurify-mono.svg" },
+      { text: "Hack the 6ix", note: "engineering exec", more: "since oct 2026", quiet: true, href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon", icon: "/logos/hack-the-6ix.png" },
+      { text: "UofT Racing", note: "perception dev", more: "until apr 2026", quiet: true, href: "#formula-racing", scene: "lidar", caption: "made driverless ground detection 10% more accurate", icon: "/logos/utfr.png" },
+      { text: "Ontario Tech", note: "research intern", more: "summer 2025", quiet: true, href: "#ontario-tech", scene: "drone", caption: "a pipeline that sends drones out, using live bluesky posts", icon: "/logos/ontario-tech.png" },
     ],
     drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
     list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
@@ -204,10 +214,10 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     label: "awards",
     lines: [],
     four: [
-      { text: "Cursor", note: "1st place", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "stock defender: two ai lawyers put a stock on trial" },
-      { text: "Hack Western", note: "2 prizes", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "uncle: canada life, and mlh best use of entire" },
-      { text: "Stupid Ideas", note: "2nd overall", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "chud go: pokemon go, but you catch your friends" },
-      { text: "Battle of the Schools", note: "community choice", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "for the artery finder" },
+      { text: "Cursor", note: "1st place", more: "for Stock Defender", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "stock defender: two ai lawyers put a stock on trial" },
+      { text: "Hack Western", note: "2 prizes", more: "for Uncle", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "uncle: canada life, and mlh best use of entire" },
+      { text: "Stupid Ideas", note: "2nd overall", more: "for Chud GO", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "chud go: pokemon go, but you catch your friends" },
+      { text: "Battle of the Schools", note: "community choice", more: "for Aortic", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "for the artery finder" },
     ],
     drop: wins,
     list: wins,
@@ -429,6 +439,7 @@ export const projects: Entry[] = [
 export const experience: Entry[] = [
   {
     slug: "futurify",
+    quote: praise,
     icon: "/logos/futurify-mono.svg",
     tag: "AI Engineer Intern",
     scene: "modules",
@@ -555,7 +566,7 @@ export const chat = {
   /** Under the desk: what he is there for. */
   job: "my mini me. ask him something and he'll show you around.",
   /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
-  hooks: ["are you free next summer?", "what's your best project?", "what do you do?"],
+  hooks: ["are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
   tab: "ask me", // under his face in the phone's tab bar
@@ -755,6 +766,23 @@ export const chat = {
       say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm looking for a Summer 2027 internship in software, AI/ML or forward-deployed. My resume is one page.",
       link: { label: "contact me", href: "#contact" },
       scene: "trophy",
+    },
+    {
+      ask: "what does your boss say?",
+      keys: ["boss", "your boss", "manager", "your manager", "reference", "references", "recommendation", "testimonial", "vouch", "what do people say"],
+      say: "My boss, Futurify's founder and CEO, posted this on LinkedIn: 'A year ago I told people I'd never hire a fresh grad. Jeffrey Wong made me eat my words.'",
+      link: { label: "what i did there", href: "#futurify" },
+      scene: "modules",
+    },
+    {
+      keys: ["visa", "work visa", "sponsorship", "sponsor", "citizen", "citizenship", "work permit", "work authorization", "authorized to work", "legally work", "work in the us", "work in america", "work in the states", "united states", "work in canada"],
+      say: "I'm a Canadian citizen, so I can start in Canada right away. For a job in the US, I'd need help with a work visa.",
+      link: { label: "contact", href: "#contact" },
+    },
+    {
+      keys: ["when can you start", "start date", "how many months", "fall internship", "winter internship", "part time", "full time", "work term", "availability", "available sooner"],
+      say: "Anytime. Summer 2027 is the main plan, but sooner or longer works too. Email me what you need.",
+      link: { label: "contact", href: "#contact" },
     },
     {
       keys: ["relocate", "relocating", "relocation", "would you relocate", "willing to relocate", "open to relocating", "would you move", "willing to move", "work remotely", "remote work", "onsite", "on site"],
