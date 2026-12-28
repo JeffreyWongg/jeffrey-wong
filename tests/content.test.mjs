@@ -48,4 +48,9 @@ test("the sign on the desk has a shape for every letter it uses, and fits", () =
     for (const letter of sign.replaceAll(" ", "")) assert.ok(bulbs(letter).lit.length, `${letter} in "${sign}"`);
     assert.ok(bulbs(sign).wide <= 88, sign);
   }
+  // the captions under the photos, which have to fit a phone that's 320 wide
+  for (const picture of content.entries.flatMap((e) => [e.image, e.beside]).filter(Boolean)) {
+    for (const letter of picture.sign.replaceAll(" ", "")) assert.ok(bulbs(letter).lit.length, `${letter} in "${picture.sign}"`);
+    assert.ok(bulbs(picture.sign).wide <= 136, picture.sign);
+  }
 });

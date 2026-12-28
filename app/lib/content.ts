@@ -8,9 +8,8 @@ export type Link = { label: string; href: string; icon?: IconName };
 /** Anything that opens in its own panel: a project, a job, the paper. */
 /** `focus` is the part to keep when the picture is cropped, as a CSS object-position. */
 /** `size` is its real width and height, if it isn't 1280 by 560. */
-/** `paper` is for a screenshot with a white background, which is printed as a negative. `warm` prints its reds and oranges in the accent. */
-export type Picture = { src: string; alt: string; focus?: string; size?: [number, number]; paper?: true; warm?: true };
-export const photoHint = "tap for the real one";
+/** `sign` is what the lit caption under it says: letters, numbers and spaces only. */
+export type Picture = { src: string; alt: string; sign: string; focus?: string; size?: [number, number] };
 
 /** What his boss at Futurify posted about him on LinkedIn. The exact words, first two lines only. No name or link until they say yes. */
 export const praise = {
@@ -261,8 +260,8 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
 export const projects: Entry[] = [
   {
     slug: "uncle",
-    image: { src: "/work/uncle-vr.webp", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%", size: [1200, 500] },
-    beside: { src: "/work/uncle-table.webp", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop", size: [1000, 552] },
+    image: { src: "/work/uncle-vr.webp", sign: "what you see", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%", size: [1200, 500] },
+    beside: { src: "/work/uncle-table.webp", sign: "what everyone else sees", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop", size: [1000, 552] },
     icon: "/logos/uncle-mono.png",
     tag: "Talk to your 70-year-old self in VR",
     scene: "future",
@@ -287,7 +286,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "aortic-branch-detection",
-    image: { src: "/work/aortic-branch-detection.webp", paper: true, alt: "Three aortas in 3D, with an arrow on each branch the pipeline found", size: [1278, 400] },
+    image: { src: "/work/aortic-branch-detection.webp", sign: "each arrow is a branch", alt: "Three aortas in 3D, with an arrow on each branch the pipeline found", size: [1278, 400] },
     icon: "heart",
     tag: "Finds artery branches in CT scans",
     scene: "artery",
@@ -311,7 +310,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "polymolt",
-    image: { src: "/work/polymolt.webp", paper: true, alt: "Polymolt's home page: where AI agents bet on the truth" },
+    image: { src: "/work/polymolt.webp", sign: "where ai agents bet", alt: "Polymolt's home page: where AI agents bet on the truth" },
     icon: "/logos/polymolt.png",
     tag: "AI agents placing simulated bets on real events",
     scene: "agents",
@@ -333,7 +332,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", warm: true, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    image: { src: "/work/sinatra-editor.webp", sign: "hum in and song out", alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
     tag: "Turns your humming into real instruments",
     scene: "music",
@@ -376,7 +375,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "beavertrails",
-    image: { src: "/work/beavertrails.webp", paper: true, alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
+    image: { src: "/work/beavertrails.webp", sign: "plan a trip across canada", alt: "BeaverTrails' home page: Discover Canada, beside a 3D globe" },
     icon: "/logos/beavertrails.png",
     tag: "Plans your trip across Canada",
     scene: "globe",
@@ -397,7 +396,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "underground",
-    image: { src: "/work/underground.webp", alt: "Underground showing a Mac as a dark 3D city, with districts for each kind of app" },
+    image: { src: "/work/underground.webp", sign: "a mac drawn as a city", alt: "Underground showing a Mac as a dark 3D city, with districts for each kind of app" },
     icon: "city",
     tag: "Shows your Mac as a living 3D city",
     scene: "city",
@@ -417,7 +416,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "fpga-stock-market",
-    image: { src: "/work/fpga-game.webp", warm: true, alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%", size: [1200, 626] },
+    image: { src: "/work/fpga-game.webp", sign: "player 10348 bot 10109", alt: "The game running on a monitor: a red and green price graph, with the player on $10,348 and the bot on $10,109", focus: "50% 0%", size: [1200, 626] },
     icon: "chip",
     tag: "Out-trade a bot, built all in hardware",
     scene: "chart",

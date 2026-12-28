@@ -2,7 +2,7 @@ import { about, aboutLine, contact, entries, experience, paper, praise, projects
 import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
 import Icon from "./Icon";
-import Print from "./Print";
+import Screen from "./Screen";
 import Tiles from "./Tiles";
 
 const work = [...projects, paper];
@@ -72,7 +72,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       {pictures.length ? (
         <div className="shot">
           {pictures.map((p) => (
-            <Print key={p.src} picture={p} />
+            <Screen key={p.src} picture={p} />
           ))}
         </div>
       ) : null}
