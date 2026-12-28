@@ -395,6 +395,7 @@ export const projects: Entry[] = [
     stack: ["Next.js", "TypeScript", "Gemini", "Mapbox", "Three.js", "Auth0", "Supabase"],
     links: [
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
   },
   {
@@ -571,7 +572,7 @@ export const chat = {
   hooks: ["are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
-  tab: "ask me", // under his face in the phone's tab bar
+  tab: "ask me", // on the sign beside him on phones
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
   placeholder: "ask me anything",
