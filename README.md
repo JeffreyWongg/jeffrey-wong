@@ -16,7 +16,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Take a shot.** Click the hoop. The court behind the page lights up when it goes in.
 - **Point at a project.** The big picture turns into that project's animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
-- **Ask lil jeff something.** He sits at the scorer's table beside the page, and his own cursor clicks through the site to show you the answer. On phones he has a tab of his own.
+- **Ask lil jeff something.** He sits at the scorer's table beside the page, and his own cursor clicks through the site to show you the answer. On phones his desk is the menu, and he's behind it.
 - **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
 - **Press "fly in" or "music".** One replays the arena fly-in. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
@@ -27,7 +27,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **A sign with its own alphabet.** Every letter on the scorer's table is drawn bulb by bulb (`app/lib/led.ts`).
 - **AI that has to show its source.** Common questions get written answers. The rest go to a model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A real contribution graph,** refreshed every hour. Busier days have more dots.
-- **Made for phones too,** with a tab bar and full-screen pages. It also respects reduced motion.
+- **Made for phones too,** with a menu that floats clear of the browser's own bar, and full-screen pages. It also respects reduced motion.
 
 ## Built with
 
