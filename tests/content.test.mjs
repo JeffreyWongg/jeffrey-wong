@@ -38,7 +38,7 @@ test("each [more] covers only the names on its own row, in order", () => {
   for (const group of content.story) {
     const slugs = (group.drop ?? []).filter((item) => typeof item === "string");
     if (!slugs.length) continue;
-    const named = group.lines.flat().map((part) => part.href?.slice(1)).filter(Boolean);
+    const named = [...(group.four ?? []), ...group.lines.flat()].map((part) => part.href?.slice(1)).filter(Boolean);
     assert.deepEqual(slugs, named, group.label);
   }
 });

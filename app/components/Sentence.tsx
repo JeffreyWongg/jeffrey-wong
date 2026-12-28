@@ -2,7 +2,7 @@ import type { Mention, Sentence as Parts } from "../lib/content";
 import Cups from "./Cups";
 import Icon from "./Icon";
 
-function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Mention) {
+export function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
   const look = quiet ? "quiet" : "name";
   const inside = (

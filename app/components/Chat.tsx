@@ -5,6 +5,7 @@ import { answer } from "../lib/answer";
 import { chat, contact, type Link, type Topic } from "../lib/content";
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
+import Desk from "./Desk";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean };
@@ -272,7 +273,7 @@ export default function Chat({ away }: { away?: string }) {
     const onDown = (e: PointerEvent) => {
       if (!(e.target instanceof Node) || boxRef.current?.contains(e.target) || (e.target instanceof Element && e.target.closest("[data-chat]"))) return;
       take();
-      if (!tight()) return;
+      if (!tight()) return setSide((now) => (now === "up" ? "down" : now)); // back to his desk
       setOpen(false); // there's no room for both
       setSide("down");
     };
@@ -391,6 +392,7 @@ export default function Chat({ away }: { away?: string }) {
             </button>
           </div>
         </div>
+        <Desk onOpen={more} />
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
           <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">
             {hook ?? chat.tag}

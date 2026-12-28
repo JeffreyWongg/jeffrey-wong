@@ -183,39 +183,31 @@ const wins: Drop[] = [
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
  * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
-export const story: { label: string; lines: Sentence[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
+/** `four` is for exactly four names, each with a note under it. */
+export type Spot = Mention & { note: string };
+export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   // phones only: the way to the rest of the projects
   { label: "projects", lines: [], list: [{ title: "all 8 projects", note: "", text: "", href: "#work", icon: "folder" }] },
   {
     label: "jobs",
-    lines: [
-      [
-        { key: "jobs" },
-        { text: "Futurify", quiet: true, href: "#futurify", scene: "modules", caption: "ai engineer intern, may 2026 to now", icon: "/logos/futurify-mono.svg" },
-        ", ",
-        { text: "Hack the 6ix", quiet: true, href: "#hack-the-6ix", scene: "skyline", caption: "engineering exec, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
-        ", ",
-        { text: "UofT Racing", quiet: true, href: "#formula-racing", scene: "lidar", caption: "race car lidar in c++, sep 2025 to apr 2026", icon: "/logos/utfr.png" },
-        ", ",
-        { text: "Ontario Tech", quiet: true, href: "#ontario-tech", scene: "drone", caption: "drone research, summer 2025", icon: "/logos/ontario-tech.png" },
-      ],
+    lines: [],
+    four: [
+      { text: "Futurify", note: "ai engineer intern", quiet: true, href: "#futurify", scene: "modules", caption: "may 2026 to now", icon: "/logos/futurify-mono.svg" },
+      { text: "Hack the 6ix", note: "engineering exec", quiet: true, href: "#hack-the-6ix", scene: "skyline", caption: "toronto's largest summer hackathon, oct 2026 to now", icon: "/logos/hack-the-6ix.png" },
+      { text: "UofT Racing", note: "race car lidar", quiet: true, href: "#formula-racing", scene: "lidar", caption: "sep 2025 to apr 2026", icon: "/logos/utfr.png" },
+      { text: "Ontario Tech", note: "drone research", quiet: true, href: "#ontario-tech", scene: "drone", caption: "summer 2025", icon: "/logos/ontario-tech.png" },
     ],
     drop: ["futurify", "hack-the-6ix", "formula-racing", "ontario-tech"],
     list: ["futurify", "hack-the-6ix", "paper", "formula-racing", "ontario-tech"],
   },
   {
     label: "awards",
-    lines: [
-      [
-        { key: "awards" },
-        { text: "Cursor", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "1st place. stock defender: two ai lawyers put a stock on trial" },
-        ", ",
-        { text: "Hack Western", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "2 prizes: canada life, and mlh best use of entire" },
-        ", ",
-        { text: "Stupid Ideas", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "2nd overall. chud go: pokemon go, but you catch your friends" },
-        ", ",
-        { text: "Battle of the Schools", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "community choice, for the artery finder" },
-      ],
+    lines: [],
+    four: [
+      { text: "Cursor", note: "1st place", quiet: true, cups: { colours: ["gold"], say: "1st place" }, open: "awards", scene: "cursor", caption: "stock defender: two ai lawyers put a stock on trial" },
+      { text: "Hack Western", note: "2 prizes", quiet: true, cups: { colours: ["gold", "gold"], say: "2 prizes" }, href: "#uncle", scene: "western", caption: "uncle: canada life, and mlh best use of entire" },
+      { text: "Stupid Ideas", note: "2nd overall", quiet: true, cups: { colours: ["silver"], say: "2nd overall" }, open: "awards", scene: "chud", caption: "chud go: pokemon go, but you catch your friends" },
+      { text: "Battle of the Schools", note: "community choice", quiet: true, cups: { colours: ["bronze"], say: "Community Choice" }, href: "#aortic-branch-detection", scene: "crowd", caption: "for the artery finder" },
     ],
     drop: wins,
     list: wins,
@@ -559,6 +551,8 @@ export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; sc
 export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   tag: "ask me!",
+  /** What the sign on his desk says, in order. It stays on the last one. */
+  signs: ["lil jeff", "at your service", "ask me anything"],
   /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
   hooks: ["are you free next summer?", "what's your best project?", "what do you do?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */

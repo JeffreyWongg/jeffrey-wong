@@ -2,6 +2,7 @@ import Chat from "./components/Chat";
 import CommitGraph from "./components/CommitGraph";
 import CourtLines from "./components/CourtLines";
 import Drop from "./components/Drop";
+import Four from "./components/Four";
 import Foot from "./components/Foot";
 import List from "./components/List";
 import Intro from "./components/Intro";
@@ -54,12 +55,13 @@ export default function Home() {
             <div className="story">
               <div className="made">
                 <h2>
-                  {made.title} <a href="#work" className="act">{made.all}</a>
+                  {made.title} <a href="#work" className="name">{made.all}</a>
                 </h2>
                 <Tiles items={tiles.slice(0, 4)} />
               </div>
               {story.map((group) => (
                 <div key={group.label} className="lines" data-kind={group.label}>
+                  {group.four ? <Four label={group.label} items={group.four} /> : null}
                   {group.lines.map((parts, i) => (
                     <Sentence key={i} parts={parts} />
                   ))}
