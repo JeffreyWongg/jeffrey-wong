@@ -6,7 +6,7 @@ import { chat, contact, experience, projects, type Link, type Topic } from "../l
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
 import { onward, tour as plan, type Stop } from "../lib/tour";
-import Desk from "./Desk";
+import Booth from "./Booth";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
 type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number } };
@@ -336,6 +336,7 @@ export default function Chat({ away }: { away?: string }) {
 
   return (
     <>
+      <div className="side">
       <section
         ref={boxRef}
         className={open ? "chat open" : side === "up" ? "chat up" : "chat idle"}
@@ -407,14 +408,15 @@ export default function Chat({ away }: { away?: string }) {
           </div>
         </div>
         <p className="job">{chat.job}</p>
-        <Desk onOpen={more} />
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
           <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">
             {hook ?? chat.tag}
           </span>
           <MiniJeff mood={mood} talking={open && typing} />
+          <Booth mood={mood} talking={open && typing} />
         </button>
       </section>
+      </div>
     <div ref={handRef} className="hand" aria-hidden="true">
       <svg viewBox="0 0 11 16" width="22" height="32" shapeRendering="crispEdges">
         <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />

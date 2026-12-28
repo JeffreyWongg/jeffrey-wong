@@ -29,7 +29,7 @@ export async function greet(hand: HTMLElement, stop: AbortSignal, say: (text: st
   const [hey, ask, over] = chat.greet;
   const put = (x: number, y: number) => (hand.style.translate = `${Math.round(x)}px ${Math.round(y)}px`);
   try {
-    const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
+    const me = find(".booth, .chat .jeff, .tabs .face")?.getBoundingClientRect();
     const stage = document.querySelector(".stage")?.getBoundingClientRect();
     if (!me || !stage) return;
     hand.dataset.hello = "";
@@ -115,7 +115,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   };
 
   // he starts from himself
-  const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
+  const me = find(".booth, .chat .jeff, .tabs .face")?.getBoundingClientRect();
   if (me && hand.dataset.on === undefined) {
     hand.style.transition = "none";
     hand.style.translate = `${Math.round(me.left + me.width / 2)}px ${Math.round(me.top + me.height / 2)}px`;

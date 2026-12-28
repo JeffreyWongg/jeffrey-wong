@@ -3,7 +3,7 @@
 :root { color-scheme: dark; }
 /* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
    so they look the same on the light page: bright dots on black. */
-:root, .stage canvas, .tile canvas, .desk canvas, .shot, .tabs, .days, .ramp {
+:root, .stage canvas, .tile canvas, .booth, .shot, .tabs, .days, .ramp {
   --bg: #13100c;
   --ink: #f1e8d8;
   --soft: #b0a290;
@@ -18,11 +18,11 @@
 /* the maple floor by day */
 [data-theme="home"] {
   color-scheme: light;
-  --bg: #dcc7a3;
+  --bg: #ebd2a4;
   --ink: #1d150d;
-  --soft: #54442f;
-  --chip: #cab286;
-  --empty: #cfb98f;
+  --soft: #54412a;
+  --chip: #d6b77f;
+  --empty: #dfc391;
   --accent: #8f2d04;
 }
 :root { --glass: color-mix(in oklab, var(--bg) 55%, transparent); }
@@ -39,6 +39,11 @@ body {
   font: 400 0.875rem/1.65 var(--font-mono-text), ui-monospace, monospace;
   font-feature-settings: "ss05"; /* the plain f */
 }
+/* real boards by day, with the lines painted white and the key in orange */
+[data-theme="home"] body { background: var(--bg) url("/maple.svg"); }
+/* a flat patch behind words would show on the boards */
+[data-theme="home"] .tile b { background: none !important; contain: paint; }
+[data-theme="home"] .court.floor { color: #fffaf0; caret-color: #e8641c; }
 /* the pictures are slightly see-through, so the game goes on behind them too */
 :root { --pane: color-mix(in oklab, #1d1813 62%, transparent); }
 [data-theme="home"] { --pane: #1d1813; }
@@ -176,7 +181,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .lines .quiet { font-size: 1.0625rem; }
 .lines[data-kind="projects"] { display: none; }
 /* four side by side: the name, and under it what it was */
-.desk, .job { display: none; }
+.booth, .job { display: none; }
 .key i { font-style: normal; }
 .four li { display: grid; justify-items: start; align-content: start; }
 .four .quiet { white-space: nowrap; }
@@ -543,22 +548,23 @@ body:has(.pop[open]) { overflow: hidden; }
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
-/* with open court beside the page he sits at the scorer's table, next to the picture, where people are already looking */
+.side { display: contents; }
+/* With open court beside the page he has a picture of his own: a broadcast booth, level with the big picture and as tall.
+   It belongs to the page, so it scrolls with it, and waits at the top of the window on a long one. */
 @media (min-width: 1400px) and (not (pointer: coarse)) {
-  .chat { left: calc(50% + var(--column) / 2 + clamp(0rem, 50vw - 45rem, 1rem)); right: 1.1rem; top: 10.2rem; bottom: auto; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; }
-  .me { margin-left: 1rem; clip-path: inset(-5rem -10rem 0); }
-  .jeff { --tall: 144px; image-rendering: pixelated; } /* his real size, dot for dot */
-  .chat .talk { display: block; z-index: 1; width: min(20rem, 100%); max-height: calc(100svh - 21rem); overflow-y: auto; padding-top: 0.8rem; border-top: 6px solid var(--line); }
+  .side { --booth: max(var(--art), 240px); display: block; position: absolute; z-index: 3; left: calc(100% + 1rem + clamp(0rem, 50vw - 45rem, 1rem)); top: max(-2.6rem, var(--intro) + 0.7rem + var(--art) - var(--booth)); bottom: 0; width: 280px; pointer-events: none; }
+  .chat { position: sticky; top: 1.2rem; right: auto; bottom: auto; flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .me .jeff { display: none; }
+  .booth { display: block; width: 280px; height: var(--booth); image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--pane); clip-path: var(--cut); }
+  .chat .talk { z-index: 1; width: auto; margin: 0.65rem 3px 3px; max-height: calc(100svh - var(--booth) - 8rem); overflow-y: auto; }
   .talk::after { content: none; }
   .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
-  .chat.idle .talk { display: none; }
-  .chat.idle .desk { display: block; margin-top: -60px; }
-  .desk canvas { background: linear-gradient(var(--empty) 0 0) 214px 20px / 52px 34px no-repeat, linear-gradient(transparent 60px, var(--empty) 60px 126px, transparent 126px); display: block; width: 280px; height: 132px; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); }
-  .chat.idle .desk { position: relative; z-index: 2; }
-  .chat.idle .me { z-index: 1; translate: 0 20px; } /* behind his desk, not on it */
-  .chat.idle .job { display: block; width: 280px; margin-top: 0.6rem; background: var(--bg); color: var(--soft); font-size: 0.75rem; line-height: 1.5; text-align: center; text-wrap: balance; }
-  .tag { right: auto; left: 1rem; max-width: none; white-space: nowrap; }
-  .tag::after { right: auto; left: 2.6rem; }
+  .job { display: block; margin-top: 0.65rem; color: var(--soft); font-size: 0.75rem; line-height: 1.5; text-wrap: balance; }
+  .chat:is(.open, [data-side="up"]) .job { display: none; }
+  /* the question on offer comes out from under his desk */
+  .me { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0.85rem; }
+  .tag { position: relative; inset: auto; margin-left: 3px; max-width: none; white-space: nowrap; }
+  .tag::after { right: auto; left: 2.2rem; top: auto; bottom: calc(100% + 3px); rotate: 180deg; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }
@@ -572,7 +578,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
-  @media (min-width: 1400px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { translate: none; } .me:active .jeff { translate: 0 -6px; } }
+  @media (min-width: 1400px) and (not (pointer: coarse)) { .me { animation: none; } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
@@ -824,7 +830,7 @@ body:has(.pop[open]) { overflow: hidden; }
   /* the game carries on behind an open page, but quietly */
   body:has(:is(.panel:target, .solo)) .court { opacity: 0.45; }
   /* the players run behind the words like behind a wall, and show in the gaps between them */
-  :is(main > p, .under-art, .tile b, .tile > span, .lines > p, .lines .drop, .total, .foot, .panel > p, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
+  [data-theme="away"] :is(main > p, .under-art, .tile b, .tile > span, .lines > p, .lines .drop, .total, .foot, .panel > p, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */
   body:has(.panel:target) .top { position: absolute; margin: 0; }
