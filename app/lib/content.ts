@@ -194,7 +194,7 @@ const wins: Drop[] = [
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
  * covers the names on its own row, in the same order: a string is
  * the slug of a project or job below. On a phone, `list` takes the place of the sentence and its [more]: one row each. */
-/** `four` is a short list, one line each: the name, what it was, and `more` at the end of the line. */
+/** `four` is a short list, one line each: the name and what it was. `more` is when, or for what. */
 export type Spot = Mention & { note: string; more: string };
 export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (string | Drop)[]; list?: (string | Drop)[] }[] = [
   // phones only: the way to the rest of the projects
@@ -231,7 +231,7 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
     lines: [
       [
         { key: "ieee paper" },
-        { text: "drones that check reports of violence", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
+        { text: "drones that check violence reports", quiet: true, href: "#paper", scene: "drone", caption: "co-author, presented at ieee mobiwac 2026" },
       ],
     ],
   },

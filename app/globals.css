@@ -182,17 +182,18 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .four .cups .icon { width: 0.6875rem; height: 0.6875rem; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   html { font-size: 114.3%; scrollbar-gutter: stable; } /* 16px for reading; long pages shouldn't push short ones sideways */
-  .column { padding-block: 1.6rem 2.5rem; }
-  .top { margin-bottom: 1.4rem; gap: 0.5rem; }
-  .menu { gap: 0.62rem; }
+  /* The page is two halves and a gap. A year of squares fills one half, so the size of a square sets the width. */
+  :root { --gap: 1.5rem; --half: calc(var(--week) * 53); --column: calc(var(--half) * 2 + var(--gap) + 2rem); --week: 6px; }
+  .column { padding-block: 1.2rem 1.5rem; }
+  .top { margin-bottom: 0.8rem; }
   /* The name, the art and the first line under it sit in the same place on every page, so nothing jumps between them. */
-  :root { --intro: 6.3rem; }
+  :root { --rest: 39.6rem + 11svh; --intro: 5.55rem; --art: clamp(4.5rem, 100svh - (var(--rest)), 22rem); } /* the picture takes the height that everything else on the front page leaves */
   main { position: relative; }
-  main:not(.lost) > p { margin: 0 !important; line-height: 2.1rem; white-space: nowrap; }
+  main:not(.lost) > p { margin: 0 !important; line-height: 1.85rem; white-space: nowrap; }
   main:has(.solo) { padding-top: var(--intro); }
-  .stage { margin-block: 1.1rem 0; }
-  .stage > :is(button, .art) { height: clamp(8.5rem, 27svh, 20rem); }
-  main:has(:is(.panel:target, .solo) > .shot) > .stage > :is(button, .art) { height: 7rem; } /* a page with a photo has two pictures, so the drawing makes room */
+  .stage { margin-block: 0.7rem 0; }
+  .stage > :is(button, .art) { height: var(--art); }
+  main:has(:is(.panel:target, .solo) > .shot) > .stage > :is(button, .art) { height: min(7rem, var(--art)); } /* a page with a photo has two pictures, so the drawing makes room */
   main:has(.solo) > .stage { margin-bottom: 2rem; } /* there is no row of buttons here to make the gap */
   .stage p[data-idle="1"] { text-align: right; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
   /* a page's title takes the lines of the introduction */
@@ -200,42 +201,50 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .panel h2 { font-size: 2.5rem; }
   .panel > header + * { margin-top: 0 !important; }
   main:has(.panel:target) > p { visibility: hidden; }
-  main > .under { flex: 1; margin-top: 1rem; }
+  main > .under { flex: 1; margin-top: 0.3rem; }
+  main:has(.story):not(:has(.panel:target)) { min-height: calc(100svh - 5.2rem); } /* the footer waits below the screen */
   .under:has(.panel:target) .story { display: none; } /* a short page shouldn't be as long as the front page */
-  /* one thing after another, with room around each: what's below can wait until someone scrolls */
-  .story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.2rem 1.25rem; align-content: start; }
-  .story > * { grid-column: 1 / -1; min-width: 0; }
-  .story > :is([data-kind="paper"], [data-kind="hobbies"]) { grid-column: auto; }
+  /* everything on one screen: the projects across the top, then two halves side by side */
+  .story { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); --row: 1.35rem; gap: var(--row) var(--gap); align-content: start; }
+  .story > * { min-width: 0; }
+  .story > .made { grid-column: 1 / -1; }
+  .story > .commits { grid-area: 3 / 2 / 6 / 3; }
+  .story > :is([data-kind="skills"], [data-kind="paper"], [data-kind="hobbies"]) { grid-column: 1; }
+  .story > :is([data-kind="paper"], [data-kind="hobbies"]) { margin-top: calc(0.55rem - var(--row)); } /* three lines of one list */
   /* the same heading over every group, and the button beside one always looks the same */
-  :is(.story .made h2, .story .key, .panel .made h3, .rows h3) { display: block; margin: 0 0 0.7rem; color: var(--ink); font: 400 1.625rem/1.625rem var(--font-jersey), monospace; letter-spacing: 0; }
+  :is(.story .made h2, .story .key, .panel .made h3, .rows h3) { display: block; margin: 0 0 0.45rem; color: var(--ink); font: 400 1.5rem/1.5rem var(--font-jersey), monospace; letter-spacing: 0; }
   .story .made h2 { display: flex; align-items: center; gap: 0.7rem; }
   .story :is(.made h2 .name, .drop summary) { display: inline-flex; align-items: center; height: 1.5rem; margin: 0 2px; padding: 0 0.55rem; background: var(--fill, var(--chip)); box-shadow: 2px 0 var(--fill, var(--chip)), -2px 0 var(--fill, var(--chip)); color: var(--ink); font: 400 1.0625rem/1 var(--font-jersey), monospace; letter-spacing: 0.01em; }
   .story :is(.made h2 .name, .drop summary):is(:hover, :focus-visible), .story .drop[open] summary { --fill: var(--ball); color: var(--on-accent); }
   .story .drop summary .act::before, .story .drop summary .act::after { content: none; }
   .story .key i { display: none; }
-  /* two big pictures to a row */
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.7rem 1.25rem; }
-  .tile canvas, .panel .tiles canvas { height: 9.5rem; margin-bottom: 0.7rem; }
-  .tile b, .panel .tiles li b { font-size: 1.5rem; }
-  .tile b .cups .icon { width: 0.875rem; height: 0.875rem; }
-  .tile > span { margin-top: 0.25rem; font-size: 0.8125rem; line-height: 1.5; text-wrap: balance; }
-  /* jobs and awards: a line each */
+  .tiles { gap: 1.4rem var(--gap); }
+  .tile canvas, .panel .tiles canvas { height: clamp(4.4rem, 11svh, 7.5rem); margin-bottom: 0.45rem; }
+  .tile b, .panel .tiles li b { font-size: 1.3125rem; }
+  .tile b .cups .icon { width: 0.8125rem; height: 0.8125rem; }
+  .tile > span { font-size: 0.8125rem; line-height: 1.4; text-wrap: balance; }
+  /* jobs and awards: a line each. When, and for what, is on their own pages */
   .lines:has(> .four) { display: grid; grid-template-columns: auto 1fr; column-gap: 0.7rem; }
   .four { grid-area: 2 / 1 / 3 / 3; }
-  .four li { display: grid; grid-template-columns: 14.5rem 1fr auto; align-items: center; min-height: 2.6rem; }
+  .four li { display: grid; grid-template-columns: 10.2rem 1fr; align-items: center; min-height: 1.75rem; }
   .four li > span { margin: 0; font-size: 0.8125rem; }
-  .four li > .also { justify-self: end; }
-  .four .cups { min-width: 2.3rem; margin: 0; }
+  .four li > .also { display: none; }
+  .four .cups { min-width: 2.1rem; margin: 0; }
   .four .cups .icon { width: 0.8125rem; height: 0.8125rem; }
-  .story .lines .quiet { font-size: 1.3125rem; }
-  .story .lines p { font-size: 0.875rem; line-height: 1.9; }
-  .story [data-kind="hobbies"] .quiet, .story [data-kind="paper"] .quiet { font-size: 1.1875rem; }
+  /* a heading with its words beside it */
+  .story .lines:not(:has(> .four)) p { position: relative; padding-left: 6.1rem; }
+  .story .lines:not(:has(> .four)) .quiet { font-size: 1.125rem; }
+  .story [data-kind="hobbies"] p { word-spacing: -0.15em; }
+  .story .lines:not(:has(> .four)) .key { position: absolute; left: 0; top: 0; }
+  .story [data-kind="skills"] p { text-wrap: pretty; }
+  .story .lines .quiet { font-size: 1.1875rem; }
+  .story .lines p { font-size: 0.8125rem; line-height: 1.6; }
   .lines:has(> .four) .drop { grid-area: 1 / 2; }
   .lines:has(> .four) .drop summary { position: relative; width: max-content; }
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
   .lines:has(.drop[open]) { z-index: 2; }
-  .lines .told { position: absolute; z-index: 3; top: 2.3rem; left: 0; right: 0; margin: 0; padding: 1rem 1.1rem; border: 0; background: var(--bg); box-shadow: 2px 0 var(--soft), -2px 0 var(--soft), 0 2px var(--soft), 0 -2px var(--soft); }
+  .lines .told { position: absolute; z-index: 3; bottom: 100%; left: calc(-100% - var(--gap)); right: 0; margin: 0; padding: 1rem 1.1rem; border: 0; background: var(--bg); box-shadow: 2px 0 var(--soft), -2px 0 var(--soft), 0 2px var(--soft), 0 -2px var(--soft); }
   .told > div { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
   .told p { grid-column: 1 / -1; color: var(--soft); line-height: 1.55; }
   .told p:first-child { grid-column: 1; color: var(--ink); }
@@ -246,9 +255,31 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story:has(.drop[open]) > :not(:has(.drop[open])) { opacity: 0.3; }
   main:has(.drop[open]):not(:has(.chat.open)) .stage { opacity: 0.3; }
   body:has(.drop[open]) .foot { opacity: 0.3; }
-  .column > .foot { margin-top: 3.2rem; padding-top: 1rem; }
-  .commits .total { margin-top: 0.6rem; }
+  .column > .foot { margin-top: 1.6rem; padding-top: 1rem; }
+  .story .scale { display: none; }
+  .panel > :is(p, .points, .notes, .quote) { max-width: 46rem; }
+  .shot:not(:has(.screen + .screen)) { max-width: 40rem; margin-inline: auto; }
 }
+/* shorter windows get less space between things before the words get any smaller */
+@media (max-height: 939px) and (min-width: 720px) and (not (pointer: coarse)) { html { font-size: 107.15%; } }
+@media (max-height: 839px) and (min-width: 720px) and (not (pointer: coarse)) {
+  :root { --rest: 40.1rem; --intro: 4.95rem; }
+  .column { padding-top: 0.7rem; }
+  .top { margin-bottom: 0.5rem; }
+  main:not(.lost) > p { line-height: 1.65rem; }
+  .story { --row: 0.95rem; }
+  .story > :is([data-kind="paper"], [data-kind="hobbies"]) { margin-top: calc(0.2rem - var(--row)); }
+  .story .tile canvas { height: 4.4rem; margin-bottom: 0.35rem; }
+  .story .four li { min-height: 1.6rem; }
+}
+@media (max-height: 759px) and (min-width: 720px) and (not (pointer: coarse)) { html { font-size: 100%; } }
+/* how wide the squares, and so the page, can be beside lil jeff's desk (from 1400) or without it */
+@media (min-width: 800px) and (not (pointer: coarse)) { :root { --week: 6.5px; } }
+@media (min-width: 860px) and (not (pointer: coarse)) { :root { --week: 7px; } }
+@media (min-width: 940px) and (not (pointer: coarse)) { :root { --week: 7.5px; } }
+@media (min-width: 1400px) and (not (pointer: coarse)) { :root { --week: 7px; } }
+@media (min-width: 1480px) and (not (pointer: coarse)) { :root { --week: 7.5px; } }
+@media (min-width: 1540px) and (not (pointer: coarse)) { :root { --week: 8px; } }
 .under-art { position: relative; display: flex; justify-content: flex-end; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
 .music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
 .music::after { content: ""; position: absolute; inset: -11px -8px; } /* bigger tap area */
@@ -413,7 +444,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .panel li time { margin-left: auto; color: var(--soft); white-space: nowrap; }
 @media (min-width: 720px) and (not (pointer: coarse)) {
   .panel#about dl > div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); margin-top: 1.4rem; }
-  .panel .rows { margin-top: 3.2rem; }
+  .panel .rows { margin-top: 2.2rem; }
   .panel li a:not(.email, .tile) { align-items: center; min-height: 2.4rem; }
   .panel li b { font-size: 1.3125rem; }
 }
@@ -496,8 +527,8 @@ body:has(.pop[open]) { overflow: hidden; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
 /* with open court beside the page he sits at the scorer's table, next to the picture, where people are already looking */
-@media (min-width: 1240px) and (not (pointer: coarse)) {
-  .chat { left: calc(50% + var(--column) / 2 + clamp(1rem, 50vw - 39rem, 1.6rem)); right: 1.1rem; top: 10.2rem; bottom: auto; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; }
+@media (min-width: 1400px) and (not (pointer: coarse)) {
+  .chat { left: calc(50% + var(--column) / 2 + clamp(0rem, 50vw - 45rem, 1rem)); right: 1.1rem; top: 10.2rem; bottom: auto; flex-direction: column-reverse; justify-content: flex-end; align-items: flex-start; gap: 0; }
   .me { margin-left: 1rem; clip-path: inset(-5rem -10rem 0); }
   .jeff { --tall: 144px; image-rendering: pixelated; } /* his real size, dot for dot */
   .chat .talk { display: block; z-index: 1; width: min(20rem, 100%); max-height: calc(100svh - 21rem); overflow-y: auto; padding-top: 0.8rem; border-top: 6px solid var(--line); }
@@ -524,7 +555,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
-  @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { translate: none; } .me:active .jeff { translate: 0 -6px; } }
+  @media (min-width: 1400px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { translate: none; } .me:active .jeff { translate: 0 -6px; } }
   @keyframes spot { from { opacity: 0.15; } }
 }
 
@@ -557,7 +588,7 @@ body:has(.pop[open]) { overflow: hidden; }
 /* big monitors: everything grows together */
 @media (min-width: 2200px) and (min-height: 1200px) and (not (pointer: coarse)) {
   html { font-size: 143%; }
-  :root { --week: 16px; }
+  :root { --week: 11px; }
 }
 
 .panel .emails .email { color: var(--ink); text-align: left; }
@@ -567,12 +598,13 @@ body:has(.pop[open]) { overflow: hidden; }
 /* the page arrives in order, top to bottom, and the rest comes up as someone scrolls to it */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-arrived]) :is(main > .stage, .story > .made) { animation: settle 0.5s steps(6) 0.1s backwards; }
-  html:not([data-arrived]) .story > .made { animation-delay: 0.3s; }
+  html:not([data-arrived]) .story > .made { animation-delay: 0.25s; }
+  html:not([data-arrived]) .story > :not(.made) { animation: settle 0.5s steps(6) 0.45s backwards; }
   @keyframes settle { from { opacity: 0; translate: 0 8px; } }
   @supports (animation-timeline: view()) {
     @media (min-width: 720px) and (not (pointer: coarse)) {
-      :is(.story > :not(.made), .panel .rows, .panel dl > div) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
-      @keyframes rise { from { opacity: 0; translate: 0 2.5rem; } }
+      :is(.panel .rows, .panel dl > div) { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+      @keyframes rise { from { translate: 0 1.5rem; } } /* no fading: a row can rest halfway up, and has to be readable there */
     }
   }
 }
