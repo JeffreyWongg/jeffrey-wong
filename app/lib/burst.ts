@@ -3,6 +3,7 @@
 // goes to its own place on the page. Nothing is drawn that the site doesn't already have: its dots, its ball, its hoop.
 // The graphics card moves the dots. Where each one is depends only on the time, so nothing has to be remembered.
 import { GRID, PX } from "./dither";
+import { BAYER, build } from "./gl";
 import { snapshot } from "./snapshot";
 
 type Spot = { x: number; y: number; r: number; spin: number };
@@ -44,9 +45,6 @@ function track(keys: [number, ...number[]][]) {
     });
   };
 }
-
-const BAYER = `const float B[16] = float[16](${GRID.map((v) => (v / 255).toFixed(4)).join(",")});
-float grid(vec2 p){ ivec2 q = ivec2(p) & 3; return B[q.y*4+q.x]; }`;
 
 const f = (v: number) => v.toFixed(4); // the graphics card wants a decimal point
 const DOT_VERT = `#version 300 es
@@ -153,27 +151,6 @@ void main(){
   float light = max(0., -q.x*.5-q.y*.62+z*.6), lum = seam < .055 ? 0. : min(1.,.26+light*.95);
   o = vec4(lum > grid(p) ? hot : back, 1.);
 }`;
-
-const build = (gl: WebGL2RenderingContext, vert: string, frag: string) => {
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) {
-    const shader = gl.createShader(type);
-    if (!shader) throw new Error("no shader");
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error([gl.getProgramInfoLog(program), ...(gl.getAttachedShaders(program) ?? []).map((one) => gl.getShaderInfoLog(one))].join("\n"));
-  const found = new Map<string, WebGLUniformLocation | null>();
-  return {
-    program,
-    at: (name: string) => {
-      if (!found.has(name)) found.set(name, gl.getUniformLocation(program, name));
-      return found.get(name) ?? null;
-    },
-  };
-};
 
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map((v) => Number(v) / 255);
 
