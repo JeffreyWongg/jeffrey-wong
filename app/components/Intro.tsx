@@ -5,34 +5,17 @@ import { pageBall } from "../lib/ball";
 import { isRoomy } from "../lib/court";
 import { site } from "../lib/content";
 import { type Ball, clamp, FLIGHT, HIT, type Look, makeStadium, REVEAL } from "../lib/stadium";
+import { walker } from "../lib/walk";
 
-const APPEAR = 0.18; // the arena comes out of the dark, dot by dot, in seconds
+const APPEAR = 0.15; // the tunnel comes out of the dark, dot by dot, in seconds
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map((n) => Number(n) / 255);
 
-/** The name in the page's own lettering, as a grid of filled and empty pixels. */
-const lettering = async (family: string) => {
-  const font = `40px ${family}`;
-  await Promise.race([document.fonts.load(font, site.name), new Promise((done) => setTimeout(done, 700))]).catch(() => {});
-  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  if (!pen) throw new Error("no canvas");
-  pen.font = font;
-  const width = Math.ceil(pen.measureText(site.name).width) + 8;
-  [pen.canvas.width, pen.canvas.height] = [width, 64];
-  pen.font = font;
-  pen.fillText(site.name, 4, 44);
-  const { data } = pen.getImageData(0, 0, width, 64);
-  const inked = (x: number, y: number) => data[(y * width + x) * 4 + 3] > 110;
-  let [left, top, right, bottom] = [width, 64, 0, 0];
-  for (let y = 0; y < 64; y++)
-    for (let x = 0; x < width; x++) if (inked(x, y)) [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)];
-  return { wide: right - left + 1, tall: bottom - top + 1, on: (x: number, y: number) => inked(x + left, y + top) };
-};
-
 /**
- * The stadium fly-in follows one basketball. The camera comes in over the name on the arena's roof as the ball drops
- * past it, the light from the bounce runs across the court and up through the crowd, and the ball lands where the one
- * on the page is. The court it ends on is the page background. It plays when someone arrives (page.tsx decides that
- * before the first paint), and again from the "replay intro" button under the art. Any tap, scroll or key ends it.
+ * The way in, filmed from behind him: he comes out of the players' tunnel into a dark arena, the crowd's wristbands spell
+ * his first name over the last name on his back, and he throws the ball up. It lights the court where it lands, then
+ * bounces to where the one on the page is. The court it ends on is the page background. It plays when someone arrives
+ * (page.tsx decides that before the first paint), and again from the "replay intro" button under the art. Any tap,
+ * scroll or key ends it.
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -69,7 +52,12 @@ export default function Intro() {
 
       let stadium;
       try {
-        made ??= lettering(getComputedStyle(canvas).fontFamily).then((name) => makeStadium(canvas, name));
+        made ??= (async () => {
+          const family = getComputedStyle(canvas).fontFamily;
+          const [first, last] = site.name.split(" ");
+          await Promise.race([document.fonts.load(`60px ${family}`, last), new Promise((done) => setTimeout(done, 700))]).catch(() => {});
+          return makeStadium(canvas, first, walker(last.toUpperCase(), family));
+        })();
         stadium = await made;
       } catch {
         if (!off.signal.aborted) stop(); // no graphics card: the page is simply there
@@ -77,7 +65,7 @@ export default function Intro() {
       }
       if (off.signal.aborted) return;
 
-      const { size, draw, above } = stadium;
+      const { size, draw, spot, thrown } = stadium;
       let look: Look;
       const fit = () => {
         const half = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 672) / 2;
@@ -90,15 +78,11 @@ export default function Intro() {
 
       const ballAt = (t: number): Ball | null => {
         const to = pageBall.now;
-        if (t < HIT) {
-          const fall = t / HIT;
-          const { x, y, foot, behind } = above(t, 260 * (1 - fall ** 1.8) + 5);
-          return behind ? null : { x, y, r: foot * 5, spin: t * 9 };
-        }
+        if (t < HIT) return thrown(t);
         // one long bounce, off the floor and onto the page
         const k = clamp((t - HIT) / (FLIGHT - HIT));
-        const from = above(t, 5);
-        if (!to) return { ...from, r: from.foot * 5 * (1 - k), spin: t * 9 };
+        const from = spot(t, [0, 0, 5]);
+        if (!to) return { x: from.x, y: from.y, r: from.foot * 5 * (1 - k), spin: t * 9 };
         const mix = (a: number, b: number) => a + (b - a) * k * k * (3 - 2 * k);
         const hop = 4 * k * (1 - k);
         return { x: mix(from.x, to.x), y: mix(from.y, to.y) - hop * innerHeight * 0.26, r: mix(from.foot * 5, to.r) + hop * innerHeight * 0.045, spin: to.spin + (1 - k) * 9 };
