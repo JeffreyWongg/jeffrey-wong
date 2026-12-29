@@ -270,7 +270,11 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   /* a heading with its words beside it */
   .story .lines:not(:has(> .four)) p { position: relative; padding-left: 6.1rem; }
   .story .lines:not(:has(> .four)) .quiet { font-size: 1.125rem; }
-  .story [data-kind="hobbies"] p { word-spacing: -0.15em; }
+  /* one line at every width: spaces instead of commas, and orange dots alone say "asks lil jeff" until there's room for the bubble */
+  .story .lines[data-kind="hobbies"] p { font-size: 0; white-space: nowrap; }
+  .story .lines[data-kind="hobbies"] :is(a, button) { margin-right: 0.65rem; font-size: 1rem; }
+  .story .lines[data-kind="hobbies"] .mark .icon.icon.icon { width: 0.625rem; height: 0.625rem; margin-left: 0.25rem; }
+  .story .lines[data-kind="hobbies"] [data-mark="talk"] { display: none; }
   .story .lines:not(:has(> .four)) .key { position: absolute; left: 0; top: 0; }
   .story [data-kind="skills"] p { text-wrap: pretty; }
   .story .lines .quiet { font-size: 1.1875rem; }
@@ -316,7 +320,11 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 @media (min-width: 1240px) and (not (pointer: coarse)) { :root { --week: 6.5px; } }
 @media (min-width: 1340px) and (not (pointer: coarse)) { :root { --week: 7px; } }
 @media (min-width: 1480px) and (not (pointer: coarse)) { :root { --week: 7.5px; } }
-@media (min-width: 1540px) and (not (pointer: coarse)) { :root { --week: 8px; } }
+@media (min-width: 1540px) and (not (pointer: coarse)) {
+  :root { --week: 8px; }
+  .story .lines[data-kind="hobbies"] :is(a, button) { font-size: 1.125rem; }
+  .story .lines[data-kind="hobbies"] [data-mark="talk"] { display: inline; }
+}
 .under-art { position: relative; display: flex; justify-content: flex-end; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
 .music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
 .music::after { content: ""; position: absolute; inset: -11px -8px; } /* bigger tap area */
