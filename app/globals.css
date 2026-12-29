@@ -677,7 +677,7 @@ body:has(.pop[open]) { overflow: hidden; }
   }
 }
 
-/* the fly-in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
+/* the opening; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
 .intro { display: none; }
 [data-intro] .intro {
   display: block;
@@ -686,10 +686,11 @@ body:has(.pop[open]) { overflow: hidden; }
   z-index: 5;
   background: var(--bg);
 }
-.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); /* flight.ts reads its three colours from here */ }
+.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); /* burst.ts reads its three colours from here */ }
 :is([data-intro="on"], [data-intro="out"]) .intro { background: none; } /* the canvas paints its own, so the page can come through it */
-.intro p { position: absolute; right: 1.2rem; bottom: calc(1rem + env(safe-area-inset-bottom)); margin: 0; padding: 0 0.4rem; background: var(--bg); color: var(--soft); font-size: 0.8125rem; }
-[data-intro="out"] .intro p { opacity: 0; }
+.intro img { position: absolute; }
+.intro p { position: absolute; z-index: 1; right: 1.2rem; bottom: calc(1rem + env(safe-area-inset-bottom)); margin: 0; padding: 0 0.4rem; background: var(--bg); color: var(--soft); font-size: 0.8125rem; }
+.intro[data-late] p, [data-intro="out"] .intro p { opacity: 0; }
 .taps, .list { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */

@@ -2,97 +2,140 @@
 
 import { useEffect, useRef } from "react";
 import { pageBall } from "../lib/ball";
+import { Burst, END, SHEET, SWISH } from "../lib/burst";
 import { site } from "../lib/content";
-import { END, Flight } from "../lib/flight";
 
-const WIPE = 0.55; // seconds for the page to come through at the end
+const AIM = 0.88; // seconds in: the paper is still again, so there is time to read the page
+const LEAVE = 0.4; // seconds it takes to go when someone skips it
+
+/** Shows a circle of an element, or everything but a circle, measured in the window. */
+const circle = (el: HTMLElement, at: { x: number; y: number; r: number } | null, inside = true) => {
+  if (!at) {
+    el.style.removeProperty("mask");
+    el.style.removeProperty("mask-clip");
+    return;
+  }
+  const box = el.getBoundingClientRect();
+  const [from, to] = inside ? ["#000", "transparent"] : ["transparent", "#000"];
+  el.style.mask = `radial-gradient(circle at ${Math.round(at.x - box.left)}px ${Math.round(at.y - box.top)}px, ${from} ${Math.round(at.r)}px, ${to} ${Math.round(at.r) + 1}px)`;
+  el.style.maskClip = "no-clip"; // what hangs out of the column shows too
+};
 
 /**
- * The fly-in: the ball leaves through a night city, through the name in the sky, into the arena and through the hoop,
- * and lands where the ball on the page is. The court it ends on is the page background. It plays when someone arrives
- * (page.tsx decides that before the first paint), and again from the "fly in" button under the art. Any tap, scroll or key
- * ends it.
+ * The opening: the ball comes through his resume and the paper's dots become the page (lib/burst.ts). It plays when
+ * someone arrives (page.tsx decides that before the first paint), and again from the "replay intro" button under the
+ * art. Any tap, scroll or key ends it.
  */
 export default function Intro() {
+  const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
+    const box = boxRef.current;
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    let flight: Flight | null = null;
+    if (!box || !canvas) return;
+    let burst: Burst | null = null;
     let stop = () => {};
+    let gone = false;
+    const paper = new Image();
+    paper.alt = "";
 
-    const play = () => {
+    const play = async () => {
       stop();
+      let off = new AbortController();
+      stop = () => off.abort();
+      const mine = off;
       try {
-        flight ??= new Flight(canvas, site.name);
-        flight.size();
-        flight.draw(0, null);
+        if (!paper.src) paper.src = SHEET.src;
+        await Promise.all([paper.decode(), document.fonts.ready]);
+        if (gone || mine.signal.aborted) return;
+        if (burst) burst.size();
+        else burst = new Burst(canvas, paper);
       } catch {
-        flight = null;
-        delete root.dataset.intro; // this browser can't draw it, so straight to the page
+        burst = null;
+        if (!gone) delete root.dataset.intro; // this browser can't draw it, so straight to the page
         return;
       }
-      const film = flight;
-      const off = new AbortController();
+      const film = burst;
+      off = mine;
+      const pages = [...document.querySelectorAll<HTMLElement>(".column, .tabs")];
       let frame = 0;
       let last = performance.now();
-      let flying = 0;
-      let wipe = 0;
-      let from: { x: number; y: number } | null = null;
+      let t = 0;
+      let left: { x: number; y: number; k: number } | null = null;
+      box.append(paper);
 
-      const land = () => {
-        if (wipe) return;
-        wipe = 0.001;
-        root.dataset.intro = "out";
+      const lay = () => {
+        const { x, y, w, h } = film.sheet;
+        paper.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
       };
-      const done = () => {
-        off.abort();
+      const finish = () => {
+        mine.abort();
         cancelAnimationFrame(frame);
-        film.rest();
+        for (const page of pages) circle(page, null);
+        circle(box, null);
+        paper.remove();
+        delete box.dataset.late;
         delete root.dataset.intro;
       };
       const draw = (now: number) => {
-        const step = Math.min(0.1, Math.max(0, now - last) / 1000);
+        const step = Math.min(0.05, Math.max(0, now - last) / 1000);
         last = now;
-        flying += step;
-        if (flying >= END) land();
-        if (wipe) wipe += step / WIPE;
-        if (wipe >= 1) return done();
-        film.draw(flying, pageBall.now, wipe ** 1.4, from ?? pageBall.now);
+        if (left) {
+          // skipped: the page opens from where they tapped
+          left.k += step / LEAVE;
+          if (left.k >= 1) return finish();
+          circle(box, { ...left, r: left.k ** 1.6 * Math.hypot(innerWidth, innerHeight) }, false);
+        } else {
+          t += step;
+          if (t >= END) return finish();
+          if (t >= AIM) film.aim(pageBall.now);
+          const at = film.paperAt(t);
+          paper.style.translate = `${at.dx}px ${at.dy}px`;
+          if (at.r) paper.style.mask = `radial-gradient(circle at ${at.x}px ${at.y}px, transparent ${at.r}px, #000 ${at.r + 1}px)`;
+          if (t > SWISH) box.dataset.late = ""; // too late to be worth skipping
+          for (const page of pages) circle(page, film.reveal(t));
+        }
+        film.draw(t, pageBall.now);
         frame = requestAnimationFrame(draw);
       };
       const skip = (e: Event) => {
-        if (e instanceof PointerEvent) from ??= { x: e.clientX, y: e.clientY };
-        else if (!wipe) from = { x: innerWidth / 2, y: innerHeight / 2 };
-        land();
+        if (left) return;
+        left = e instanceof PointerEvent ? { x: e.clientX, y: e.clientY, k: 0 } : { x: innerWidth / 2, y: innerHeight / 2, k: 0 };
+        for (const page of pages) circle(page, null);
+        root.dataset.intro = "out";
       };
 
-      const opts = { signal: off.signal, passive: true };
-      addEventListener("resize", () => film.size(), opts);
-      canvas.addEventListener("webglcontextlost", done, opts);
+      const opts = { signal: mine.signal, passive: true };
+      addEventListener("resize", () => (film.size(), lay()), opts);
+      canvas.addEventListener("webglcontextlost", finish, opts);
       for (const name of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(name, skip, opts);
-      root.dataset.intro = "on";
       scrollTo(0, 0);
-      frame = requestAnimationFrame(draw);
+      lay();
+      film.draw(0, null);
+      root.dataset.intro = "on";
+      frame = requestAnimationFrame((now) => ((last = now), draw(now)));
       stop = () => {
-        off.abort();
+        mine.abort();
         cancelAnimationFrame(frame);
       };
     };
     addEventListener("replay", play);
-    if (root.dataset.intro === "wait") play();
+    if (root.dataset.intro === "wait") void play();
     return () => {
+      gone = true;
       removeEventListener("replay", play);
       stop();
+      paper.remove();
+      for (const page of document.querySelectorAll<HTMLElement>(".column, .tabs")) circle(page, null);
       if (root.dataset.intro === "on") root.dataset.intro = "wait"; // so the next mount can pick it up
       else if (root.dataset.intro === "out") delete root.dataset.intro;
     };
   }, []);
 
   return (
-    <div className="intro" aria-hidden="true">
+    <div className="intro" aria-hidden="true" ref={boxRef}>
       <canvas ref={canvasRef} />
       <p>
         <span className="keys">{site.skip.click}</span>

@@ -1,4 +1,4 @@
-// The one basketball. The page's art and the fly-in both draw it, so one can hand it over to the other.
+// The one basketball. The page's art and the opening both draw it, so one can hand it over to the other.
 
 /** How bright the ball is at x, y, where 1 is its edge: 0 to 255, or -1 outside it. The seams are 0. */
 export function ballShade(x: number, y: number, spin: number) {
