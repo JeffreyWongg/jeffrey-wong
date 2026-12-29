@@ -47,8 +47,8 @@ const DEG = Math.PI / 180;
 const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 at; layout(location=1) in vec3 face; layout(location=2) in vec2 uv; layout(location=3) in vec2 what;
-uniform mat4 view; uniform vec3 eye; uniform vec3 side; uniform float t, name, swish, end;
-out vec3 p; out vec2 v; flat out vec3 n; flat out float kind, seed; out float away;
+uniform mat4 view; uniform vec3 side; uniform float t, name, swish;
+out vec3 p; out vec2 v; flat out vec3 n; flat out float kind, seed;
 float h(float x){ return fract(sin(x*127.1+311.7)*43758.5453); }
 void main(){
   kind = what.x; seed = what.y; v = uv; n = face; p = at;
@@ -69,18 +69,17 @@ void main(){
     vec3 dir = normalize(vec3(cos(a)*.45, sin(a)*.45, 1.));
     p += dir*uv.y*620. + side*uv.x*mix(3.,46.,uv.y);
   }
-  away = distance(p, eye);
   gl_Position = view*vec4(p,1.);
 }`;
 
 const FRAG = `#version 300 es
 precision highp float;
-in vec3 p; in vec2 v; flat in vec3 n; flat in float kind, seed; in float away;
+in vec3 p; in vec2 v; flat in vec3 n; flat in float kind, seed;
 uniform sampler2D court; uniform vec3 eye; uniform float t, ring, end, dark;
 out vec4 o;
 float h(vec2 x){ return fract(sin(dot(x,vec2(127.1,311.7)))*43758.5453); }
 void main(){
-  float ink = 0., hot = 0.;
+  float ink = 0., hot = 0., away = distance(p, eye);
   float fog = exp(-away/820.);
   float feet = distance(p.xy, vec2(${RIM},0.));
   // the arena is dim until the light from the bounce reaches it, and brightest right where the ring passes
@@ -100,7 +99,7 @@ void main(){
     if (h(vec2(floor(y/96.),row+way)) > .3) ink = exp(-(c.x*c.x/5.+c.y*c.y/26.))*1.2;
     fog = exp(-away/560.);
   } else if (kind == ${KIND.building}.) {
-    if (n.z > .5) { vec2 e = fwidth(v); ink = .05; }
+    if (n.z > .5) { vec2 e = min(v, 1.-v); ink = .5*step(min(e.x,e.y), .025); } // a lit edge round the roof
     else {
       float shade = .5 + .5*dot(n, normalize(vec3(.75,-.5,0.)));
       vec2 w = v/vec2(6.5,10.);
@@ -110,10 +109,9 @@ void main(){
       float on = step(.46, r);
       float pane = step(.2,f.x)*step(f.x,.8)*step(.25,f.y)*step(f.y,.8);
       float power = mix(on*pane*(.35+r*.65), .16, blur)*(.55+.45*shade);
-      ink = .035 + .06*shade + power;
+      ink = .07*shade*shade + power;
       if (h(cell*1.7+seed) > .9) { hot = power*1.3; ink *= .3; }
     }
-    // tops catch the glow of the arena
     fog = exp(-away/620.);
   } else if (kind == ${KIND.tower}.) {
     float shade = max(0., dot(n, normalize(vec3(-.8,-.6,.1))));
@@ -514,11 +512,15 @@ export class Flight {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);
     if (t < HOOP) {
+      const front = this.ball(t);
+      const most = (front.r * zoom) / project(front.at).d;
       const push = smooth((t - 0.4) / 0.4) * (1 - smooth((t - 3.7) / 0.5));
       for (let i = 1; i <= 26 && push; i++) {
         const { at: where, r } = this.ball(t - i * 0.014);
         const spot = project(where);
-        if (spot.d > near * 2) sphere(spot, (r * zoom * (1.25 - i * 0.03)) / spot.d, 0, push * 0.42 * (1 - i / 27));
+        // the camera has moved on since, so old light can be right in front of it: it never grows past the ball
+        const size = (r * zoom) / spot.d;
+        if (spot.d > near * 2 && size < most * 1.7) sphere(spot, size * (1.2 - i * 0.03), 0, push * 0.42 * (1 - i / 27));
       }
     }
     gl.useProgram(program);

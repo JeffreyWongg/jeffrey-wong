@@ -55,7 +55,7 @@ export function world(words: string[]) {
     quad([[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], uv(d, h), kind, seed);
     quad([[x1, y1, z0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1]], uv(w, h), kind, seed);
     quad([[x0, y1, z0], [x0, y0, z0], [x0, y0, z1], [x0, y1, z1]], uv(d, h), kind, seed);
-    quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], uv(w, d), kind, seed);
+    quad([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [[0, 0], [1, 0], [1, 1], [0, 1]], kind, seed);
     if (unit) quad([[x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0]], uv(w, d), kind, seed);
   };
 
