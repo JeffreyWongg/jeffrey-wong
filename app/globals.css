@@ -3,7 +3,7 @@
 :root { color-scheme: dark; }
 /* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
    so they look the same on the light page: bright dots on black. */
-:root, .stage canvas, .tile canvas, .shot, .tabs, .days, .ramp {
+:root, .intro, .stage canvas, .tile canvas, .shot, .tabs, .days, .ramp {
   --bg: #13100c;
   --ink: #f1e8d8;
   --soft: #b0a290;
@@ -639,13 +639,15 @@ body:has(.pop[open]) { overflow: hidden; }
   z-index: 5;
   background: var(--bg);
 }
-.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); caret-color: var(--accent); }
-.intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
+.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); /* flight.ts reads its three colours from here */ }
+:is([data-intro="on"], [data-intro="out"]) .intro { background: none; } /* the canvas paints its own, so the page can come through it */
+.intro p { position: absolute; right: 1.2rem; bottom: calc(1rem + env(safe-area-inset-bottom)); margin: 0; padding: 0 0.4rem; background: var(--bg); color: var(--soft); font-size: 0.8125rem; }
+[data-intro="out"] .intro p { opacity: 0; }
 .taps, .list { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 
-[data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+[data-intro="out"] .intro { pointer-events: none; }
 
 /* 404 */
 .lost { justify-content: center; padding-bottom: 14svh; }
