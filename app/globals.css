@@ -227,8 +227,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   main:has(.solo) > .stage { margin-bottom: 2rem; } /* there is no row of buttons here to make the gap */
   .stage p[data-idle="1"] { text-align: right; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
   /* a page's title takes the lines of the introduction */
-  .panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.2rem; }
-  .panel > header .back { order: -1; min-height: 1.75rem; } /* above the title, so both start at the edge of the page */
+  section.panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.2rem; }
+  section.panel > header .back { order: -1; min-height: 1.75rem; } /* above the title, so both start at the edge of the page */
   .panel h2 { font-size: 2.5rem; }
   .panel > header + * { margin-top: 0 !important; }
   main:has(.panel:target) > p { visibility: hidden; }
