@@ -10,6 +10,8 @@ import { POSES } from "./walk";
 type P3 = [number, number, number];
 type Keys = [number, number][];
 export type Ball = { x: number; y: number; r: number; spin: number };
+/** The part of the page that is already lit: a circle, in CSS pixels. */
+export type Lit = { x: number; y: number; r: number; fade: number };
 
 const SEGS = 96;
 const END = 150; // how high the camera stops above the court, where the lines match the page background
@@ -24,8 +26,8 @@ const LIFT = 2.2; // the ball goes up over his head
 const THROW = 2.38;
 const CUT = 2.62; // from the roof now
 export const HIT = 3; // it reaches centre court, and the lights come on
-export const REVEAL = 4.15; // from here the page comes up through the court
-export const FLIGHT = 4.5;
+export const FLIGHT = 4.5; // it lands on the page
+export const OPEN = 4.52; // and its light spreads out over the page
 
 export const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
@@ -281,10 +283,11 @@ void main(){ dot_ = vec4(bright * mix(.4, .13, on.x) * smoothstep(1., .5, abs(on
 
 const PRINT_VERT = `void main(){ gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
 const PRINT_FRAG = `${GRID_GL}
-uniform sampler2D scene; uniform vec2 size; uniform float land, shown, half_, roomy, bloom; uniform vec3 ink, hot, ground; uniform vec4 ball;
+uniform sampler2D scene; uniform vec2 size; uniform float land, shown, half_, roomy, bloom; uniform vec3 ink, hot, ground; uniform vec4 ball, light_;
 out vec4 color;
 void main(){
   ivec2 p = ivec2(int(gl_FragCoord.x), int(size.y) - 1 - int(gl_FragCoord.y));
+  float edge = light_.z > 0. ? length(vec2(p) + .5 - light_.xy) - light_.z : 1e4;
   // the page's own ball, seams and all (ball.ts)
   vec2 q = (vec2(p) + .5 - ball.xy) / ball.z;
   if (ball.z > .5 && dot(q, q) < 1.) {
@@ -294,18 +297,21 @@ void main(){
     float light = seam < .055 ? 0. : min(1., .26 + max(0., dot(vec3(q, z), vec3(-.5, -.62, .6))) * .95);
     color = vec4(light > grid(p) ? hot : ground, 1); return;
   }
+  // what the ring has passed is the page itself, coming out of the dark just behind it
+  if (abs(edge) < 1.5 && light_.w > grid(p)) { color = vec4(hot, 1); return; }
+  if (edge < 0.) { color = vec4(ground, 1) * step(grid(p), 1. + edge / (18. + light_.z * .16)); return; }
   // it lands on the page background, which has a dot on every other spot
   bool wide = land > grid(p / 2 + 1);
-  if (wide && (p.x % 2 != 0 || p.y % 2 != 0)) { color = vec4(0); return; }
+  if (wide && (p.x % 2 != 0 || p.y % 2 != 0)) { color = vec4(ground, 1); return; }
   vec2 s = texelFetch(scene, ivec2(p.x, int(size.y) - 1 - p.y), 0).rg;
   // the light at the end of the tunnel takes over the picture
   float reach = length((vec2(p) - size * vec2(.5, .47)) / size.y);
   s.r += bloom * (1.7 - reach);
   float open_ = roomy > 0. ? clamp((abs(float(p.x) - size.x / 2.) - half_) / 75., 0., 1.) : .7;
   float seen = shown * mix(1., open_, land);
-  if (max(s.r, s.g) * seen <= grid(wide ? p / 2 : p)) { color = vec4(0); return; }
+  if (max(s.r, s.g) * seen <= grid(wide ? p / 2 : p)) { color = vec4(ground, 1); return; }
   float alpha = mix(1., .2, land);
-  color = vec4((s.g > s.r ? hot : ink) * alpha, alpha);
+  color = vec4(mix(ground, s.g > s.r ? hot : ink, alpha), 1);
 }`;
 
 export type Look = { ink: number[]; hot: number[]; ground: number[]; half: number; roomy: boolean };
@@ -448,7 +454,7 @@ export const makeStadium = (canvas: HTMLCanvasElement, first: string, art: HTMLC
     return { x: (w / 2 + (focal * by(right)) / deep) * PX, y: (h / 2 - (focal * by(up)) / deep) * PX, foot: (focal / deep) * PX, behind: by(ahead) < 1 };
   };
 
-  const draw = (t: number, ball: Ball | null, look: Look, shown: number) => {
+  const draw = (t: number, ball: Ball | null, look: Look, shown: number, light: Lit | null) => {
     const { eye, right, up, ahead, focal, tall } = camera(t);
     const speed = 135;
     const ring = t > HIT ? (t - HIT) * speed + 0.5 : 0;
@@ -534,6 +540,7 @@ export const makeStadium = (canvas: HTMLCanvasElement, first: string, art: HTMLC
     gl.uniform3fv(print.at("hot"), look.hot);
     gl.uniform3fv(print.at("ground"), look.ground);
     gl.uniform4f(print.at("ball"), (ball?.x ?? 0) / PX, (ball?.y ?? 0) / PX, (ball?.r ?? 0) / PX, ball?.spin ?? 0);
+    gl.uniform4f(print.at("light_"), (light?.x ?? 0) / PX, (light?.y ?? 0) / PX, (light?.r ?? 0) / PX, light?.fade ?? 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 

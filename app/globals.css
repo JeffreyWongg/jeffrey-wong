@@ -691,7 +691,7 @@ body:has(.pop[open]) { overflow: hidden; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 
-[data-intro="out"] .intro { opacity: 0; transition: opacity 0.5s; }
+[data-intro="out"] .intro { background: none; } /* the canvas covers the page itself, and lets go of it as the light spreads */
 
 
 /* 404 */
