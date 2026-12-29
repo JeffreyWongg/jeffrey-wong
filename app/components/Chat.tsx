@@ -177,19 +177,19 @@ export default function Chat({ away }: { away?: string }) {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
     const seconds = Math.max((reply.text.split(" ").length * PACE) / 1000 + 1.6, 5);
-    if (topic?.scene) dispatchEvent(new CustomEvent("say", { detail: { scene: topic.scene, seconds } }));
+    const scene = () => topic?.scene && dispatchEvent(new CustomEvent("say", { detail: { scene: topic.scene, seconds } }));
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
     const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going };
     const hand = handRef.current;
-    if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return;
+    if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
     const run = new AbortController();
     tour.current = run;
     const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
     setTimeout(
       () =>
-        guide(goal, hand, run.signal, (step) => setSteps((all) => [...all, step]))
+        guide(goal, hand, run.signal, (step) => setSteps((all) => [...all, step]), scene) // the picture changes when he gets there, not before
           .catch(stopped) // someone took over, so leave them a link instead
           .finally(() => {
             if (tour.current === run) tour.current = null;

@@ -571,7 +571,7 @@ body:has(.pop[open]) { overflow: hidden; }
 .steps li + li::before { content: ">"; margin-right: 0.5rem; }
 .steps li:last-child { color: var(--ink); }
 /* his cursor */
-.hand { position: fixed; z-index: 4; top: 0; left: 0; display: flex; align-items: flex-end; pointer-events: none; opacity: 0; transition: translate 0.6s cubic-bezier(0.5, 0, 0.15, 1), opacity 0.2s; }
+.hand { position: fixed; z-index: 4; top: 0; left: 0; display: flex; align-items: flex-end; pointer-events: none; opacity: 0; transition: translate var(--go, 0.6s) cubic-bezier(0.5, 0, 0.15, 1), opacity 0.2s; }
 .hand[data-on] { opacity: 1; }
 .hand svg { flex: none; transition: scale 0.1s; transform-origin: 0 0; }
 .hand .edge { fill: var(--bg); }

@@ -190,7 +190,14 @@ export default function Stage({ only }: { only?: SceneName }) {
     document.addEventListener("focusin", over, opts);
     document.addEventListener("pointermove", move, opts);
     document.addEventListener("visibilitychange", run, opts);
-    window.addEventListener("hashchange", rest, opts);
+    window.addEventListener(
+      "hashchange",
+      () => {
+        hold = null; // a new page has its own scene
+        rest();
+      },
+      opts,
+    );
     // the chat asks for a scene while lil jeff talks
     window.addEventListener(
       "say",

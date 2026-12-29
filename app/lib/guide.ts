@@ -58,9 +58,10 @@ export async function greet(hand: HTMLElement, stop: AbortSignal, say: (text: st
 /**
  * lil jeff uses the site the way a visitor would: his cursor goes to the real links, clicks them, and stops at the
  * part that answers the question. Every step is reported, so people can see how to get there themselves.
+ * Nothing on the page changes until his cursor has landed on the link and pressed it; `arrive` is called after that.
  * `stop` ends it at once; with Reduce motion there is no cursor, only the clicks and the steps.
  */
-export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, step: (text: string) => void) {
+export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, step: (text: string) => void, arrive: () => void) {
   const still = calm();
   const wait = (ms: number) =>
     new Promise<void>((done, fail) => {
@@ -79,28 +80,64 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     const head = find(".chat.open .me")?.getBoundingClientRect().top ?? dock.top;
     return Math.min(dock.top, head);
   };
+  const frame = () =>
+    new Promise<void>((done, fail) => {
+      if (stop.aborted) return fail(stop.reason);
+      const id = requestAnimationFrame(() => (stop.removeEventListener("abort", quit), done()));
+      const quit = () => (cancelAnimationFrame(id), fail(stop.reason));
+      stop.addEventListener("abort", quit, { once: true });
+    });
+  /** Waits until something has stopped moving, so he never aims at where it used to be. */
+  const settle = async (el: HTMLElement) => {
+    let was = NaN;
+    for (let n = 0, same = 0; n < 90 && same < 4; n++) {
+      await frame();
+      const { left, top } = el.getBoundingClientRect();
+      same = left + top === was ? same + 1 : 0;
+      was = left + top;
+    }
+  };
   const reach = async (el: HTMLElement) => {
+    await settle(el);
     const box = el.getBoundingClientRect();
     const fixed = el.closest(".tabs");
     if (!fixed && (box.top < 84 || box.bottom > room() - 16)) {
       const middle = Math.max((room() - box.height) / 2, 72);
       scrollTo({ top: scrollY + box.top - middle, behavior: still ? "auto" : "smooth" });
-      await wait(420);
+      await wait(90);
+      await settle(el);
     }
   };
+  /** A point that is really on it, with nothing lying over it. */
+  const aim = (el: HTMLElement) => {
+    const box = el.getClientRects()[0] ?? el.getBoundingClientRect();
+    const spots = [[0.6, 0.6], [0.3, 0.5], [0.8, 0.5], [0.5, 0.25], [0.1, 0.8]].map(([x, y]) => [Math.round(box.left + Math.min(box.width * x, 90 + 60 * x)), Math.round(box.top + Math.min(box.height * y, 60))]);
+    return spots.find(([x, y]) => el.contains(document.elementFromPoint(x, y))) ?? spots[0];
+  };
+  let at = [0, 0]; // where the tip of his cursor is
   const go = async (el: HTMLElement) => {
     await reach(el);
-    const box = el.getClientRects()[0] ?? el.getBoundingClientRect();
-    hand.style.translate = `${Math.round(box.left + Math.min(box.width * 0.6, 90))}px ${Math.round(box.top + Math.min(box.height * 0.6, 60))}px`;
-    hand.dataset.on = "";
-    await wait(620);
+    for (let tries = 0; tries < 3; tries++) {
+      const to = aim(el);
+      const far = Math.hypot(to[0] - at[0], to[1] - at[1]);
+      if (tries && far < 3) return;
+      // a longer way takes longer, like a real hand
+      hand.style.setProperty("--go", `${Math.round(Math.min(420 + far * 0.5, 950))}ms`);
+      hand.style.translate = `${to[0]}px ${to[1]}px`;
+      hand.dataset.on = "";
+      at = to;
+      await frame();
+      await Promise.race([Promise.allSettled(hand.getAnimations().map((move) => move.finished)), wait(1200)]);
+      await wait(0); // someone may have taken over on the way
+    }
   };
   const press = async (el: HTMLElement, text: string) => {
     await go(el);
-    hand.dataset.press = "";
-    el.classList.add("touched");
+    el.classList.add("touched"); // this is the one
     try {
-      await wait(200);
+      await wait(240);
+      hand.dataset.press = "";
+      await wait(170);
     } finally {
       delete hand.dataset.press;
       el.classList.remove("touched");
@@ -108,9 +145,24 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     // opening a page moves the keyboard there, so put it back for the next question
     const typing = document.activeElement;
     el.click();
+    // a link counts once its page is really there
+    const href = el.getAttribute("href");
+    if (href?.startsWith("#") && href.length > 1) {
+      const there = async () => {
+        for (let n = 0; n < 12; n++) {
+          if (location.hash === href && panel()) return true;
+          await new Promise<void>((done, fail) => (stop.aborted ? fail(stop.reason) : setTimeout(done, 50)));
+        }
+        return false;
+      };
+      if (!(await there())) {
+        location.hash = href;
+        await there();
+      }
+    }
     if (typing instanceof HTMLInputElement) typing.focus({ preventScroll: true });
     step(text);
-    await wait(280);
+    await wait(420);
   };
   const light = (el: HTMLElement) => {
     unlight();
@@ -121,7 +173,8 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   const me = find(".chat .jeff, .tabs .face")?.getBoundingClientRect();
   if (me && hand.dataset.on === undefined) {
     hand.style.transition = "none";
-    hand.style.translate = `${Math.round(me.left + me.width / 2)}px ${Math.round(me.top + me.height / 2)}px`;
+    at = [Math.round(me.left + me.width / 2), Math.round(me.top + me.height / 2)];
+    hand.style.translate = `${at[0]}px ${at[1]}px`;
     hand.getBoundingClientRect(); // so the next move starts here
     hand.style.transition = "";
   }
@@ -150,6 +203,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       }
       const page = panel();
       if (!page) return;
+      arrive();
       const parts = [...page.querySelectorAll<HTMLElement>(".notes > div, .points li, .what, .result, dl:not(.notes) > div, .emails li")].filter(seen).map((el) => ({ slug: "", text: el.textContent, el }));
       const part = closest(goal.hint, parts)[0]?.el ?? (href === "#contact" ? parts[0]?.el : undefined) ?? page.querySelector<HTMLElement>(".lead, .what");
       if (!part) return;
@@ -168,15 +222,20 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       if (home) await press(home, chat.steps.home);
     }
     if (at === "hoop") {
+      arrive(); // the hoop has to be there before he can shoot
       const ball = spot.querySelector<HTMLElement>("button");
       if (ball) await press(ball, chat.steps.shoot);
       await wait(900);
       return;
     }
     const more = goal.unfold ? find(`[data-kind="${at}"] details:not([open]) summary`) : null; // on a phone the list is already there
-    if (more) await press(more, chat.steps.more(at ?? ""));
+    if (more) {
+      await press(more, chat.steps.more(at ?? ""));
+      arrive();
+    }
     else {
       await go([...spot.querySelectorAll("a, button")].find(seen) ?? spot);
+      arrive();
       light(spot);
       step(chat.steps.read(at ?? ""));
     }
