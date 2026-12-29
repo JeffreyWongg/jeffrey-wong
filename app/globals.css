@@ -630,7 +630,7 @@ body:has(.pop[open]) { overflow: hidden; }
   }
 }
 
-/* the stadium fly-in; Intro.tsx sets data-intro while it plays */
+/* the fly-in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
 .intro { display: none; }
 [data-intro] .intro {
   display: block;
@@ -647,7 +647,6 @@ body:has(.pop[open]) { overflow: hidden; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 
-[data-intro="out"] .intro { pointer-events: none; }
 
 /* 404 */
 .lost { justify-content: center; padding-bottom: 14svh; }

@@ -18,7 +18,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
 - **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
-- **Press "fly in" or "music".** One replays the arena fly-in. The other makes a lo-fi beat on the spot, with no audio files.
+- **Press "fly in" or "music".** One replays the fly-in: through a night city, through my name, and down through the hoop. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
@@ -71,7 +71,8 @@ ANALYTICS_TOKEN=your-token
 | `app/lib/led.ts` | The letters on the lit sign |
 | `app/lib/scenes.ts` | The animations, and the hoop |
 | `app/lib/stills.ts` | The small project pictures |
-| `app/lib/stadium.ts` | The 3D arena in the fly-in |
+| `app/lib/flight.ts` | The fly-in: the camera, the ball and the shaders, in plain WebGL |
+| `app/lib/world.ts` | The 3D city, name, arena and hoops it flies through |
 | `app/lib/pickup.ts` | The three-on-three game behind the page |
 | `app/lib/lofi.ts` | The music |
 | `app/lib/guide.ts` | lil jeff's cursor |
