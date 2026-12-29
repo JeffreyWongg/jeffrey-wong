@@ -167,6 +167,7 @@ export default function Chat({ away }: { away?: string }) {
 
   // he stretches when the page opens, then settles
   useEffect(() => {
+    new Image().src = "/jeff/idle.webp"; // ready before the switch, or he would blink out for a moment
     rest.current = window.setTimeout(() => setMood("idle"), 5000);
     return () => clearTimeout(rest.current);
   }, []);

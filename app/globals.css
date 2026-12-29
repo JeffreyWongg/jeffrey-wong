@@ -732,6 +732,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .tile:hover b { color: inherit; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }
+  @media (max-width: 359px) { .under-art { gap: 0.8rem; font-size: 0.6875rem; } .under-art p { font-size: 0.75rem; } }
   /* the tag sits on the scene, so it never covers the buttons */
   .stage p[data-idle="0"]:not(:empty) { bottom: calc(100% + 2px); white-space: normal; font-size: 0.75rem; }
   .stage > button { height: clamp(120px, 20svh, 260px); }
