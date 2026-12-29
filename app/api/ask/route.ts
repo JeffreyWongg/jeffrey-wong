@@ -17,8 +17,8 @@ const PLACES = sources.map((source) => ({ slug: source.slug, text: plain(source.
 
 // A soft limit per server, to keep costs down. The hard limit is the spend cap in the Groq console.
 const WINDOW = 10 * 60_000;
-const EACH = 8;
-const EVERYONE = 40;
+const EACH = 15;
+const EVERYONE = 60;
 const DAY = 24 * 60 * 60_000;
 const DAILY = 150;
 let today = { since: 0, count: 0 };
@@ -41,7 +41,7 @@ function allowed(who: string) {
   return true;
 }
 
-const no = (status: number) => Response.json({ say: null }, { status });
+const no = (status: number, full = false) => Response.json({ say: null, full }, { status });
 const text = (value: unknown) => (typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, LONGEST) : "");
 
 /** Cuts a long answer at the end of a sentence, never in the middle. */
@@ -92,9 +92,18 @@ export async function POST(request: Request) {
   const question = text("question" in body ? body.question : "");
   const before = text("before" in body ? body.before : "");
   if (!question) return no(400);
-  if (!allowed(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return no(429);
+  if (!allowed(request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local")) return no(429, true); // this one lasts up to ten minutes, unlike Groq's
 
-  const more = detail(`${question} ${before}`);
+  // the page he last talked about, so "what was hard about it?" has an "it"
+  const on = "on" in body ? sources.find((source) => source.slug === body.on) : undefined;
+  const loose = /\b(it|its|that|this|they|there|them|one)\b/i.test(question);
+  const more = detail(loose ? `${question} ${on?.slug ?? before}` : question);
+  const asked = [
+    `TODAY: ${new Date().toISOString().slice(0, 10)}`,
+    before ? `EARLIER QUESTION, already answered. Use it only to work out words like "it" or "that": "${before}"` : "",
+    on ? `"It" most likely means: ${on.name}` : "",
+    `QUESTION: ${question}`,
+  ].filter(Boolean).join("\n");
   const began = Date.now();
   try {
     const call = (again: { role: string; content: string }[] = [], ms = 6000) => fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -105,7 +114,7 @@ export async function POST(request: Request) {
         messages: [
           { role: "system", content: instructions }, // always the same, so Groq can reuse it
           ...(more ? [{ role: "system", content: `MORE FACTS\n${more}` }] : []),
-          { role: "user", content: before ? `(I asked before: "${before}")\n${question}` : question },
+          { role: "user", content: asked },
           ...again,
         ],
         temperature: 0.3,
@@ -141,7 +150,9 @@ export async function POST(request: Request) {
     const reply = checked.reply;
     if (!reply) return Response.json({ say: null });
     const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
-    const place = PLACES.find((p) => reply.quotes.some((quote: string) => quoted(quote, p.text)));
+    // the page that backs up the most of what he said, if it backs up at least half
+    const hits = PLACES.map((p) => ({ slug: p.slug, n: reply.quotes.filter((quote) => quoted(quote, p.text)).length })).sort((a, b) => b.n - a.n)[0];
+    const place = hits && hits.n * 2 >= reply.quotes.length ? hits : undefined;
     return Response.json({ say: shorten(say), place: place?.slug });
   } catch (error) {
     console.error("groq", error instanceof Error ? error.name : "failed");
