@@ -6,6 +6,7 @@ import Four from "./components/Four";
 import Glide from "./components/Glide";
 import Foot from "./components/Foot";
 import List from "./components/List";
+import Morph from "./components/Morph";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
@@ -81,6 +82,7 @@ export default function Home() {
       <Tabs />
       <Glide />
       <PanelKeys />
+      <Morph />
       <ResumePop />
     </>
   );

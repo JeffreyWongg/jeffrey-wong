@@ -22,14 +22,26 @@ export function snapshot(roots: Element[], w: number, h: number) {
     if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) return;
     if (style.display !== "contents" && !el.checkVisibility()) return; // in a card that is closed
     const box = el.getBoundingClientRect();
+    if (style.position === "absolute" && box.width <= 1.5 && box.height <= 1.5) return; // only for screen readers
     if (style.display !== "contents" && onScreen(box)) {
       if (!clear(style.backgroundColor) && style.position !== "sticky") {
         c.fillStyle = style.backgroundColor;
         c.fillRect(box.left, box.top, box.width, box.height);
       }
+      const level = el instanceof HTMLElement ? Number(el.dataset.level) : 0;
+      if (level > 0 && level < 4) {
+        // a busy day on the graph: more dots, the busier
+        c.fillStyle = style.getPropertyValue("--accent");
+        for (let y = 0; y < box.height - 3; y += PX)
+          for (let x = 0; x < box.width - 3; x += PX) if ([0, 2, 3, 1][((y / PX) % 2) * 2 + ((x / PX) % 2)] < level) c.fillRect(box.left + x, box.top + y, PX, PX);
+      }
       if (el instanceof HTMLCanvasElement || (el instanceof HTMLImageElement && el.complete && el.naturalWidth)) {
         c.imageSmoothingEnabled = el instanceof HTMLImageElement;
+        if (style.filter !== "none" && "filter" in c) c.filter = style.filter;
+        if (style.mixBlendMode === "multiply") c.globalCompositeOperation = "multiply";
         if (el.width) c.drawImage(el, box.left, box.top, box.width, box.height);
+        c.globalCompositeOperation = "source-over";
+        if ("filter" in c) c.filter = "none";
         return;
       }
       if (el instanceof SVGSVGElement) {
@@ -51,6 +63,14 @@ export function snapshot(roots: Element[], w: number, h: number) {
         return;
       }
     }
+    // a box that scrolls only shows what's inside it
+    const cut = style.display !== "contents" && style.overflowY !== "visible" && box.width > 0;
+    if (cut) {
+      c.save();
+      c.beginPath();
+      c.rect(box.left, box.top, box.width, box.height);
+      c.clip();
+    }
     c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     for (const child of el.childNodes) {
       if (child instanceof Element) {
@@ -69,6 +89,7 @@ export function snapshot(roots: Element[], w: number, h: number) {
         }
       }
     }
+    if (cut) c.restore();
   };
   roots.forEach(walk);
   return c.getImageData(0, 0, w, h).data;
