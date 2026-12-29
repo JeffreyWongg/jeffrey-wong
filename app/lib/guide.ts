@@ -79,7 +79,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   const reach = async (el: HTMLElement) => {
     const box = el.getBoundingClientRect();
     const fixed = el.closest(".tabs");
-    if (!fixed && (box.top < 60 || box.bottom > room() - 16)) {
+    if (!fixed && (box.top < 84 || box.bottom > room() - 16)) {
       const middle = Math.max((room() - box.height) / 2, 72);
       scrollTo({ top: scrollY + box.top - middle, behavior: still ? "auto" : "smooth" });
       await wait(420);

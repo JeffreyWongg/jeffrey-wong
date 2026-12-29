@@ -80,7 +80,7 @@ h1 a:hover { color: var(--accent); }
 /* the resume is what recruiters came for */
 .menu .cv { min-height: 0; padding: 0.12em 0.55em; background: var(--ball); color: var(--on-accent); font-weight: 500; }
 .menu .cv:hover { background: var(--ink); color: var(--bg); }
-body:has(#work:is(:target, .solo)) .menu [href$="work"],
+body:has(:is(.panel:target, .solo)):not(:has(#about:is(:target, .solo), #contact:is(:target, .solo))) .menu [href$="work"], /* a project is part of work */
 body:has(#about:is(:target, .solo)) .menu [href$="about"],
 body:has(#contact:is(:target, .solo)) .menu [href$="contact"] { color: var(--accent); }
 .theme span { align-items: center; gap: 0.45rem; }
@@ -197,7 +197,13 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   /* The page is two halves and a gap. A year of squares fills one half, so the size of a square sets the width. */
   :root { --gap: 1.5rem; --half: calc(var(--week) * 53); --column: calc(var(--half) * 2 + var(--gap) + 2rem); --week: 6px; }
   .column { padding-block: 1.2rem 1.5rem; }
-  .top { margin-bottom: 0.8rem; }
+  /* the name and the menu stay on screen. Their background only shows once something scrolls under them */
+  html { scroll-padding-top: 5.5rem; }
+  .top { position: sticky; z-index: 3; top: 0; margin: -0.4rem 0 0.4rem; padding-block: 0.4rem; }
+  .top::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--bg); box-shadow: 0 0 0 100vmax var(--bg); clip-path: inset(0 -100vmax); }
+  @supports (animation-timeline: scroll()) {
+    .top::before { animation: in linear both; animation-timeline: scroll(root); animation-range: 0 1.2rem; }
+  }
   /* The name, the art and the first line under it sit in the same place on every page, so nothing jumps between them. */
   :root { --rest: 39.6rem + 11svh; --intro: 5.55rem; --art: clamp(4.5rem, 100svh - (var(--rest)), 22rem); } /* the picture takes the height that everything else on the front page leaves */
   main { position: relative; }
@@ -209,7 +215,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   main:has(.solo) > .stage { margin-bottom: 2rem; } /* there is no row of buttons here to make the gap */
   .stage p[data-idle="1"] { text-align: right; color: var(--soft); font-size: 0.75rem; font-weight: 400; }
   /* a page's title takes the lines of the introduction */
-  .panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; }
+  .panel > header { position: absolute; inset: 0 0 auto; height: var(--intro); margin: 0; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0.2rem; }
+  .panel > header .back { order: -1; min-height: 1.75rem; } /* above the title, so both start at the edge of the page */
   .panel h2 { font-size: 2.5rem; }
   .panel > header + * { margin-top: 0 !important; }
   main:has(.panel:target) > p { visibility: hidden; }
@@ -276,7 +283,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 @media (max-height: 839px) and (min-width: 720px) and (not (pointer: coarse)) {
   :root { --rest: 40.1rem; --intro: 4.95rem; }
   .column { padding-top: 0.7rem; }
-  .top { margin-bottom: 0.5rem; }
+  .top { margin-bottom: 0.1rem; }
   main:not(.lost) > p { line-height: 1.65rem; }
   .story { --row: 0.95rem; }
   .story > :is([data-kind="paper"], [data-kind="hobbies"]) { margin-top: calc(0.2rem - var(--row)); }
@@ -372,8 +379,8 @@ button.name { display: inline; line-height: 1.3; }
     100% { mask: none; }
   }
   html[data-arrived] .stage > :is(button, .art) { transition: height 0.34s cubic-bezier(0.3, 0, 0.1, 1); } /* the big picture eases to its new size */
-  @keyframes in { from { opacity: 0; } }
 }
+@keyframes in { from { opacity: 0; } }
 .panel header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
 .back::before { content: ""; width: 7px; height: 7px; margin-right: 0.5rem; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; }
