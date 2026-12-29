@@ -1,174 +1,135 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ballShade, pageBall } from "../lib/ball";
-import { BAYER, CELL, isRoomy, shows } from "../lib/court";
+import { pageBall } from "../lib/ball";
+import { isRoomy } from "../lib/court";
 import { site } from "../lib/content";
-import { clamp, drawStadium } from "../lib/stadium";
+import { type Ball, clamp, FLIGHT, HIT, type Look, makeStadium, REVEAL } from "../lib/stadium";
 
-const APPEAR = 0.3; // the arena comes out of the dark, dot by dot, in seconds
-const FLIGHT = 1.5;
-const HIT = 0.52; // the ball reaches centre court this far into the flight
-const PIXEL = 2; // the ball is drawn as finely as the one on the page
-const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
+const APPEAR = 0.18; // the arena comes out of the dark, dot by dot, in seconds
+const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map((n) => Number(n) / 255);
+
+/** The name in the page's own lettering, as a grid of filled and empty pixels. */
+const lettering = async (family: string) => {
+  const font = `40px ${family}`;
+  await Promise.race([document.fonts.load(font, site.name), new Promise((done) => setTimeout(done, 700))]).catch(() => {});
+  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  if (!pen) throw new Error("no canvas");
+  pen.font = font;
+  const width = Math.ceil(pen.measureText(site.name).width) + 8;
+  [pen.canvas.width, pen.canvas.height] = [width, 64];
+  pen.font = font;
+  pen.fillText(site.name, 4, 44);
+  const { data } = pen.getImageData(0, 0, width, 64);
+  const inked = (x: number, y: number) => data[(y * width + x) * 4 + 3] > 110;
+  let [left, top, right, bottom] = [width, 64, 0, 0];
+  for (let y = 0; y < 64; y++)
+    for (let x = 0; x < width; x++) if (inked(x, y)) [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x), Math.max(bottom, y)];
+  return { wide: right - left + 1, tall: bottom - top + 1, on: (x: number, y: number) => inked(x + left, y + top) };
+};
 
 /**
- * The stadium fly-in follows one basketball. It drops into a dim arena, the light from its bounce draws the court and
- * fills the stands, and it lands where the ball on the page is. The court it ends on is the page background. It
- * plays when someone arrives (page.tsx decides that before the first paint), and again from the "replay intro" button under the
- * art. Any tap, scroll or key ends it.
+ * The stadium fly-in follows one basketball. The camera comes in over the name on the arena's roof as the ball drops
+ * past it, the light from the bounce runs across the court and up through the crowd, and the ball lands where the one
+ * on the page is. The court it ends on is the page background. It plays when someone arrives (page.tsx decides that
+ * before the first paint), and again from the "replay intro" button under the art. Any tap, scroll or key ends it.
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const textRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const canvas = canvasRef.current;
-    const text = textRef.current;
-    const out = canvas?.getContext("2d");
-    const buffer = document.createElement("canvas");
-    const pen = buffer.getContext("2d", { willReadFrequently: true });
-    if (!canvas || !text || !out || !pen) return;
-
+    if (!canvas) return;
+    let made: Promise<ReturnType<typeof makeStadium>> | null = null;
     let stop = () => {};
-    const play = () => {
+
+    const play = async () => {
       stop();
+      const off = new AbortController();
+      const opts = { signal: off.signal, passive: true };
       let frame = 0;
       let gone = 0;
-      let shown = 0; // how far out of the dark it is
-      let last = performance.now();
-      let flying = 0;
-      let img: ImageData | null = null;
-      let half = 336;
-      const off = new AbortController();
-
-      const finish = () => {
-        if (off.signal.aborted) return;
-        off.abort();
-        cancelAnimationFrame(frame);
-        root.dataset.intro = "out";
-        gone = window.setTimeout(() => {
-          cancelAnimationFrame(frame);
-          delete root.dataset.intro;
-        }, 700);
-      };
-
-      root.dataset.intro = "on";
-      scrollTo(0, 0);
-
-      const size = () => {
-        canvas.width = innerWidth;
-        canvas.height = innerHeight;
-        buffer.width = Math.ceil(innerWidth / CELL);
-        buffer.height = Math.ceil(innerHeight / CELL);
-        half = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 672) / 2;
-        img = out.createImageData(canvas.width, canvas.height);
-      };
-
-      const ball = (x: number, y: number, r: number, spin: number) => {
-        if (r < 2) return;
-        out.fillStyle = getComputedStyle(canvas.parentElement ?? canvas).backgroundColor;
-        out.beginPath();
-        out.arc(x, y, r, 0, Math.PI * 2);
-        out.fill();
-        out.fillStyle = getComputedStyle(canvas).caretColor;
-        for (let j = Math.floor((y - r) / PIXEL); j * PIXEL < y + r; j++)
-          for (let i = Math.floor((x - r) / PIXEL); i * PIXEL < x + r; i++)
-            if (ballShade(((i + 0.5) * PIXEL - x) / r, ((j + 0.5) * PIXEL - y) / r, spin) > BAYER[(j & 3) * 4 + (i & 3)]) out.fillRect(i * PIXEL, j * PIXEL, PIXEL, PIXEL);
-      };
-      // while the arena fades away, the ball stays on top of the page's own, so there's only ever one
-      const handOver = () => {
-        const to = pageBall.now;
-        if (img && to) {
-          out.putImageData(img, 0, 0);
-          ball(to.x, to.y, to.r, to.spin);
-        }
-        frame = requestAnimationFrame(handOver);
-      };
-
-      const draw = (now: number) => {
-        const step = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        shown = Math.min(1, shown + step / APPEAR);
-        flying += step;
-        const fly = clamp(flying / FLIGHT);
-        text.style.opacity = String(1 - clamp(fly * 6 - 1.8));
-
-        if (img) {
-          const { width: w, height: h } = buffer;
-          const ring = fly > HIT ? ((fly - HIT) / 0.2) * 170 : 0;
-          const above = drawStadium(pen, w, h, { fly, ring, thin: !isRoomy(canvas.width, half) });
-          const src = pen.getImageData(0, 0, w, h).data;
-          const style = getComputedStyle(canvas);
-          // the last frame matches the page background dot for dot
-          const land = clamp((fly - 0.72) / 0.28);
-          const alpha = Math.round((0.92 - 0.72 * land) * 255) << 24;
-          const pack = ([r, g, b]: number[]) => (alpha | (b << 16) | (g << 8) | r) >>> 0;
-          const ink = pack(rgb(style.color));
-          const hot = pack(rgb(style.caretColor));
-          const dot = land > 0.4 ? 2 : 3;
-          const pixels = new Uint32Array(img.data.buffer);
-          pixels.fill(0);
-          const W = img.width;
-          const H = img.height;
-          for (let y = 0, i = 0; y < h; y++)
-            for (let x = 0; x < w; x++, i += 4) {
-              const hide = land ? 1 - land * (1 - shows(x * CELL, W, half)) : 1;
-              if (Math.max(src[i], src[i + 1]) * hide * shown <= BAYER[(y & 3) * 4 + (x & 3)]) continue;
-              const color = src[i + 1] > src[i] ? hot : ink;
-              for (let b = y * CELL; b < Math.min(H, y * CELL + dot); b++)
-                for (let a = x * CELL; a < Math.min(W, x * CELL + dot); a++) pixels[b * W + a] = color;
-            }
-          out.putImageData(img, 0, 0);
-          if (fly < HIT) {
-            const fall = fly / HIT;
-            const { x, y, foot } = above(300 * (1 - fall ** 1.7) + 4);
-            ball(x * CELL, y * CELL, foot * (13 - 8 * fall) * CELL, fly * 16);
-          } else {
-            // one long bounce, off the floor and onto the page
-            const k = (fly - HIT) / (1 - HIT);
-            const from = above(4);
-            const to = pageBall.now;
-            const start = { x: from.x * CELL, y: from.y * CELL, r: from.foot * 5 * CELL };
-            const mix = (a: number, b: number) => a + (b - a) * k;
-            const hop = canvas.height * 0.3 * 4 * k * (1 - k);
-            if (to) ball(mix(start.x, to.x), mix(start.y, to.y) - hop, mix(start.r, to.r) + 14 * 4 * k * (1 - k), to.spin + (1 - k) * 9);
-            else ball(start.x, start.y - hop, start.r * (1 - k), fly * 16);
-          }
-        }
-        if (fly >= 1) {
-          finish();
-          handOver();
-        }
-        else frame = requestAnimationFrame(draw);
-      };
-
-      const opts = { signal: off.signal, passive: true };
-      addEventListener("resize", size, opts);
-      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, finish, opts);
-      size();
-      frame = requestAnimationFrame(draw);
       stop = () => {
         off.abort();
         cancelAnimationFrame(frame);
         clearTimeout(gone);
-        if (root.dataset.intro === "out") delete root.dataset.intro;
+        delete root.dataset.intro;
       };
+      root.dataset.intro = "on";
+      scrollTo(0, 0);
+      let done = false; // skipped, or landed
+      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, () => finish(), opts);
+      const finish = () => {
+        if (done) return;
+        done = true;
+        root.dataset.intro = "out";
+        gone = window.setTimeout(stop, 600);
+      };
+
+      let stadium;
+      try {
+        made ??= lettering(getComputedStyle(canvas).fontFamily).then((name) => makeStadium(canvas, name));
+        stadium = await made;
+      } catch {
+        if (!off.signal.aborted) stop(); // no graphics card: the page is simply there
+        return;
+      }
+      if (off.signal.aborted) return;
+
+      const { size, draw, above } = stadium;
+      let look: Look;
+      const fit = () => {
+        const half = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 672) / 2;
+        const style = getComputedStyle(canvas);
+        look = { ink: rgb(style.color), hot: rgb(style.caretColor), ground: rgb(style.outlineColor), half, roomy: isRoomy(innerWidth, half) };
+        size(innerWidth, innerHeight, !look.roomy);
+      };
+      addEventListener("resize", fit, opts);
+      fit();
+
+      const ballAt = (t: number): Ball | null => {
+        const to = pageBall.now;
+        if (t < HIT) {
+          const fall = t / HIT;
+          const { x, y, foot, behind } = above(t, 260 * (1 - fall ** 1.8) + 5);
+          return behind ? null : { x, y, r: foot * 5, spin: t * 9 };
+        }
+        // one long bounce, off the floor and onto the page
+        const k = clamp((t - HIT) / (FLIGHT - HIT));
+        const from = above(t, 5);
+        if (!to) return { ...from, r: from.foot * 5 * (1 - k), spin: t * 9 };
+        const mix = (a: number, b: number) => a + (b - a) * k * k * (3 - 2 * k);
+        const hop = 4 * k * (1 - k);
+        return { x: mix(from.x, to.x), y: mix(from.y, to.y) - hop * innerHeight * 0.26, r: mix(from.foot * 5, to.r) + hop * innerHeight * 0.045, spin: to.spin + (1 - k) * 9 };
+      };
+
+      let t = 0;
+      let last = performance.now();
+      const tick = (now: number) => {
+        t += Math.min(0.05, (now - last) / 1000);
+        last = now;
+        // while the arena fades away, the ball stays on top of the page's own, so there's only ever one
+        draw(Math.min(t, FLIGHT), ballAt(Math.min(t, FLIGHT)), look, clamp(t / APPEAR));
+        if (t >= REVEAL) finish();
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     };
+
     addEventListener("replay", play);
     if (root.dataset.intro === "wait") play();
     return () => {
       removeEventListener("replay", play);
+      const playing = root.dataset.intro === "on";
       stop();
-      if (root.dataset.intro === "on") root.dataset.intro = "wait"; // so the next mount can pick it up
+      if (playing) root.dataset.intro = "wait"; // so the next mount can pick it up
     };
   }, []);
 
   return (
     <div className="intro" aria-hidden="true">
       <canvas ref={canvasRef} />
-      <strong ref={textRef}>{site.name}</strong>
     </div>
   );
 }

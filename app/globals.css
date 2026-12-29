@@ -677,7 +677,7 @@ body:has(.pop[open]) { overflow: hidden; }
   }
 }
 
-/* the stadium fly-in; Intro.tsx sets data-intro while it plays */
+/* the stadium fly-in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
 .intro { display: none; }
 [data-intro] .intro {
   display: block;
@@ -686,13 +686,12 @@ body:has(.pop[open]) { overflow: hidden; }
   z-index: 5;
   background: var(--bg);
 }
-.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); caret-color: var(--accent); }
-.intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
+.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; font-family: var(--font-jersey), monospace; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); } /* Intro.tsx reads its lettering and three colours from here */
 .taps, .list { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 
-[data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
+[data-intro="out"] .intro { opacity: 0; transition: opacity 0.5s; }
 
 
 /* 404 */
