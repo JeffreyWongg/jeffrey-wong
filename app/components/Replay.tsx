@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { site } from "../lib/content";
 import Icon from "./Icon";
 
-/** Plays the stadium fly-in. Hidden under Reduce motion. */
+/** Plays the way in again. Hidden under Reduce motion. */
 export default function Replay() {
   const [cant, setCant] = useState(false);
   useEffect(() => {

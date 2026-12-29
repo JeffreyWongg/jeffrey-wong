@@ -1,24 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { pageBall } from "../lib/ball";
-import { isRoomy } from "../lib/court";
-import { site } from "../lib/content";
-import { type Ball, clamp, FLIGHT, HIT, type Lit, type Look, makeStadium, OPEN } from "../lib/stadium";
-import { walker } from "../lib/walk";
+import { reel } from "../lib/ball";
+import { PX } from "../lib/dither";
+import { flat, look, makeTiles } from "../lib/tiles";
 
-const APPEAR = 0.15; // the tunnel comes out of the dark, dot by dot, in seconds
-const SPREAD = 1.5; // the light from the ball crosses the page
-const SKIP = 0.4; // the same from a tap, for anyone in a hurry
+const LONG = 3.5; // seconds
+const LEAVE = 1.45; // when the camera starts to pull back
+const STEP = 0.15; // how often the picture changes: long enough to see the tiles turn
+const SLOW = 0.5;
+const SKIP = 0.4; // what's left of it after a tap
+const clamp = (n: number) => Math.max(0, Math.min(1, n));
+const ease = (n: number) => clamp(n) ** 2 * (3 - 2 * clamp(n));
+const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map((n) => Number(n) / 255);
 
 /**
- * The way in, filmed from behind him: he comes out of the players' tunnel into a dark arena, the crowd's wristbands spell
- * his first name over the last name on his back, and he throws the ball up. It lights the court where it lands, then
- * bounces to where the one on the page is. The court it ends on is the page background. Then the light spreads out from
- * the ball, so the picture and the name come first and the rest of the page after them. It plays when someone arrives
- * (page.tsx decides that before the first paint), and again from the "replay intro" button under the art. Any tap,
- * scroll or key ends it.
+ * The way in: so close to the hoop picture that its dots are tiles on a wall, turning over as the ball drops through the
+ * net. Then the camera pulls back until the wall is the picture on the page. Nothing is a recording: the shot is the one
+ * the page's own hoop takes, and the page moves with the same camera, so there's no cut between them. It plays when
+ * someone arrives (page.tsx decides that before the first paint) and from the "replay intro" button. Any tap, scroll or
+ * key lands it at once.
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -27,106 +29,125 @@ export default function Intro() {
     const root = document.documentElement;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    let made: Promise<ReturnType<typeof makeStadium>> | null = null;
+    let made: ReturnType<typeof makeTiles> | null = null;
     let stop = () => {};
 
-    const play = async (asked?: Event) => {
+    const play = (asked?: Event) => {
       stop();
+      const page = document.querySelector<HTMLElement>(".column");
+      const art = document.querySelector<HTMLElement>("main > .stage canvas");
+      if (!page || !art) return void delete root.dataset.intro;
+      if (location.hash.length > 1) location.hash = ""; // it ends on the front page, so it starts there
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
       let frame = 0;
-      let gone = 0;
       stop = () => {
         off.abort();
         cancelAnimationFrame(frame);
-        clearTimeout(gone);
+        for (const name of ["transform", "transform-origin", "will-change"]) page.style.removeProperty(name);
+        root.style.removeProperty("--in");
+        reel.pace = 1;
+        reel.over?.();
         delete root.dataset.intro;
       };
-      root.dataset.intro = "on";
-      scrollTo(0, 0);
-      let light: { x: number; y: number; from: number; long: number } | null = null; // skipped, or landed
-      const finish = (x: number, y: number, long: number) => {
-        if (light) return;
-        light = { x, y, from: performance.now(), long };
-        root.dataset.intro = "out";
-        gone = window.setTimeout(stop, long * 1000 + 300);
-      };
-      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"])
-        addEventListener(skip, (e) => finish(...(e instanceof MouseEvent ? [e.clientX, e.clientY] : [innerWidth / 2, innerHeight / 3]) as [number, number], SKIP), opts);
+      scrollTo({ top: 0, behavior: "instant" });
 
-      let stadium;
+      let tiles: ReturnType<typeof makeTiles>;
       try {
-        made ??= (async () => {
-          const family = getComputedStyle(canvas).fontFamily;
-          const [first, last] = site.name.split(" ");
-          await Promise.race([document.fonts.load(`60px ${family}`, last), new Promise((done) => setTimeout(done, 700))]).catch(() => {});
-          return makeStadium(canvas, first, walker(last.toUpperCase(), family));
-        })();
-        stadium = await made;
+        tiles = made ??= makeTiles(canvas);
       } catch {
-        if (!off.signal.aborted) stop(); // no graphics card: the page is simply there
+        stop(); // no graphics card: the page is simply there
         if (asked) dispatchEvent(new Event("nointro")); // but someone who pressed the button hears why
         return;
       }
-      if (off.signal.aborted) return;
-
-      const { size, draw, spot, thrown } = stadium;
-      let look: Look;
-      const fit = () => {
-        const half = (document.querySelector<HTMLElement>(".column")?.offsetWidth ?? 672) / 2;
-        const style = getComputedStyle(canvas);
-        look = { ink: rgb(style.color), hot: rgb(style.caretColor), ground: rgb(style.outlineColor), half, roomy: isRoomy(innerWidth, half) };
-        size(innerWidth, innerHeight, !look.roomy);
-      };
-      addEventListener("resize", fit, opts);
-      fit();
-
-      const ballAt = (t: number): Ball | null => {
-        const to = pageBall.now;
-        if (t < HIT) return thrown(t);
-        // one long bounce, off the floor and onto the page
-        const k = clamp((t - HIT) / (FLIGHT - HIT));
-        const from = spot(t, [0, 0, 5]);
-        if (!to) return { x: from.x, y: from.y, r: from.foot * 5 * (1 - k), spin: t * 9 };
-        const mix = (a: number, b: number) => a + (b - a) * k * k * (3 - 2 * k);
-        const hop = 4 * k * (1 - k);
-        return { x: mix(from.x, to.x), y: mix(from.y, to.y) - hop * innerHeight * 0.26, r: mix(from.foot * 5, to.r) + hop * innerHeight * 0.045, spin: to.spin + (1 - k) * 9 };
-      };
-
+      let rate = 1;
       let t = 0;
-      let last = performance.now();
-      const tick = (now: number) => {
-        t += Math.min(0.05, (now - last) / 1000);
+      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, () => void (rate = Math.max(rate, (LONG - t) / SKIP)), opts);
+
+      let [w, h] = [innerWidth, innerHeight];
+      let box = { left: 0, top: 0 };
+      const fit = () => {
+        [w, h] = [innerWidth, innerHeight];
+        page.style.transform = "none";
+        box = art.getBoundingClientRect();
+        const { left, top } = page.getBoundingClientRect();
+        page.style.transformOrigin = `${-left}px ${-top}px`;
+        tiles.size(w, h, Math.min(devicePixelRatio, 2));
+      };
+      let shown = -1; // when the picture last changed
+      const film = () => {
+        const dots = reel.dots;
+        if (!dots) return;
+        tiles.place({ left: box.left, top: box.top, cols: dots.w, rows: dots.h, dot: PX });
+        tiles.picture((i) => (dots.data[i * 4 + 3] ? (dots.data[i * 4 + 2] === dots.hot[2] ? 2 : 1) : 0), t);
+        shown = t;
+      };
+      const follow = { x: 0, y: 0, r: 0 };
+
+      let last = 0;
+      let waited = 0;
+      const start = (now: number) => {
+        // the hoop has to have been drawn once
+        if ((!reel.dots || !reel.shoot) && waited++ < 90) return void (frame = requestAnimationFrame(start));
+        if (!reel.dots || !reel.shoot) return stop();
+        root.dataset.filmed = ""; // this is its entrance, so the page skips its own
+        fit();
+        addEventListener("resize", fit, opts);
+        const style = getComputedStyle(art);
+        tiles.colours({ ink: rgb(style.color), hot: rgb(style.caretColor), pane: rgb(getComputedStyle(canvas).color) });
+        reel.shoot();
+        reel.pace = SLOW;
+        const at = reel.spot?.();
+        if (at) Object.assign(follow, at);
+        film();
+        root.dataset.intro = "on";
         last = now;
-        let ball = ballAt(Math.min(t, FLIGHT));
-        if (t >= OPEN && !light) {
-          const at = ball ?? { x: innerWidth / 2, y: innerHeight / 3 };
-          finish(at.x, at.y, SPREAD);
-          dispatchEvent(new CustomEvent("swish", { detail: { x: at.x, y: at.y } })); // the players beside the page saw it too
-        }
-        let lit: Lit | null = null;
-        if (light) {
-          const { x, y, from, long } = light;
-          const k = clamp((now - from) / 1000 / long);
-          const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.35;
-          const natural = long === SPREAD;
-          // slow over the picture and the name, then away
-          lit = { x, y, r: Math.max(1, reach * (natural ? k * k * (1.9 - 0.9 * k) : k * (2 - k))), fade: natural ? 1 - k * 0.7 : 0.9 * (1 - k) };
-          // from here the page's own ball takes over
-          if (ball && (natural ? lit.r * 0.84 - 36 > ball.r : Math.hypot(ball.x - x, ball.y - y) < lit.r)) ball = null;
-          if (k >= 1) return stop();
-        }
-        draw(Math.min(t, FLIGHT), ball, look, clamp(t / APPEAR), lit);
         frame = requestAnimationFrame(tick);
       };
-      frame = requestAnimationFrame(tick);
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000) * rate;
+        last = now;
+        t += dt;
+        const out = ease((t - LEAVE) / (LONG - LEAVE));
+        reel.pace = mix(SLOW, 1, out) * Math.min(rate, 2);
+        if (t - shown >= STEP * (1 - out * 0.7)) film();
+
+        // it trails the ball a little, the way someone filming would
+        const at = reel.spot?.() ?? follow;
+        const near = 1 - Math.exp(-dt * 7);
+        follow.x = mix(follow.x, at.x, near);
+        follow.y = mix(follow.y, at.y, near);
+        follow.r = at.r;
+        const x = box.left + follow.x * PX;
+        const y = box.top + follow.y * PX;
+        const r = follow.r * PX;
+        const far = 1.39 * Math.max(w, h * 0.8);
+        const close = far / Math.max(2, Math.min(h * 0.62, w * 0.72) / (r * 2)) * (1 + 0.12 * Math.min(1, t / LEAVE));
+        const d = close * (far / close) ** out;
+        const g = clamp((1 - d / far) / (1 - close / far)); // how much of the way is left
+        const low = Math.max(y + r * 0.15, box.top + (h * 0.4 * d) / far); // most of the window is wall, even on a tall phone
+        const aim: [number, number, number] = [mix(w / 2, x + r * 0.15, g), mix(h / 2, low, g), 0];
+        const from = [-0.26 * (1 - out), -0.16 * (1 - out), 1];
+        const n = Math.hypot(...from);
+        const view = look([aim[0] + (from[0] / n) * d, aim[1] + (from[1] / n) * d, (from[2] / n) * d], aim, far);
+        const level = ease((t - LONG * 0.64) / (LONG * 0.33));
+
+        page.style.willChange = "transform";
+        page.style.transform = flat(view, w, h);
+        root.style.setProperty("--in", ease((t - LONG * 0.5) / (LONG * 0.36)).toFixed(3));
+        const gone = clamp((t - LONG) / 0.12); // the picture underneath is the same by now
+        tiles.draw({ view, t, flat: level, show: ease(t / 0.2) * (1 - gone), ball: [x, y, 0], scale: r / 37 });
+        if (gone >= 1) return stop();
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(start);
     };
 
     addEventListener("replay", play);
     if (root.dataset.intro === "wait") play();
     return () => {
       removeEventListener("replay", play);
-      const playing = root.dataset.intro === "on";
+      const playing = !!root.dataset.intro;
       stop();
       if (playing) root.dataset.intro = "wait"; // so the next mount can pick it up
     };

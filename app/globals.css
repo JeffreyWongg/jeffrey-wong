@@ -711,11 +711,11 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 .panel .emails .email:focus-visible { background: var(--ball); color: var(--on-accent); }
 @media (min-width: 900px) and (not (pointer: coarse)) { .panel .emails .email:hover { color: var(--on-accent); } }
 
-/* the page arrives in order, top to bottom, and the rest comes up as someone scrolls to it */
+/* without the film, the page arrives in order, top to bottom, and the rest comes up as someone scrolls to it */
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-arrived]) :is(main > .stage, .story > .made) { animation: settle 0.5s steps(6) 0.1s backwards; }
-  html:not([data-arrived]) .story > .made { animation-delay: 0.25s; }
-  html:not([data-arrived]) .story > :not(.made) { animation: settle 0.5s steps(6) 0.45s backwards; }
+  html:not([data-arrived], [data-intro], [data-filmed]) :is(main > .stage, .story > .made) { animation: settle 0.5s steps(6) 0.1s backwards; }
+  html:not([data-arrived], [data-intro], [data-filmed]) .story > .made { animation-delay: 0.25s; }
+  html:not([data-arrived], [data-intro], [data-filmed]) .story > :not(.made) { animation: settle 0.5s steps(6) 0.45s backwards; }
   @keyframes settle { from { opacity: 0; translate: 0 8px; } }
   @supports (animation-timeline: view()) {
     @media (min-width: 900px) and (not (pointer: coarse)) {
@@ -725,22 +725,16 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   }
 }
 
-/* the stadium fly-in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
+/* the way in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
 .intro { display: none; }
-[data-intro] .intro {
-  display: block;
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  background: var(--bg);
-}
-.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; font-family: var(--font-jersey), monospace; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); } /* Intro.tsx reads its lettering and three colours from here */
-.taps, .list { display: none; }
+[data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 5; }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: #1c1813; /* the dark of the picture */ }
+[data-intro="wait"] .intro { background: var(--bg); animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
 [data-intro="on"] { overflow: hidden; }
-[data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
-
-[data-intro="out"] .intro { background: none; } /* the canvas covers the page itself, and lets go of it as the light spreads */
-
+[data-intro="on"] body { overflow: clip; } /* or a phone zooms out to fit the page while it's this big */
+[data-intro="on"] :is(.column, .court, .tabs) { opacity: var(--in, 0); }
+@media (max-width: 1239px) or (pointer: coarse) { [data-intro="on"] .chat { visibility: hidden; } } /* he is fixed to the window here, so he comes in after */
+.taps, .list { display: none; }
 
 /* 404 */
 .lost { justify-content: center; padding-bottom: 14svh; }

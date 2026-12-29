@@ -344,7 +344,7 @@ export default function CourtLines() {
         const gap = roomy ? CELL : CELL * 2;
         for (let y = Math.ceil((ky - reach[1]) / gap) * gap; y < ky + reach[1]; y += gap)
           for (let x = Math.ceil((kx - reach[0]) / gap) * gap; x < kx + reach[0]; x += gap) {
-            // one flat coat, like the court the fly-in lands on
+            // one flat coat, like a painted floor
             if (92 * fade(x) > BAYER[((y / gap) & 3) * 4 + ((x / gap) & 3)]) lines.push({ x, y, hot: true });
           }
       }

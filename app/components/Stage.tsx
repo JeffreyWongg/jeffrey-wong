@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
-import { pageBall } from "../lib/ball";
+import { pageBall, reel } from "../lib/ball";
 import { GRID, inks, print, PX } from "../lib/dither";
 import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
@@ -53,11 +53,19 @@ export default function Stage({ only }: { only?: SceneName }) {
     let hold: { scene: SceneName; until: number } | null = null;
 
     const seconds = () => performance.now() / 1000;
+    // the ball has a clock of its own, so the way in can film it in slow motion
+    let clock = 0;
+    let wound = seconds();
+    const wind = () => {
+      const real = seconds();
+      clock += Math.min(0.1, real - wound) * (only ? 1 : reel.pace);
+      wound = real;
+    };
 
     const shade = (name: SceneName, t: number) => {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
-      if (name === "ball") ball.draw(pen, w, h, t, aim);
+      if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, reel.pace < 1 ? null : aim);
       else drawScene(name, pen, w, h, t);
       return pen.getImageData(0, 0, w, h).data;
     };
@@ -67,6 +75,7 @@ export default function Stage({ only }: { only?: SceneName }) {
         if (!only) pageBall.now = null;
         return;
       }
+      wind();
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
       const colours = inks(canvas);
@@ -74,8 +83,9 @@ export default function Stage({ only }: { only?: SceneName }) {
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
       // blocks of 4 dots flip from the old scene to the new one
-      print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
+      const data = print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
       if (only) return;
+      reel.dots = { w, h, data, ...colours };
       const box = now === "ball" ? canvas.getBoundingClientRect() : null;
       const at = ball.spot;
       pageBall.now = box ? { x: box.left + at.x * PX, y: box.top + at.y * PX, r: at.r * PX, spin: at.spin } : null;
@@ -94,7 +104,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     const run = () => {
       cancelAnimationFrame(frame);
       if (still.matches) paint();
-      else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+      else if ((visible || document.documentElement.dataset.intro) && !document.hidden) frame = requestAnimationFrame(tick);
     };
 
     const show = (name: SceneName, text: string | null) => {
@@ -179,8 +189,27 @@ export default function Stage({ only }: { only?: SceneName }) {
       // anywhere else, the scene that's showing stays
       if (now !== "ball") return;
       quiet = seconds() + 9;
-      ball.shoot(seconds());
+      ball.shoot(clock);
     };
+    if (!only) {
+      reel.shoot = () => {
+        clearTimeout(leave);
+        hold = null;
+        changed = -9;
+        now = before = "ball";
+        show("ball", null);
+        quiet = seconds() + 9;
+        paint();
+        ball.shoot(clock);
+        for (let n = 0; n < 13; n++) shade("ball", (clock += 0.05));
+        run();
+      };
+      reel.spot = () => ball.spot;
+      reel.over = () => {
+        ball.made = 0;
+        run();
+      };
+    }
     size.observe(canvas);
     seen.observe(canvas);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
@@ -216,7 +245,10 @@ export default function Stage({ only }: { only?: SceneName }) {
     run();
 
     return () => {
-      if (!only) pageBall.now = null;
+      if (!only) {
+        pageBall.now = null;
+        reel.dots = reel.shoot = reel.spot = reel.over = null;
+      }
       off.abort();
       size.disconnect();
       seen.disconnect();

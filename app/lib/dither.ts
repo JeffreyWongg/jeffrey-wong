@@ -26,4 +26,5 @@ export function print(out: Ctx, w: number, h: number, { ink, hot }: { ink: numbe
       img.data[i + 3] = 255;
     }
   out.putImageData(img, 0, 0);
+  return img.data;
 }
