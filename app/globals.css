@@ -192,7 +192,6 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile b .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; }
 .tile > span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 /* only the background: the dots take their colour from here once, as they are drawn, so a cursor already on the picture must not change it */
-.tile:is(:hover, :focus-visible) canvas { background: var(--ball); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
 .lines { position: relative; }
 .lines .quiet { font-size: 1.0625rem; }
@@ -740,7 +739,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .name:hover { --fill: var(--chip); color: var(--ink); }
   .quiet:hover, .menu a:hover, .theme:hover, .whole:hover, .onward:hover { color: inherit; }
   .name:active { --fill: var(--ball); color: var(--on-accent); }
-  .tile:hover canvas { background: var(--empty); }
+
   .tile:hover b { color: inherit; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }
