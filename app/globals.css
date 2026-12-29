@@ -47,6 +47,11 @@ body {
 /* the pictures are slightly see-through, so the game goes on behind them too */
 :root { --pane: color-mix(in oklab, #1d1813 62%, transparent); }
 [data-theme="home"] { --pane: #1d1813; }
+/* the game steps back behind the words: half as strong on the front page, and nearly gone on a page someone came to read */
+@media (min-width: 720px) and (not (pointer: coarse)) {
+  .court:not(.floor) { --behind: 0.5; mask: linear-gradient(90deg, #000 calc(50% - var(--column) / 2 - 1rem), rgb(0 0 0 / var(--behind)) calc(50% - var(--column) / 2 + 1rem) calc(50% + var(--column) / 2 - 1rem), #000 calc(50% + var(--column) / 2 + 1rem)); }
+  body:has(:is(.panel:target, .solo)) .court:not(.floor) { --behind: 0.12; }
+}
 /* light and dark: ThemeToggle.tsx draws the circle */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::selection { background: var(--ball); color: var(--on-accent); }
