@@ -74,7 +74,10 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     const dock = document.querySelector(".chat.open .talk")?.getBoundingClientRect();
     const page = document.querySelector(".column")?.getBoundingClientRect();
     const over = dock && page && dock.left < page.right - 40; // on a wide window he stands beside the page
-    return over && dock.top > innerHeight * 0.3 ? dock.top : innerHeight;
+    if (!over || dock.top <= innerHeight * 0.3) return innerHeight;
+    // on a phone he stands on top of his box, so what he points at has to clear his head too
+    const head = find(".chat.open .me")?.getBoundingClientRect().top ?? dock.top;
+    return Math.min(dock.top, head);
   };
   const reach = async (el: HTMLElement) => {
     const box = el.getBoundingClientRect();
