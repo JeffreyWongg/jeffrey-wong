@@ -1,6 +1,7 @@
 import { about, aboutLine, contact, entries, experience, paper, praise, projects, resume, tiles, type Entry, type Link } from "../lib/content";
 import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
+import Cups from "./Cups";
 import Icon from "./Icon";
 import Screen from "./Screen";
 import Tiles from "./Tiles";
@@ -66,6 +67,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const next = list[(list.indexOf(e) + 1) % list.length];
   const job = list === experience;
   const [what, ...rest] = e.notes ?? []; // the first note says what it is, so it opens the page without a label
+  const cups = tiles.find((tile) => tile.slug === e.slug)?.cups; // the same trophies as on the front page
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
   return (
     <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>
@@ -78,7 +80,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
       ) : null}
       {e.result ? (
         <p className="result">
-          <Icon name={e.slug === "paper" ? "paper" : "trophy"} />
+          {cups ? <Cups colours={cups.colours} size={17} /> : <Icon name={e.slug === "paper" ? "paper" : "trophy"} />}
           {e.result}
         </p>
       ) : null}

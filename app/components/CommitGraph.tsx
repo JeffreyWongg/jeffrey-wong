@@ -43,7 +43,7 @@ export default async function CommitGraph() {
           <b>{data.total}</b> github contributions in the last year
         </a>
         <p className="scale">
-          <span className="sr-only">Darker squares are busier days, from </span>less
+          <span className="sr-only">Brighter squares are busier days, from </span>less
           <span className="ramp" aria-hidden="true">
             {[0, 1, 2, 3, 4].map((level) => (
               <i key={level} data-level={level} />

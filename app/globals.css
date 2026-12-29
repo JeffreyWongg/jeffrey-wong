@@ -444,7 +444,7 @@ body:has(.pop[open]) { overflow: hidden; }
 #about dd time { margin-left: auto; white-space: nowrap; }
 .soft { color: var(--soft); }
 .result, .panel > .result { font-size: 0.875rem; font-weight: 500; }
-.result .icon { color: light-dark(#7d5900, #f6c945); }
+.result > .icon { color: light-dark(#7d5900, #f6c945); }
 .swap { display: inline-grid; justify-items: start; }
 .swap > * { grid-area: 1 / 1; }
 .swap > :first-child { visibility: hidden; }
