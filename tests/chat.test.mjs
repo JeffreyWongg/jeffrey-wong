@@ -68,7 +68,9 @@ const cases = [
   ["do you speak french?", /cantonese/i],
   ["why should i care, as a recruiter with thirty seconds?", /the short version/i],
   ["give me the short version", /the short version/i],
-  ["would you relocate?", /toronto now/i],
+  ["would you relocate?", /open to relocating/i],
+  ["do you do remote work?", /working remotely/i],
+  ["are you willing to move for work?", /open to relocating/i],
   // Jeffrey answered these himself on 2026-12-28
   ["do you need sponsorship?", /canadian citizen/i],
   ["do you need a visa to work in the us?", /help with a work visa/i],
@@ -77,7 +79,7 @@ const cases = [
   ["do you have any references?", /eat my words/i],
   ["when can you start?", /anytime/i],
   ["are you free next summer?", /summer 2027/i],
-  ["would you relocate, and what's your gpa?", /moving, remote work or grades/i],
+  ["would you relocate, and what's your gpa?", /open to relocating.*grades/i],
 ];
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
 

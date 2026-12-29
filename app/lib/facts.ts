@@ -33,6 +33,7 @@ const brief = [
   "hackathons won: 4 in total. 1st place at Cursor, 2 prizes at Hack Western 13 (Uncle), 2nd overall at Stupid Ideas, Community Choice at Battle of the Schools (Aortic Branch Detection)",
   "won Cursor with Stock Defender: two AI lawyers argue for and against a stock, then you give the verdict. A team of four first-years built it in 30 minutes.",
   "came 2nd at Stupid Ideas with Chud GO: Pokemon GO, but you catch your friends. A team project.",
+  "relocating and remote work: open to both",
   "built alone: Underground, which is still in progress. Every other project had at least one teammate.",
   "fine-tuning in Uncle: Qwen2.5-3B with LoRA, on 1,400 generated examples",
   "hobbies: basketball, the gym, chess (jeffreywongg on chess.com), Minecraft (bulkshake on Hypixel, best Bridge winstreak 109)",

@@ -872,7 +872,7 @@ export const chat = {
     },
     {
       keys: ["relocate", "relocating", "relocation", "would you relocate", "willing to relocate", "open to relocating", "would you move", "willing to move", "work remotely", "remote work", "onsite", "on site"],
-      say: "I'm in Toronto now. I don't want to guess about moving, remote work or grades, so email me about those and you'll get a real answer.",
+      say: "Yes to both! I'm in Toronto now, and I'm open to relocating or working remotely. For a job in the US, I'd need help with a work visa.",
       link: { label: "contact", href: "#contact" },
     },
     {
