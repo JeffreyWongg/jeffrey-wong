@@ -33,7 +33,7 @@ const GO = /^(please |can you |could you |pls )?(take me|bring me|show me|go to|
 /** Real questions that only look like a written one, because of a word they share with it: a claim to check, a "not", a company that isn't his. */
 const CLAIM = /^(so |wait |hey )?(is it true|is it correct|did (you|jeffrey|he) (really |actually )?win|have (you|he) (really |actually )?won|you won)\b/;
 const OPEN = /\b(anything|any|something|how many|what)\b/;
-const LEFT = /\b(quit|quitting|leave|leaving|left|fired|dream|pay|paid|salary|wage|boring|hate)\b/;
+const LEFT = /\b(quit|quitting|leave|leaving|left|fired|pay|paid|salary|wage|boring|hate)\b/;
 const PLACE = /\b(?:job|jobs|role|work|works|worked|working|intern|interned|internship|employed|hired) (?:at|for|with|by) (?:the )?([a-z0-9]+)/;
 const HIS = new Set("futurify hack h6 ontario uoft u university toronto jamhacks kumon formula durham you your a an us me my them it this that fun free night home school".split(" "));
 const BIG = /\b(google|meta|facebook|amazon|apple|microsoft|netflix|nvidia|openai|anthropic|tesla|shopify|ibm|intel|amd|uber|stripe|spotify|tiktok|bytedance|oracle|salesforce|adobe|airbnb|palantir|databricks|spacex|rbc|td bank|deloitte)\b/;

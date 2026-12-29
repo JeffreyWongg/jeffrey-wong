@@ -248,7 +248,7 @@ test("an AI answer can skip sentences when it quotes, but not change one", () =>
 
 // From "Portfolio bug hunt, round five", 2026-12-29: one word used to bring up the wrong written answer.
 test("questions that only share a word with a written answer go to the AI", () => {
-  for (const question of ["tell me about your job at google", "why did you quit your job?", "what's your dream job?", "how much does your job pay?", "is it true you won first place at hack western?", "did you win polymolt?", "so did you win sinatra?", "have you won the cursor hackathon?", "what does futurify do?", "do you work for shopify", "why did you leave futurify?"]) {
+  for (const question of ["tell me about your job at google", "why did you quit your job?", "how much does your job pay?", "is it true you won first place at hack western?", "did you win polymolt?", "so did you win sinatra?", "have you won the cursor hackathon?", "what does futurify do?", "do you work for shopify", "why did you leave futurify?"]) {
     const { scripted, backup } = route(question, chat.topics);
     assert.equal(scripted, false, question);
     assert.equal(backup, false, question);
@@ -272,6 +272,7 @@ const small = [
   ["why should i not hire you?", /fair question/i],
   ["why shouldn't i hire you", /fair question/i],
   ["what's your biggest weakness?", /ask the real jeffrey/i],
+  ["what's your dream job?", /real jeffrey/i],
   ["are you free tonight?", /i'm a chatbot, so always/i],
   ["what race are you?", /personal stuff/i],
   ["do you know kotlin?", /not on my list/i],

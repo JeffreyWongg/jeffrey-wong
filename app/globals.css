@@ -572,7 +572,8 @@ html:has(.pop[open]) { background: color-mix(in srgb, #0a0805 78%, var(--bg)); }
 .before .asked:not(:first-child) { margin-top: 0.5rem; }
 .before .said { color: var(--ink); }
 /* the way to the real Jeffrey, on a line of its own, clear of the buttons */
-.said .lone { display: table; margin: 0.4rem 0 0.2rem; color: var(--accent); }
+.said .lone { display: table; margin: 0.5rem 0 0; color: var(--accent); }
+.said:has(.lone) ~ :is(.stop, .asks) { margin-top: 0.8rem; }
 .room { margin-top: 0.35rem; color: var(--soft); font-size: 0.75rem; }
 .asked { color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
 .unsaid { visibility: hidden; }

@@ -963,6 +963,11 @@ export const chat = {
       link: { label: "contact", href: "#contact" },
     },
     {
+      keys: ["dream job", "your dream job", "dream company", "dream role"],
+      say: "Naming one dream job is up to the real Jeffrey. What's written here is what I'm looking for next: a Summer 2027 internship in software, AI/ML or anything forward-deployed.",
+      link: { label: "contact", href: "#contact" },
+    },
+    {
       keys: ["free tonight", "free today", "free tomorrow", "free right now", "free now", "free later", "free this week", "free this weekend", "busy tonight", "busy today", "busy tomorrow"],
       say: "I'm a chatbot, so always. I can't see the real Jeffrey's calendar though, so email him and ask.",
       link: { label: "contact", href: "#contact" },
@@ -1070,7 +1075,7 @@ export const chat = {
   /** When a question has something wrong in it and the AI can't take it, the plain truth. */
   truths: {
     job: { keys: [], say: "The job on my list is Futurify. I've been an AI Engineer Intern there since May 2026, and I'm still there.", link: { label: "more", href: "#futurify" }, scene: "modules" },
-    wins: { keys: [], say: "Here's the real list: 1st place at Cursor, 2 prizes at Hack Western, 2nd overall at Stupid Ideas, and Community Choice at Battle of the Schools. If it's not one of those, I didn't win it.", scene: "trophy", at: "awards", unfold: true },
+    wins: { keys: [], say: "Here's the real list: 1st place at Cursor, 1st in two tracks at Hack Western, 2nd overall at Stupid Ideas, and Community Choice at Battle of the Schools. If it's not one of those, I didn't win it.", scene: "trophy", at: "awards", unfold: true },
   } satisfies Record<string, Topic>,
   /** The tools on a project's page, as a sentence. */
   stack: (name: string, tools: string[]) => `${name} uses ${tools.length > 1 ? `${tools.slice(0, -1).join(", ")} and ${tools.at(-1)}` : tools[0]}.`,
