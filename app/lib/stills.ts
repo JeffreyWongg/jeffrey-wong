@@ -237,25 +237,44 @@ const beaver: Still = (c, w, h) => {
   c.resetTransform();
 };
 
-/** A few blocks of the city, with one app awake. */
+/** Blocks on the board: across, deep, width and height. The film in the way in has the same ones. */
+const CITY = [
+  [-0.6, 0.24, 0.13, 0.5], [-0.43, 0.27, 0.12, 0.68], [-0.6, 0.03, 0.12, 0.36], [-0.43, 0.07, 0.12, 0.46], [-0.6, -0.2, 0.12, 0.24],
+  [0.28, 0.03, 0.09, 0.32], [0.39, 0.03, 0.09, 0.32], [0.5, 0.03, 0.09, 0.32], [-0.3, -0.25, 0.2, 0.08], [-0.02, -0.27, 0.2, 0.08],
+  [0.3, -0.26, 0.24, 0.1], [-0.2, 0.31, 0.09, 0.2], [-0.05, 0.31, 0.09, 0.27], [0.1, 0.31, 0.09, 0.18], [0.26, 0.31, 0.09, 0.26],
+  [0.58, 0.29, 0.12, 0.4], [0.62, -0.22, 0.12, 0.28], [0, 0, 0.25, 0.63],
+];
+
+/** A motherboard that turned into a city, with the processor awake in the middle. */
 const underground: Still = (c, w, h) => {
   wall(c, w, h);
-  const towers = [[0.02, 0.15, 0.4], [0.18, 0.14, 0.66], [0.33, 0.16, 0.5], [0.5, 0.17, 0.86], [0.68, 0.13, 0.58], [0.82, 0.16, 0.36]];
-  towers.forEach(([at, wide, tall], i) => {
-    const x = Math.round(at * w);
-    const across = Math.round(wide * w);
-    const top = Math.round(h - 3 - tall * (h - 6));
-    const awake = i === 3;
-    c.fillStyle = "#000";
-    c.fillRect(x - 1, top - 1, across + 2, h);
-    const g = c.createLinearGradient(0, top, 0, h);
-    g.addColorStop(0, awake ? hot(1) : ink(1));
-    g.addColorStop(1, awake ? hot(0.7) : ink(0.3));
-    c.fillStyle = g;
-    c.fillRect(x, top, across, h);
-    c.fillStyle = "#000";
-    for (let y = top + 3; y < h - 4; y += 4) for (let a = x + 2; a < x + across - 2; a += 3) c.fillRect(a, y, 1, 2);
-  });
+  const u = Math.min(h / 0.98, w / 1.75);
+  const [cos, sin] = [Math.cos(-0.28), Math.sin(-0.28)];
+  // seen from the front and a little above
+  const at = (x: number, y: number, z: number): [number, number] => [w / 2 + (x * cos - y * sin) * u, h * 0.79 - (x * sin + y * cos) * 0.36 * u - z * 0.86 * u];
+  const face = (fill: string, points: [number, number][]) => {
+    c.fillStyle = fill;
+    c.beginPath();
+    points.forEach(([x, y]) => c.lineTo(Math.round(x), Math.round(y)));
+    c.fill();
+  };
+  const slab = (grow: number) => [at(-0.8 - grow, -0.48 - grow, 0), at(0.8 + grow, -0.48 - grow, 0), at(0.8 + grow, 0.48 + grow, 0), at(-0.8 - grow, 0.48 + grow, 0)];
+  face(ink(1), slab(0.02));
+  face("#000", slab(-0.02));
+  c.fillStyle = ink(0.5);
+  for (let x = -0.72; x < 0.75; x += 0.045) for (const y of [-0.12, 0.17]) c.fillRect(...(at(x, y, 0).map(Math.round) as [number, number]), 1, 1);
+  const back = (block: number[]) => block[0] * sin + block[1] * cos;
+  for (const [x, y, wide, tall] of [...CITY].sort((a, b) => back(b) - back(a))) {
+    const r = wide / 2;
+    const [paint, lit] = tall === 0.63 ? [hot, 0.62] : [ink, 0.42];
+    const [l, m, n] = [[x - r, y - r], [x + r, y - r], [x + r, y + r]].map(([a, b]) => [at(a, b, 0), at(a, b, tall)]);
+    const far = at(x - r, y + r, tall);
+    const left = Math.round(at(x - r, y - r, tall)[0]);
+    face("#000", [[left - 1, far[1] - 1], [n[1][0] + 1, n[1][1] - 1], [n[0][0] + 1, n[0][1]], [m[0][0], m[0][1] + 1], [l[0][0] - 1, l[0][1] + 1]]);
+    face(paint(lit), [l[0], l[1], m[1], m[0]]);
+    face(paint(0.16), [m[0], m[1], n[1], n[0]]);
+    face(paint(1), [l[1], m[1], n[1], far]);
+  }
 };
 
 /** The whole game on one chip. */

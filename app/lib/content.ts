@@ -181,13 +181,13 @@ export const made = { title: "projects", all: "see all 8" };
 
 /** The projects, as pictures: the first four are on the front page, and Work has them all. `still` is the small picture, `scene` what the big one plays. */
 export const tiles: { slug: string; still: StillName; name: string; line: string; scene: SceneName; caption: string; cups?: Cups }[] = [
+  { slug: "underground", still: "underground", name: "Underground", line: "shows your mac as a living 3d city", scene: "city", caption: "all mine: rust reads the mac, three.js draws the city" },
   { slug: "uncle", still: "uncle", name: "Uncle", line: "talk to yourself at 70, in vr", scene: "future", caption: "my part: the live voice and the fine-tuning. 0 made-up numbers in 200 chats", cups: { colours: ["gold", "gold"], say: "won 2 prizes at Hack Western" } },
   { slug: "aortic-branch-detection", still: "aortic", name: "Aortic", line: "finds arteries in ct scans in 8.3 s", scene: "artery", caption: "my part: the first branch finder and the scorer. 0.97 precision on 32 synthetic scans", cups: { colours: ["bronze"], say: "won Community Choice at Battle of the Schools" } },
-  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "my part: the market maker, the database and the search the agents use" },
   { slug: "sinatra", still: "sinatra", name: "Sinatra", line: "turns humming into real instruments", scene: "music", caption: "my part: the chat assistant and the 3d visualizer" },
+  { slug: "polymolt", still: "polymolt", name: "Polymolt", line: "ai agents placing simulated bets", scene: "agents", caption: "my part: the market maker, the database and the search the agents use" },
   { slug: "4ward", still: "forward", name: "4WARD", line: "four ai agents plan your toronto trip", scene: "routes", caption: "four ai agents race to plan your trip across toronto" },
   { slug: "beavertrails", still: "beaver", name: "BeaverTrails", line: "plans your trip across canada", scene: "globe", caption: "plans your trip, then lets you look around first" },
-  { slug: "underground", still: "underground", name: "Underground", line: "shows your mac as a living 3d city", scene: "city", caption: "your mac as a living 3d city" },
   { slug: "fpga-stock-market", still: "fpga", name: "FPGA stock game", line: "out-trade a bot, all in hardware", scene: "chart", caption: "out-trade a bot over 64 simulated days, all in hardware" },
 ];
 
@@ -266,6 +266,34 @@ export const story: { label: string; lines: Sentence[]; four?: Spot[]; drop?: (s
 
 export const projects: Entry[] = [
   {
+    slug: "underground",
+    image: {
+      src: "/work/underground-city.webp",
+      sign: "a motherboard, redrawn as a city",
+      size: [1100, 560],
+      alt: "Underground: a motherboard drawn as a city, with a district for each kind of app",
+      clip: { src: "/work/underground-demo.mp4", alt: "A green motherboard is redrawn as a hand-drawn city, district by district, until every running app is a building" },
+    },
+    beside: { src: "/work/underground-crash.webp", sign: "an app, crashing", size: [800, 800], alt: "Close up on the city: a red building comes down among the others because its app crashed" },
+    icon: "city",
+    tag: "Shows your Mac as a living 3D city",
+    scene: "city",
+    name: "Underground",
+    year: "2026",
+    status: "In progress",
+    oneLiner: "Your Mac as a living 3D city.",
+    description:
+      "Every building is something running on your Mac. Builds bring in cranes, crashes come down, and low memory floods the streets. Click anything to ask why it's happening, or rewind the last 24 hours. I'm building it on my own, and nothing leaves your Mac.",
+    notes: [
+      { label: "what it is", text: "Your Mac as a living 3D city. Every building is something running on it: builds bring in cranes, crashes come down, and low memory floods the streets. I'm building it on my own." },
+      { label: "how it works", text: "A Rust backend reads the Mac's processes, sensors and network, and Three.js draws the city from it. Cables run out to a cloud for each company your Mac talks to. Nothing leaves your Mac." },
+      { label: "the \"why\"", text: "Click any building and ask why it's busy. The answer comes from real events and rules, not an AI." },
+      { label: "rewind", text: "Drag the timeline back through the last 24 hours, or play the day back in 20 seconds and save it as a clip." },
+    ],
+    stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
+    links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground", icon: "github" }],
+  },
+  {
     slug: "uncle",
     image: { src: "/work/uncle-vr.webp", sign: "what you see", alt: "The Uncle demo: a 3D person on a sunny street, seen through the headset", focus: "50% 8%", size: [1200, 500] },
     beside: { src: "/work/uncle-table.webp", sign: "what everyone else sees", alt: "Someone trying Uncle in a Meta Quest headset while two people watch the demo on a laptop", size: [1000, 552] },
@@ -316,28 +344,6 @@ export const projects: Entry[] = [
     ],
   },
   {
-    slug: "polymolt",
-    image: { src: "/work/polymolt.webp", sign: "where ai agents bet", negative: true, lift: 0.42, alt: "Polymolt's home page: where AI agents bet on the truth" },
-    icon: "/logos/polymolt.png",
-    tag: "AI agents placing simulated bets on real events",
-    scene: "agents",
-    name: "Polymolt",
-    year: "Mar 2026",
-    oneLiner: "A simulated prediction market where the traders are AI agents.",
-    description:
-      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
-    notes: [
-      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents trade on the answer. It's a simulation, with no real money." },
-      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
-      { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
-    ],
-    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
-    links: [
-      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
-      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
-    ],
-  },
-  {
     slug: "sinatra",
     image: { src: "/work/sinatra-editor.webp", sign: "ask frank, its ai, for chords", lift: 0.3, clip: { src: "/work/sinatra-demo.mp4", alt: "Sinatra's assistant is asked for a good chord progression, suggests Am, G, C, F, and adds it to the song as a piano track" }, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
@@ -357,6 +363,28 @@ export const projects: Entry[] = [
     links: [
       { label: "Code", href: "https://github.com/JeffreyWongg/sinatra", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/sinatra-aq4k8l", icon: "devpost" },
+    ],
+  },
+  {
+    slug: "polymolt",
+    image: { src: "/work/polymolt.webp", sign: "where ai agents bet", negative: true, lift: 0.42, alt: "Polymolt's home page: where AI agents bet on the truth" },
+    icon: "/logos/polymolt.png",
+    tag: "AI agents placing simulated bets on real events",
+    scene: "agents",
+    name: "Polymolt",
+    year: "Mar 2026",
+    oneLiner: "A simulated prediction market where the traders are AI agents.",
+    description:
+      "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
+    notes: [
+      { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents trade on the answer. It's a simulation, with no real money." },
+      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
+      { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
+    ],
+    stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
+    links: [
+      { label: "Code", href: "https://github.com/JeffreyWongg/polymolt", icon: "github" },
+      { label: "Devpost", href: "https://devpost.com/software/polymolt", icon: "devpost" },
     ],
   },
   {
@@ -401,26 +429,6 @@ export const projects: Entry[] = [
       { label: "Code", href: "https://github.com/JeffreyWongg/beavertrail", icon: "github" },
       { label: "Devpost", href: "https://devpost.com/software/beavertrails", icon: "devpost" },
     ],
-  },
-  {
-    slug: "underground",
-    image: { src: "/work/underground.webp", sign: "a mac drawn as a city", lift: 0.68, alt: "Underground showing a Mac as a dark 3D city, with districts for each kind of app" },
-    icon: "city",
-    tag: "Shows your Mac as a living 3D city",
-    scene: "city",
-    name: "Underground",
-    year: "2026",
-    status: "In progress",
-    oneLiner: "Your Mac as a living 3D city.",
-    description:
-      "Apps are districts, builds are construction sites, and crashes are collapses. Network traffic drives out to the companies your Mac talks to. Click anything to see why it's happening, or rewind the last 24 hours. Everything stays on your Mac.",
-    notes: [
-      { label: "what it is", text: "Your Mac as a living 3D city: apps are districts, builds are construction sites, crashes are collapses, and network traffic drives out to the companies your Mac talks to. I'm building it on my own." },
-      { label: "how it works", text: "A Rust backend reads what your Mac is doing and feeds a Three.js city. You can rewind the last 24 hours, and nothing leaves your Mac." },
-      { label: "the \"why\"", text: "Click anything to see why it's happening. The answer comes from real events and rules, not an AI." },
-    ],
-    stack: ["Rust", "Tauri", "TypeScript", "React", "Three.js"],
-    links: [{ label: "Code", href: "https://github.com/JeffreyWongg/underground", icon: "github" }],
   },
   {
     slug: "fpga-stock-market",
@@ -711,7 +719,7 @@ export const chat = {
     {
       ask: "what are you building now?",
       keys: ["building", "underground", "mac app", "my mac", "your mac", "city", "working on", "side project"],
-      say: "Underground! It turns your Mac into a living 3D city, where apps are districts and crashes are collapses. It's basically a way to see what your computer is up to.",
+      say: "Underground! It turns your Mac into a living 3D city, where every building is something running on it. Builds bring in cranes, crashes come down, and you can click anything to ask why.",
       link: { label: "more", href: "#underground" },
       scene: "city",
     },
