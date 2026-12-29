@@ -613,10 +613,13 @@ body:has(.pop[open]) { overflow: hidden; }
 /* the part that answers the question */
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
-.lit.spot, .panel > :has(.spot), .brief > :has(.spot) { position: relative; z-index: 1; } /* above everything it dims */
-.emails:has(.spot) { overflow: visible; }
-.lit.spot::after { background: none; box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--bg) 66%, transparent); }
-@media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
+@media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.2s ease-out; } }
+/* the light he carries on a tour: it glides with his cursor, and the page around it is dim */
+.beam { position: absolute; z-index: 2; top: 0; left: 0; border: 2px solid var(--accent); box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--bg) 66%, transparent); pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+.beam[data-on] { opacity: 1; visibility: visible; transition: opacity 0.25s, translate var(--go, 0.6s) cubic-bezier(0.5, 0, 0.15, 1), width var(--go, 0.6s) cubic-bezier(0.5, 0, 0.15, 1), height var(--go, 0.6s) cubic-bezier(0.5, 0, 0.15, 1); }
+body:has(.beam[data-on]) .me { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .beam, .beam[data-on] { transition: none; } }
+.door { display: inline-flex; margin-top: 0.4rem; padding: 0 0.6rem; }
 /* His drawing stops at the waist, so he always stands behind something: the menu on phones, and here the big picture. He
    leans over its top edge, in the space beside the intro, on every page. */
 @media (min-width: 1240px) and (not (pointer: coarse)) {
@@ -652,7 +655,7 @@ body:has(.pop[open]) { overflow: hidden; }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
   @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { animation: frames 5s steps(30, jump-none) infinite alternate, hop 0.45s steps(6) 0.5s backwards; } }
-  @keyframes spot { from { opacity: 0.15; } }
+  @keyframes spot { from { opacity: 0; } }
 }
 
 .year { display: block; position: relative; }

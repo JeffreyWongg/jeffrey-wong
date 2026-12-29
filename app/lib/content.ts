@@ -595,6 +595,8 @@ export const chat = {
   stop: (at: number, of: number, name: string) => `${at} of ${of}, ${name}.`,
   next: (name: string) => `next: ${name}`,
   back: "back",
+  /** The link he presses when the screen has none to where he is going. */
+  door: (name: string) => `open ${name}`,
   /** The button that starts one, and the one at the end of it. */
   tour: "give me the tour",
   further: { ask: "show me more projects", label: "more projects" },

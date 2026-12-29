@@ -76,6 +76,7 @@ export default function Chat({ away }: { away?: string }) {
   const handRef = useRef<HTMLDivElement>(null);
   const tour = useRef<AbortController | null>(null); // while he is showing someone around
   const [steps, setSteps] = useState<string[]>([]);
+  const [door, setDoor] = useState<string | null>(null); // the link he is about to press in his own box
   const talkRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
   const [page, setPage] = useState(away ?? ""); // what's open, so he doesn't offer to explain what they are reading
@@ -93,7 +94,10 @@ export default function Chat({ away }: { away?: string }) {
 
   useEffect(() => {
     if (away) return;
-    const look = () => setPage(location.hash.slice(1));
+    const look = () => {
+      setPage(location.hash.slice(1));
+      undim(); // his light belongs to the page it was on
+    };
     look();
     addEventListener("hashchange", look);
     return () => removeEventListener("hashchange", look);
@@ -182,7 +186,7 @@ export default function Chat({ away }: { away?: string }) {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring };
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring, pressed: touring && question !== chat.tour && !!onward(question) };
     const hand = handRef.current;
     if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
     const run = new AbortController();
@@ -190,12 +194,13 @@ export default function Chat({ away }: { away?: string }) {
     const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
     setTimeout(
       () =>
-        guide(goal, hand, run.signal, (step) => setSteps((all) => [...all, step]), scene) // the picture changes when he gets there, not before
+        guide(goal, hand, run.signal, (step) => (setSteps((all) => [...all, step]), setDoor(null)), scene, setDoor) // the picture changes when he gets there, not before
           .catch(stopped) // someone took over, so leave them a link instead
           .finally(() => {
             if (tour.current === run) tour.current = null;
+            setDoor(null);
           }),
-      still ? 0 : 500,
+      still || goal.pressed ? 0 : 350,
     );
   };
 
@@ -222,6 +227,7 @@ export default function Chat({ away }: { away?: string }) {
     tour.current?.abort();
     unlight();
     setSteps([]);
+    setDoor(null);
     for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
     setDraft("");
     setOpen(true);
@@ -394,6 +400,11 @@ export default function Chat({ away }: { away?: string }) {
             ) : null}
             {open && (last.ai || last.brief) && !typing ? <small>{last.ai ? chat.byAi : chat.brief}</small> : null}
           </p>
+          {open && door ? (
+            <a className="stop name door" href={door}>
+              {chat.door([...projects, ...experience].find((e) => `#${e.slug}` === door)?.name ?? door.slice(1))}
+            </a>
+          ) : null}
           {open && steps.length ? (
             <ol className="steps">
               {steps.map((step, i) => (
@@ -460,6 +471,7 @@ export default function Chat({ away }: { away?: string }) {
           <MiniJeff mood={mood} talking={open && typing} />
         </button>
       </section>
+    <div className="beam" aria-hidden="true" />
     <div ref={handRef} className="hand" aria-hidden="true">
       <svg viewBox="0 0 11 16" width="22" height="32" shapeRendering="crispEdges">
         <path className="edge" d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v2h1v2H6v-2H5v-2H4v1H3v1H2v1H0z" />
