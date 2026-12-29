@@ -128,7 +128,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       }
       const scene = el.dataset.scene;
       // a project says it on its own picture, right where the pointer is
-      show(isScene(scene) ? scene : now, el.matches(".tile") ? "" : (el.dataset.caption ?? ""));
+      show(isScene(scene) ? scene : now, el.matches(".panel .tile") ? "" : (el.dataset.caption ?? ""));
     };
     // Fingers can't hover, so on touch screens the front page's scenes take turns, each with its name.
     const tour = window.setInterval(() => {
