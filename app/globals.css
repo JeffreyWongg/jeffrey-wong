@@ -192,6 +192,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .tile b .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; }
 .tile > span { display: block; margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; line-height: 1.35; }
 /* only the background: the dots take their colour from here once, as they are drawn, so a cursor already on the picture must not change it */
+.tile:is(:hover, :focus-visible) canvas { background: var(--ball); }
 .tile:is(:hover, :focus-visible) b { color: var(--accent); }
 .lines { position: relative; }
 .lines .quiet { font-size: 1.0625rem; }
@@ -407,15 +408,6 @@ button.name { display: inline; line-height: 1.3; }
   html[data-arrived] .stage > :is(button, .art) { transition: height 0.34s cubic-bezier(0.3, 0, 0.1, 1); } /* the big picture eases to its new size */
 }
 @keyframes in { from { opacity: 0; } }
-/* Morph.tsx carries a page's dots over to the next one, so the page itself waits underneath without an entrance of its own */
-.morph { position: fixed; inset: 0; margin: 0; padding: 0; border: 0; background: none; overflow: hidden; pointer-events: none; image-rendering: pixelated; max-width: none; max-height: none; }
-.morph:not(:popover-open) { display: none; }
-[data-morph] :is(main > :not(.chat), .column > footer), [data-paper] :is(.column, .tabs), [data-paper="on"] .pop { opacity: 0.001; } /* not quite 0: snapshot.ts still reads them, and they can already be clicked */
-html[data-dots] :is(:is(.panel:target, .solo) > *, .story > *) { animation: none; }
-html[data-dots] :is(.stage > :is(button, .art), main > :not(.chat)) { transition: none; }
-/* while the resume is open, the page has become it */
-html[data-dots] .pop[open], [data-paper] .pop[open] { animation: none; }
-[data-paper] .pop::backdrop { background: none; }
 .panel header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
 .back { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); }
 .back::before { content: ""; width: 7px; height: 7px; margin-right: 0.5rem; border: solid currentColor; border-width: 0 0 2px 2px; rotate: 45deg; }
@@ -685,7 +677,7 @@ body:has(.pop[open]) { overflow: hidden; }
   }
 }
 
-/* the opening; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
+/* the stadium fly-in; Intro.tsx sets data-intro while it plays */
 .intro { display: none; }
 [data-intro] .intro {
   display: block;
@@ -694,16 +686,13 @@ body:has(.pop[open]) { overflow: hidden; }
   z-index: 5;
   background: var(--bg);
 }
-.intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); /* burst.ts reads its three colours from here */ }
-/* the paper lies there from the first moment, before any script: the same size and place as in burst.ts */
-.intro .paper { position: absolute; inset: 0; margin: auto; width: min(94vw, 95dvh / 1.29455); aspect-ratio: 1 / 1.29455; background: url("/work/resume-page.webp") 0 0 / 100% 100%; }
-@media (max-width: 719px) { .intro .paper { background-image: url("/work/resume-page-small.webp"); } }
-:is([data-intro="on"], [data-intro="out"]) .intro { background: none; } /* the canvas paints its own, so the page can come through it */
-.intro p { position: absolute; z-index: 1; right: 1.2rem; bottom: calc(1rem + env(safe-area-inset-bottom)); margin: 0; padding: 0 0.4rem; background: var(--bg); color: var(--soft); font-size: 0.8125rem; }
-.intro[data-late] p, [data-intro="out"] .intro p { opacity: 0; }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--ink); caret-color: var(--accent); }
+.intro strong { position: absolute; inset: 11svh 0 auto; text-align: center; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
 .taps, .list { display: none; }
 [data-intro="on"] { overflow: hidden; }
 [data-intro="wait"] .intro { animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
+
+[data-intro="out"] .intro { pointer-events: none; opacity: 0; transition: opacity 0.6s; }
 
 
 /* 404 */
@@ -739,6 +728,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .name:hover { --fill: var(--chip); color: var(--ink); }
   .quiet:hover, .menu a:hover, .theme:hover, .whole:hover, .onward:hover { color: inherit; }
   .name:active { --fill: var(--ball); color: var(--on-accent); }
+  .tile:hover canvas { background: var(--empty); }
   .tile:hover b { color: inherit; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }

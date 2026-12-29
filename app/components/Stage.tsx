@@ -101,7 +101,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (name !== now) {
         before = now;
         now = name;
-        changed = document.documentElement.dataset.dots === undefined ? seconds() : -9; // Morph.tsx carries the dots over by itself
+        changed = seconds();
       }
       if (canvas.parentElement) canvas.parentElement.dataset.now = name;
       canvas.parentElement?.setAttribute("aria-disabled", String(name !== "ball" && !touch.matches));

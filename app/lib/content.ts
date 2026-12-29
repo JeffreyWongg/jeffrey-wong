@@ -68,7 +68,6 @@ export const github = { user: "JeffreyWongg" };
 export const site = {
   name: "Jeffrey Wong",
   title: "Jeffrey Wong",
-  skip: { click: "click to skip", tap: "tap to skip" }, // during the fly-in
   replay: "replay intro",
   url: "https://jeffreywong.vercel.app",
   description:

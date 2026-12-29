@@ -6,7 +6,6 @@ import Four from "./components/Four";
 import Glide from "./components/Glide";
 import Foot from "./components/Foot";
 import List from "./components/List";
-import Morph from "./components/Morph";
 import Intro from "./components/Intro";
 import PanelKeys from "./components/PanelKeys";
 import Panels from "./components/Panels";
@@ -31,10 +30,10 @@ const person = JSON.stringify({
   sameAs: contact.links.map((link) => link.href),
 });
 
-// Runs before the first paint, so the opening covers the page from the start instead of dropping in late. It also sends for the paper. It plays when
+// Runs before the first paint, so the stadium covers the page from the start instead of dropping in late. It plays when
 // someone arrives or reloads, but not when they come back from another page here, follow a link to a section, or have
 // Reduce motion on.
-const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="wait";var p=new Image();p.fetchPriority="high";p.src="/work/resume-page"+(innerWidth<720?"-small":"")+".webp"}}catch(e){}`;
+const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="wait"}catch(e){}`;
 
 export default function Home() {
   return (
@@ -82,7 +81,6 @@ export default function Home() {
       <Tabs />
       <Glide />
       <PanelKeys />
-      <Morph />
       <ResumePop />
     </>
   );
