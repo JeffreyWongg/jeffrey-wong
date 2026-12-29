@@ -17,13 +17,16 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Point at a project.** It says which part was mine, and the big picture turns into its animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
-- **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
+- **Open a project, slowly if you can.** Its little picture grows into the big one, and every other dot on the page finds a new place.
+- **Press "resume".** The whole site folds itself into the paper. Close it and it unfolds again.
+- **Look at the photos on a project page.** They come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
 - **Press "replay intro" or "music".** One replays the opening: a ball comes through my resume, and the scraps turn into this page. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
 
 - **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos on project pages stay real.
+- **One set of dots for the whole site.** Before a page changes, the screen is read as dots (`app/lib/snapshot.ts`), and the graphics card moves each one to where the next page needs it (`app/lib/morph.ts`, `app/lib/burst.ts`). It's plain WebGL2, with no library, and it's off for anyone who prefers reduced motion.
 - **A sign with its own alphabet.** Every letter under a photo is drawn bulb by bulb (`app/lib/led.ts`).
 - **AI that has to show its source.** Common questions get written answers. The rest go to a model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A real contribution graph,** refreshed every hour. Busier days have more dots.
@@ -31,7 +34,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 
 ## Built with
 
-Next.js 16, React 19, TypeScript and Tailwind CSS 4. The art, the 3D arena and the music use no extra libraries. The AI answers run on Groq.
+Next.js 16, React 19, TypeScript and Tailwind CSS 4. The art, the animations and the music use no extra libraries. The AI answers run on Groq.
 
 ## Run it
 
