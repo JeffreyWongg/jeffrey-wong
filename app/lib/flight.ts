@@ -131,8 +131,8 @@ void main(){
     vec2 cell = floor(w), f = fract(w)-.5;
     float r = h(cell);
     float blur = clamp(max(fwidth(w.x),fwidth(w.y))*1.3-.3, 0., 1.);
-    float person = mix(smoothstep(.5,.3,length(f*vec2(1.,.85)))*(.15+r*.85), .34, blur);
-    float up = mix(.42, 1., lit);
+    float person = mix(smoothstep(.5,.3,length(f*vec2(1.,.85)))*(.2+r*.8), .4, blur);
+    float up = mix(.85, 1.25, lit);
     if (level == 4.) hot = .8*up+flash;
     else {
       ink = person*(1.-v.y/13.)*up;
@@ -140,7 +140,7 @@ void main(){
       if (r > .8) { hot = ink*1.15; ink *= .4; }
       // camera flashes, more of them once the shot goes in
       float beat = floor(t*11.+r*7.);
-      if (h(cell+beat*3.1) > (ring > 0. ? .965 : .985)) ink = 1.4;
+      if (h(cell+beat*3.1) > (ring > 0. ? .955 : .97)) { ink = 1.4; hot = 0.; }
       ink += flash*.7;
     }
   } else if (kind == ${KIND.wall}.) {
@@ -165,8 +165,8 @@ void main(){
     float plank = h(vec2(floor(p.y/.55), floor(p.x/7.+h(vec2(floor(p.y/.55),3.))*7.)));
     // light pools under the hoop that matters
     float pool = exp(-feet*feet/500.);
-    ink = (.05 + .1*plank + .16*pool)*glow*mix(1., 1.7, lit);
-    ink = max(ink, c.r*mix(.42, 1., drawn));
+    ink = (.1 + .12*plank + .2*pool)*glow*mix(1., 1.4, lit);
+    ink = max(ink, c.r*mix(.7, 1., drawn));
     float wake = .5*drawn*exp(-(ring-feet)/14.)*glow;
     if (c.g > .1 && c.r < .3) { hot = c.g*mix(.8, mix(1.25,1.,end), drawn)+wake; ink = 0.; }
     else ink += wake;
