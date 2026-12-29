@@ -309,11 +309,12 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story .four li { min-height: 1.6rem; }
 }
 @media (max-height: 759px) and (min-width: 720px) and (not (pointer: coarse)) { html { font-size: 100%; } }
-/* how wide the squares, and so the page, can be beside lil jeff's desk (from 1400) or without it */
+/* how wide the squares, and so the page, can be. From 1240 lil jeff talks beside the page, so it leaves him room */
 @media (min-width: 800px) and (not (pointer: coarse)) { :root { --week: 6.5px; } }
 @media (min-width: 860px) and (not (pointer: coarse)) { :root { --week: 7px; } }
 @media (min-width: 940px) and (not (pointer: coarse)) { :root { --week: 7.5px; } }
-@media (min-width: 1400px) and (not (pointer: coarse)) { :root { --week: 7px; } }
+@media (min-width: 1240px) and (not (pointer: coarse)) { :root { --week: 6.5px; } }
+@media (min-width: 1340px) and (not (pointer: coarse)) { :root { --week: 7px; } }
 @media (min-width: 1480px) and (not (pointer: coarse)) { :root { --week: 7.5px; } }
 @media (min-width: 1540px) and (not (pointer: coarse)) { :root { --week: 8px; } }
 .under-art { position: relative; display: flex; justify-content: flex-end; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
@@ -588,14 +589,18 @@ body:has(.pop[open]) { overflow: hidden; }
   .jeff { --tall: 144px; height: calc(var(--shown) + 10px); background-size: calc(var(--tall) * 30) var(--tall); image-rendering: pixelated; } /* his real size, dot for dot */
   .tag, .tag[data-hook] { display: block; left: calc(100% + 0.9rem); right: auto; top: 1.6rem; bottom: auto; max-width: min(15rem, 50vw - var(--column) / 2 - 1.5rem); }
   .tag::after { top: 0.7rem; left: -14px; right: auto; rotate: 90deg; }
-  .chat .talk { position: fixed; z-index: 3; right: 1rem; bottom: 1rem; max-height: calc(100svh - 2rem); overflow-y: auto; }
+  /* he talks on the open court beside the page, next to his face */
+  .chat .talk { position: fixed; z-index: 3; left: calc(50% + var(--column) / 2 + 0.4rem); top: 5.4rem; width: min(20rem, 50vw - var(--column) / 2 - 1.6rem); max-height: calc(100svh - 6.6rem); overflow-y: auto; }
   .talk::after { content: none; }
   .chat input { font-size: 0.8125rem; padding-left: 0.6rem; }
   :is(.panel, .solo) header { padding-right: 8.5rem; } /* the back link makes room for him */
 }
-/* with open court beside the page, he talks out there, next to his face */
-@media (min-width: 1400px) and (not (pointer: coarse)) {
-  .chat .talk { left: calc(50% + var(--column) / 2 + 0.4rem); right: auto; top: 5.4rem; bottom: auto; width: min(20rem, 50vw - var(--column) / 2 - 1.6rem); max-height: calc(100svh - 6.6rem); }
+/* further down a page the picture is gone, so he waits in the corner, behind the edge of the window */
+@media (min-width: 1240px) and (not (pointer: coarse)) {
+  .chat[data-low] .me { position: fixed; z-index: 3; top: auto; right: 0.75rem; bottom: 0; }
+  .chat[data-low] .tag { left: auto; right: 0.4rem; top: auto; bottom: calc(100% + 0.4rem); max-width: min(11.5rem, 50vw - var(--column) / 2 - 1.5rem); }
+  .chat[data-low] .tag::after { top: calc(100% + 3px); left: auto; right: 2.4rem; rotate: none; }
+  .chat[data-low] .talk { top: auto; bottom: calc(var(--intro) + 1.1rem + 1.1rem); max-height: calc(100svh - var(--intro) - 7.5rem); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .me { animation: hop 0.45s steps(6) 0.5s backwards; }

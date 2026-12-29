@@ -155,6 +155,16 @@ export default function Chat({ away }: { away?: string }) {
     };
   }, [away]);
 
+  // once the big picture he leans on has scrolled away, he waits in the corner
+  const [low, setLow] = useState(false);
+  useEffect(() => {
+    const stage = document.querySelector("main > .stage");
+    if (!stage) return;
+    const watch = new IntersectionObserver(([entry]) => setLow(!entry.isIntersecting && entry.boundingClientRect.top < 0), { rootMargin: "-72px 0px 0px" });
+    watch.observe(stage);
+    return () => watch.disconnect();
+  }, []);
+
   // he stretches when the page opens, then settles
   useEffect(() => {
     rest.current = window.setTimeout(() => setMood("idle"), 5000);
@@ -349,6 +359,7 @@ export default function Chat({ away }: { away?: string }) {
         ref={boxRef}
         className={open ? "chat open" : side === "up" ? "chat up" : "chat idle"}
         data-side={side}
+        data-low={low ? "" : undefined}
         aria-label="Ask lil jeff"
         onPointerEnter={warm}
         onFocus={warm}
