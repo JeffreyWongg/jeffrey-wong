@@ -125,7 +125,8 @@ export function world(words: string[]) {
     };
     for (let i = 0; i < 32; i++) for (let k = 0; k < 6; k++) quad([rim(i, k), rim(i + 1, k), rim(i + 1, k + 1), rim(i, k + 1)], [[0, 0], [1, 0], [1, 1], [0, 1]], KIND.hoop, 1);
     const [near, far] = [43 * e, 43.15 * e];
-    quad([[near, -3, 9.4], [near, 3, 9.4], [near, 3, 13], [near, -3, 13]], [[-3, 0], [3, 0], [3, 3.6], [-3, 3.6]], KIND.board);
+    const glass = near - 0.04 * e; // just clear of the board itself, or the two would flicker
+    quad([[glass, -3, 9.4], [glass, 3, 9.4], [glass, 3, 13], [glass, -3, 13]], [[-3, 0], [3, 0], [3, 3.6], [-3, 3.6]], KIND.board);
     box([Math.min(near, far), -3, 9.4], [Math.max(near, far), 3, 13], KIND.hoop, 0.3);
     box([Math.min(42.5 * e, near), -0.25, 9.85], [Math.max(42.5 * e, near), 0.25, 10], KIND.hoop, 1);
     box([Math.min(far, 50 * e), -0.3, 10.6], [Math.max(far, 50 * e), 0.3, 11.2], KIND.hoop, 0.35);

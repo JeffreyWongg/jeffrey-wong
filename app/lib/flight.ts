@@ -15,9 +15,9 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** The beats, in seconds. */
 const NAME = 0.95; // the blocks start to gather
-const HOOP = 4.72; // the ball drops through the rim
-export const HIT = 5.08; // and hits the floor, which lights the place up
-export const END = 6.5;
+const HOOP = 4.97; // the ball drops through the rim
+export const HIT = 5.33; // and hits the floor, which lights the place up
+export const END = 6.7;
 const RIM = 41.75;
 
 /** A smooth line through points in time that never overshoots one of them (monotone cubic). */
@@ -144,13 +144,21 @@ void main(){
       ink += flash*.7;
     }
   } else if (kind == ${KIND.wall}.) {
-    ink = .16 + .2*max(0., -n.y);
+    ink = .08 + .14*max(0., -n.y);
   } else if (kind == ${KIND.glass}.) {
-    float s = step(.12, fract(v.x*2.));
-    hot = s*(.6+.4*step(.5,h(vec2(floor(v.x*2.),1.))));
+    // a glowing lobby, three floors behind thin steel
+    vec2 w = v*vec2(3.,3.), f = fract(w);
+    vec2 thin = max(vec2(.07,.1), fwidth(w)*.7);
+    float pane = step(thin.x,f.x)*step(thin.y,f.y);
+    float busy = h(floor(w)+7.);
+    hot = pane*(.5+.35*(1.-f.y)+.25*step(.7,busy));
+    if (busy > .86) { ink = pane; hot *= .5; }
     fog = exp(-away/1600.);
   } else if (kind == ${KIND.roof}.) {
-    ink = .85; fog = exp(-away/1600.);
+    // steel trusses, with lamps along the inside edge
+    float rib = step(.16, fract(v.x*2.));
+    ink = mix(.95, .16, rib*step(.12,v.y)*step(v.y,.8));
+    fog = exp(-away/1600.);
   } else if (kind == ${KIND.court}.) {
     vec4 c = texture(court, v);
     float drawn = ring > 0. ? step(feet, ring) : 0.;
@@ -159,9 +167,10 @@ void main(){
     float pool = exp(-feet*feet/500.);
     ink = (.05 + .1*plank + .16*pool)*glow*mix(1., 1.7, lit);
     ink = max(ink, c.r*mix(.42, 1., drawn));
-    if (c.g > .1 && c.r < .3) { hot = c.g*mix(.8, mix(1.25,1.,end), drawn); ink *= .5; }
-    hot = max(hot, flash*1.1);
-    ink += .5*drawn*exp(-(ring-feet)/14.)*glow;
+    float wake = .5*drawn*exp(-(ring-feet)/14.)*glow;
+    if (c.g > .1 && c.r < .3) { hot = c.g*mix(.8, mix(1.25,1.,end), drawn)+wake; ink = 0.; }
+    else ink += wake;
+    if (flash > ink) { hot = max(hot, flash*1.1); }
   } else if (kind == ${KIND.hoop}.) {
     if (end > .35) discard;
     if (seed > .9) hot = .8+.4*n.z; else ink = seed*(.7+.5*n.z);
@@ -191,12 +200,12 @@ void main(){
   float d = dot(q,q);
   if (trail > 0.) { o = vec4(0., trail*max(0.,1.-d), 0., 1.); return; }
   if (d > 1.254) discard;
-  if (d > 1.) { o = vec4(0,0,0,1); return; }
+  if (d > 1.) { o = vec4(0,0,1,1); return; }
   float z = sqrt(1.-d), c = cos(spin), s = sin(spin);
   float a = q.x*c+q.y*s, b = q.y*c-q.x*s, p = a*.86+z*.51, r = z*.86-a*.51;
   float seam = min(min(abs(p),abs(b)), abs(length(vec2(r*.9,b))-.62)*.9);
   float light = max(0., -q.x*.5-q.y*.62+z*.6);
-  o = vec4(0., seam < .055 ? 0. : min(1., .26+light*.95), 0., 1.);
+  o = vec4(0., seam < .055 ? 0. : min(1., .26+light*.95), 1., 1.);
 }`;
 
 const FLAT_VERT = `#version 300 es
@@ -209,18 +218,20 @@ uniform float grid[16]; out vec4 o;
 void main(){
   ivec2 size = textureSize(scene,0), at = ivec2(gl_FragCoord.xy);
   ivec2 c = ivec2(at.x, size.y-1-at.y);
-  vec2 v = texelFetch(scene, at, 0).rg*shown;
+  vec3 seen = texelFetch(scene, at, 0).rgb;
+  vec2 v = seen.rg*shown;
+  float landed = seen.b > .5 ? 0. : land.x; // the ball stays whole
   int near = (c.y&3)*4+(c.x&3), wide = ((c.y>>1)&3)*4+((c.x>>1)&3);
   float open = clamp((abs(float(c.x)-float(size.x)*.5)-land.y)/land.z, 0., 1.);
-  float hide = 1.-land.x*(1.-(land.z > 0. ? open : .7));
-  if (((c.x|c.y)&1) == 1) hide *= 1.-land.x;
+  float hide = 1.-landed*(1.-(land.z > 0. ? open : .7));
+  if (((c.x|c.y)&1) == 1) hide *= 1.-landed;
   v *= hide;
-  float g = land.x > .5 ? grid[wide] : grid[near];
+  float g = landed > .5 ? grid[wide] : grid[near];
   float edge = wipe.w - distance(vec2(c), wipe.xy);
   float lead = 1.-abs(edge)/14.;
   if (wipe.w > 0. && edge > 0. && grid[near] < edge/26.) { o = lead > grid[near] ? vec4(hot,1.) : vec4(0.); return; }
   vec3 dot = v.y > v.x ? hot : ink;
-  o = vec4(max(v.x,v.y)+flash > g ? mix(dot, bg, land.x*.7) : bg, 1.);
+  o = vec4(max(v.x,v.y)+flash > g ? mix(dot, bg, landed*.7) : bg, 1.);
 }`;
 
 const build = (gl: WebGL2RenderingContext, vert: string, frag: string) => {
@@ -367,22 +378,23 @@ export class Flight {
     const fov = 44;
     const scale = (courtScale(this.w / 2, this.h / 2) * CELL) / PX; // dots per foot
     const high = this.h / 2 / (scale * Math.tan((fov / 2) * DEG));
-    const roll = upright(this.w, this.h) ? 90 : 0;
     const { x, z } = this.hole;
     // when, where, which way it looks (left or right, up or down, tilt) and how wide the lens is
+    const tall = upright(this.w, this.h); // a phone has to stand further back to fit the name
     this.lens = track([
       [0, 0, -2080, 66, 0, 3, 0, 78],
       [0.45, 0, -2050, 66, 0, 3, 0, 78],
       [1.35, 6, -1130, 92, -1, 3, -7, 88],
-      [2.15, x * 0.5, -640, 122, 2, 3.5, 4, 80],
-      [2.95, x, SIGN.y - 8, z, 5, -9, 0, 80],
-      [3.3, x * 0.7, -118, 108, 28, -34, 9, 76],
-      [3.95, 33, -17, 23, 31, -36, 5, 66],
-      [4.42, 41.2, -1.9, 15.4, 4, -76, 0, 60],
-      [4.75, RIM, -0.15, 13.6, 0, -90, 0, 60],
-      [HIT, RIM, -0.05, 13.2, 0, -90, 0, 62],
-      [END, 0, 0, high, 0, -90, roll, fov],
-      [END + 9, 0, 0, high, 0, -90, roll, fov],
+      [1.95, 0, tall ? -860 : -700, 118, 0, 4, 3, 80],
+      [2.7, x * 0.4, tall ? -640 : -430, 130, -1, tall ? 4 : 7, -2, tall ? 86 : 76],
+      [3.22, x, SIGN.y - 8, z, 5, -9, 0, 82],
+      [3.55, x * 0.7, -118, 108, 28, -34, 9, 76],
+      [4.2, 33, -17, 23, 31, -36, 5, 66],
+      [4.68, 41.2, -1.9, 16.2, 4, -76, 0, 54],
+      [5, RIM, -0.15, 14.7, 0, -90, 0, 50],
+      [HIT, RIM, -0.05, 14.4, 0, -90, 0, 51],
+      [END, 0, 0, high, 0, -90, tall ? 90 : 0, fov],
+      [END + 9, 0, 0, high, 0, -90, tall ? 90 : 0, fov],
     ]);
   }
 
@@ -415,16 +427,17 @@ export class Flight {
     [0, 4.05, 0, 0, 3],
     [0.4, 4.3, 0, 0, 3],
     [0.95, 46, 3, -5, 3.4],
-    [1.5, 88, -16, 2, 4.4],
-    [2.1, 96, 13, -3, 4.4],
-    [2.8, 80, 0, 0, 4],
-    [3.3, 50, 0, 0, 2.2],
+    [1.45, 86, -13, 2, 4.4],
+    [1.95, 92, 8, -24, 4.4], // under the name, so it can be read
+    [2.6, 88, -1, -25, 4.2],
+    [2.95, 80, -5, -4, 4],
+    [3.5, 50, 0, 0, 2.2],
   ]);
   private shot = track([
-    [3, 0, -90, 80, 2.2],
-    [3.5, 22, -40, 42, 1.4],
-    [4.05, 38.5, -5, 17.5, 0.39],
-    [4.4, 41.2, -0.6, 12.6, 0.39],
+    [3.2, 0, -90, 80, 2.2],
+    [3.75, 22, -40, 42, 1.4],
+    [4.3, 38.5, -5, 17.5, 0.39],
+    [4.65, 41.2, -0.6, 12.6, 0.39],
     [HOOP, RIM, 0, 10, 0.39],
   ]);
   private ball(t: number): { at: P3; r: number } {
@@ -432,7 +445,7 @@ export class Flight {
       const k = clamp((t - HOOP) / (HIT - HOOP));
       return { at: [RIM, 0, mix(10, 0.39, 0.35 * k + 0.65 * k * k)], r: 0.39 };
     }
-    const k = smooth((t - 2.95) / 0.6);
+    const k = smooth((t - 3.2) / 0.6);
     const [x, y, z, big] = this.shot(t);
     if (k === 1) return { at: [x, y, z], r: big };
     const { eye, ahead, right, up } = this.camera(t);
@@ -448,7 +461,7 @@ export class Flight {
   draw(t: number, to: Spot | null, wipe = 0, from: { x: number; y: number } | null = to) {
     const { gl, w, h } = this;
     const { eye, ahead, right, up, zoom } = this.camera(t);
-    const [near, far] = [mix(1.5, 0.2, smooth((t - 3.6) / 0.4)), 4200];
+    const [near, far] = [mix(1.5, 0.2, smooth((t - 3.85) / 0.4)), 4200];
     const wide = (zoom * h) / w;
     const dot = (a: P3, b: P3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
     const [m, n] = [-(far + near) / (far - near), (-2 * far * near) / (far - near)];
@@ -466,7 +479,7 @@ export class Flight {
       return { x: x / d, y: y / d, z: z / d, d };
     };
 
-    const land = smooth((t - HIT - 0.55) / (END - HIT - 0.55));
+    const land = smooth((t - HIT - 0.7) / (END - HIT - 0.7));
     const ring = t > HIT ? (t - HIT) * 165 : 0;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sharp);
@@ -487,7 +500,7 @@ export class Flight {
     gl.uniform1f(at("swish"), t - HOOP - 0.02);
     gl.uniform1f(at("ring"), ring);
     gl.uniform1f(at("end"), land);
-    gl.uniform1f(at("dark"), 1 - smooth((t - 2.9) / 0.5));
+    gl.uniform1f(at("dark"), 1 - smooth((t - 3.2) / 0.5));
     gl.drawArrays(gl.TRIANGLES, 0, this.beams);
 
     // the ball, and the light it leaves behind
@@ -514,7 +527,7 @@ export class Flight {
     if (t < HOOP) {
       const front = this.ball(t);
       const most = (front.r * zoom) / project(front.at).d;
-      const push = smooth((t - 0.4) / 0.4) * (1 - smooth((t - 3.7) / 0.5));
+      const push = smooth((t - 0.4) / 0.4) * (1 - smooth((t - 3.95) / 0.5));
       for (let i = 1; i <= 26 && push; i++) {
         const { at: where, r } = this.ball(t - i * 0.014);
         const spot = project(where);
