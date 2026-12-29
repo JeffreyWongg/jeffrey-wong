@@ -318,6 +318,7 @@ export default function Chat({ away }: { away?: string }) {
         const hand = handRef.current;
         const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTyped(reply.text.length);
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the front page starts fresh
         if (!hand || still) return window.location.href = "/";
         // he presses the name, the way a visitor would, and the front page picks it up from there
         const run = new AbortController();

@@ -230,6 +230,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     if (goal.away) {
       const home = find('h1 a[href="/"]');
       if (home) await press(home, chat.steps.home);
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the front page starts fresh
       else window.location.href = "/";
       return;
     }
