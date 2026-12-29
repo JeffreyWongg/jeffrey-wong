@@ -60,7 +60,7 @@ export default function Intro() {
         if (flying >= END) land();
         if (wipe) wipe += step / WIPE;
         if (wipe >= 1) return done();
-        film.draw(flying, pageBall.now, wipe * wipe, from ?? pageBall.now);
+        film.draw(flying, pageBall.now, wipe ** 1.4, from ?? pageBall.now);
         frame = requestAnimationFrame(draw);
       };
       const skip = (e: Event) => {
