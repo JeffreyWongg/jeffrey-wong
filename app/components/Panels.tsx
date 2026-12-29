@@ -3,7 +3,7 @@ import { to } from "../lib/paths";
 import CopyButton from "./CopyButton";
 import Cups from "./Cups";
 import Icon from "./Icon";
-import Screen from "./Screen";
+import Photo from "./Photo";
 import Tiles from "./Tiles";
 
 const work = [...projects, paper];
@@ -69,15 +69,9 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
   const [what, ...rest] = e.notes ?? []; // the first note says what it is, so it opens the page without a label
   const cups = tiles.find((tile) => tile.slug === e.slug)?.cups; // the same trophies as on the front page
   const pictures = [e.image, e.beside].filter((p) => p !== undefined);
-  return (
-    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>
-      {pictures.length ? (
-        <div className="shot">
-          {pictures.map((p) => (
-            <Screen key={p.src} picture={p} />
-          ))}
-        </div>
-      ) : null}
+  // what someone reads first; a photo goes beside it
+  const words = (
+    <>
       {e.result ? (
         <p className="result">
           {cups ? <Cups colours={cups.colours} size={17} /> : <Icon name={e.slug === "paper" ? "paper" : "trophy"} />}
@@ -90,6 +84,22 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
         </p>
       ) : (
         <p className="what">{what?.text ?? e.oneLiner}</p>
+      )}
+    </>
+  );
+  return (
+    <Panel id={e.slug} title={e.name} icon={e.icon} scene={e.scene} bare={!e.image} solo={solo}>
+      {pictures.length ? (
+        <div className="brief">
+          <div>{words}</div>
+          <div className="shot">
+            {pictures.map((p) => (
+              <Photo key={p.src} picture={p} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        words
       )}
       {e.quote ? <Quote {...e.quote} /> : null}
       {e.points ? (

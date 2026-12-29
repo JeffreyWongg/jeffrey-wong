@@ -24,7 +24,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 ## How it works
 
 - **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos on project pages stay real.
-- **A sign with its own alphabet.** Every letter under a photo is drawn bulb by bulb (`app/lib/led.ts`).
+- **Photos in two inks.** Every photo is printed in the page's own brown and cream. The cursor is a light that shows its real colours (`app/components/Photo.tsx`).
 - **AI that has to show its source.** Common questions get written answers. The rest go to a model that can only use facts from this site: each answer has to quote one, or it gets thrown away.
 - **A real contribution graph,** refreshed every hour. Busier days have more dots.
 - **Made for phones too,** with a menu that floats clear of the browser's own bar, and full-screen pages. It also respects reduced motion.
@@ -68,7 +68,7 @@ ANALYTICS_TOKEN=your-token
 | `app/work`, `app/about`, `app/contact` | The same things at addresses of their own, for sharing and search |
 | `app/components/` | The pieces of the page |
 | `app/lib/dither.ts` | Turns every picture into dots |
-| `app/lib/led.ts` | The letters on the lit sign |
+| `app/lib/led.ts` | The letters the crowd spells in the intro |
 | `app/lib/scenes.ts` | The animations, and the hoop |
 | `app/lib/stills.ts` | The small project pictures |
 | `app/lib/stadium.ts` | The way in: the tunnel, the arena, the crowd, the camera and the shaders, in plain WebGL |

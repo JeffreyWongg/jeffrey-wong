@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as content from "../app/lib/content.ts";
-import { bulbs } from "../app/lib/led.ts";
 
 const source = readFileSync(new URL("../app/lib/content.ts", import.meta.url), "utf8");
 const entries = [...content.projects, ...content.experience, content.paper];
@@ -44,9 +43,6 @@ test("each [more] covers only the names on its own row, in order", () => {
   }
 });
 
-test("the lit captions under the photos have a shape for every letter, and fit a phone that's 320 wide", () => {
-  for (const picture of content.entries.flatMap((e) => [e.image, e.beside]).filter(Boolean)) {
-    for (const letter of picture.sign.replaceAll(" ", "")) assert.ok(bulbs(letter).lit.length, `${letter} in "${picture.sign}"`);
-    assert.ok(bulbs(picture.sign).wide <= 136, picture.sign);
-  }
+test("the captions under the photos are short and quiet", () => {
+  for (const { sign } of content.entries.flatMap((e) => [e.image, e.beside]).filter(Boolean)) assert.ok(sign.length <= 32 && sign === sign.toLowerCase(), sign);
 });
