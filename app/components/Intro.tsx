@@ -30,7 +30,7 @@ export default function Intro() {
     let made: Promise<ReturnType<typeof makeStadium>> | null = null;
     let stop = () => {};
 
-    const play = async () => {
+    const play = async (asked?: Event) => {
       stop();
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
@@ -65,6 +65,7 @@ export default function Intro() {
         stadium = await made;
       } catch {
         if (!off.signal.aborted) stop(); // no graphics card: the page is simply there
+        if (asked) dispatchEvent(new Event("nointro")); // but someone who pressed the button hears why
         return;
       }
       if (off.signal.aborted) return;

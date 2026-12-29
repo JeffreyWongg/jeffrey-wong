@@ -63,6 +63,7 @@ const wordEnd = (text: string, from: number) => {
 function unfold(at: string) {
   const drop = document.querySelector<HTMLDetailsElement>(`[data-kind="${at}"] details`);
   if (!drop) return;
+  if (drop.open && drop.checkVisibility()) return void (drop.open = false); // pressed again, so it closes
   if (location.hash.length > 1) location.hash = "";
   for (const other of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) other.open = false;
   drop.open = true;

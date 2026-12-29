@@ -70,6 +70,8 @@ export const site = {
   name: "Jeffrey Wong",
   title: "Jeffrey Wong",
   replay: "replay intro",
+  /** For browsers with 3D graphics switched off. */
+  noReplay: "this browser can't play it",
   url: "https://jeffreywong.vercel.app",
   description:
     "Jeffrey Wong builds AI tools and the backends that run them. AI Engineer Intern at Futurify, computer engineering at the University of Toronto, 4x hackathon winner. Open to Summer 2027 internships.",
