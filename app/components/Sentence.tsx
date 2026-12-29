@@ -3,9 +3,18 @@ import type { Mention, Sentence as Parts } from "../lib/content";
 import Cups from "./Cups";
 import Icon from "./Icon";
 
+/** A small sign after a name that doesn't open a page here. */
+export const Mark = ({ name }: { name: "out" | "talk" | "plus" }) => (
+  <span className="mark" data-mark={name}>
+    <Icon name={name} />
+  </span>
+);
+
 export function Name({ text, href, ask, open, scene, caption, icon, quiet, cups }: Mention) {
   const hover = { "data-scene": scene, "data-caption": caption };
   const look = quiet ? "quiet" : "name";
+  // what happens on a click, when it isn't a page here: it leaves the site, asks lil jeff, or opens a card
+  const mark = ask ? "talk" : open ? "plus" : href?.startsWith("http") ? "out" : null;
   const inside = (
     <>
       {icon ? <Icon name={icon} /> : null}
@@ -16,6 +25,7 @@ export function Name({ text, href, ask, open, scene, caption, icon, quiet, cups 
         </>
       ) : null}
       {text}
+      {mark ? <Mark name={mark} /> : null}
     </>
   );
   if (ask || open) {

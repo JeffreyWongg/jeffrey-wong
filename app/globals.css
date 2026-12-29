@@ -114,6 +114,11 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 /* and a smaller one: the same font on a dotted line */
 .quiet { display: inline; font: 400 1.1667rem/1 var(--font-jersey), monospace; letter-spacing: 0.01em; color: var(--ink); white-space: nowrap; padding-bottom: 3px; background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--soft) 70%, transparent) 0 2px, transparent 2px 4px) 0 100% / 100% 2px no-repeat; }
 .quiet:hover, .quiet:focus-visible { color: var(--accent); }
+/* names that don't open a page here carry a small sign: an arrow leaves the site, a speech bubble asks lil jeff, a plus opens a card */
+.mark .icon.icon.icon { width: 0.6875rem; height: 0.6875rem; margin: 0 0 0 0.35em; padding: 0; vertical-align: -0.05em; color: var(--soft); }
+.mark:is([data-mark="talk"], [data-mark="plus"]) .icon.icon.icon { color: var(--accent); }
+:is(.name, .quiet):is(:hover, :focus-visible) .mark .icon.icon.icon { color: inherit; }
+.quiet[data-ask] { background-image: repeating-linear-gradient(90deg, var(--accent) 0 2px, transparent 2px 4px); }
 /* a trophy for each win, in the colour of the place */
 .cups { display: inline-flex; gap: 1px; margin-right: 0.25em; }
 .quiet .cups .icon { width: 0.6875rem; height: 0.6875rem; margin: 0; padding: 0; }
@@ -467,6 +472,9 @@ body:has(.pop[open]) { overflow: hidden; }
   .panel .rows { margin-top: 2.2rem; }
   .panel li a:not(.email, .tile) { align-items: center; min-height: 2.4rem; }
   .panel li b { font-size: 1.3125rem; }
+  /* the rows are links, so they show it */
+  .rows li a::after { content: ""; flex: none; width: 7px; height: 7px; margin: 0 0.3rem 0 0.2rem; border: solid var(--soft); border-width: 2px 2px 0 0; rotate: 45deg; }
+  .rows li a:is(:hover, :focus-visible)::after { border-color: currentColor; }
 }
 
 /* names are capitalised, sentences are sentences, and every short line is lowercase, like the front page */

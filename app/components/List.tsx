@@ -1,6 +1,7 @@
 import { entries, experience, paper, type Drop as Item } from "../lib/content";
 import Cups from "./Cups";
 import Icon from "./Icon";
+import { Mark } from "./Sentence";
 
 /** A front page group on a phone: one row each, with the place or the job on the right. Wide screens have the sentence
  * and its [more] instead, and globals.css shows only one of the two. */
@@ -20,7 +21,10 @@ export default function List({ title, items }: { title: string; items: (string |
             <>
               {row.icon ? <Icon name={row.icon} size={20} /> : null}
               {row.cups ? <Cups colours={row.cups} size={14} /> : null}
-              <b>{row.title}</b>
+              <b>
+                {row.title}
+                {row.href?.startsWith("http") ? <Mark name="out" /> : null}
+              </b>
               {row.note ? <span className="soft">{row.note}</span> : null}
               {row.brief ? <small>{row.brief}</small> : null}
             </>
