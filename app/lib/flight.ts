@@ -380,13 +380,15 @@ export class Flight {
     const high = this.h / 2 / (scale * Math.tan((fov / 2) * DEG));
     const { x, z } = this.hole;
     // when, where, which way it looks (left or right, up or down, tilt) and how wide the lens is
-    const tall = upright(this.w, this.h); // a phone has to stand further back to fit the name
+    const tall = upright(this.w, this.h);
+    // Where the camera lingers: as close as it can be with the whole name in the picture. A phone has to stand further back.
+    const linger = SIGN.y - Math.max(205, SIGN.wide / 2 / (0.9 * Math.tan(40 * DEG) * (this.w / this.h)));
     this.lens = track([
       [0, 0, -2080, 66, 0, 3, 0, 78],
       [0.45, 0, -2050, 66, 0, 3, 0, 78],
       [1.35, 6, -1130, 92, -1, 3, -7, 88],
-      [1.95, 0, tall ? -860 : -700, 118, 0, 4, 3, 80],
-      [2.7, x * 0.4, tall ? -640 : -430, 130, -1, tall ? 4 : 7, -2, tall ? 86 : 76],
+      [1.95, 0, linger - 270, 118, 0, 4, 3, 80],
+      [2.7, x * 0.2, linger, 130, 0, tall ? 5 : 7, -2, tall ? 80 : 76],
       [3.22, x, SIGN.y - 8, z, 5, -9, 0, 82],
       [3.55, x * 0.7, -118, 108, 28, -34, 9, 76],
       [4.2, 33, -17, 23, 31, -36, 5, 66],
