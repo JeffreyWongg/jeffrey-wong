@@ -70,7 +70,7 @@ export default function Morph() {
             if (a && b && a.width && b.width) pairs.push([a, b]);
           }
         }
-        morph(from.shot, shot, from.at, pairs, show);
+        morph(from.shot, shot, from.at, pairs, show, document.querySelector(".top")?.getBoundingClientRect().bottom);
       };
       requestAnimationFrame(next);
     };

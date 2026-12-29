@@ -29,7 +29,7 @@ void main(){
   vec2 p = home + way*e + bend*sin(e*3.14159);
   float big = whole > .5 ? 1. + step(.001,k) : 1. + step(.86, luck)*step(.05,k)*step(k,.9)*step(4.,long_);
   p = floor(p)+.5+(big > 1.5 ? .5 : 0.);
-  colour = mix(before.rgb, after.rgb, step(.3+luck*.4, e));
+  colour = mix(before.rgb, after.rgb, step(whole > .5 ? .74+luck*.22 : .3+luck*.4, e)); // a picture arrives before it changes
   gl_Position = vec4(p.x/size.x*2.-1., 1.-p.y/size.y*2., 0., 1.);
   gl_PointSize = k >= 1. ? 1. : big;
 }`;
@@ -101,7 +101,7 @@ let end = () => {};
 export const settle = () => end();
 
 /** Sends the dots of `a` to `b`. The page should be hidden before this and shown again in `done`. */
-export function morph(a: Shot, b: Shot, at: { x: number; y: number }, pairs: Pair[], done: () => void) {
+export function morph(a: Shot, b: Shot, at: { x: number; y: number }, pairs: Pair[], done: () => void, under = 0) {
   end();
   const on = stage();
   if (!on || a.w !== b.w || a.h !== b.h) {
@@ -181,6 +181,7 @@ export function morph(a: Shot, b: Shot, at: { x: number; y: number }, pairs: Pai
   }
   canvas.width = w;
   canvas.height = h;
+  canvas.style.clipPath = under ? `inset(${under}px 0 0)` : ""; // the menu stays in front
   canvas.style.width = `${w * PX}px`;
   canvas.style.height = `${h * PX}px`;
   gl.viewport(0, 0, w, h);

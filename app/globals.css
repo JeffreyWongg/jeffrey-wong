@@ -696,8 +696,10 @@ body:has(.pop[open]) { overflow: hidden; }
   background: var(--bg);
 }
 .intro canvas { position: absolute; top: 0; left: 0; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); outline: 0 solid var(--bg); /* burst.ts reads its three colours from here */ }
+/* the paper lies there from the first moment, before any script: the same size and place as in burst.ts */
+.intro .paper { position: absolute; inset: 0; margin: auto; width: min(94vw, 95dvh / 1.29455); aspect-ratio: 1 / 1.29455; background: url("/work/resume-page.webp") 0 0 / 100% 100%; }
+@media (max-width: 719px) { .intro .paper { background-image: url("/work/resume-page-small.webp"); } }
 :is([data-intro="on"], [data-intro="out"]) .intro { background: none; } /* the canvas paints its own, so the page can come through it */
-.intro img { position: absolute; }
 .intro p { position: absolute; z-index: 1; right: 1.2rem; bottom: calc(1rem + env(safe-area-inset-bottom)); margin: 0; padding: 0 0.4rem; background: var(--bg); color: var(--soft); font-size: 0.8125rem; }
 .intro[data-late] p, [data-intro="out"] .intro p { opacity: 0; }
 .taps, .list { display: none; }
