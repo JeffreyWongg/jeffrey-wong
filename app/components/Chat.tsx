@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { route } from "../lib/answer";
+import { both, route } from "../lib/answer";
 import { chat, contact, experience, projects, type Link, type Topic } from "../lib/content";
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
@@ -211,9 +211,10 @@ export default function Chat({ away }: { away?: string }) {
     const trip = stops?.length ? { stops, at: going ? going.at + step : 0 } : undefined;
     const stop = trip?.stops[trip.at];
     const heard = route(q, chat.topics);
-    const topic = stop?.topic ?? heard.topic;
+    const pair = !stop && heard.two ? both(q, chat.topics) : null;
+    const topic = stop?.topic ?? pair ?? heard.topic;
     // a longer question usually wants more than the scripted line, so that becomes the backup
-    const scripted = topic && (stop || heard.scripted);
+    const scripted = topic && (stop || pair || heard.scripted);
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     tour.current?.abort();

@@ -45,6 +45,17 @@ export function route(question: string, topics: Topic[]) {
   return { topic, two, going, scripted: heard && !two, backup: score >= 10 };
 }
 
+const JOIN = new RegExp(`\\?\\s+|,? \\b(?:and|also|plus)\\b,? (?=(?:${ASKING})\\b)`, "i");
+/** Two questions that both have a written answer get both, one after the other. Null when either half needs the AI. */
+export function both(question: string, topics: Topic[]): Topic | null {
+  const halves = question.replace(/[’']/g, "'").split(JOIN).map((half) => half.trim()).filter((half) => /\w/.test(half));
+  if (halves.length !== 2) return null;
+  const [one, two] = halves.map((half) => match(half, topics));
+  // "it" in the second half is about the first one, and that's a real question
+  if (!one.topic || !two.topic || one.topic === two.topic || one.score < 10 || two.score < 10 || /\b(it|that|this|they|them)\b/i.test(halves[1])) return null;
+  return { ...one.topic, ask: undefined, say: `${one.topic.say} ${two.topic.say}` };
+}
+
 export const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Is every sentence of a quote word for word from the facts? It may skip sentences, but not change one. `known` is already plain. */
