@@ -4,7 +4,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him behind a scorer's table with a lit sign.">
+  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him leaning over the top of the arena picture.">
 </picture>
 
 A basketball arena at night, printed in dots. The front page fits on one screen, and everything on it opens in place.
@@ -14,11 +14,11 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 ## Things to try
 
 - **Take a shot.** Click the hoop. The court behind the page lights up when it goes in.
-- **Point at a project.** The big picture turns into that project's animation.
+- **Point at a project.** It says which part was mine, and the big picture turns into its animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
 - **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
-- **Press "fly in" or "music".** One replays the fly-in: through a night city, through my name, and down through the hoop. The other makes a lo-fi beat on the spot, with no audio files.
+- **Press "replay intro" or "music".** One replays the fly-in: through a night city, through my name, and down through the hoop. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
