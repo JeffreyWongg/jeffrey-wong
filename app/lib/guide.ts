@@ -2,7 +2,7 @@ import { closest } from "./answer";
 import { chat, nav } from "./content";
 
 /** Where an answer lives: a page (`href`) or a part of the front page (`at`). `hint` picks the paragraph to light up. */
-export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string };
+export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string; /** they asked to be taken there */ going?: boolean };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = (el: Element | null): el is HTMLElement => el instanceof HTMLElement && el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
@@ -153,7 +153,8 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       await go(part);
       light(part);
       const label = part.querySelector("dt")?.textContent;
-      step(label ? chat.steps.read(label) : chat.steps.found);
+      if (label) step(chat.steps.read(label));
+      else if (goal.going) step(chat.steps.found);
       await wait(900);
       return;
     }

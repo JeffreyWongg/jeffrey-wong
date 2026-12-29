@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { answer } from "../lib/answer";
+import { route } from "../lib/answer";
 import { chat, contact, experience, projects, type Link, type Topic } from "../lib/content";
 import { greet, guide, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
 import { onward, tour as plan, type Stop } from "../lib/tour";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
-type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number }; lost?: boolean };
+type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number }; lost?: boolean; brief?: boolean };
 
 const PACE = 38; // ms per word
 const SHOWN = 3;
@@ -162,7 +162,7 @@ export default function Chat({ away }: { away?: string }) {
   }, []);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
-  const speak = (reply: Line, topic: Topic | null, question: string, lead = true) => {
+  const speak = (reply: Line, topic: Topic | null, question: string, lead = true, going = false) => {
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
     const seconds = Math.max((reply.text.split(" ").length * PACE) / 1000 + 1.6, 5);
@@ -170,7 +170,7 @@ export default function Chat({ away }: { away?: string }) {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}` };
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going };
     const hand = handRef.current;
     if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return;
     const run = new AbortController();
@@ -200,9 +200,10 @@ export default function Chat({ away }: { away?: string }) {
     const stops = going?.stops ?? plan(ended ? "show me more projects" : q, chat.topics, projects, experience, seen);
     const trip = stops?.length ? { stops, at: going ? going.at + step : 0 } : undefined;
     const stop = trip?.stops[trip.at];
-    const topic = stop?.topic ?? answer(q, chat.topics);
+    const heard = route(q, chat.topics);
+    const topic = stop?.topic ?? heard.topic;
     // a longer question usually wants more than the scripted line, so that becomes the backup
-    const scripted = topic && (stop || q.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === q.toLowerCase() || topic.keys.some((key) => key.includes(" ") && q.toLowerCase().includes(key)));
+    const scripted = topic && (stop || heard.scripted);
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     tour.current?.abort();
@@ -217,7 +218,7 @@ export default function Chat({ away }: { away?: string }) {
       const reply: Line = { id: id + 1, who: "me", text: stop && trip && trip.stops.length > 1 ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.link, trip };
       setLines([...past, reply]);
       if (topic.ask) setUsed([...used, topic.ask]);
-      speak(reply, topic, q);
+      speak(reply, topic, q, true, heard.going);
       return;
     }
     // not in the script, so ask the backup brain; if that fails, point to the real Jeffrey
@@ -230,32 +231,36 @@ export default function Chat({ away }: { away?: string }) {
     let say: unknown = null;
     let place: unknown = null;
     let busy = false;
+    let full = false;
     let passed = false; // it was asked, and the answer isn't on the site
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, before }),
+        body: JSON.stringify({ question: q, before, on: seen.at(-1) }),
         signal: AbortSignal.timeout(10000),
       });
       if (res.ok) ({ say, place } = await res.json());
+      else full = (await res.json().catch(() => null))?.full === true;
       passed = res.ok && !say;
       busy = res.status === 429;
     } catch {}
     // an AI answer opens the project or job it came from
     const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
     const byAi = typeof say === "string" && say !== "";
+    // a written answer steps in when the AI couldn't, if it's close to what they asked
+    const backup = topic && heard.backup && (!passed || heard.two) ? topic : null;
     const reply: Line =
       byAi
         ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
-        : topic && !passed
-          ? { id: id + 2, who: "me", text: topic.say, link: topic.link }
-          : { id: id + 2, who: "me", text: busy ? chat.busy : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
-    reply.lost = !byAi && !(topic && !passed);
+        : backup
+          ? { id: id + 2, who: "me", text: backup.say, link: backup.link, brief: true }
+          : { id: id + 2, who: "me", text: full ? chat.full : busy ? chat.busy : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+    reply.lost = !byAi && !backup;
     reply.stayed = !here.current;
     setLines([...past, reply]);
     // facts like hackathons have no page, so he goes where the scripted answer would
-    speak(reply, byAi && source ? { keys: [], say: "", link: source } : passed ? null : topic, q, here.current);
+    speak(reply, byAi && source ? { keys: [], say: "", link: source } : backup, q, here.current);
     setOpen(true);
     setWaiting(false);
   };
@@ -371,7 +376,7 @@ export default function Chat({ away }: { away?: string }) {
                 {last.link.label}
               </a>
             ) : null}
-            {open && last.ai && !typing ? <small>{chat.byAi}</small> : null}
+            {open && (last.ai || last.brief) && !typing ? <small>{last.ai ? chat.byAi : chat.brief}</small> : null}
           </p>
           {open && steps.length ? (
             <ol className="steps">
