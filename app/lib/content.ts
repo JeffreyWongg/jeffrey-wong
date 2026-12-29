@@ -567,7 +567,7 @@ export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
   tag: "ask me!",
   /** His tag takes turns asking these; pressing one asks it. Pointing at a project swaps in the question about it. */
-  hooks: ["are you free next summer?", "what does your boss say?", "what's your best project?"],
+  hooks: ["give me the tour", "are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
   tab: "ask me", // on the sign beside him on phones
@@ -589,10 +589,15 @@ export const chat = {
     found: "found it",
     home: "went home",
     shoot: "took a shot",
+    photo: "lit up the photo",
   },
   /** A tour of a few pages: "1 of 3, Uncle." and then what he always says about it. */
   stop: (at: number, of: number, name: string) => `${at} of ${of}, ${name}.`,
   next: (name: string) => `next: ${name}`,
+  back: "back",
+  /** The button that starts one, and the one at the end of it. */
+  tour: "give me the tour",
+  further: { ask: "show me more projects", label: "more projects" },
   /** What he offers to do when he has no answer. */
   instead: "show me your projects",
   lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],

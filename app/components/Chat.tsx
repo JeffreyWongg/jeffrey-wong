@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { both, route } from "../lib/answer";
-import { chat, contact, experience, projects, type Link, type Topic } from "../lib/content";
-import { greet, guide, unlight } from "../lib/guide";
+import { chat, contact, experience, projects, tiles, type Link, type Topic } from "../lib/content";
+import { greet, guide, undim, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
 import { onward, tour as plan, type Stop } from "../lib/tour";
 import MiniJeff, { type Mood } from "./MiniJeff";
@@ -174,6 +174,7 @@ export default function Chat({ away }: { away?: string }) {
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
   const speak = (reply: Line, topic: Topic | null, question: string, lead = true, going = false) => {
+    const touring = (reply.trip?.stops.length ?? 0) > 1;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
     const seconds = Math.max((reply.text.split(" ").length * PACE) / 1000 + 1.6, 5);
@@ -181,7 +182,7 @@ export default function Chat({ away }: { away?: string }) {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going };
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring };
     const hand = handRef.current;
     if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
     const run = new AbortController();
@@ -310,6 +311,7 @@ export default function Chat({ away }: { away?: string }) {
     const take = () => {
       here.current = false;
       tour.current?.abort();
+      undim();
     };
     document.addEventListener("click", onClick);
     document.addEventListener("pointerdown", onDown);
@@ -327,7 +329,8 @@ export default function Chat({ away }: { away?: string }) {
   const fits = prompts.filter((t) => !page || t.link?.href !== `#${page}`).sort((a, b) => Number(b.ask === chat.first) - Number(a.ask === chat.first));
   const fresh = fits.filter((t) => !used.includes(t.ask));
 
-  const next = last.trip?.stops[last.trip.at + 1];
+  const trip = open && last.trip && last.trip.stops.length > 1 ? last.trip : null;
+  const next = trip?.stops[trip.at + 1];
   const asked = open ? lines.findLast((line) => line.who === "you")?.text : null;
   const shut = () => {
     tour.current?.abort();
@@ -379,7 +382,7 @@ export default function Chat({ away }: { away?: string }) {
           <button type="button" className="leave act" onClick={leave}>
             {open ? chat.shut : chat.hide}
           </button>
-          {asked ? <p className="asked">{asked}</p> : null}
+          {asked && !trip ? <p className="asked">{asked}</p> : null}
           <p className="said" key={open ? "answer" : "hello"}>
             {open ? last.text.slice(0, typed) : chat.hello}
             {/* the rest holds its place, so the box opens at its full size */}
@@ -398,10 +401,22 @@ export default function Chat({ away }: { away?: string }) {
               ))}
             </ol>
           ) : null}
-          {open && next ? (
-            <button type="button" className="stop name" onClick={() => void ask("next")}>
-              {chat.next(next.name)}
-            </button>
+          {trip ? (
+            <div className="trip">
+              <span className="pips" aria-hidden="true">
+                {trip.stops.map((stop, i) => (
+                  <i key={stop.name} data-on={i <= trip.at ? "" : undefined} />
+                ))}
+              </span>
+              {trip.at ? (
+                <button type="button" className="act" onClick={() => void ask("back")}>
+                  {chat.back}
+                </button>
+              ) : null}
+              <button type="button" className="stop name" onClick={() => void ask(next ? "next" : chat.further.ask)}>
+                {next ? chat.next(tiles.find((tile) => `#${tile.slug}` === next.topic.link?.href)?.name ?? next.name) : chat.further.label}
+              </button>
+            </div>
           ) : null}
           {open && last.lost ? (
             <button type="button" className="stop name" onClick={() => void ask(chat.instead)}>
@@ -411,8 +426,13 @@ export default function Chat({ away }: { away?: string }) {
           <p className="sr-only" aria-live="polite">
             {open ? last.text : null}
           </p>
-          <div className="asks">
-            {(fresh.length ? fresh : fits).slice(0, SHOWN).map((t) => (
+          <div className="asks" hidden={!!trip}>
+            {lines.some((line) => line.trip) ? null : (
+              <button type="button" className="name first" onClick={() => void ask(chat.tour)}>
+                {chat.tour}
+              </button>
+            )}
+            {(fresh.length ? fresh : fits).slice(0, lines.some((line) => line.trip) ? SHOWN : SHOWN - 1).map((t) => (
               <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
                 {t.ask}
               </button>

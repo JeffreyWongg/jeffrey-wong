@@ -45,6 +45,9 @@ function meant(word: string, known: Set<string>) {
   return best;
 }
 
+/** Where he takes someone who only asks for "the tour": the job, the two projects that won, and how to reach him. */
+const GRAND = ["futurify", "uncle", "aortic-branch-detection", "contact"];
+
 const NOT = /\b(how|why|when|who|whos|dont|didnt|isnt|arent|not|never|without|(write|make|create|build|code) (me|us))\b/;
 /** Questions that only sound like a tour: what he's looking for, and what this site is made of. */
 const ASKS =
@@ -110,6 +113,10 @@ export function tour(question: string, topics: Topic[], projects: Page[], jobs: 
       if (fresh.length) stops = fresh;
     }
     if (filters.length && words.some((word) => word.startsWith("experience"))) return null; // "your experience with python"
+    if (wantsSite && !wantsProjects && !wantsJobs && !every && !more && !number && !filters.length) {
+      const contact: Page = { slug: "contact", name: "contact", oneLiner: "", description: "", stack: [] };
+      return go(GRAND.flatMap((slug) => [...pages, contact].find((page) => page.slug === slug) ?? []), topics);
+    }
     const single = words.includes("project") && !number && !every;
     if (words.includes("random")) return go([stops[Math.floor(Math.random() * stops.length)]], topics);
     const few = number ?? (single ? 1 : undefined) ?? (has(PICK) ? 3 : undefined) ?? (wantsSite && !wantsProjects && !wantsJobs && !every && !more ? 3 : undefined);
@@ -121,7 +128,7 @@ function go(stops: Page[], topics: Topic[]): Stop[] {
   return stops.flatMap(({ slug, name }) => {
     const about = topics.filter((topic) => topic.link?.href === `#${slug}`);
     // the answer that knows the page by name, not the first one that happens to lead there
-    const topic = about.find((t) => t.keys.some((key) => name.toLowerCase().startsWith(key))) ?? about[0];
+    const topic = (slug === "contact" && about.find((t) => t.ask)) || (about.find((t) => t.keys.some((key) => name.toLowerCase().startsWith(key))) ?? about[0]);
     return topic ? [{ name, topic }] : [];
   });
 }

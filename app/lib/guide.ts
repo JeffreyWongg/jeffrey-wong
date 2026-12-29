@@ -2,7 +2,7 @@ import { closest } from "./answer";
 import { chat, nav } from "./content";
 
 /** Where an answer lives: a page (`href`) or a part of the front page (`at`). `hint` picks the paragraph to light up. */
-export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string; /** they asked to be taken there */ going?: boolean };
+export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string; /** they asked to be taken there */ going?: boolean; /** a stop on a tour, so he shows the whole page and not one part */ tour?: boolean };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = (el: Element | null): el is HTMLElement => el instanceof HTMLElement && el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
@@ -13,7 +13,10 @@ const panel = () => {
 };
 
 const LIT = "lit";
-export const unlight = () => document.querySelectorAll(`.${LIT}`).forEach((el) => el.classList.remove(LIT));
+const SPOT = "spot"; // and everything around it goes dim
+export const undim = () => document.querySelectorAll(`.${SPOT}`).forEach((el) => el.classList.remove(SPOT));
+export const unlight = () => (undim(), document.querySelectorAll(`.${LIT}`).forEach((el) => el.classList.remove(LIT)));
+const LOOK = 1900; // ms on each part of a page during a tour
 
 /**
  * The first hello. His cursor glides from him to the picture in the middle of the page, says who he is, and goes back,
@@ -90,7 +93,8 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   /** Waits until something has stopped moving, so he never aims at where it used to be. */
   const settle = async (el: HTMLElement) => {
     let was = NaN;
-    for (let n = 0, same = 0; n < 90 && same < 4; n++) {
+    const late = performance.now() + 1200;
+    for (let same = 0; same < 4 && performance.now() < late; ) {
       await frame();
       const { left, top } = el.getBoundingClientRect();
       same = left + top === was ? same + 1 : 0;
@@ -144,7 +148,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     }
     // opening a page moves the keyboard there, so put it back for the next question
     const typing = document.activeElement;
-    el.click();
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: at[0], clientY: at[1] }));
     // a link counts once its page is really there
     const href = el.getAttribute("href");
     if (href?.startsWith("#") && href.length > 1) {
@@ -167,6 +171,7 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   const light = (el: HTMLElement) => {
     unlight();
     el.classList.add(LIT);
+    if (goal.tour) el.classList.add(SPOT);
   };
 
   // he starts from himself
@@ -207,6 +212,29 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       const parts = [...page.querySelectorAll<HTMLElement>(".notes > div, .points li, .what, .result, dl:not(.notes) > div, .emails li")].filter(seen).map((el) => ({ slug: "", text: el.textContent, el }));
       const part = closest(goal.hint, parts)[0]?.el ?? (href === "#contact" ? parts[0]?.el : undefined) ?? page.querySelector<HTMLElement>(".lead, .what");
       if (!part) return;
+      if (goal.tour) {
+        // what it is, the photo, then his part, which stays lit
+        const what = [...page.querySelectorAll<HTMLElement>(".what, .lead")].find(seen);
+        if (what && what !== part) {
+          await go(what);
+          light(what);
+          await wait(LOOK);
+        }
+        const photo = [...page.querySelectorAll<HTMLElement>(".view:not([data-full])")].filter(seen).at(-1);
+        if (photo) {
+          await go(photo);
+          light(photo.closest<HTMLElement>("figure") ?? photo);
+          await press(photo, chat.steps.photo);
+          await wait(LOOK * 0.7);
+        }
+        const mine = parts.find(({ el }) => el.querySelector("dt")?.textContent === "my part")?.el ?? part;
+        await go(mine);
+        light(mine);
+        const label = mine.querySelector("dt")?.textContent;
+        if (label) step(chat.steps.read(label));
+        await wait(900);
+        return;
+      }
       await go(part);
       light(part);
       const label = part.querySelector("dt")?.textContent;

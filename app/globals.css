@@ -467,7 +467,7 @@ body:has(.pop[open]) { overflow: hidden; }
 /* Photos are printed in the page's two inks: grey first, then black turned to the page's brown and white to its cream. The
    layers have a hole where the light is, with a dotted edge like the ring that opens the page; inside it is the real photo. */
 @property --light { syntax: "<length>"; inherits: true; initial-value: 0px; }
-.shot { display: grid; gap: 1rem; }
+.shot { display: grid; align-items: start; gap: 1rem; }
 .photo { min-width: 0; }
 .photo figcaption { margin-top: 0.4rem; color: var(--soft); font-size: 0.8125rem; line-height: 1.4; }
 .view { position: relative; isolation: isolate; overflow: hidden; --light: 0px; --x: 50%; --y: 50%; cursor: pointer; }
@@ -497,7 +497,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .brief { display: grid; grid-template-columns: minmax(0, 1fr) 24rem; gap: 0 2rem; margin-bottom: 1.4rem; }
   .brief > div:first-child { padding-top: 0.1rem; }
   .brief:has(.photo + .photo) { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .shot:has(.photo + .photo) { grid-template-columns: 38fr 62fr; }
+  .shot:has(.photo + .photo) { grid-template-columns: 38fr 62fr; align-items: stretch; }
   .photo:first-child:not(:last-child) { display: flex; flex-direction: column; }
   .photo:first-child:not(:last-child) .view { flex: 1; }
   .photo:first-child:not(:last-child) .view img { position: absolute; inset: 0; height: 100%; }
@@ -579,6 +579,17 @@ body:has(.pop[open]) { overflow: hidden; }
 .chat form button { padding: 0 1rem; background: var(--chip); font-weight: 500; }
 .chat form button:hover, .chat form:focus-within button { background: var(--ball); color: var(--on-accent); }
 .stop { align-self: flex-start; }
+.asks .first { background: var(--ball); color: var(--on-accent); }
+.asks[hidden] { display: none; }
+/* where they are on a tour, and the way on */
+.trip { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.4rem 0.7rem; margin-top: 0.6rem; }
+.trip .pips { display: flex; gap: 4px; margin-right: auto; }
+.pips i { width: 8px; height: 8px; background: var(--frame); }
+.pips i[data-on] { background: var(--ball); }
+.trip .act { min-height: 1.6rem; color: var(--soft); font-size: 0.8125rem; }
+.trip .act:hover { color: var(--accent); }
+.trip .stop { min-height: 1.6rem; padding: 0 0.6rem; background: var(--ball); color: var(--on-accent); }
+.trip .stop:hover { background: var(--ink); color: var(--bg); }
 .dock { display: none; }
 /* what he did to get there, so the next person can do it too */
 .steps { display: flex; flex-wrap: wrap; gap: 0 0.5rem; padding-block: 0.15rem 0.1rem; color: var(--soft); font-size: 0.75rem; }
@@ -602,6 +613,9 @@ body:has(.pop[open]) { overflow: hidden; }
 /* the part that answers the question */
 .lit { position: relative; }
 .lit::after { content: ""; position: absolute; inset: -0.35rem -0.6rem; border: 2px solid var(--accent); background: color-mix(in oklab, var(--accent) 9%, transparent); pointer-events: none; }
+.lit.spot, .panel > :has(.spot), .brief > :has(.spot) { position: relative; z-index: 1; } /* above everything it dims */
+.emails:has(.spot) { overflow: visible; }
+.lit.spot::after { background: none; box-shadow: 0 0 0 200vmax color-mix(in oklab, var(--bg) 66%, transparent); }
 @media (prefers-reduced-motion: no-preference) { .lit::after { animation: spot 0.4s steps(2) 3 alternate; } }
 /* His drawing stops at the waist, so he always stands behind something: the menu on phones, and here the big picture. He
    leans over its top edge, in the space beside the intro, on every page. */
@@ -881,7 +895,7 @@ body:has(.pop[open]) { overflow: hidden; }
   .chat.open:not(:has(input:focus)) :is(form, .asks) { display: none; }
   .chat.open:not(:has(input:focus)) .dock { display: flex; }
   .dock button { min-height: 44px; color: var(--accent); }
-  .stop { min-height: 44px; }
+  .stop, .trip :is(.stop, .act) { min-height: 44px; }
 
   /* a panel takes the whole screen */
   body:has(:is(.panel:target, .solo)) :is(.menu a, .under-art, .story, main > p:not(.panel p)) { display: none; }
