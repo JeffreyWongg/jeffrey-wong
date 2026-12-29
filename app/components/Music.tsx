@@ -27,6 +27,19 @@ export default function Music() {
     [],
   );
 
+  // lil jeff can turn it off when someone asks him to
+  useEffect(() => {
+    const hush = () => {
+      if (!wanted.current) return;
+      wanted.current = false;
+      setOn(false);
+      player.current?.beat.stop();
+      rest.current = window.setTimeout(() => void player.current?.ctx.suspend(), 600);
+    };
+    addEventListener("hush", hush);
+    return () => removeEventListener("hush", hush);
+  }, []);
+
   const toggle = async () => {
     wanted.current = !on;
     if (on) {

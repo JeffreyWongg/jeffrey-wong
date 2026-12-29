@@ -565,6 +565,14 @@ body:has(.pop[open]) { overflow: hidden; }
 .said { font-size: 0.8125rem; line-height: 1.55; }
 .leave { float: right; margin: -0.1rem 0 0 0.8rem; min-height: 24px; color: var(--soft); font-size: 0.75rem; }
 .leave:hover { color: var(--accent); }
+.leave + .leave ~ .asked { clear: both; } /* two buttons leave a long question no room beside them */
+/* the last few answers, when someone wants them back */
+.before { clear: both; max-height: 11rem; margin-bottom: 0.6rem; padding: 0.1rem 0.6rem 0.4rem 0; border-bottom: 1px solid var(--chip); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--chip) transparent; }
+.before .asked:not(:first-child) { margin-top: 0.5rem; }
+.before .said { color: var(--ink); }
+/* the way to the real Jeffrey, on a line of its own, clear of the buttons */
+.said .lone { display: table; margin: 0.4rem 0 0.2rem; color: var(--accent); }
+.room { margin-top: 0.35rem; color: var(--soft); font-size: 0.75rem; }
 .asked { color: var(--soft); font-size: 0.75rem; overflow-wrap: anywhere; }
 .unsaid { visibility: hidden; }
 .said a { margin-left: 0.6rem; white-space: nowrap; }

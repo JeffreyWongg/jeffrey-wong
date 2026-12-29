@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { both, route } from "../lib/answer";
-import { chat, contact, experience, projects, tiles, type Link, type Topic } from "../lib/content";
+import { both, feeling, named, route, stackOf } from "../lib/answer";
+import { chat, contact, entries, experience, paper, projects, tiles, type Link, type Topic } from "../lib/content";
 import { greet, guide, undim, unlight } from "../lib/guide";
 import { to } from "../lib/paths";
-import { onward, tour as plan, type Stop } from "../lib/tour";
+import { onward, resumed, tour as plan, type Stop } from "../lib/tour";
 import MiniJeff, { type Mood } from "./MiniJeff";
 
-type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number }; lost?: boolean; brief?: boolean };
+type Line = { id: number; who: "me" | "you"; text: string; link?: Link; ai?: boolean; stayed?: boolean; trip?: { stops: Stop[]; at: number }; lost?: boolean; brief?: boolean; /** no suggestions under it */ gentle?: boolean };
+/** Kept while the tab is open, so closing him or opening another page doesn't wipe the talk. `lead` is a place he still has to show. */
+type Kept = { lines: Line[]; used: string[]; lead?: { topic: Topic; question: string } };
 
 const PACE = 38; // ms per word
 const SHOWN = 3;
+const LONGEST = 200; // characters in a question; the server cuts at the same length
+const RECALL = 4; // how many earlier answers he brings back up
 const moods: Partial<Record<string, Mood>> = { trophy: "star", ball: "ball", gym: "ball" };
 
 /** Loads his other moods once someone looks like they might ask something. */
@@ -30,6 +34,20 @@ const noted = (store: "localStorage" | "sessionStorage", key: string, write = fa
   } catch {
     return true; // no storage, so don't risk greeting them over and over
   }
+};
+
+const recall = (): Kept | null => {
+  try {
+    const kept: Kept = JSON.parse(sessionStorage.getItem("talk") ?? "null");
+    return Array.isArray(kept?.lines) && kept.lines.length > 1 ? kept : null;
+  } catch {
+    return null;
+  }
+};
+const remember = (kept: Kept) => {
+  try {
+    sessionStorage.setItem("talk", JSON.stringify(kept));
+  } catch {} // no storage: he only remembers this page
 };
 
 /** Panels and the resume open by themselves, so those answers need no link. */
@@ -85,6 +103,12 @@ export default function Chat({ away }: { away?: string }) {
   const [label, setLabel] = useState(chat.cursor); // what his cursor says
   const last = lines[lines.length - 1];
   const typing = typed < last.text.length;
+  const [past, setPast] = useState(false); // are the earlier answers showing?
+  const knows = useRef(false); // what he remembers has been read, so it can be written again
+
+  const journey = lines.findLast((line) => (line.trip?.stops.length ?? 0) > 1)?.trip; // the tour they're on, even after a side question
+  /** The questions and answers before this one. */
+  const before = lines.slice(0, -2).filter((line) => line.id > 0).slice(-2 * RECALL);
 
   useEffect(() => {
     if (!typing) return;
@@ -177,7 +201,7 @@ export default function Chat({ away }: { away?: string }) {
   }, []);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
-  const speak = (reply: Line, topic: Topic | null, question: string, lead = true, going = false) => {
+  const speak = (reply: Line, topic: Topic | null, question: string, { lead = true, going = false, pressed = false } = {}) => {
     const touring = (reply.trip?.stops.length ?? 0) > 1;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
@@ -186,9 +210,9 @@ export default function Chat({ away }: { away?: string }) {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring, pressed: touring && question !== chat.tour && !!onward(question) };
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring, pressed: touring && pressed };
     const hand = handRef.current;
-    if (away || !lead || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
+    if (away || !lead || topic?.stay || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
     const run = new AbortController();
     tour.current = run;
     const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
@@ -205,39 +229,58 @@ export default function Chat({ away }: { away?: string }) {
   };
 
   const ask = async (question: string) => {
-    const q = question.trim().slice(0, 200);
+    const q = question.trim().slice(0, LONGEST);
     if (!q || waiting) return;
     noted("localStorage", "asked", true);
     // a tour: one page at a time, and they say when to move on
     const seen = lines.flatMap((line) => (line.link?.href.startsWith("#") ? line.link.href.slice(1) : []));
-    const step = onward(q);
-    const going = last.trip && step && last.trip.stops[last.trip.at + step] ? last.trip : null;
-    const ended = !going && step > 0 && !!last.trip;
+    // a side question doesn't lose the tour: "next" picks it up where it stopped
+    const step = last.trip ? onward(q) || Number(resumed(q)) : Number(!!journey && resumed(q));
+    const going = journey && step && journey.stops[journey.at + step] ? journey : null;
+    const ended = !going && step > 0 && !!journey;
+    // "this project" is the one that's open
+    const open = entries.find((entry) => entry.slug === page);
+    const meant = named(q, open?.short ?? open?.name, open && experience.includes(open) ? "job" : "project");
+    const mood = step ? null : feeling(q);
     // "next" at the end of a tour moves on to whatever they haven't seen yet
-    const stops = going?.stops ?? plan(ended ? "show me more projects" : q, chat.topics, projects, experience, seen);
+    const stops = going?.stops ?? (mood ? null : plan(ended ? "show me more projects" : meant, chat.topics, projects, experience, seen));
     const trip = stops?.length ? { stops, at: going ? going.at + step : 0 } : undefined;
     const stop = trip?.stops[trip.at];
-    const heard = route(q, chat.topics);
-    const pair = !stop && heard.two ? both(q, chat.topics) : null;
-    const topic = stop?.topic ?? pair ?? heard.topic;
+    const heard = route(meant, chat.topics);
+    const pair = !stop && heard.two ? both(meant, chat.topics) : null;
+    const kit = heard.two ? undefined : stackOf(meant, [...projects, paper]);
+    const tools: Topic | null = kit ? { keys: [], say: chat.stack(kit.short ?? kit.name, kit.stack), link: { label: "more", href: `#${kit.slug}` }, scene: kit.scene } : null;
+    const topic: Topic | null = stop?.topic ?? (mood ? chat.moods[mood] : null) ?? pair ?? tools ?? heard.topic;
     // a longer question usually wants more than the scripted line, so that becomes the backup
-    const scripted = topic && (stop || pair || heard.scripted);
+    const scripted = topic && (stop || mood || pair || tools || heard.scripted);
     const id = last.id + 1;
     const past = [...lines.slice(-20), { id, who: "you", text: q } satisfies Line];
     tour.current?.abort();
     unlight();
     setSteps([]);
     setDoor(null);
+    setPast(false);
+    // whatever answers it, he doesn't suggest it again
+    const same = topic?.ask ?? heard.topic?.ask;
+    const heardOf = same && !used.includes(same) ? [...used, same] : used;
+    setUsed(heardOf);
     for (const drop of document.querySelectorAll<HTMLDetailsElement>(".drop[open]")) drop.open = false;
     setDraft("");
     setOpen(true);
     here.current = true;
     if (small()) inputRef.current?.blur(); // put the keyboard away
     if (topic && scripted) {
-      const reply: Line = { id: id + 1, who: "me", text: stop && trip && trip.stops.length > 1 ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.link, trip };
+      const reply: Line = { id: id + 1, who: "me", text: stop && trip && trip.stops.length > 1 ? `${chat.stop(trip.at + 1, trip.stops.length, stop.name)} ${topic.say}` : topic.say, link: topic.at === "home" && !away ? undefined : topic.link, trip, stayed: topic.stay, gentle: topic.gentle };
       setLines([...past, reply]);
-      if (topic.ask) setUsed([...used, topic.ask]);
-      speak(reply, topic, q, true, heard.going);
+      if (topic.hush) dispatchEvent(new Event("hush"));
+      const href = topic.link?.href;
+      if (away && href && href !== `#${away}` && (trip || heard.going || topic.at === "home") && !topic.stay && /^[#/]/.test(href) && !href.endsWith(".pdf")) {
+        // he can't show anyone round from a page of its own, so they go to the front page together and carry on there
+        knows.current = false;
+        remember({ lines: [...past, reply].slice(-2 * RECALL - 4), used: heardOf, lead: topic.at === "home" ? undefined : { topic, question: q } });
+        return location.assign(href.startsWith("#") ? `/${href}` : href);
+      }
+      speak(reply, topic, q, { going: heard.going, pressed: !!step });
       return;
     }
     // not in the script, so ask the backup brain; if that fails, point to the real Jeffrey
@@ -256,7 +299,7 @@ export default function Chat({ away }: { away?: string }) {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q, before, on: seen.at(-1) }),
+        body: JSON.stringify({ question: meant, before, on: open?.slug ?? seen.at(-1), reading: !!open }),
         signal: AbortSignal.timeout(10000),
       });
       if (res.ok) ({ say, place } = await res.json());
@@ -268,31 +311,57 @@ export default function Chat({ away }: { away?: string }) {
     const source: Link | undefined = typeof place === "string" ? { label: chat.open, href: `#${place}` } : undefined;
     const byAi = typeof say === "string" && say !== "";
     // a written answer steps in when the AI couldn't, if it's close to what they asked
-    const backup = topic && heard.backup && (!passed || heard.two) ? topic : null;
+    const truth: Topic | null = heard.trick && heard.trick !== "other" ? chat.truths[heard.trick] : null;
+    const backup = truth ?? (topic && heard.backup && (!passed || heard.two) ? topic : null);
+    const subject = entries.find((entry) => [entry.short ?? entry.name, entry.slug].some((name) => meant.toLowerCase().includes(name.toLowerCase())));
     const reply: Line =
       byAi
         ? { id: id + 2, who: "me", text: String(say), ai: true, link: source }
         : backup
-          ? { id: id + 2, who: "me", text: backup.say, link: backup.link, brief: true }
-          : { id: id + 2, who: "me", text: full ? chat.full : busy ? chat.busy : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
+          ? { id: id + 2, who: "me", text: backup.say, link: backup.link, brief: !truth }
+          : { id: id + 2, who: "me", text: full ? chat.full : busy ? chat.busy : subject ? chat.lostOn(subject.short ?? subject.name) : chat.lost[id % 4 === 1 ? 0 : 1], link: { label: chat.send, href: `mailto:${contact.emails[0].address}?subject=${encodeURIComponent("a question from your site")}&body=${encodeURIComponent(q)}` } };
     reply.lost = !byAi && !backup;
     reply.stayed = !here.current;
     setLines([...past, reply]);
     // facts like hackathons have no page, so he goes where the scripted answer would
-    speak(reply, byAi && source ? { keys: [], say: "", link: source } : backup, q, here.current);
+    speak(reply, byAi && source ? { keys: [], say: "", link: source } : backup, q, { lead: here.current });
     setOpen(true);
     setWaiting(false);
   };
 
   // names on the page can ask questions too
-  const latest = useRef(ask);
+  const latest = useRef({ ask, speak, talked: false });
   useEffect(() => {
-    latest.current = ask;
+    latest.current = { ask, speak, talked: lines.length > 1 };
   });
+
+  // what they talked about before, on this page or the last one
+  useEffect(() => {
+    const kept = recall();
+    const timer = setTimeout(() => {
+      knows.current = true;
+      if (!kept) return;
+      const { lead } = kept;
+      const reply = kept.lines[kept.lines.length - 1];
+      setLines(kept.lines);
+      setTyped(reply.text.length);
+      setUsed(kept.used ?? []);
+      if (!lead) return;
+      remember({ ...kept, lead: undefined });
+      here.current = true;
+      setOpen(true);
+      latest.current.speak(reply, lead.topic, lead.question, { pressed: true });
+    });
+    return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    if (knows.current && !waiting && lines.length > 1) remember({ lines: lines.slice(-2 * RECALL - 4), used });
+  }, [lines, used, waiting]);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-ask]") : null;
-      if (el?.dataset.ask) void latest.current(el.dataset.ask);
+      if (el?.dataset.ask) void latest.current.ask(el.dataset.ask);
       const list = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-open]")?.dataset.open : null;
       if (list) unfold(list);
       if (e.target instanceof Element && e.target.closest("[data-chat]")) {
@@ -302,7 +371,7 @@ export default function Chat({ away }: { away?: string }) {
           take();
           unlight();
         }
-        setOpen(false);
+        setOpen(!showing && latest.current.talked); // he picks up where they left off
         setSide(showing ? "down" : "up");
       }
     };
@@ -343,8 +412,10 @@ export default function Chat({ away }: { away?: string }) {
     unlight();
     setOpen(false);
   };
-  const more = () => {
+  /** `fresh` leaves the last answer and starts a new question. */
+  const more = (fresh = false) => {
     shut();
+    setOpen(!fresh && lines.length > 1);
     setSide("up");
     setTimeout(() => inputRef.current?.focus(), 60);
   };
@@ -352,7 +423,8 @@ export default function Chat({ away }: { away?: string }) {
     shut();
     setSide("down");
   };
-  const hook = about ?? (turn ? chat.hooks[(turn - 1) % chat.hooks.length] : null);
+  const hooks = chat.hooks.filter((ask) => !used.includes(ask) && (ask !== chat.tour || !journey));
+  const hook = about ?? (turn && hooks.length ? hooks[(turn - 1) % hooks.length] : null);
   const poke = (e: React.MouseEvent) => {
     warm();
     if (hook && e.target instanceof Element && e.target.closest(".tag")) return void ask(hook);
@@ -388,13 +460,27 @@ export default function Chat({ away }: { away?: string }) {
           <button type="button" className="leave act" onClick={leave}>
             {open ? chat.shut : chat.hide}
           </button>
+          {open && !trip && before.length ? (
+            <button type="button" className="leave act" aria-expanded={past} onClick={() => setPast(!past)}>
+              {chat.earlier}
+            </button>
+          ) : null}
+          {open && !trip && past ? (
+            <ol className="before" ref={(list) => void list?.scrollTo(0, list.scrollHeight)} tabIndex={0} aria-label={chat.earlier}>
+              {before.map((line) => (
+                <li key={line.id} className={line.who === "you" ? "asked" : "said"}>
+                  {line.text}
+                </li>
+              ))}
+            </ol>
+          ) : null}
           {asked && !trip ? <p className="asked">{asked}</p> : null}
           <p className="said" key={open ? "answer" : "hello"}>
             {open ? last.text.slice(0, typed) : chat.hello}
             {/* the rest holds its place, so the box opens at its full size */}
             {open && typing ? <span className="unsaid" aria-hidden="true">{last.text.slice(typed)}</span> : null}
-            {open && last.link && !typing && (away || last.stayed || !led(last.link.href)) ? (
-              <a className="act" href={to(last.link.href, !!away)} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
+            {open && last.link && !typing && last.link.href !== `#${page}` && (away || last.stayed || !led(last.link.href)) ? (
+              <a className={last.lost ? "act lone" : "act"} href={to(last.link.href, !!away)} {...(/^http|pdf$/.test(last.link.href) ? { target: "_blank", rel: "noopener noreferrer" } : null)}>
                 {last.link.label}
               </a>
             ) : null}
@@ -429,7 +515,7 @@ export default function Chat({ away }: { away?: string }) {
               </button>
             </div>
           ) : null}
-          {open && last.lost ? (
+          {open && last.lost && !entries.some((entry) => last.text.includes(entry.short ?? entry.name)) ? (
             <button type="button" className="stop name" onClick={() => void ask(chat.instead)}>
               {chat.instead}
             </button>
@@ -437,13 +523,19 @@ export default function Chat({ away }: { away?: string }) {
           <p className="sr-only" aria-live="polite">
             {open ? last.text : null}
           </p>
-          <div className="asks" hidden={!!trip}>
-            {lines.some((line) => line.trip) ? null : (
+          <div className="asks" hidden={!!trip || (open && !!last.gentle)}>
+            {journey ? (
+              journey.stops[journey.at + 1] ? (
+                <button type="button" className="name first" onClick={() => void ask(chat.resume)}>
+                  {chat.resume}
+                </button>
+              ) : null
+            ) : (
               <button type="button" className="name first" onClick={() => void ask(chat.tour)}>
                 {chat.tour}
               </button>
             )}
-            {(fresh.length ? fresh : fits).slice(0, lines.some((line) => line.trip) ? SHOWN : SHOWN - 1).map((t) => (
+            {(fresh.length ? fresh : fits).slice(0, journey && !journey.stops[journey.at + 1] ? SHOWN : SHOWN - 1).map((t) => (
               <button key={t.ask} type="button" className="name" onClick={() => void ask(t.ask)}>
                 {t.ask}
               </button>
@@ -455,11 +547,16 @@ export default function Chat({ away }: { away?: string }) {
               void ask(draft);
             }}
           >
-            <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask lil jeff a question" maxLength={200} autoComplete="off" enterKeyHint="send" />
+            <input ref={inputRef} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={chat.placeholder} aria-label="Ask lil jeff a question" maxLength={LONGEST} autoComplete="off" enterKeyHint="send" />
             <button type="submit">ask</button>
           </form>
+          {draft.length > LONGEST * 0.8 ? (
+            <p className="room" role="status">
+              {chat.room(LONGEST - draft.length)}
+            </p>
+          ) : null}
           <div className="dock">
-            <button type="button" onClick={more}>
+            <button type="button" onClick={() => more(true)}>
               {chat.again}
             </button>
           </div>

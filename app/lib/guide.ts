@@ -283,6 +283,13 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       await wait(900);
       return;
     }
+    if (at === "home") {
+      const home = panel() ? find('.tabs a[href="#"], h1 a[href="#"]') : null;
+      if (home) await press(home, chat.steps.home);
+      scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+      arrive();
+      return;
+    }
     const spot = at ? document.querySelector<HTMLElement>(`[data-kind="${at}"]`) : null;
     if (!spot) return;
     const left = Boolean(panel());

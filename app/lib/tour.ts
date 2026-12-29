@@ -135,6 +135,9 @@ function go(stops: Page[], topics: Topic[]): Stop[] {
 
 const ON = /^(next|skip|yes|yea|yeah|yep|yup|ok|okay|k|sure|continue|go|go on|go ahead|keep going|move on|carry on|more|another|and then|then what|whats next|next up|cool|nice)( it| one| project| job| please| pls)?$/;
 const BACK = /^(back|go back|previous|last one|the last one|before)( one| project| job| please)?$/;
+const RESUME = /^((ok |okay |so )?(next|continue|resume|keep going|carry on|go on|move on)( please| pls| one| project| stop)?|((lets |can we |please )?(go |get )?back to|resume|continue|finish|keep going with) (the|your|our) tour)$/;
+/** After a side question only plain words count: "cool" is about the answer, "next" is about the tour. */
+export const resumed = (question: string) => RESUME.test(split(question).join(" "));
 /** Halfway through a tour: 1 for "next", -1 for "go back", 0 for anything else. */
 export const onward = (question: string) => {
   const said = split(question).join(" ");

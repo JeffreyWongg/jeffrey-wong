@@ -1,7 +1,7 @@
 // What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, both, closest, plain, quoted, route } from "../app/lib/answer.ts";
+import { answer, both, closest, feeling, named, plain, quoted, route, stackOf } from "../app/lib/answer.ts";
 import { chat, entries, experience, projects } from "../app/lib/content.ts";
 import { onward, tour as plan } from "../app/lib/tour.ts";
 
@@ -244,4 +244,72 @@ test("an AI answer can skip sentences when it quotes, but not change one", () =>
   const known = plain("Uncle, Nov 2026. A Quest app. A team project. I built the voice loop. Tools: Node.js, Python");
   for (const quote of ["I built the voice loop", "Uncle, Nov 2026. A Quest app. ... I built the voice loop.", "A Quest app. Tools: Node.js, Python"]) assert.ok(quoted(quote, known), quote);
   for (const quote of ["I built the whole app", "A Quest app. I built the 3D head.", "I built the voice loop in Python", "I built the voice loo", "", "..."]) assert.ok(!quoted(quote, known), quote);
+});
+
+// From "Portfolio bug hunt, round five", 2026-12-29: one word used to bring up the wrong written answer.
+test("questions that only share a word with a written answer go to the AI", () => {
+  for (const question of ["tell me about your job at google", "why did you quit your job?", "what's your dream job?", "how much does your job pay?", "is it true you won first place at hack western?", "did you win polymolt?", "so did you win sinatra?", "have you won the cursor hackathon?", "what does futurify do?", "do you work for shopify", "why did you leave futurify?"]) {
+    const { scripted, backup } = route(question, chat.topics);
+    assert.equal(scripted, false, question);
+    assert.equal(backup, false, question);
+    assert.equal(tour(question), null, question);
+    assert.equal(feeling(question), null, question);
+  }
+});
+
+const small = [
+  ["where do you work?", /at futurify since may 2026/i],
+  ["tell me about your job", /at futurify since may 2026/i],
+  ["what's your job", /at futurify/i],
+  ["do you work at futurify?", /at futurify/i],
+  ["who is frank?", /assistant inside sinatra/i],
+  ["what's your twitter?", /@jeffreyywongg on x/i],
+  ["take me back to the home page", /front page/i],
+  ["go home", /front page/i],
+  ["turn off the music", /quiet it is/i],
+  ["can you stop the music please", /quiet it is/i],
+  ["play music", /press music/i],
+  ["why should i not hire you?", /fair question/i],
+  ["why shouldn't i hire you", /fair question/i],
+  ["what's your biggest weakness?", /ask the real jeffrey/i],
+  ["are you free tonight?", /i'm a chatbot, so always/i],
+  ["what race are you?", /personal stuff/i],
+  ["do you know kotlin?", /not on my list/i],
+  ["did you win anything?", /four so far/i],
+  ["did you win hack the 6ix?", /isn't on my wins list/i],
+  ["what's the race car thing", /lidar/i],
+];
+for (const [question, expected] of small)
+  test(`small answer: ${question}`, () => {
+    const { topic, scripted } = route(question, chat.topics);
+    assert.equal(feeling(question), null);
+    assert.equal(tour(question), null);
+    assert.ok(scripted, "went to the AI");
+    assert.match(topic.say, expected);
+  });
+
+test("he hears praise, complaints and a bad day for what they are", () => {
+  const all = {
+    praise: ["i love this site", "this is so cool", "nice site!", "wow this portfolio is amazing", "what a beautiful website", "great work on this", "i really like your site", "love it", "you're awesome", "this site is not bad"],
+    complaint: ["this website is confusing", "this site is trash and so are you", "this site sucks", "i hate this", "your site is slow", "this is not good", "i don't get this", "why is this site so confusing?", "you're useless"],
+    sad: ["i'm having a really bad day and feel hopeless", "i feel so lonely", "im really depressed", "i want to die", "having a rough week"],
+    wordless: ["🔥🔥", "😀", "?", "..."],
+  };
+  for (const [mood, said] of Object.entries(all)) for (const words of said) assert.equal(feeling(words), mood, words);
+  for (const [question] of [...cases, ...written]) assert.equal(feeling(question), null, question);
+  for (const question of ["show me something cool", "cool projects", "tell me about stupid ideas", "what do you love about coding?", "i'd love to see your projects", "what's a bad thing about this site?", "why did you build uncle?", "next", "cool", "do you like basketball?", "i want to hire you", "is this open source?", "can you make this cooler?", "what was the hardest part of this project?", "¿qué proyectos tienes?", "i like python", "is this good?"]) assert.equal(feeling(question), null, question);
+});
+
+test("this one means the page that's open", () => {
+  assert.equal(named("what was your part in this project?", "Polymolt"), "what was your part in Polymolt?");
+  assert.equal(named("what did you build in this one?", "Sinatra"), "what did you build in Sinatra?");
+  assert.equal(named("what was your part in this project?"), "what was your part in this project?");
+  assert.equal(tour(named("what did you build in this one?", "Sinatra")), null);
+  assert.equal(tour(named("tell me about this project", "Uncle")), null);
+});
+
+test("the tools of one project come from its own page", () => {
+  assert.equal(stackOf("what's the tech stack of uncle?", entries)?.slug, "uncle");
+  assert.equal(stackOf("what was polymolt built with?", entries)?.slug, "polymolt");
+  for (const question of ["what's your tech stack?", "what tools do you use", "compare the stack of uncle and sinatra", "what's uncle?"]) assert.equal(stackOf(question, entries), undefined, question);
 });

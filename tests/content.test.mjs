@@ -18,7 +18,7 @@ test("every file it points to exists", () => {
 test("outside links use https", () => assert.doesNotMatch(source, /href: "http:/));
 test("no placeholders or em dashes", () => assert.doesNotMatch(source, /\[TODO|lorem|—/i));
 test("chat answers point at rows that exist", () => {
-  const rows = new Set([...content.story.map((group) => group.label), "hoop"]);
+  const rows = new Set([...content.story.map((group) => group.label), "hoop", "home"]);
   for (const topic of content.chat.topics) if (topic.at) assert.ok(rows.has(topic.at), topic.at);
 });
 test("pictures are described", () => {

@@ -96,12 +96,13 @@ export async function POST(request: Request) {
 
   // the page he last talked about, so "what was hard about it?" has an "it"
   const on = "on" in body ? sources.find((source) => source.slug === body.on) : undefined;
-  const loose = /\b(it|its|that|this|they|there|them|one)\b/i.test(question);
+  const reading = "reading" in body && body.reading === true; // that page is open in front of them
+  const loose = /\b(it|its|that|this|they|there|them|one|here|you)\b/i.test(question);
   const more = detail(loose ? `${question} ${on?.slug ?? before}` : question);
   const asked = [
     `TODAY: ${new Date().toISOString().slice(0, 10)}`,
     before ? `EARLIER QUESTION, already answered. Use it only to work out words like "it" or "that": "${before}"` : "",
-    on ? `"It" most likely means: ${on.name}` : "",
+    on ? (reading ? `OPEN PAGE: ${on.name}` : `"It" most likely means: ${on.name}`) : "",
     `QUESTION: ${question}`,
   ].filter(Boolean).join("\n");
   const began = Date.now();

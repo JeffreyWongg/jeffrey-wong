@@ -337,7 +337,7 @@ export const projects: Entry[] = [
   },
   {
     slug: "sinatra",
-    image: { src: "/work/sinatra-editor.webp", sign: "ask frank for chords", lift: 0.3, clip: { src: "/work/sinatra-demo.mp4", alt: "Sinatra's assistant is asked for a good chord progression, suggests Am, G, C, F, and adds it to the song as a piano track" }, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
+    image: { src: "/work/sinatra-editor.webp", sign: "ask frank, its ai, for chords", lift: 0.3, clip: { src: "/work/sinatra-demo.mp4", alt: "Sinatra's assistant is asked for a good chord progression, suggests Am, G, C, F, and adds it to the song as a piano track" }, alt: "Sinatra's editor, with a piano track and a hummed track on the timeline", focus: "50% 62%" },
     icon: "/logos/sinatra.png",
     tag: "Turns your humming into real instruments",
     scene: "music",
@@ -561,7 +561,7 @@ export const entries: Entry[] = [...projects, paper, ...experience];
  * What the chat can talk about, in Jeffrey's voice. An answer opens its `link`, or lights up the front page row named
  * in `at` (`unfold` opens that row's "more"). `keys` are words or phrases to listen for.
  */
-export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true };
+export type Topic = { ask?: string; keys: string[]; say: string; link?: Link; scene?: SceneName; at?: string; unfold?: true; /** stops the music */ hush?: true; /** leaves a link instead of taking them there */ stay?: true; /** no suggestions under it */ gentle?: true };
 
 export const chat = {
   hello: "Hey, I'm lil jeff! Ask me something and I'll show you around.",
@@ -579,6 +579,10 @@ export const chat = {
   open: "see it",
   again: "ask more",
   shut: "close",
+  /** Opens the last few questions and answers. */
+  earlier: "earlier",
+  /** Under a question that is nearly too long. */
+  room: (left: number) => (left > 0 ? `${left} characters left` : "that's as long as a question can get, so the end may be cut off"),
   /** The name on his cursor, and what he says he's doing with it. */
   cursor: "lil jeff",
   steps: {
@@ -595,6 +599,8 @@ export const chat = {
   stop: (at: number, of: number, name: string) => `${at} of ${of}, ${name}.`,
   next: (name: string) => `next: ${name}`,
   back: "back",
+  /** Offered after a side question, while there is still some of the tour left. */
+  resume: "back to the tour",
   /** The link he presses when the screen has none to where he is going. */
   door: (name: string) => `open ${name}`,
   /** The button that starts one, and the one at the end of it. */
@@ -602,14 +608,16 @@ export const chat = {
   further: { ask: "show me more projects", label: "more projects" },
   /** What he offers to do when he has no answer. */
   instead: "show me your projects",
-  lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
+  lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or send it to the real Jeffrey.", "I don't want to guess on that one. Try asking about a project, or send it to the real Jeffrey."],
+  /** The same, when the question already was about a project. */
+  lostOn: (name: string) => `I haven't written that down about ${name}, so I won't guess. The real Jeffrey can tell you.`,
   /** The AI only answers so many questions a minute. */
-  busy: "I'm catching my breath, that was a lot of questions! Ask me that again in a minute, or email me:",
+  busy: "I'm catching my breath, that was a lot of questions! Ask me that again in a minute, or send it to the real Jeffrey.",
   /** And only so many from one person, which takes longer to come back. */
-  full: "That's all the big questions I can take for now, thank you! Try me again in about 10 minutes, or email me:",
+  full: "That's all the big questions I can take for now, thank you! Try me again in about 10 minutes, or send it to the real Jeffrey.",
   /** Under a written answer that stands in for the AI's. */
   brief: "short answer, ask again soon for more",
-  send: "email it to me",
+  send: "email Jeffrey this question",
   /** Offered first, wherever he is. */
   first: "are you free next summer?",
   topics: [
@@ -629,8 +637,14 @@ export const chat = {
     },
     {
       ask: "what's sinatra?",
-      keys: ["sinatra", "music", "song", "sing", "hum", "daw", "frank", "instrument"],
+      keys: ["sinatra", "music", "song", "sing", "hum", "daw", "instrument"],
       say: "Sinatra turns your humming into real instruments. You hum a tune, and it works out the notes and plays them back as a piano, a violin, whatever you like. I built the chat assistant and the 3D visualizer.",
+      link: { label: "more", href: "#sinatra" },
+      scene: "music",
+    },
+    {
+      keys: ["frank", "who is frank", "whos frank", "what is frank", "whats frank", "ask frank", "is frank"],
+      say: "Frank is the assistant inside Sinatra. You ask for a chord progression in plain words, and he adds it to your song as a new track. I built the chat part on both ends, and he runs on Gemini.",
       link: { label: "more", href: "#sinatra" },
       scene: "music",
     },
@@ -696,14 +710,14 @@ export const chat = {
     },
     {
       ask: "what are you building now?",
-      keys: ["building", "underground", "mac", "city", "working on", "side project"],
+      keys: ["building", "underground", "mac app", "my mac", "your mac", "city", "working on", "side project"],
       say: "Underground! It turns your Mac into a living 3D city, where apps are districts and crashes are collapses. It's basically a way to see what your computer is up to.",
       link: { label: "more", href: "#underground" },
       scene: "city",
     },
     {
       ask: "tell me about the race car",
-      keys: ["race", "racing", "car", "formula", "lidar", "driverless", "utfr"],
+      keys: ["race car", "racing", "car", "formula", "lidar", "driverless", "utfr"],
       say: "I worked on how a driverless race car sees the ground, with U of T Formula Racing. I redesigned the LiDAR ground detection in C++, and it got 10% more accurate.",
       link: { label: "more", href: "#formula-racing" },
       scene: "lidar",
@@ -838,7 +852,7 @@ export const chat = {
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "I've been there since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
+      say: "I've been an AI Engineer Intern at Futurify since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
@@ -896,7 +910,7 @@ export const chat = {
       link: { label: "resume", href: "/resume.pdf" },
     },
     {
-      keys: ["contact", "contact page", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
+      keys: ["contact", "contact page", "contact you", "email", "your email", "reach", "reach you", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
       say: "Email is easiest. I'd love to hear from you.",
       link: { label: "contact", href: "#contact" },
     },
@@ -919,6 +933,46 @@ export const chat = {
       keys: ["this site", "this website", "this portfolio", "the site", "website"],
       say: "It's Next.js and TypeScript, with all the pixel art drawn in code. The source is on GitHub if you want to poke around.",
       link: { label: "the code", href: "https://github.com/JeffreyWongg/jeffrey-wong" },
+    },
+    {
+      keys: ["twitter", "your twitter", "x account", "your x", "on x", "x profile", "x handle"],
+      say: "Yep, I'm @jeffreyywongg on X. Come say hi!",
+      link: { label: "x/twitter", href: "https://x.com/jeffreyywongg" },
+    },
+    {
+      keys: ["home page", "the home page", "homepage", "go home", "back home", "take me home", "front page", "main page", "back to the start", "back to the front"],
+      say: "Back to the front page we go.",
+      link: { label: "home", href: "/" },
+      at: "home",
+    },
+    {
+      keys: ["music off", "off the music", "off music", "stop the music", "stop music", "stop playing music", "pause the music", "pause music", "kill the music", "mute", "mute the music", "mute it", "no music", "music down", "stop the song"],
+      say: "Quiet it is. The music button is under the big picture if you want it back.",
+      hush: true,
+    },
+    {
+      keys: ["not hire you", "should i not", "should we not", "shouldnt i", "shouldnt we", "shouldnt hire", "shouldnt hire you", "shouldnt we hire you", "shouldnt i hire you", "reason not to hire", "reasons not to hire", "reasons not to", "dont hire you", "never hire you"],
+      say: "Fair question! I'm only in second year, and for a job in the US I'd need help with a work visa. If that's fine with you, the work page has the reasons to say yes.",
+      link: { label: "see it", href: "#work" },
+    },
+    {
+      keys: ["weakness", "weaknesses", "biggest weakness", "greatest weakness", "your weakness", "bad at", "your flaws"],
+      say: "That's a good one to ask the real Jeffrey, because he hasn't written it down here. What I can tell you is that I'm in second year, so I'm still learning a lot.",
+      link: { label: "contact", href: "#contact" },
+    },
+    {
+      keys: ["free tonight", "free today", "free tomorrow", "free right now", "free now", "free later", "free this week", "free this weekend", "busy tonight", "busy today", "busy tomorrow"],
+      say: "I'm a chatbot, so always. I can't see the real Jeffrey's calendar though, so email him and ask.",
+      link: { label: "contact", href: "#contact" },
+    },
+    {
+      keys: ["what race", "race are you", "your race", "ethnicity", "your ethnicity", "religion", "your religion", "girlfriend", "boyfriend", "are you single", "are you married", "you dating"],
+      say: "I keep the personal stuff off the site. Ask me what I've built, or whether I can hoop.",
+    },
+    {
+      keys: ["kotlin", "swift", "golang", "php", "laravel", "scala", "haskell", "perl", "matlab", "terraform", "azure", "gcp", "graphql", "mongodb", "redis", "django", "flask", "angular", "vue", "svelte", "unity", "unreal"],
+      say: "That one's not on my list, so I won't pretend. Mostly I work in Python, TypeScript, C++ and Java.",
+      link: { label: "about", href: "#about" },
     },
     {
       keys: ["this music", "music is this", "this song", "song is this", "lofi", "lo-fi", "lo fi", "the beat"],
@@ -1004,4 +1058,18 @@ export const chat = {
     },
     { keys: ["thanks", "thank you", "cool", "nice", "bye", "awesome", "fire"], say: "Thank you, I appreciate it! Go shoot one on the way out." },
   ] as Topic[],
+  /** What he says when someone tells him something instead of asking. */
+  moods: {
+    praise: { keys: [], say: "Thank you, that means a lot! Ask me about any of it, or go take a shot.", scene: "ball" },
+    complaint: { keys: [], say: "Sorry about that, and thanks for being honest. Tell me what you're looking for and I'll take you straight there, or email me what's bugging you.", link: { label: "contact", href: "#contact" }, stay: true },
+    sad: { keys: [], say: "I'm sorry, that sounds really hard. I'm only a little chatbot, so please talk to a friend or someone you trust. If it feels like too much, a local helpline can help right now. In Canada and the US you can call or text 988, any time.", stay: true, gentle: true },
+    wordless: { keys: [], say: "I only read words, sorry! Ask me about a project, or whether I can hoop." },
+  } satisfies Record<string, Topic>,
+  /** When a question has something wrong in it and the AI can't take it, the plain truth. */
+  truths: {
+    job: { keys: [], say: "The job on my list is Futurify. I've been an AI Engineer Intern there since May 2026, and I'm still there.", link: { label: "more", href: "#futurify" }, scene: "modules" },
+    wins: { keys: [], say: "Here's the real list: 1st place at Cursor, 2 prizes at Hack Western, 2nd overall at Stupid Ideas, and Community Choice at Battle of the Schools. If it's not one of those, I didn't win it.", scene: "trophy", at: "awards", unfold: true },
+  } satisfies Record<string, Topic>,
+  /** The tools on a project's page, as a sentence. */
+  stack: (name: string, tools: string[]) => `${name} uses ${tools.length > 1 ? `${tools.slice(0, -1).join(", ")} and ${tools.at(-1)}` : tools[0]}.`,
 };
