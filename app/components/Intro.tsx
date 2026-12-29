@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { pageBall } from "../lib/ball";
-import { Burst, END, SHEET, SWISH } from "../lib/burst";
+import { Burst, END, sheet, SWISH } from "../lib/burst";
 import { site } from "../lib/content";
 
 const AIM = 0.88; // seconds in: the paper is still again, so there is time to read the page
@@ -29,17 +29,18 @@ const circle = (el: HTMLElement, at: { x: number; y: number; r: number } | null,
 export default function Intro() {
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const box = boxRef.current;
     const canvas = canvasRef.current;
-    if (!box || !canvas) return;
+    const paper = paperRef.current;
+    if (!box || !canvas || !paper) return;
     let burst: Burst | null = null;
     let stop = () => {};
     let gone = false;
-    const paper = new Image();
-    paper.alt = "";
+    const print = new Image(); // the same paper, for the canvas to read
 
     const play = async () => {
       stop();
@@ -47,11 +48,12 @@ export default function Intro() {
       stop = () => off.abort();
       const mine = off;
       try {
-        if (!paper.src) paper.src = SHEET.src;
-        await Promise.all([paper.decode(), document.fonts.ready]);
+        if (!print.src) print.src = sheet();
+        await Promise.all([print.decode(), document.fonts.ready]);
         if (gone || mine.signal.aborted) return;
-        if (burst) burst.size();
-        else burst = new Burst(canvas, paper);
+        burst ??= new Burst(canvas, print);
+        if (!(await burst.prepare())) burst.size();
+        if (gone || mine.signal.aborted) return;
       } catch {
         burst = null;
         if (!gone) delete root.dataset.intro; // this browser can't draw it, so straight to the page
@@ -64,18 +66,16 @@ export default function Intro() {
       let last = performance.now();
       let t = 0;
       let left: { x: number; y: number; k: number } | null = null;
-      box.append(paper);
 
       const lay = () => {
         const { x, y, w, h } = film.sheet;
-        paper.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+        paper.style.cssText = `inset:${y}px auto auto ${x}px;margin:0;width:${w}px;height:${h}px`;
       };
       const finish = () => {
         mine.abort();
         cancelAnimationFrame(frame);
         for (const page of pages) circle(page, null);
         circle(box, null);
-        paper.remove();
         delete box.dataset.late;
         delete root.dataset.intro;
       };
@@ -127,7 +127,6 @@ export default function Intro() {
       gone = true;
       removeEventListener("replay", play);
       stop();
-      paper.remove();
       for (const page of document.querySelectorAll<HTMLElement>(".column, .tabs")) circle(page, null);
       if (root.dataset.intro === "on") root.dataset.intro = "wait"; // so the next mount can pick it up
       else if (root.dataset.intro === "out") delete root.dataset.intro;
@@ -137,6 +136,7 @@ export default function Intro() {
   return (
     <div className="intro" aria-hidden="true" ref={boxRef}>
       <canvas ref={canvasRef} />
+      <div className="paper" ref={paperRef} />
       <p>
         <span className="keys">{site.skip.click}</span>
         <span className="taps">{site.skip.tap}</span>

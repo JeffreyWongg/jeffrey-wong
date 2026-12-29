@@ -22,7 +22,9 @@ export const SWISH = 2.95;
 const RING = 0.55; // how long the wave from the rim takes to cross the window
 const TRIP = 0.62; // how long a dot is on its way to the page
 export const END = SWISH + RING + TRIP + 0.12;
-export const SHEET = { src: "/work/resume-page.webp", shape: 1424 / 1100 };
+/** Pictures of the first page of public/resume.pdf. page.tsx sends for the same file. A new resume needs new ones. */
+export const sheet = () => `/work/resume-page${innerWidth < 720 ? "-small" : ""}.webp`;
+const SHAPE = 1424 / 1100;
 
 /** A smooth line through points in time that never overshoots one of them (monotone cubic). */
 function track(keys: [number, ...number[]][]) {
@@ -155,7 +157,7 @@ void main(){
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map((v) => Number(v) / 255);
 
 /** The hoop from the front, in a full arena: how bright each dot is, and whether it's orange or in front of the ball. */
-function arena(w: number, h: number, hoop: { x: number; y: number; half: number; deep: number }) {
+function* arena(w: number, h: number, hoop: { x: number; y: number; half: number; deep: number }): Generator<undefined, Uint8ClampedArray, undefined> {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -169,7 +171,8 @@ function arena(w: number, h: number, hoop: { x: number; y: number; half: number;
   // two lights cross on the hoop, and the far stands glow behind the crowd
   const picture = c.createImageData(w, h);
   const reach = Math.max(w * 0.62, half * 6);
-  for (let py = 0, i = 0; py < h; py++)
+  for (let py = 0, i = 0; py < h; py++) {
+    if (py % 60 === 59) yield;
     for (let px = 0; px < w; px++, i += 4) {
       let v = 0;
       if (py < floor) {
@@ -189,6 +192,8 @@ function arena(w: number, h: number, hoop: { x: number; y: number; half: number;
       picture.data[i] = clamp(v) * 255;
       picture.data[i + 3] = 255;
     }
+  }
+  yield;
   c.putImageData(picture, 0, 0);
   // the crowd on its feet, dark against the glow
   const head = half * 0.26;
@@ -301,11 +306,21 @@ export class Burst {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     this.cloud = gl.createVertexArray();
     this.buffers = Array.from({ length: 6 }, () => gl.createBuffer());
-    this.size();
   }
 
+  /** Does the work of size() a little at a time, so the page is never stuck. False if the window changed meanwhile. */
+  async prepare() {
+    const { innerWidth: w, innerHeight: h } = window;
+    const work = this.steps();
+    while (!work.next().done) await new Promise((next) => setTimeout(next));
+    return w === innerWidth && h === innerHeight;
+  }
   /** Measures the window and puts every dot in its first two places: on the paper, and in the hoop. */
   size() {
+    const work = this.steps();
+    while (!work.next().done);
+  }
+  private *steps() {
     const { gl, canvas } = this;
     const w = (this.w = canvas.width = Math.ceil(innerWidth / PX));
     const h = (this.h = canvas.height = Math.ceil(innerHeight / PX));
@@ -313,8 +328,8 @@ export class Burst {
     canvas.style.height = `${h * PX}px`;
     this.aimed = false;
 
-    const wide = Math.round(Math.min(w * 0.94, (h * 0.95) / SHEET.shape));
-    const tall = Math.round(wide * SHEET.shape);
+    const wide = Math.round(Math.min(w * 0.94, (h * 0.95) / SHAPE));
+    const tall = Math.round(wide * SHAPE);
     const [left, top] = [Math.round((w - wide) / 2), Math.round((h - tall) / 2)];
     this.sheet = { x: left * PX, y: top * PX, w: wide * PX, h: tall * PX };
     this.hit = { x: w / 2, y: top + tall * 0.46 };
@@ -342,15 +357,25 @@ export class Burst {
     c.imageSmoothingQuality = "high";
     c.drawImage(this.paper, 0, 0, wide, tall);
     const page = c.getImageData(0, 0, wide, tall).data;
-    const scene = arena(w, h, this.hoop);
+    yield;
+    const picture = arena(w, h, this.hoop);
+    let made = picture.next();
+    while (!made.done) {
+      yield;
+      made = picture.next();
+    }
+    const scene = made.value;
+    yield;
     const lit: number[] = [];
     const over: number[] = []; // last, so they're drawn on top
     for (let i = 0, p = 0; p < w * h; p++, i += 4)
       if (Math.max(scene[i], scene[i + 1]) > GRID[((p / w) & 3) * 4 + ((p % w) & 3)]) (scene[i + 2] > 90 ? over : lit).push(p);
     const mids = lit.concat(over);
+    yield;
     const n = (this.count = Math.min(300_000, Math.max(wide * tall, mids.length)));
     const [home, mid, kind] = [new Float32Array(n * 2), new Float32Array(n * 2), new Uint8Array(n * 4)];
     for (let i = 0; i < n; i++) {
+      if (i % 40_000 === 39_999) yield;
       const a = Math.floor((i * wide * tall) / n);
       const [ax, ay] = [a % wide, Math.floor(a / wide)];
       const b = mids[Math.floor((i * mids.length) / n)];
@@ -363,6 +388,7 @@ export class Burst {
       kind[i * 4 + 2] = scene[b * 4 + 2] > 90 ? 255 : 0;
       kind[i * 4 + 3] = Math.random() * 255;
     }
+    yield;
     gl.bindVertexArray(this.cloud);
     const put = (at: number, data: Float32Array | Uint8Array, size: number) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, this.buffers[at]);

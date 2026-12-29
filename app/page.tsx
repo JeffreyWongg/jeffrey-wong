@@ -34,7 +34,7 @@ const person = JSON.stringify({
 // Runs before the first paint, so the opening covers the page from the start instead of dropping in late. It also sends for the paper. It plays when
 // someone arrives or reloads, but not when they come back from another page here, follow a link to a section, or have
 // Reduce motion on.
-const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="wait";new Image().src="/work/resume-page.webp"}}catch(e){}`;
+const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.dataset.intro="wait";var p=new Image();p.fetchPriority="high";p.src="/work/resume-page"+(innerWidth<720?"-small":"")+".webp"}}catch(e){}`;
 
 export default function Home() {
   return (
