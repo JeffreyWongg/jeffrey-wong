@@ -174,10 +174,6 @@ export const About = ({ solo }: { solo?: boolean }) => (
 );
 export const Contact = ({ solo }: { solo?: boolean }) => (
   <Panel id="contact" title="contact" scene="mail" solo={solo}>
-    <p>{contact.line}</p>
-    <p>{contact.timeline}</p>
-    <p>{contact.status}</p>
-    <Quote {...praise} />
     <ul className="emails">
       {contact.emails.map((email, i) => (
         <li key={email.address} className={i ? "second" : undefined}>
@@ -197,6 +193,10 @@ export const Contact = ({ solo }: { solo?: boolean }) => (
         <CopyButton text={resume.file} name="resume link" label="copy link" />
       </li>
     </ul>
+    <p>{contact.line}</p>
+    <p>{contact.timeline}</p>
+    <p>{contact.status}</p>
+    <Quote {...praise} />
     <div className="links">
       {[...contact.links, ...contact.more].map((link) => (
         <Go key={link.href} {...link} />
