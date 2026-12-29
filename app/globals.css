@@ -263,7 +263,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   /* "more" opens a card over the page: nothing moves, and the rest steps back */
   details.drop > summary::after { content: none; }
   .lines:has(.drop[open]) { z-index: 2; }
-  .lines .told { position: absolute; z-index: 3; bottom: 100%; left: calc(-100% - var(--gap)); right: 0; margin: 0; padding: 1rem 1.1rem; border: 0; background: var(--bg); box-shadow: 2px 0 var(--soft), -2px 0 var(--soft), 0 2px var(--soft), 0 -2px var(--soft); }
+  .lines .told { position: absolute; z-index: 3; top: 2rem; left: calc(-100% - var(--gap)); right: 0; margin: 0; padding: 1rem 1.1rem; border: 0; background: var(--bg); box-shadow: 2px 0 var(--soft), -2px 0 var(--soft), 0 2px var(--soft), 0 -2px var(--soft); }
   .told > div { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
   .told p { grid-column: 1 / -1; color: var(--soft); line-height: 1.55; }
   .told p:first-child { grid-column: 1; color: var(--ink); }

@@ -93,6 +93,15 @@ export default function PanelKeys() {
     );
     // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
     const card = () => (matchMedia("(min-width: 720px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
+    // it opens downwards, so on a short window the end of it can be below the screen
+    document.addEventListener(
+      "toggle",
+      (e) => {
+        const open = card();
+        if (open && e.target === open) open.querySelector(".told")?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      },
+      { ...opts, capture: true },
+    );
     for (const type of ["pointerdown", "focusin"] as const) {
       document.addEventListener(
         type,
