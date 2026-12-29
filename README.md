@@ -71,8 +71,7 @@ ANALYTICS_TOKEN=your-token
 | `app/lib/led.ts` | The letters on the lit sign |
 | `app/lib/scenes.ts` | The animations, and the hoop |
 | `app/lib/stills.ts` | The small project pictures |
-| `app/lib/flight.ts` | The fly-in: the camera, the ball and the shaders, in plain WebGL |
-| `app/lib/world.ts` | The 3D city, name, arena and hoops it flies through |
+| `app/lib/stadium.ts` | The fly-in: the arena, the crowd, the camera and the shaders, in plain WebGL |
 | `app/lib/pickup.ts` | The three-on-three game behind the page |
 | `app/lib/lofi.ts` | The music |
 | `app/lib/guide.ts` | lil jeff's cursor |
