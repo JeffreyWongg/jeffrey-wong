@@ -10,6 +10,7 @@ import { titled } from "../lib/meta";
 export default function PanelKeys() {
   useEffect(() => {
     let opener: Element | null = null;
+    let top = false; // the name and the home tab start the page again, unlike "back"
     let place = 0; // where the page was before a panel opened, so phones can return to it
     // How many panels deep we are, kept with each entry in the browser's history. Closing goes back that far, so the
     // browser's own back button then leaves the site instead of opening the panel again.
@@ -81,6 +82,7 @@ export default function PanelKeys() {
           close();
         } else if (panel() && link.getAttribute("href") === "#") {
           e.preventDefault();
+          top = true;
           close();
         } else if (!link.closest(".panel, h1")) {
           opener = link;
@@ -157,6 +159,12 @@ export default function PanelKeys() {
           // on a phone the line can be below the screen
           if (!returned) document.querySelector("#about:target .lit")?.scrollIntoView({ block: "center" });
           if (!returned && open.id === "work" && opener?.closest('[data-kind="jobs"]')) open.querySelector(".rows")?.scrollIntoView();
+          return;
+        }
+        if (top) {
+          top = false;
+          place = 0;
+          scrollTo(0, 0);
           return;
         }
         if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });
