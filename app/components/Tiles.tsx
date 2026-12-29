@@ -9,7 +9,9 @@ export default function Tiles({ items, solo }: { items: typeof tiles; solo?: boo
       {items.map((tile) => (
         <li key={tile.slug}>
           <a href={solo ? `/work/${tile.slug}` : `#${tile.slug}`} className="tile" data-scene={tile.scene} data-caption={tile.caption}>
-            <Tile still={tile.still} />
+            <div className="pic" data-say={tile.caption}>
+              <Tile still={tile.still} />
+            </div>
             <b>
               {tile.name}
               {tile.cups ? (

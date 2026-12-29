@@ -178,7 +178,14 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
 .made h2 .name { display: inline-flex; align-items: center; height: 1.45rem; font-size: 1.0625rem; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--week); }
 .tile { display: block; }
-.tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); margin-bottom: 0.4rem; image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--pane); clip-path: var(--cut); }
+.tile canvas { display: block; width: 100%; height: clamp(56px, 8.6svh, 104px); image-rendering: pixelated; color: var(--ink); caret-color: var(--accent); background: var(--pane); clip-path: var(--cut); }
+/* pointing at a project says what he did on it, on the picture itself */
+.pic { position: relative; margin-bottom: 0.4rem; clip-path: var(--cut); }
+@media (hover: hover) and (min-width: 720px) {
+  .pic::after { content: attr(data-say) / ""; position: absolute; inset: auto 0 0; padding: 0.35rem 0.45rem; background: rgb(19 16 12 / 0.93); color: #f1e8d8; font-size: 0.6875rem; line-height: 1.35; opacity: 0; transition: opacity 0.12s; }
+  .panel .pic::after { font-size: 0.8125rem; }
+  .tile:is(:hover, :focus-visible) .pic::after { opacity: 1; }
+}
 .tile b { display: block; padding-left: 3px; margin-left: -3px; background: var(--bg); /* the letters reach a pixel past their box, and stay behind without this */ font: 400 1.4rem/1 var(--font-jersey), monospace; }
 .tile b:has(.cups) { display: flex; align-items: center; }
 .tile b .cups { margin: 0 0 0 0.35em; }
@@ -243,7 +250,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story .drop summary .act::before, .story .drop summary .act::after { content: none; }
   .story .key i { display: none; }
   .tiles { gap: 1.4rem var(--gap); }
-  .tile canvas, .panel .tiles canvas { height: clamp(4.4rem, 11svh, 7.5rem); margin-bottom: 0.45rem; }
+  .tile canvas, .panel .tiles canvas { height: clamp(4.4rem, 11svh, 7.5rem); }
   .tile b, .panel .tiles li b { font-size: 1.3125rem; }
   .tile b .cups .icon { width: 0.8125rem; height: 0.8125rem; }
   .tile > span { font-size: 0.8125rem; line-height: 1.4; text-wrap: balance; }
@@ -297,7 +304,8 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   main:not(.lost) > p { line-height: 1.65rem; }
   .story { --row: 0.95rem; }
   .story > :is([data-kind="paper"], [data-kind="hobbies"]) { margin-top: calc(0.2rem - var(--row)); }
-  .story .tile canvas { height: 4.4rem; margin-bottom: 0.35rem; }
+  .story .tile canvas { height: 4.4rem; }
+  .story .pic { margin-bottom: 0.35rem; }
   .story .four li { min-height: 1.6rem; }
 }
 @media (max-height: 759px) and (min-width: 720px) and (not (pointer: coarse)) { html { font-size: 100%; } }
