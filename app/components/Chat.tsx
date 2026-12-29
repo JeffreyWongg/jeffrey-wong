@@ -95,7 +95,6 @@ export default function Chat({ away }: { away?: string }) {
   const handRef = useRef<HTMLDivElement>(null);
   const tour = useRef<AbortController | null>(null); // while he is showing someone around
   const [steps, setSteps] = useState<string[]>([]);
-  const [door, setDoor] = useState<string | null>(null); // the link he is about to press in his own box
   const talkRef = useRef<HTMLDivElement>(null);
   const [side, setSide] = useState<"auto" | "up" | "down">("auto"); // is his dialog box showing? "auto" leaves it to the window's size
   const [page, setPage] = useState(away ?? ""); // what's open, so he doesn't offer to explain what they are reading
@@ -241,7 +240,7 @@ export default function Chat({ away }: { away?: string }) {
   }, []);
 
   // `lead` is false if the visitor clicked away while waiting, so they stay where they went
-  const speak = (reply: Line, topic: Topic | null, question: string, { lead = true, going = false, pressed = false } = {}) => {
+  const speak = (reply: Line, topic: Topic | null, question: string, { lead = true, going = false } = {}) => {
     const touring = (reply.trip?.stops.length ?? 0) > 1;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTyped(still ? reply.text.length : 0);
@@ -250,7 +249,7 @@ export default function Chat({ away }: { away?: string }) {
     setMood(moods[topic?.scene ?? ""] ?? "idle");
     clearTimeout(rest.current);
     rest.current = window.setTimeout(() => setMood("idle"), seconds * 1000);
-    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring, pressed: touring && pressed };
+    const goal = { href: topic?.link?.href, at: topic?.at, unfold: topic?.unfold, hint: `${question} ${reply.text}`, going, tour: touring };
     const hand = handRef.current;
     if (away || !lead || topic?.stay || !hand || !(goal.at || (goal.href && led(goal.href)))) return void scene();
     const run = new AbortController();
@@ -258,13 +257,12 @@ export default function Chat({ away }: { away?: string }) {
     const stopped = () => setLines((all) => all.map((line) => (line.id === reply.id ? { ...line, stayed: true } : line)));
     setTimeout(
       () =>
-        guide(goal, hand, run.signal, (step) => (setSteps((all) => [...all, step]), setDoor(null)), scene, setDoor) // the picture changes when he gets there, not before
+        guide(goal, hand, run.signal, (step) => setSteps((all) => [...all, step]), scene) // the picture changes when he gets there, not before
           .catch(stopped) // someone took over, so leave them a link instead
           .finally(() => {
             if (tour.current === run) tour.current = null;
-            setDoor(null);
           }),
-      still || goal.pressed ? 0 : 350,
+      still ? 0 : 350,
     );
   };
 
@@ -298,7 +296,6 @@ export default function Chat({ away }: { away?: string }) {
     tour.current?.abort();
     unlight();
     setSteps([]);
-    setDoor(null);
     setPast(false);
     // whatever answers it, he doesn't suggest it again
     const same = topic?.ask ?? heard.topic?.ask;
@@ -318,9 +315,20 @@ export default function Chat({ away }: { away?: string }) {
         // he can't show anyone round from a page of its own, so they go to the front page together and carry on there
         knows.current = false;
         remember({ lines: [...past, reply].slice(-2 * RECALL - 4), used: heardOf, lead: topic.at === "home" ? undefined : { topic, question: q } });
-        return location.assign(href.startsWith("#") ? `/${href}` : href);
+        const hand = handRef.current;
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTyped(reply.text.length);
+        if (!hand || still) return window.location.href = "/";
+        // he presses the name, the way a visitor would, and the front page picks it up from there
+        const run = new AbortController();
+        tour.current = run;
+        void guide({ hint: "", away: true }, hand, run.signal, (step) => setSteps([step]), () => {}).catch(() => {
+          knows.current = true;
+          setLines([...past, { ...reply, stayed: true }]);
+        });
+        return;
       }
-      speak(reply, topic, q, { going: heard.going, pressed: !!step });
+      speak(reply, topic, q, { going: heard.going });
       return;
     }
     // not in the script, so ask the backup brain; if that fails, point to the real Jeffrey
@@ -390,7 +398,7 @@ export default function Chat({ away }: { away?: string }) {
       remember({ ...kept, lead: undefined });
       here.current = true;
       setOpen(true);
-      latest.current.speak(reply, lead.topic, lead.question, { pressed: true });
+      latest.current.speak(reply, lead.topic, lead.question);
     });
     return () => clearTimeout(timer);
   }, []);
@@ -526,11 +534,6 @@ export default function Chat({ away }: { away?: string }) {
             ) : null}
             {open && (last.ai || last.brief) && !typing ? <small>{last.ai ? chat.byAi : chat.brief}</small> : null}
           </p>
-          {open && door ? (
-            <a className="stop name door" href={door}>
-              {chat.door([...projects, ...experience].find((e) => `#${e.slug}` === door)?.name ?? door.slice(1))}
-            </a>
-          ) : null}
           {open && steps.length ? (
             <ol className="steps">
               {steps.map((step, i) => (

@@ -2,7 +2,7 @@ import { closest } from "./answer";
 import { chat, nav } from "./content";
 
 /** Where an answer lives: a page (`href`) or a part of the front page (`at`). `hint` picks the paragraph to light up. */
-export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string; /** they asked to be taken there */ going?: boolean; /** a stop on a tour, so he shows the whole page and not one part */ tour?: boolean; /** they pressed "next" or "back" themselves, so the page opens without another click */ pressed?: boolean };
+export type Goal = { href?: string; at?: string; unfold?: boolean; hint: string; /** they asked to be taken there */ going?: boolean; /** a stop on a tour, so he shows the whole page and not one part */ tour?: boolean; /** he is on a page of its own, where all he can do is press the name and carry on from the front page */ away?: boolean };
 
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const seen = (el: Element | null): el is HTMLElement => el instanceof HTMLElement && el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
@@ -63,10 +63,10 @@ export async function greet(hand: HTMLElement, stop: AbortSignal, say: (text: st
  * lil jeff uses the site the way a visitor would: his cursor goes to the real links, clicks them, and stops at the
  * part that answers the question. Every step is reported, so people can see how to get there themselves.
  * Nothing on the page changes until his cursor has landed on the link and pressed it; `arrive` is called after that.
- * It is one click to anywhere: if the screen has no link to the page, `offer` puts one in his box and he presses that.
+ * He takes the way a visitor would: a link that's on the screen, or else "work" in the menu and then the project there.
  * `stop` ends it at once; with Reduce motion there is no cursor, only the clicks and the steps.
  */
-export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, step: (text: string) => void, arrive: () => void, offer: (href: string) => void) {
+export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, step: (text: string) => void, arrive: () => void) {
   const still = calm();
   const wait = (ms: number) =>
     new Promise<void>((done, fail) => {
@@ -222,8 +222,17 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
   }
   const menu = (href: string) => find(`nav a[href="${href}"]`);
 
+  /** The way on at the end of a page is only the quickest way if it's in sight. */
+  const near = (el: HTMLElement | null) => (el && el.getBoundingClientRect().bottom < room() - 16 ? el : null);
+
   try {
     const { href, at } = goal;
+    if (goal.away) {
+      const home = find('h1 a[href="/"]');
+      if (home) await press(home, chat.steps.home);
+      else window.location.href = "/";
+      return;
+    }
     if (href?.endsWith(".pdf")) {
       const link = menu(href);
       if (link) await press(link, chat.steps.click(nav.find((item) => item.href === href)?.label ?? ""));
@@ -233,22 +242,16 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
       if (location.hash !== href) {
         const top = menu(href);
         const name = (top ? top.textContent : document.getElementById(href.slice(1))?.querySelector("h2")?.textContent)?.trim() ?? "";
-        if (goal.pressed) {
-          location.hash = href;
-          step(chat.steps.open(name));
-          await wait(420);
-        } else {
-          let link = top ?? find(`.story :is(.tile, .name, .quiet, .list a)[href="${href}"], .panel:target a[href="${href}"]:not(.back)`);
-          if (!link) {
-            offer(href);
-            for (let n = 0; n < 20 && !link; n++) {
-              await frame();
-              link = find(`.chat .door[href="${href}"]`);
-            }
-          }
-          if (link) await press(link, top ? chat.steps.click(name) : chat.steps.open(name));
-          else location.hash = href;
+        const here = () => find(`.story :is(.tile, .name, .quiet, .list a)[href="${href}"], .panel:target a[href="${href}"]:not(.back, .onward)`) ?? near(find(`.panel:target .onward[href="${href}"]`));
+        let link = top ?? here();
+        const work = link ? null : menu("#work");
+        if (work) {
+          await press(work, chat.steps.click(work.textContent?.trim() ?? ""));
+          await wait(250); // long enough to see where they are
+          link = here();
         }
+        if (link) await press(link, top ? chat.steps.click(name) : chat.steps.open(name));
+        else location.hash = href;
       }
       const page = panel();
       if (!page) return;

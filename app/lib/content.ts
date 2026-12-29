@@ -603,8 +603,6 @@ export const chat = {
   back: "back",
   /** Offered after a side question, while there is still some of the tour left. */
   resume: "back to the tour",
-  /** The link he presses when the screen has none to where he is going. */
-  door: (name: string) => `open ${name}`,
   /** The button that starts one, and the one at the end of it. */
   tour: "give me the tour",
   further: { ask: "show me more projects", label: "more projects" },

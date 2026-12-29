@@ -637,7 +637,6 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   body:has(.drop[open]) .chat .talk::after { content: none; }
   body:has(.drop[open]) .me { visibility: hidden; translate: 0 100%; transition: translate 0.2s steps(5), visibility 0s 0.2s; }
 }
-.door { display: inline-flex; margin-top: 0.4rem; padding: 0 0.6rem; }
 /* His drawing stops at the waist, so he always stands behind something: the menu on phones, and here the big picture. He
    leans over its top edge, in the space beside the intro, on every page. */
 @media (min-width: 1240px) and (not (pointer: coarse)) {
