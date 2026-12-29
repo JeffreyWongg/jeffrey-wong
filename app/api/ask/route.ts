@@ -149,7 +149,7 @@ export async function POST(request: Request) {
     }
     const reply = checked.reply;
     if (!reply) return Response.json({ say: null });
-    const say = reply.say.replace(/[*_`#]/g, "").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
+    const say = reply.say.replace(/[*_`#]/g, "").replace(/[\u2010\u2011]/g, "-").replace(/\s*[—–]\s*/g, ", ").replace(/\s+/g, " ").trim();
     // the page that backs up the most of what he said, if it backs up at least half
     const hits = PLACES.map((p) => ({ slug: p.slug, n: reply.quotes.filter((quote) => quoted(quote, p.text)).length })).sort((a, b) => b.n - a.n)[0];
     const place = hits && hits.n * 2 >= reply.quotes.length ? hits : undefined;
