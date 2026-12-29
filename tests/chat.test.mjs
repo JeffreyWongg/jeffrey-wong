@@ -1,7 +1,7 @@
 // What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, closest, plain, quoted, route } from "../app/lib/answer.ts";
+import { answer, both, closest, plain, quoted, route } from "../app/lib/answer.ts";
 import { chat, entries, experience, projects } from "../app/lib/content.ts";
 import { onward, tour as plan } from "../app/lib/tour.ts";
 
@@ -125,6 +125,14 @@ test("two questions in one, and comparisons, go to the AI", () => {
     assert.equal(tour(question), null, question);
   }
   for (const question of ["what's uncle and sinatra?", "tell me about yourself and your projects", "what do you do?"]) assert.equal(route(question, chat.topics).two, false, question);
+});
+
+test("two questions that both have a written answer get both", () => {
+  const pair = (question) => both(question, chat.topics)?.say ?? "";
+  assert.match(pair("have you used kubernetes, and what's your gpa?"), /isn't on my resume.*don't really put grades/i);
+  assert.match(pair("what did you do on uncle, and why should i hire you?"), /live voice part.*i build things/i);
+  assert.match(pair("what's uncle? do you know rust?"), /quest headset.*backend is rust/i);
+  for (const question of ["who did you build it with, and what was hard about it?", "what's uncle, and what was hard about it?", "can you start in january, and what's your hourly rate?", "how did you fine-tune the model in uncle, and how much data did you use?", "compare uncle and aortic"]) assert.equal(both(question, chat.topics), null, question);
 });
 
 test("a question he can't place doesn't get a loosely related answer", () => assert.equal(route("how was it working at google last summer?", chat.topics).backup, false));
