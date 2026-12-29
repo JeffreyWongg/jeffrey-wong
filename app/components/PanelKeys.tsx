@@ -174,6 +174,8 @@ export default function PanelKeys() {
           top = false;
           place = 0;
           scrollTo(0, 0);
+          // the browser puts the old place back a moment later, so once more after that
+          requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, 0)));
           return;
         }
         if (opener instanceof HTMLElement && !document.activeElement?.closest(".chat")) opener.focus({ preventScroll: true });
