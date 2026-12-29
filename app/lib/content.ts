@@ -597,6 +597,10 @@ export const chat = {
   lost: ["Honestly, I don't have a good answer for that one. Try asking about a project, or email me:", "I don't want to guess on that one. Try asking about a project, or email me:"],
   /** The AI only answers so many questions a minute. */
   busy: "I'm catching my breath, that was a lot of questions! Ask me that again in a minute, or email me:",
+  /** And only so many from one person, which takes longer to come back. */
+  full: "That's all the big questions I can take for now, thank you! Try me again in about 10 minutes, or email me:",
+  /** Under a written answer that stands in for the AI's. */
+  brief: "short answer, ask again soon for more",
   send: "email it to me",
   /** Offered first, wherever he is. */
   first: "are you free next summer?",
@@ -669,15 +673,15 @@ export const chat = {
     },
     {
       ask: "what scholarships do you have?",
-      keys: ["scholarship", "scholarships", "award", "awards", "rogers", "verma", "schulich"],
+      keys: ["scholarship", "scholarships", "rogers", "verma", "schulich"],
       say: "Three, and I really appreciate them: the Edward S. Rogers Sr. Admission Scholarship, the University of Toronto Scholarship and the Verma Family Scholarship.",
       link: { label: "about", href: "#about" },
       scene: "trophy",
     },
     {
       ask: "how many hackathons have you won?",
-      keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "cursor", "stupid ideas", "stock defender", "chud"],
-      say: "Four so far! Cursor (AI lawyers argue over a stock), Hack Western (Uncle), Stupid Ideas (Pokemon GO, but with your friends) and Battle of the Schools (the artery finder).",
+      keys: ["hackathon", "hackathons", "won", "win", "wins", "prize", "prizes", "award", "awards", "awards do you have", "awards have you won", "your awards", "cursor", "stupid ideas"],
+      say: "Four so far! Cursor (AI lawyers argue over a stock), Hack Western (Uncle), Stupid Ideas (Pokemon GO, but with your friends) and Battle of the Schools (the artery finder). I also have three U of T scholarships, on my about page.",
       scene: "trophy",
       at: "awards",
       unfold: true,
@@ -739,6 +743,80 @@ export const chat = {
       scene: "drone",
     },
     {
+      keys: ["stock defender", "ai lawyers", "cursor hackathon"],
+      say: "It won 1st place at Cursor. You type a ticker, two AI lawyers argue for and against the stock, and you give the verdict. A team of four first-years built it in 30 minutes.",
+      link: { label: "the post", href: posts.cursor },
+      scene: "cursor",
+    },
+    {
+      keys: ["stock defender code", "stock defender repo", "stock defender open source", "stock defender public", "stock defender on github", "code for stock defender", "code of stock defender"],
+      say: "I don't link to its code on here. My LinkedIn post about it is the best place to look, or email me and ask.",
+      link: { label: "the post", href: posts.cursor },
+      scene: "cursor",
+    },
+    {
+      keys: ["chud go", "chud"],
+      say: "Pokemon GO, but you catch your friends. It was a team project, and it came 2nd overall at Stupid Ideas.",
+      link: { label: "the post", href: posts.stupid },
+      scene: "chud",
+    },
+    {
+      keys: ["kubernetes", "k8s"],
+      say: "Kubernetes isn't on my resume. The closest thing is Docker and AWS: at Futurify I put the services in containers and deployed them to ECS Fargate.",
+      link: { label: "more", href: "#futurify" },
+      scene: "modules",
+    },
+    {
+      keys: ["rust", "know rust", "use rust", "used rust"],
+      say: "Yeah! Underground's backend is Rust. It reads what your Mac is doing and feeds a live 3D city.",
+      link: { label: "more", href: "#underground" },
+      scene: "city",
+    },
+    {
+      keys: ["accurate is aortic", "accurate is the aortic", "accurate is the artery", "aortic accuracy", "accuracy of aortic", "accuracy of the aortic", "accuracy of the artery", "real patients", "actual patients", "on patients", "precision", "recall"],
+      say: "It reached 0.97 precision and 0.94 recall on 32 synthetic scans I built. That tests the geometry, not accuracy on patients, because the real scans came with no confirmed answers.",
+      link: { label: "more", href: "#aortic-branch-detection" },
+      scene: "artery",
+    },
+    {
+      keys: ["fine tune the model", "fine tuned the model", "fine tune uncle", "fine tuned uncle", "fine tuning in uncle", "fine tuning uncle", "model in uncle", "uncle model"],
+      say: "With LoRA, on Qwen2.5-3B, using 1,400 generated examples. The model writes placeholders and a simulation fills in the numbers, so it made up 0 of them in 200 test chats.",
+      link: { label: "more", href: "#uncle" },
+      scene: "future",
+    },
+    {
+      keys: ["win hack the 6ix", "won hack the 6ix", "winning hack the 6ix"],
+      say: "That one isn't on my wins list. I'm on the team that runs it, building the dashboard for a trading card game with puzzles in it.",
+      link: { label: "more", href: "#hack-the-6ix" },
+      scene: "skyline",
+    },
+    {
+      keys: ["build alone", "built alone", "projects alone", "made alone", "make alone", "do alone", "by yourself", "all by yourself", "on your own", "solo", "solo project", "solo projects"],
+      say: "Underground is all mine, and it's still in progress. The FPGA game was a two-person build, and the rest were team projects. Each page says which part I did.",
+      link: { label: "see it", href: "#underground" },
+      scene: "city",
+    },
+    {
+      keys: ["still on the formula", "still on formula", "still in formula", "still with formula", "still on the racing", "still on the race", "still at uoft racing", "still racing", "still do formula", "still on uoft racing", "still part of formula", "still on the driverless"],
+      say: "Not anymore, that ran from September 2025 to April 2026. I redesigned how the driverless car finds the ground with its LiDAR.",
+      link: { label: "more", href: "#formula-racing" },
+      scene: "lidar",
+    },
+    {
+      keys: ["play music", "play the music", "play some music", "turn on music", "turn on the music", "start the music", "put on music", "put some music on"],
+      say: "Press music, under the big picture on the right. Your browser makes the beat up as it goes.",
+    },
+    {
+      keys: ["about page", "your about", "about section"],
+      say: "Here you go: school, scholarships, what I did before, and what I work with.",
+      link: { label: "about", href: "#about" },
+    },
+    {
+      keys: ["work page", "projects page", "project page"],
+      say: "Here's everything: all eight projects, my jobs and the paper.",
+      link: { label: "work", href: "#work" },
+    },
+    {
       keys: ["something interesting", "something cool", "fun fact", "surprise me", "impress me"],
       say: "I helped build a stock market game with no software in it. It's all hardware, and you trade against a bot for 64 days.",
       link: { label: "more", href: "#fpga-stock-market" },
@@ -752,7 +830,7 @@ export const chat = {
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
+      say: "I've been there since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
@@ -764,7 +842,7 @@ export const chat = {
     },
     {
       ask: "are you free next summer?",
-      keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "2027", "recruiter", "job offer"],
+      keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "roles are you", "role are you", "roles do you", "jobs are you interested", "work are you interested", "2027", "recruiter", "job offer"],
       say: "Yes, I'm looking for a Summer 2027 internship in software, AI/ML or anything forward-deployed. Right now I'm an AI Engineer Intern at Futurify, and I've won four hackathons. Email is the best way to reach me. Thank you for checking me out!",
       link: { label: "contact me", href: "#contact" },
     },
@@ -810,7 +888,7 @@ export const chat = {
       link: { label: "resume", href: "/resume.pdf" },
     },
     {
-      keys: ["contact", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
+      keys: ["contact", "contact page", "contact you", "email", "your email", "reach", "reach you", "twitter", "talk to the real", "message", "talk to you", "schedule a call", "a call", "meet you"],
       say: "Email is easiest. I'd love to hear from you.",
       link: { label: "contact", href: "#contact" },
     },
@@ -850,7 +928,7 @@ export const chat = {
       link: { label: "see it", href: "#work" },
     },
     {
-      keys: ["aws", "docker", "cloud", "devops", "kubernetes"],
+      keys: ["aws", "docker", "cloud", "devops"],
       say: "Docker and AWS, yeah. At Futurify I put the services in containers and deployed them to ECS Fargate.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",

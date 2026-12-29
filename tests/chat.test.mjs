@@ -1,7 +1,7 @@
 // What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, closest, plain, quoted } from "../app/lib/answer.ts";
+import { answer, closest, plain, quoted, route } from "../app/lib/answer.ts";
 import { chat, entries, experience, projects } from "../app/lib/content.ts";
 import { onward, tour as plan } from "../app/lib/tour.ts";
 
@@ -59,7 +59,7 @@ const cases = [
   ["who is lil jeff?", /chatbot version/i],
   ["is this the real jeffrey?", /chatbot version/i],
   ["did you win anything?", /four so far/i],
-  ["what is stock defender?", /four so far/i],
+  ["what is stock defender?", /ai lawyers/i],
   ["what's sinatra?", /hum a tune/i],
   ["what's uncle?", /70/i],
   ["tell me about 4ward", /four ai agents/i],
@@ -80,6 +80,58 @@ const cases = [
   ["would you relocate, and what's your gpa?", /moving, remote work or grades/i],
 ];
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
+
+// From a review of the live chat on 2026-12-28, and other ways of asking the same things.
+const written = [
+  ["what kind of roles are you looking for?", /summer 2027/i],
+  ["what roles are you interested in?", /summer 2027/i],
+  ["what kind of work are you looking for", /summer 2027/i],
+  ["show me your awards", /four so far/i],
+  ["what awards do you have", /four so far.*scholarships/i],
+  ["what's this site built with?", /next\.js/i],
+  ["how did you make this website", /next\.js/i],
+  ["have you used kubernetes?", /isn't on my resume/i],
+  ["do you know k8s", /isn't on my resume/i],
+  ["do you know docker", /docker and aws, yeah/i],
+  ["play music", /press music/i],
+  ["can you play some music", /press music/i],
+  ["take me to the contact page", /email is easiest/i],
+  ["can you take me to your about page", /school, scholarships/i],
+  ["open the work page please", /all eight projects/i],
+  ["take me to your resume", /one page/i],
+  ["is stock defender's code public?", /don't link to its code/i],
+  ["what is chud go?", /catch your friends/i],
+  ["did you win hack the 6ix?", /isn't on my wins list/i],
+  ["how accurate is aortic?", /0\.97 precision/i],
+  ["how accurate is the artery finder?", /0\.97 precision/i],
+  ["does the aortic project work on real patients?", /not accuracy on patients/i],
+  ["which projects did you build alone?", /underground is all mine/i],
+  ["did you build any of these by yourself?", /underground is all mine/i],
+  ["how did you fine-tune the model in uncle?", /1,400 generated examples/i],
+  ["are you still on the formula racing team?", /not anymore/i],
+  ["do you know rust?", /backend is rust/i],
+];
+for (const [question, expected] of written)
+  test(`written answer: ${question}`, () => {
+    const { topic, scripted } = route(question, chat.topics);
+    assert.equal(tour(question), null);
+    assert.ok(scripted, "went to the AI");
+    assert.match(topic.say, expected);
+  });
+
+test("two questions in one, and comparisons, go to the AI", () => {
+  for (const question of ["what did you do on uncle, and why should i hire you?", "have you used kubernetes, and what's your gpa?", "compare uncle and aortic", "uncle vs sinatra", "how did you fine-tune the model in uncle, and how much data did you use?", "who did you build it with, and what was hard about it?", "can you start in january, and what's your hourly rate?", "what's uncle? do you know rust?"]) {
+    assert.equal(route(question, chat.topics).scripted, false, question);
+    assert.equal(tour(question), null, question);
+  }
+  for (const question of ["what's uncle and sinatra?", "tell me about yourself and your projects", "what do you do?"]) assert.equal(route(question, chat.topics).two, false, question);
+});
+
+test("a question he can't place doesn't get a loosely related answer", () => assert.equal(route("how was it working at google last summer?", chat.topics).backup, false));
+
+test("each stop on a tour of his jobs is about that job", () => {
+  for (const { name, topic } of tour("walk me through your work experience")) assert.doesNotMatch(topic.say, /lil jeff/, name);
+});
 
 // These have no answer on the site, so the script must stay quiet instead of guessing.
 for (const question of ["what's your salary expectation?", "how tall are you?", "what year is it?", "how old are you?", "what's a forward deployed engineer?", "asdf"])

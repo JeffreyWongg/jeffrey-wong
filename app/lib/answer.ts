@@ -2,14 +2,14 @@ import type { Topic } from "./content";
 
 const words = (s: string) => s.toLowerCase().replace(/[’']s\b/g, "").replace(/[’']/g, "").replace(/[^a-z0-9+ ]+/g, " ").trim().split(/\s+/);
 
-/** Finds the topic whose keywords best match a question. Longer phrases count for more. */
-export function answer(question: string, topics: Topic[]): Topic | null {
+/** The topic whose keywords best match a question, and how well. Longer phrases count for more. */
+export function match(question: string, topics: Topic[]): { topic: Topic | null; score: number } {
   const asked = words(question);
   const text = ` ${asked.join(" ")} `;
   let best: Topic | null = null;
   let top = 0;
   for (const topic of topics) {
-    if (topic.ask && words(topic.ask).join(" ") === asked.join(" ")) return topic;
+    if (topic.ask && words(topic.ask).join(" ") === asked.join(" ")) return { topic, score: 99 };
     let score = 0;
     for (const raw of topic.keys) {
       const key = words(raw).join(" ");
@@ -22,7 +22,27 @@ export function answer(question: string, topics: Topic[]): Topic | null {
       best = topic;
     }
   }
-  return best;
+  return { topic: best, score: top };
+}
+export const answer = (question: string, topics: Topic[]) => match(question, topics).topic;
+
+const ASKING = "what|whats|how|why|when|where|who|which|do|did|does|have|has|are|is|can|could|would|should|will";
+const DOUBLE = new RegExp(`\\?.*\\w.*\\?|\\b(and|also|plus)\\b,? (${ASKING})\\b|\\b(compare|compared|versus|vs|difference between)\\b`, "i");
+const GO = /^(please |can you |could you |pls )?(take me|bring me|show me|go to|open|send me)\b/i;
+
+/**
+ * Does the written answer do, or does the question need the AI? `two` questions in one, or a comparison, always need it,
+ * because one written answer only covers half. `going` means they asked to be taken somewhere, so he goes instead of
+ * thinking about it. `backup` says the written answer is close enough to fall back on when the AI can't help.
+ */
+export function route(question: string, topics: Topic[]) {
+  const q = question.trim();
+  const low = q.toLowerCase();
+  const { topic, score } = match(q, topics);
+  const two = DOUBLE.test(q.replace(/[’']/g, ""));
+  const going = GO.test(q) && !/\b(how|why|what|when)\b/i.test(q);
+  const heard = !!topic && (going || low.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === low || topic.keys.some((key) => key.includes(" ") && ` ${words(q).join(" ")} `.includes(` ${words(key).join(" ")} `)));
+  return { topic, two, going, scripted: heard && !two, backup: score >= 10 };
 }
 
 export const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

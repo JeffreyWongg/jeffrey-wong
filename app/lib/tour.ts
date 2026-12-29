@@ -46,6 +46,9 @@ function meant(word: string, known: Set<string>) {
 }
 
 const NOT = /\b(how|why|when|who|whos|dont|didnt|isnt|arent|not|never|without|(write|make|create|build|code) (me|us))\b/;
+/** Questions that only sound like a tour: what he's looking for, and what this site is made of. */
+const ASKS =
+  /\b(roles?|positions?|jobs?|work)\b.*\b(looking|open to|interested|seeking|play)\b|\b(looking for|open to|interested in|seeking|want)\b.*\b(roles?|positions?|jobs?|work)\b|\b(this|the|your) (site|website|portfolio)\b.*\b(built|made|stack|tech|run)\b|\b(built|made|build|make) (this|the|your) (site|website|portfolio)\b/;
 const SHOW = /\b(show|guide|walk|take|run|see|explore|go)\b/;
 const BUILT = /\bwhat (all |else )?(have |has |did |do )?(you|u|jeffrey) (built|build|made|make|created|shipped|ship)\b/;
 const WORKED = /\bwhere (all )?(have |has |did )?(you|u|jeffrey) (work|worked)\b/;
@@ -60,7 +63,8 @@ export function tour(question: string, topics: Topic[], projects: Page[], jobs: 
   const text = new Map(pages.map((page) => [page, new Set(split([page.name, page.oneLiner, page.description, page.result ?? "", ...page.stack].join(" ")))]));
   const known = new Set([...VOCAB, ...pages.flatMap((page) => [...text.get(page)!])]);
   let said = split(question).map((word) => meant(word, known)).join(" ");
-  if (!said || NOT.test(said) || NOT.test(split(question).join(" "))) return null;
+  const raw = split(question).join(" ");
+  if (!said || ASKS.test(raw) || NOT.test(said) || NOT.test(raw)) return null;
 
   said = said.replace(/\bwork (experience|history)\b/g, "experience").replace(BUILT, "projects").replace(WORKED, "jobs").replace(/\b(winners?|winning|wins)\b/g, "won");
   if (SHOW.test(said)) said = said.replace(/\b(your|ur|his|the) work$/, "jobs");
@@ -114,7 +118,12 @@ export function tour(question: string, topics: Topic[], projects: Page[], jobs: 
   return go(stops, topics);
 }
 function go(stops: Page[], topics: Topic[]): Stop[] {
-  return stops.flatMap(({ slug, name }) => topics.filter((topic) => topic.link?.href === `#${slug}`).slice(0, 1).map((topic) => ({ name, topic })));
+  return stops.flatMap(({ slug, name }) => {
+    const about = topics.filter((topic) => topic.link?.href === `#${slug}`);
+    // the answer that knows the page by name, not the first one that happens to lead there
+    const topic = about.find((t) => t.keys.some((key) => name.toLowerCase().startsWith(key))) ?? about[0];
+    return topic ? [{ name, topic }] : [];
+  });
 }
 
 const ON = /^(next|skip|yes|yea|yeah|yep|yup|ok|okay|k|sure|continue|go|go on|go ahead|keep going|move on|carry on|more|another|and then|then what|whats next|next up|cool|nice)( it| one| project| job| please| pls)?$/;
