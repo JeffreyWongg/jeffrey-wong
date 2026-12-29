@@ -78,7 +78,7 @@ const cases = [
   ["what does your boss say?", /eat my words/i],
   ["do you have any references?", /eat my words/i],
   ["when can you start?", /anytime/i],
-  ["are you free next summer?", /summer 2027/i],
+  ["are you free next summer?", /free anytime.*summer 2027/i],
   ["would you relocate, and what's your gpa?", /open to relocating/i],
 ];
 for (const [question, expected] of cases) test(question, () => assert.match(say(question) ?? "(no answer)", expected));
@@ -269,8 +269,8 @@ const small = [
   ["turn off the music", /quiet it is/i],
   ["can you stop the music please", /quiet it is/i],
   ["play music", /press music/i],
-  ["why should i not hire you?", /fair question/i],
-  ["why shouldn't i hire you", /fair question/i],
+  ["why should i not hire you?", /eat their words/i],
+  ["why shouldn't i hire you", /eat their words/i],
   ["what's your biggest weakness?", /ask the real jeffrey/i],
   ["what's your dream job?", /real jeffrey/i],
   ["are you free tonight?", /i'm a chatbot, so always/i],

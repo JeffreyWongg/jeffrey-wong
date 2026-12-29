@@ -867,12 +867,12 @@ export const chat = {
     {
       ask: "are you free next summer?",
       keys: ["hire", "hire you", "want to hire you", "hiring", "job opening", "an opening", "kind of role", "role do you want", "interview you", "free", "summer", "internship", "internships", "available", "looking for", "are you looking for", "roles are you", "role are you", "roles do you", "jobs are you interested", "work are you interested", "2027", "recruiter", "job offer"],
-      say: "Yes, I'm looking for a Summer 2027 internship in software, AI/ML or anything forward-deployed. Right now I'm an AI Engineer Intern at Futurify, and I've won four hackathons. Email is the best way to reach me. Thank you for checking me out!",
+      say: "Yes, I'm free anytime! Summer 2027 is the main plan, but sooner or longer works too. I'm after software, AI/ML or anything forward-deployed. Email is the best way to reach me, and thank you for checking me out.",
       link: { label: "contact me", href: "#contact" },
     },
     {
       keys: ["why should i care", "should i care", "as a recruiter", "im a recruiter", "thirty seconds", "30 seconds", "ten seconds", "10 seconds", "in a minute", "one minute", "short version", "quick version", "elevator pitch", "pitch me", "sell me", "tldr", "tl dr"],
-      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm looking for a Summer 2027 internship in software, AI/ML or forward-deployed. My resume is one page.",
+      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm free anytime, with Summer 2027 as the main plan. My resume is one page.",
       link: { label: "contact me", href: "#contact" },
       scene: "trophy",
     },
@@ -954,17 +954,18 @@ export const chat = {
     },
     {
       keys: ["not hire you", "should i not", "should we not", "shouldnt i", "shouldnt we", "shouldnt hire", "shouldnt hire you", "shouldnt we hire you", "shouldnt i hire you", "reason not to hire", "reasons not to hire", "reasons not to", "dont hire you", "never hire you"],
-      say: "Fair question! I'm only in second year, and for a job in the US I'd need help with a work visa. If that's fine with you, the work page has the reasons to say yes.",
-      link: { label: "see it", href: "#work" },
+      say: "My boss had a reason once: 'I'd never hire a fresh grad.' Then came the LinkedIn post saying I made them eat their words. So I'm fresh out of reasons, sorry!",
+      link: { label: "what i did there", href: "#futurify" },
+      scene: "modules",
     },
     {
       keys: ["weakness", "weaknesses", "biggest weakness", "greatest weakness", "your weakness", "bad at", "your flaws"],
-      say: "That's a good one to ask the real Jeffrey, because he hasn't written it down here. What I can tell you is that I'm in second year, so I'm still learning a lot.",
+      say: "That's a good one to ask the real Jeffrey, because he hasn't written it down here. Mine is that I only know what's on this site.",
       link: { label: "contact", href: "#contact" },
     },
     {
       keys: ["dream job", "your dream job", "dream company", "dream role"],
-      say: "Naming one dream job is up to the real Jeffrey. What's written here is what I'm looking for next: a Summer 2027 internship in software, AI/ML or anything forward-deployed.",
+      say: "Naming one dream job is up to the real Jeffrey. What I'm looking for next is an internship in software, AI/ML or anything forward-deployed, in Summer 2027 or anytime sooner.",
       link: { label: "contact", href: "#contact" },
     },
     {
