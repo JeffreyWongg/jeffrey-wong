@@ -17,7 +17,7 @@ export default function PanelKeys() {
     // Next.js reloads the page on "back" when an entry isn't marked as its own, so ours carry its mark along.
     let mark: object = {};
     const learn = () => {
-      if (history.state?.__NA) mark = history.state;
+      if (history.state?.__NA) mark = { ...history.state, resume: undefined };
     };
     learn();
     let deep = depth();
@@ -107,7 +107,8 @@ export default function PanelKeys() {
         (e) => {
           const open = card();
           // lil jeff can open a card himself, and typing to him shouldn't close it
-          if (open && e.target instanceof Element && !open.contains(e.target) && !(type === "focusin" && e.target.closest(".chat"))) open.open = false;
+          // and the button that opened it closes it by itself
+          if (open && e.target instanceof Element && !e.target.closest("[data-open]") && !open.contains(e.target) && !(type === "focusin" && e.target.closest(".chat"))) open.open = false;
         },
         opts,
       );

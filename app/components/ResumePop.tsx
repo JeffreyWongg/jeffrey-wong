@@ -17,10 +17,25 @@ export default function ResumePop() {
       const link = e.target.closest(`a[href="${resume.file}"]`);
       if (!link || link.closest("dialog")) return;
       e.preventDefault();
+      if (ref.current?.open) return;
+      // it gets a place in the browser's history, on the same address, so "back" closes it and leaves the page alone
+      history.pushState({ ...history.state, resume: true }, "");
       ref.current?.showModal();
     };
+    // "back" closes it, "forward" opens it again, and so does a reload while it's open
+    const follow = () => {
+      const pop = ref.current;
+      if (!pop || pop.open === !!history.state?.resume) return;
+      if (pop.open) pop.close();
+      else pop.showModal();
+    };
+    follow();
     document.addEventListener("click", open);
-    return () => document.removeEventListener("click", open);
+    addEventListener("popstate", follow);
+    return () => {
+      document.removeEventListener("click", open);
+      removeEventListener("popstate", follow);
+    };
   }, []);
 
   return (
@@ -28,6 +43,9 @@ export default function ResumePop() {
       ref={ref}
       className="pop"
       aria-label={resume.title}
+      onClose={() => {
+        if (history.state?.resume) history.back(); // closed here, so its place in the history goes too
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
