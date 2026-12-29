@@ -412,7 +412,7 @@ button.name { display: inline; line-height: 1.3; }
 .morph:not(:popover-open) { display: none; }
 [data-morph] :is(main > :not(.chat), .column > footer), [data-paper] :is(.column, .tabs), [data-paper="on"] .pop { opacity: 0.001; } /* not quite 0: snapshot.ts still reads them, and they can already be clicked */
 html[data-dots] :is(:is(.panel:target, .solo) > *, .story > *) { animation: none; }
-html[data-dots] .stage > :is(button, .art) { transition: none; }
+html[data-dots] :is(.stage > :is(button, .art), main > :not(.chat)) { transition: none; }
 /* while the resume is open, the page has become it */
 html[data-dots] .pop[open], [data-paper] .pop[open] { animation: none; }
 [data-paper] .pop::backdrop { background: none; }
@@ -739,7 +739,6 @@ body:has(.pop[open]) { overflow: hidden; }
   .name:hover { --fill: var(--chip); color: var(--ink); }
   .quiet:hover, .menu a:hover, .theme:hover, .whole:hover, .onward:hover { color: inherit; }
   .name:active { --fill: var(--ball); color: var(--on-accent); }
-
   .tile:hover b { color: inherit; }
   .under-art { gap: 1.9rem; height: 2.2rem; }
   .music.replay::after { inset: -16px -15px; }
