@@ -50,6 +50,16 @@ function trick(q: string, topic: Topic | null): "job" | "wins" | "other" | null 
   return about === "#futurify" && /\bwhat (does|is|do they) ?(futurify|they)?( do| make| build)?$/.test(text) ? "other" : null;
 }
 
+const DATE = /\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|aug|sept?|oct|nov|dec|(mon|tues|wednes|thurs|fri|satur|sun)day|(next|this) (week|month|year|fall|winter|spring|term)|fall|winter|spring|immediately|asap|(\w+) (weeks?|months?))\b/;
+const START = /\b(are|can|could|would|will) (you|jeffrey|he)\b.*\b(available|free|start|join|begin|intern|internship|work)\b/;
+/** Asking for a certain date or length. Only the real Jeffrey can agree to one. */
+export const dated = (question: string) => {
+  const text = words(question).join(" ");
+  return START.test(text) && DATE.test(text);
+};
+/** Does an answer agree to one? */
+export const agrees = (say: string) => /\b(works? for me|works\b(?! too)|sounds good|i (can|could|will|would be able to) (start|join|begin|do)|i['’]ll (start|join|be there)|(yes|yep|sure|absolutely|definitely)\b.*\b(available|start|free)|available (for|in|from|on|starting))\b/i.test(say);
+
 type Mood = "praise" | "complaint" | "sad" | "wordless";
 const SAD = /\b(suicid\w*|kill myself|killing myself|end my life|want to die|hurt myself|self harm)\b|\b(im|i am|i feel|feel|feeling|ive been|having)\b.*\b(sad|hopeless|depressed|lonely|awful|terrible|miserable|worthless|(bad|rough|hard|tough|horrible|awful|terrible|worst) (day|week|month|time|year))\b/;
 const ASKED = /^(what(?! an?\b)|whats|how|which|who|whos|when|where|do|does|did|can|could|would|will|have|tell|show|give|take|guide|bring|open|explain|let)\b/;
@@ -89,10 +99,11 @@ export const stackOf = <T extends { name: string; short?: string; stack: string[
 export function route(question: string, topics: Topic[]) {
   const q = question.trim();
   const low = q.toLowerCase();
-  const { topic, score } = match(q, topics);
+  const start = dated(q) ? topics.find((topic) => topic.keys.includes("when can you start")) : undefined;
+  const { topic, score } = start ? { topic: start, score: 99 } : match(q, topics);
   const two = DOUBLE.test(q.replace(/[’']/g, ""));
   const going = GO.test(q) && !/\b(how|why|what|when)\b/i.test(q);
-  const heard = !!topic && (going || low.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === low || topic.keys.some((key) => key.includes(" ") && ` ${words(q).join(" ")} `.includes(` ${words(key).join(" ")} `)));
+  const heard = !!topic && (!!start || going || low.split(/\s+/).length < 5 || topic.ask?.toLowerCase() === low || topic.keys.some((key) => key.includes(" ") && ` ${words(q).join(" ")} `.includes(` ${words(key).join(" ")} `)));
   const tricky = trick(q, topic);
   return { trick: tricky, topic: tricky ? null : topic, two, going, scripted: heard && !two && !tricky, backup: score >= 10 && !tricky };
 }

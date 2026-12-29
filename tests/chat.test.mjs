@@ -1,7 +1,7 @@
 // What lil jeff says to the questions people are likely to ask. Runs with `npm test`.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { answer, both, closest, feeling, named, plain, quoted, route, stackOf } from "../app/lib/answer.ts";
+import { agrees, answer, both, dated, closest, feeling, named, plain, quoted, route, stackOf } from "../app/lib/answer.ts";
 import { chat, entries, experience, projects } from "../app/lib/content.ts";
 import { onward, tour as plan } from "../app/lib/tour.ts";
 
@@ -313,4 +313,15 @@ test("the tools of one project come from its own page", () => {
   assert.equal(stackOf("what's the tech stack of uncle?", entries)?.slug, "uncle");
   assert.equal(stackOf("what was polymolt built with?", entries)?.slug, "polymolt");
   for (const question of ["what's your tech stack?", "what tools do you use", "compare the stack of uncle and sinatra", "what's uncle?"]) assert.equal(stackOf(question, entries), undefined, question);
+});
+
+test("only the real Jeffrey agrees to a date", () => {
+  for (const question of ["are you available for an internship in january, for eight months?", "can you start next monday?", "could you start in may?", "are you free this fall?", "can you work for 4 months?"]) {
+    const { topic, scripted } = route(question, chat.topics);
+    assert.ok(scripted, question);
+    assert.match(topic.say, /^anytime/i, question);
+  }
+  for (const question of ["what did you do in may 2026?", "are you free next summer?", "are you free tonight?", "can you code in python?", "can you work in canada?"]) assert.equal(dated(question), false, question);
+  for (const say of ["I'm free anytime, so starting next Monday works. Email me.", "Yes, I'm available for an eight-month internship.", "January works for me.", "I can start in May."]) assert.ok(agrees(say), say);
+  assert.equal(agrees("I'm free anytime, so email me the details and we'll sort it out. My hourly rate isn't on here."), false);
 });

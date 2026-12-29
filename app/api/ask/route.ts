@@ -1,4 +1,4 @@
-import { plain, quoted } from "../../lib/answer";
+import { agrees, dated, plain, quoted } from "../../lib/answer";
 import { detail, facts, instructions, sources } from "../../lib/facts";
 
 const MODEL = "openai/gpt-oss-120b"; // the 20b model mixed up which tool went with which job
@@ -55,7 +55,7 @@ type Reply = { quotes: string[]; say: string };
 const content = async (res: Response) => String((await res.json())?.choices?.[0]?.message?.content ?? "{}");
 
 /** Lets an answer through only if it's backed by the facts. `wrong` says what to fix, when it's worth asking again. */
-function check(raw: string): { reply?: Reply; wrong?: string } {
+function check(raw: string, question: string): { reply?: Reply; wrong?: string } {
   let reply: { known?: unknown; quotes?: unknown; say?: unknown };
   try {
     reply = JSON.parse(raw);
@@ -69,6 +69,8 @@ function check(raw: string): { reply?: Reply; wrong?: string } {
   if (!backed || !quotes.some((quote) => plain(quote).includes(" "))) return { wrong: "Your quotes were not word for word from the FACTS." };
   // every number has to be on the site
   if (!(say.match(/\d+(?:[.,]\d+)*/g) ?? []).every((n) => NUMBERS.has(n))) return { wrong: "You used a number that is not in the FACTS." };
+  // he may say he's free anytime, but only the real Jeffrey agrees to a date
+  if (dated(question) && agrees(say)) return { wrong: "You agreed to a date or a length. Only say you're free anytime and that they should email the details." };
   return { reply: { quotes, say } };
 }
 
@@ -139,13 +141,13 @@ export async function POST(request: Request) {
       return no(res.status === 429 ? 429 : 502);
     }
     let raw = await content(res);
-    let checked = check(raw);
+    let checked = check(raw, question);
     // it knew the answer but quoted it carelessly, so it gets one more go, against the same rules
     if (checked.wrong && Date.now() - began < 5000) {
       const second = await call([{ role: "assistant", content: raw }, { role: "user", content: `${checked.wrong} Answer my question again, following every rule.` }], 3500).catch(() => null);
       if (second?.ok) {
         raw = await content(second);
-        checked = check(raw);
+        checked = check(raw, question);
       }
     }
     const reply = checked.reply;
