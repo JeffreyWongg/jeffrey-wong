@@ -17,7 +17,8 @@ const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const NAME = 0.95; // the blocks start to gather
 const HOOP = 4.97; // the ball drops through the rim
 export const HIT = 5.33; // and hits the floor, which lights the place up
-export const END = 6.7;
+export const END = 6.6;
+const LAND = 0.42; // the floor stays bright until this long before the end
 const RIM = 41.75;
 
 /** A smooth line through points in time that never overshoots one of them (monotone cubic). */
@@ -481,7 +482,7 @@ export class Flight {
       return { x: x / d, y: y / d, z: z / d, d };
     };
 
-    const land = smooth((t - HIT - 0.7) / (END - HIT - 0.7));
+    const land = smooth((t - END + LAND) / LAND);
     const ring = t > HIT ? (t - HIT) * 165 : 0;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.sharp);
