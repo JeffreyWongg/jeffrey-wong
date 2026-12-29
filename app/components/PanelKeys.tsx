@@ -91,7 +91,7 @@ export default function PanelKeys() {
       opts,
     );
     // the "more" cards float over the page on desktop, so a click elsewhere or Esc puts them away
-    const card = () => (matchMedia("(min-width: 720px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
+    const card = () => (matchMedia("(min-width: 900px) and (not (pointer: coarse))").matches ? document.querySelector<HTMLDetailsElement>(".drop[open]") : null);
     // it opens downwards, so on a short window the end of it can be below the screen
     document.addEventListener(
       "toggle",

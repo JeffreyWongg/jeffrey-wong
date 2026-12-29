@@ -72,7 +72,7 @@ function unfold(at: string) {
   if (box.top < 0 || box.bottom > innerHeight * 0.75) spot.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 
-const small = () => matchMedia("(max-width: 719px) or (pointer: coarse)").matches;
+const small = () => matchMedia("(max-width: 899px) or (pointer: coarse)").matches;
 /** Without open court beside the page, he keeps to the corner until someone wants him. */
 const tight = () => matchMedia("(max-width: 1239px) or (pointer: coarse)").matches;
 
@@ -192,6 +192,45 @@ export default function Chat({ away }: { away?: string }) {
     const watch = new IntersectionObserver(([entry]) => setLow(!entry.isIntersecting && entry.boundingClientRect.top < 0), { rootMargin: "-72px 0px 0px" });
     watch.observe(stage);
     return () => watch.disconnect();
+  }, []);
+
+  // on phones he puts his sign away while the page moves, and ducks behind the desk if he'd be standing on a button
+  useEffect(() => {
+    const desk = document.querySelector<HTMLElement>(".tabs");
+    const spot = desk?.querySelector<HTMLElement>("[data-chat]");
+    if (!desk || !spot) return;
+    let timer = 0;
+    const settle = () => {
+      delete desk.dataset.moving;
+      if (!small()) return;
+      const edge = desk.getBoundingClientRect();
+      const [left, top] = [edge.right - 170, edge.top - 84]; // the room he takes when he stands up, sign included
+      const covered = [...document.querySelectorAll("main :is(a:not(.tile), button, .days), .foot a")].some((el) => {
+        if (el.closest(".chat") || !el.checkVisibility()) return false;
+        const box = el.getBoundingClientRect();
+        return box.right > left && box.bottom > top && box.top < edge.top;
+      });
+      desk.toggleAttribute("data-duck", covered);
+    };
+    const wait = (ms: number) => {
+      clearTimeout(timer);
+      timer = window.setTimeout(settle, ms);
+    };
+    const moved = () => {
+      if (small()) desk.dataset.moving = "";
+      wait(220);
+    };
+    const look = () => wait(300); // a new page, or a turned phone
+    look();
+    addEventListener("scroll", moved, { passive: true });
+    addEventListener("resize", look);
+    addEventListener("hashchange", look);
+    return () => {
+      clearTimeout(timer);
+      removeEventListener("scroll", moved);
+      removeEventListener("resize", look);
+      removeEventListener("hashchange", look);
+    };
   }, []);
 
   // he stretches when the page opens, then settles

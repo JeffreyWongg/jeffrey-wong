@@ -58,7 +58,7 @@ export default function Photo({ picture: p }: { picture: Picture }) {
           setFull(!full);
         }}
       >
-        <Image src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 719px) 100vw, 640px" style={p.focus ? { objectPosition: p.focus } : undefined} />
+        <Image src={p.src} alt={p.alt} width={p.size?.[0] ?? 1280} height={p.size?.[1] ?? 560} sizes="(max-width: 899px) 100vw, 640px" style={p.focus ? { objectPosition: p.focus } : undefined} />
         {p.clip ? <video ref={film} src={p.clip.src} aria-label={p.clip.alt} data-on={started ? "" : undefined} muted loop playsInline preload="none" onPlaying={() => (setStarted(true), setPlaying(true))} onPause={() => setPlaying(false)} /> : null}
         <span className="inks" aria-hidden="true">
           <i />
