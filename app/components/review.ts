@@ -44,8 +44,8 @@ export function review() {
   button(first, "hide", () => box.remove()).title = "reload to get it back";
   tick(second, "quarter speed", "slow");
   tick(second, "loop", "loop");
-  tick(second, "30 a second", "half");
-  tick(second, "start later", "late");
+  tick(second, "30 frames a second", "half");
+  tick(second, "pictures and words start later", "late");
   const slide = document.createElement("input");
   Object.assign(slide, { type: "range", min: "0", max: "3.29", step: "0.01", value: "0" });
   slide.style.width = "240px";
