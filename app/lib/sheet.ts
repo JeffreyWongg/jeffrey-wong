@@ -100,7 +100,7 @@ uniform sampler2D uGrey; uniform vec4 uBox, uPane; uniform vec2 uCorner, uDots; 
 void main(){
   // every picture counts its dots from its own corner, the way the page prints it
   vec2 size = uBox.zw / uDots;
-  ivec2 at = ivec2(floor((here() - uCorner) / size));
+  ivec2 at = ivec2(floor((here() - uCorner) / size - 1e-3)); // a pixel right between two dots goes to the first, as in the browser
   vec2 moved = bend(uBox.xy - uWin * .5) + uWin * .5 - uCorner; // the corner sits on a whole pixel
   vec2 q = onSheet(uCorner + moved + (vec2(at) + .5) * size - uWin * .5) + uWin * .5 - uBox.xy;
   vec2 edge = min(q, uBox.zw - q);
