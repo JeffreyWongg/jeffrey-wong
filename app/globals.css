@@ -3,7 +3,7 @@
 :root { color-scheme: dark; }
 /* The arena at night, which is how everyone arrives. It is always night in the pictures and on the graph's board of lamps,
    so they look the same on the light page: bright dots on black. */
-:root, .intro, .stage canvas, .tile canvas, .tabs, .days, .ramp {
+:root, .stage canvas, .tile canvas, .tabs, .days, .ramp {
   --bg: #13100c;
   --ink: #f1e8d8;
   --soft: #b0a290;
@@ -724,15 +724,18 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   }
 }
 
-/* the way in; Intro.tsx sets data-intro while it plays. It takes every tap until it is gone, so skipping never presses a link underneath */
+/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", then "land" when the page takes over. The sheet is
+   behind everything, and .intro takes every tap until it's over, so skipping never presses a link underneath */
 .intro { display: none; }
 [data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 5; }
-.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; color: #1c1813; /* the dark of the picture */ }
-[data-intro="wait"] .intro { background: var(--bg); animation: off 0.3s 5s forwards; } /* if the script never comes, the page still does */
-[data-intro="on"] { overflow: hidden; }
-[data-intro="on"] body { overflow: clip; } /* or a phone zooms out to fit the page while it's this big */
-[data-intro="on"] :is(.column, .court, .tabs) { opacity: var(--in, 0); }
-@media (max-width: 1239px) or (pointer: coarse) { [data-intro="on"] .chat { visibility: hidden; } } /* he is fixed to the window here, so he comes in after */
+.sheet canvas { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; image-rendering: pixelated; pointer-events: none; }
+[data-intro]:is([data-intro="on"], [data-intro="land"]) { overflow: hidden; }
+[data-intro]:not([data-intro="land"]) :is(.column, .court) { visibility: hidden; }
+[data-intro="land"] .court.floor { opacity: var(--court); }
+[data-intro="wait"] .column { animation: late 0s 5s forwards; } /* if the script never comes, the page still does */
+@keyframes late { to { visibility: visible; } }
+/* its first stage has no players and no lil jeff yet */
+[data-intro] :is(.court:not(.floor), .chat) { visibility: hidden; }
 .taps, .list { display: none; }
 
 /* 404 */

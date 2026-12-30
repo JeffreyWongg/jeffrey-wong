@@ -53,19 +53,19 @@ export default function Stage({ only }: { only?: SceneName }) {
     let hold: { scene: SceneName; until: number } | null = null;
 
     const seconds = () => performance.now() / 1000;
-    // the ball has a clock of its own, so the way in can film it in slow motion
+    // the ball has a clock of its own, so it doesn't leap when the page was hidden
     let clock = 0;
     let wound = seconds();
     const wind = () => {
       const real = seconds();
-      clock += Math.min(0.1, real - wound) * (only ? 1 : reel.pace);
+      clock += Math.min(0.1, real - wound);
       wound = real;
     };
 
     const shade = (name: SceneName, t: number) => {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
-      if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, reel.pace < 1 ? null : aim);
+      if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, aim);
       else drawScene(name, pen, w, h, t);
       return pen.getImageData(0, 0, w, h).data;
     };
@@ -83,9 +83,9 @@ export default function Stage({ only }: { only?: SceneName }) {
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
       // blocks of 4 dots flip from the old scene to the new one
-      const data = print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
+      print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
       if (only) return;
-      reel.dots = { w, h, data, ...colours };
+      reel.grey = { w, h, data: a };
       const box = now === "ball" ? canvas.getBoundingClientRect() : null;
       const at = ball.spot;
       pageBall.now = box ? { x: box.left + at.x * PX, y: box.top + at.y * PX, r: at.r * PX, spin: at.spin } : null;
@@ -191,25 +191,6 @@ export default function Stage({ only }: { only?: SceneName }) {
       quiet = seconds() + 9;
       ball.shoot(clock);
     };
-    if (!only) {
-      reel.shoot = () => {
-        clearTimeout(leave);
-        hold = null;
-        changed = -9;
-        now = before = "ball";
-        show("ball", null);
-        quiet = seconds() + 9;
-        paint();
-        ball.shoot(clock);
-        for (let n = 0; n < 13; n++) shade("ball", (clock += 0.05));
-        run();
-      };
-      reel.spot = () => ball.spot;
-      reel.over = () => {
-        ball.made = 0;
-        run();
-      };
-    }
     size.observe(canvas);
     seen.observe(canvas);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
@@ -247,7 +228,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     return () => {
       if (!only) {
         pageBall.now = null;
-        reel.dots = reel.shoot = reel.spot = reel.over = null;
+        reel.grey = null;
       }
       off.abort();
       size.disconnect();

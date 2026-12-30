@@ -17,6 +17,9 @@ export const isRoomy = (width: number, half: number) => width / 2 - half > 200;
 /** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead, thinner. */
 export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? open(x, width, half) : 0.7);
 
+/** The house lights while the way in plays: it sets them, and CourtLines.tsx paints them. Null leaves them to the court. */
+export const house: { lights: number | null; paint: (() => void) | null } = { lights: null, paint: null };
+
 /** Line width in dots, and how bright: a soft edge, then the line itself. */
 export const STROKES: [number, number][] = [[5, 0.14], [1.6, 0.95]];
 

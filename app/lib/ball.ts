@@ -1,4 +1,4 @@
-// The one basketball. The page's art draws it, and the way in films it there.
+// The one basketball. The page's art draws it, and the way in starts as one.
 
 /** How bright the ball is at x, y, where 1 is its edge: 0 to 255, or -1 outside it. The seams are 0. */
 export function ballShade(x: number, y: number, spin: number) {
@@ -18,16 +18,5 @@ export function ballShade(x: number, y: number, spin: number) {
 /** Where the ball on the page is right now, in CSS pixels, or null while the art shows something else. */
 export const pageBall: { now: { x: number; y: number; r: number; spin: number } | null } = { now: null };
 
-/** The hoop picture, shared with the way in, which films it. Stage.tsx keeps it up to date. */
-export const reel: {
-  /** how fast the ball's clock runs: the shot is filmed in slow motion */
-  pace: number;
-  /** the dots as they were last printed, and the orange they were printed in */
-  dots: { w: number; h: number; data: Uint8ClampedArray; hot: number[]; ink: number[] } | null;
-  /** puts the ball in the air, already on its way to the rim */
-  shoot: (() => void) | null;
-  /** where the ball is, in dots */
-  spot: (() => { x: number; y: number; r: number }) | null;
-  /** that one was for the camera, so it doesn't count */
-  over: (() => void) | null;
-} = { pace: 1, dots: null, shoot: null, spot: null, over: null };
+/** The hoop picture's drawing before it's printed, shared with the way in. Stage.tsx keeps it up to date. */
+export const reel: { grey: { w: number; h: number; data: Uint8ClampedArray } | null } = { grey: null };

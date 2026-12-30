@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { floor } from "../lib/content";
-import { BAYER, CELL, courtScale, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
+import { BAYER, CELL, courtScale, house, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
 import { FRAMES, Pickup } from "../lib/pickup";
 
@@ -48,6 +48,7 @@ export default function CourtLines() {
     let scored = -9999; // when someone last made a shot at the big hoop
     /** The house lights: 0 while the page is being read, 1 right after a made shot. */
     const shine = () => {
+      if (house.lights !== null) return house.lights;
       const age = performance.now() - scored;
       return age < SHINE ? Math.min(1, age / 120, (SHINE - age) / 600) : 0;
     };
@@ -420,8 +421,10 @@ export default function CourtLines() {
     );
     const theme = new MutationObserver(recolor);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+    house.paint = paint;
     layout();
     return () => {
+      house.paint = null;
       document.body.style.cursor = "";
       off.abort();
       theme.disconnect();
