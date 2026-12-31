@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import { reel } from "../lib/ball";
 import { house } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
-import { ease, makeSheet, type Box, type Grey } from "../lib/sheet";
+import { ease, leather, makeSheet, onScreen, shape, type Box, type Grey } from "../lib/sheet";
 import { stills, type StillName } from "../lib/stills";
 import type { Bench } from "./review";
 
 const LAND = 2.45; // seconds: the floor stops
+const BARE = 1.85; // the last of the leather is gone, so the players can go behind the pictures
 const PAGE = 2.75; // the page has taken over from the dots
 const LONG = 3.3; // the lights are down
 const SKIP = 0.4; // what's left of it after a tap
@@ -110,7 +111,8 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
         cancelAnimationFrame(frame);
         page.style.removeProperty("mask");
         root.style.removeProperty("--court");
-        house.lights = null;
+        root.style.removeProperty("--lights");
+        house.lights = house.show = null;
         house.paint?.();
         sheet?.end();
         canvas.remove();
@@ -168,17 +170,25 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       let rate = bench.rate ?? 1;
       let last = 0;
       let open = -1;
-      const show = () => {
+      let played: number | null = null; // the game has got this far
+      /** Everyone on the floor, where the floor is right now. */
+      const people = (at: number, seconds: number) => {
+        const { s, c } = shape(at, { w, h });
+        const bright = 1 - ease(at, LAND, LONG);
+        house.show = { place: (x, y) => onScreen(x, y, s, c), size: s, bare: leather(at) <= 0.4, bright, arrived: Math.max(0, Math.min(1, (at - LAND) / (PAGE - LAND))) };
+        if (played === null) house.warm?.();
+        root.style.setProperty("--lights", String(bright));
+        house.play?.(seconds);
+      };
+      const show = (seconds: number) => {
         const landed = t >= LAND;
         const step = landed ? Math.min(16, Math.floor(((t - LAND) / (PAGE - LAND)) * 16)) : 0;
         if (landed && step !== open) {
           open = step;
-          root.dataset.intro = "land";
           page.style.mask = step < 16 ? mask(step, left, top, pictures) : "none";
-        } else if (!landed) {
-          open = -1;
-          root.dataset.intro = "on";
-        }
+        } else if (!landed) open = -1;
+        const part = t >= PAGE ? "up" : landed ? "land" : t >= BARE ? "bare" : "on";
+        if (root.dataset.intro !== part) root.dataset.intro = part;
         if (landed) {
           const lights = 1 - ease(t, PAGE, LONG);
           if (lights !== house.lights) {
@@ -188,14 +198,18 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
           root.style.setProperty("--court", String(Math.min(1, (t - LAND) / (PAGE - LAND))));
         }
         const drawn = bench.each ? Math.floor(t / bench.each + 0.001) * bench.each : t;
+        people(landed ? t : drawn, seconds);
+        played = t;
         sheet?.draw(landed ? t : drawn, [reel.grey, ...greys], landed, step / 16, bench.late ? 1 : 0);
       };
       const tick = (now: number) => {
-        t += Math.min(0.05, last ? (now - last) / 1000 : 0) * rate;
+        const gone = Math.min(0.05, last ? (now - last) / 1000 : 0);
+        t += gone * rate;
         last = now;
         if (bench.at !== undefined) t = bench.at;
         if (t >= LONG) return stop();
-        show();
+        // the game keeps its own pace while the rest hurries, and stands still when a moment is held
+        show(bench.at !== undefined ? t - (played ?? t) : gone * (bench.rate ?? 1));
         frame = requestAnimationFrame(tick);
       };
       for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, () => void (rate = Math.max(rate, (LONG - t) / SKIP)), opts);

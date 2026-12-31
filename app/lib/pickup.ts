@@ -166,6 +166,12 @@ export class Pickup {
 
 // h = head, arms and legs; j = jersey
 const HEAD = ["...hhh...", "...hhh...", "...hhh...", "....h....", "..jjjjj.."];
+/** The same players when the floor is still small. */
+export const SMALL = {
+  stand: ["..h..", "..h..", ".jjj.", "hjjjh", "..j..", ".h.h.", ".h.h."],
+  runA: ["..h..", "..h..", ".jjjh", "hjjj.", "..j..", ".h.h.", "h...h"],
+  runB: ["..h..", "..h..", "hjjj.", ".jjjh", "..j..", "..hh.", "..h.."],
+};
 export const FRAMES = {
   stand: [...HEAD, ".h.jjj.h.", ".h.jjj.h.", "...jjj...", "...jjj...", "...h.h...", "...h.h...", "...h.h...", "..hh.hh.."],
   runA: [...HEAD, ".h.jjj.hh", "hh.jjj...", "...jjj...", "...jjj...", "..hh.hh..", ".hh...h..", ".h....hh.", "hh......."],

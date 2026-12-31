@@ -724,18 +724,24 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   }
 }
 
-/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", then "land" when the page takes over. The sheet is
-   behind everything, and .intro takes every tap until it's over, so skipping never presses a link underneath */
+/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "bare" when the ball is gone, "land" when the page
+   takes over, then "up" for lil jeff. The sheet is behind the page, and .intro takes every tap until it's over, so skipping never presses a link underneath */
 .intro { display: none; }
 [data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 5; }
 .sheet canvas { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; image-rendering: pixelated; pointer-events: none; }
-[data-intro]:is([data-intro="on"], [data-intro="land"]) { overflow: hidden; }
-[data-intro]:not([data-intro="land"]) :is(.column, .court) { visibility: hidden; }
+[data-intro]:not([data-intro="wait"]) { overflow: hidden; }
+[data-intro]:not([data-intro="land"], [data-intro="up"]) :is(.column, .court.floor), [data-intro="wait"] .court { visibility: hidden; }
+/* the players run on the ball, then behind the pictures, as they do on the page */
+[data-intro] .court { z-index: -2; --behind: calc(0.5 + 0.5 * var(--lights, 1)); }
+:is([data-intro="on"], [data-intro="bare"]) .court { image-rendering: pixelated; }
+[data-intro="on"] .sheet canvas { z-index: -3; }
 [data-intro="land"] .court.floor { opacity: var(--court); }
 [data-intro="wait"] .column { animation: late 0s 5s forwards; } /* if the script never comes, the page still does */
 @keyframes late { to { visibility: visible; } }
-/* its first stage has no players and no lil jeff yet */
-[data-intro] :is(.court:not(.floor), .chat) { visibility: hidden; }
+/* lil jeff waits until the page is there, then hops up at once, and his bubble follows */
+[data-intro]:not([data-intro="up"]) .chat, [data-intro] .tag { visibility: hidden; }
+[data-intro]:not([data-intro="up"]) .me .jeff, [data-intro] .me .tag { animation: none; }
+[data-filmed] .me .jeff { animation-delay: 0s; }
 .taps, .list { display: none; }
 
 /* 404 */

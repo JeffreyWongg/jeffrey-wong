@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { floor } from "../lib/content";
 import { BAYER, CELL, courtScale, house, isRoomy, LINES, MARKS, open, shows, STROKES, upright } from "../lib/court";
 import { letter, type Dot } from "../lib/floor";
-import { FRAMES, Pickup } from "../lib/pickup";
+import { FRAMES, Pickup, SMALL } from "../lib/pickup";
 
 const LIGHT = 190;
 const RIPPLE = 1.6; // seconds
@@ -114,9 +114,21 @@ export default function CourtLines() {
       const style = getComputedStyle(field);
       const ink = style.color;
       const accent = style.caretColor;
-      const cheer = ripple !== null && !ripple.press; // pressing a button isn't a basket
+      const show = house.show; // the way in is playing, and says where everyone goes
+      const cheer = !show && ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
-      const at = (x: number, y: number) => spot(tall ? -y : x, tall ? x : y);
+      const at = (x: number, y: number) => {
+        const flat = spot(tall ? -y : x, tall ? x : y);
+        if (!show) return flat;
+        const [a, b] = [court.width / 2, court.height / 2];
+        const [across, down, round] = show.place(flat[0] - a, flat[1] - b);
+        return [a + across, b + down, round];
+      };
+      const strong = (alpha: number) => (show ? alpha + (1 - alpha) * show.bright : alpha);
+      const arrived = show ? show.arrived : 1;
+      const small = !!show && show.size < 0.56;
+      const block = show && show.size < 0.85 ? 2 : PLAYER; // three sizes, and nothing in between
+      const under = show && !show.bare ? getComputedStyle(document.body).backgroundColor : accent; // orange can't be seen on leather
       // The game runs the whole width of the page. Behind the words it is faint enough to read over: 4.5:1 for the grey text.
       const night = Number(ink.match(/\d+/)?.[0]) > 128;
       const [pale, warm] = night ? [0.18, 0.32] : [0.13, 0.22];
@@ -126,51 +138,60 @@ export default function CourtLines() {
       const size = roomy ? PLAYER - 1 : PLAYER; // dots with a gap, like the floor
       const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
         art.forEach((row, j) => {
-          for (let i = 0; i < 9; i++) {
-            const pixel = row[face > 0 ? i : 8 - i];
+          for (let i = 0; i < row.length; i++) {
+            const pixel = row[face > 0 ? i : row.length - 1 - i];
             const fill = pixel === "." ? null : pixel === "j" ? shade(i, j) : ink;
             if (!fill) continue;
             g.fillStyle = fill;
-            g.fillRect(left + i * PLAYER, top + j * PLAYER, size, size);
+            g.fillRect(left + i * block, top + j * block, Math.min(block, size), Math.min(block, size));
           }
         });
-      for (const f of fans) {
+      for (const f of arrived ? fans : []) {
         // a basket gets its own fans up; the wave runs outwards from whoever was clicked
         const since = now - basket.at;
         const turn = now - wave.at - Math.abs(f.x - wave.x) * 1.1;
         const up = (since < CHEER && f.home === basket.home) || (turn > 0 && turn < 420);
         const hop = !up ? 0 : turn > 0 && turn < 420 ? Math.sin((turn / 420) * Math.PI) * 10 : Math.abs(Math.sin(now / 140 + f.beat)) * 7;
-        g.globalAlpha = open(f.x, innerWidth, half) * (HIDDEN + lit(f.x, f.y - 20) * 0.75);
+        g.globalAlpha = arrived * open(f.x, innerWidth, half) * (HIDDEN + lit(f.x, f.y - 20) * 0.75);
         sprite(up ? FRAMES.cheer : FRAMES.stand, f.x - 13, Math.round(f.y - 39 - hop), 1, () => (f.home ? accent : ink));
       }
-      if (roomy) {
+      if (roomy && arrived) {
         const [x, y] = at(game.ref.x, game.ref.y);
-        g.globalAlpha = clear(x) * (HIDDEN + lit(x, y) * 0.75);
+        g.globalAlpha = arrived * clear(x) * (HIDDEN + lit(x, y) * 0.75);
         const art = game.ref.moving ? (Math.floor(game.ref.stride * 2.4) % 2 ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
         sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
       }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
-        const [x, y] = at(p.x, p.y);
+        const [x, y, round] = at(p.x, p.y);
+        if (round > 1.45) continue; // over the edge of the ball
         const step = Math.floor(p.stride * 2.4) % 2;
         const hopped = performance.now() - (hops.get(game.players.indexOf(p)) ?? -9999);
         const happy = cheer || hopped < 900;
-        const art = happy ? FRAMES.cheer : p.moving ? (step ? FRAMES.runA : FRAMES.runB) : FRAMES.stand;
-        const hop = happy ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
-        const left = Math.round(x - (9 * PLAYER) / 2);
-        const top = Math.round(y - art.length * PLAYER - hop);
+        const frames = small ? SMALL : FRAMES;
+        const art = happy && !show ? FRAMES.cheer : p.moving ? (step ? frames.runA : frames.runB) : frames.stand;
+        const hop = happy && !show ? Math.abs(Math.sin(performance.now() / 130 + p.stride)) * 9 : 0;
+        const whole = (n: number) => (block === PLAYER ? Math.round(n) : Math.round(n / block) * block); // on the page's dots
+        const left = whole(x - (art[0].length * block) / 2);
+        const top = whole(y - art.length * block - hop);
         const least = p.team === 0 ? warm : pale;
-        g.globalAlpha = roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least;
+        g.globalAlpha = strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
         // away jerseys are hollow, so the teams read apart in one colour
-        sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
+        sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? under : (i + j) % 2 && !small ? null : ink));
       }
-      const [bx, by] = at(game.ball.x, game.ball.y);
-      g.globalAlpha = roomy ? seen(bx, 0.7 + lights * 0.3, 0.45) : 0.45;
-      g.fillStyle = accent;
+      const [bx, by, far] = at(game.ball.x, game.ball.y);
+      if (far > 1.45) return;
+      g.globalAlpha = strong(roomy ? seen(bx, 0.7 + lights * 0.3, 0.45) : 0.45);
+      g.fillStyle = under;
+      if (block < PLAYER) {
+        // two dots wide, and as high off the floor as the players are tall
+        const up = (4 + game.ball.z * 6) * (small ? 14 / 39 : 26 / 39);
+        return g.fillRect(Math.round(bx / 2 - 1) * 2, Math.round((by - up) / 2 - 1) * 2, 4, 4);
+      }
       const y = Math.round(by - 4 - game.ball.z * 6);
       const x = Math.round(bx);
       // a round shape in strips that don't overlap, or the see-through ones would add up in the middle
       for (const [top, tallness, wide] of [[-6, 1, 6], [-5, 2, 10], [-3, 6, 12], [3, 2, 10], [5, 1, 6]]) g.fillRect(x - wide / 2, y + top, wide, tallness);
-      splash(at, now);
+      if (!show) splash(at, now);
     };
 
     /** SPLASH! over the hoop someone just scored on: the letters jump up one after another, and drops fly off. */
@@ -214,6 +235,7 @@ export default function CourtLines() {
 
     const tick = (ms: number) => {
       frame = requestAnimationFrame(tick);
+      if (house.show) return void (last = ms); // the way in moves the game along itself
       if (ms - last < 45) return;
       game.step(Math.min(0.1, (ms - last) / 1000));
       last = ms;
@@ -422,9 +444,28 @@ export default function CourtLines() {
     const theme = new MutationObserver(recolor);
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     house.paint = paint;
+    house.play = (seconds) => {
+      if (seconds > 0) game.step(Math.min(0.1, seconds));
+      board = read(); // a basket now gets no cheers later
+      players();
+    };
+    house.warm = () => {
+      const run = (seconds: number) => {
+        for (let i = 0; i < seconds * 20; i++) game.step(0.05);
+      };
+      // on the side of the ball that faces you, and not all in one corner
+      const good = () => {
+        const front = game.players.filter((p) => house.show && house.show.place(p.x * feet, p.y * feet)[2] < 0.9);
+        const apart = (of: (p: (typeof front)[0]) => number) => Math.max(...front.map(of)) - Math.min(...front.map(of));
+        return front.length >= 4 && Math.hypot(apart((p) => p.x), apart((p) => p.y)) > 20; // feet
+      };
+      run(10);
+      for (let i = 0; i < 20 && !good(); i++) run(1);
+      repaint();
+    };
     layout();
     return () => {
-      house.paint = null;
+      house.paint = house.warm = house.play = null;
       document.body.style.cursor = "";
       off.abort();
       theme.disconnect();

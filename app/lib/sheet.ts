@@ -30,6 +30,16 @@ export function shape(t: number, { w, h }: { w: number; h: number }) {
   return { feet, s: Math.exp(Math.log((0.56 * ball) / (18 * feet)) * (1 - go)), c: (1 - go) ** 1.25 / ball };
 }
 
+/** How much of the ball's leather is left. */
+export const leather = (t: number) => 1 - ease(t, 0.75, 1.85);
+
+/** From a place on the sheet to the place on the screen, both from the middle of the window, and how far round the ball it is. */
+export function onScreen(x: number, y: number, s: number, c: number): [number, number, number] {
+  const n = Math.hypot(x, y) * s * c;
+  const m = s * (n > 1e-4 ? Math.sin(n) / n : 1);
+  return [x * m, y * m, n];
+}
+
 const vert = `void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0, 1); }`;
 const head = `
 uniform vec2 uWin; uniform float uSharp, uS, uC; out vec4 o;
@@ -157,7 +167,7 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
       gl.uniform1f(u("uFeet"), feet);
       gl.uniform1f(u("uHalf"), half);
       gl.uniform1f(u("uRoomy"), isRoomy(w, half) ? 1 : 0);
-      gl.uniform1f(u("uLeather"), 1 - ease(t, 0.75, 1.85));
+      gl.uniform1f(u("uLeather"), leather(t));
       gl.uniform1f(u("uLines"), ease(t, 1, 1.4));
       gl.uniform1f(u("uRoom"), ease(t, 1.5, 1.85));
       gl.uniform1f(u("uPixel"), ease(t, late ? 2.05 : 1.85, 2.35));
@@ -175,10 +185,8 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
       gl.uniform1f(v("uLod"), Math.max(0, -Math.log2(s)));
       gl.uniform4fv(v("uPane"), t >= 1.85 ? colours.pane : [0, 0, 0, 0]);
       const bend = (x: number, y: number) => {
-        const [a, b] = [x - w / 2, y - h / 2];
-        const n = Math.hypot(a, b) * s * c;
-        const m = s * (n > 1e-4 ? Math.sin(n) / n : 1);
-        return [a * m + w / 2, b * m + h / 2];
+        const [a, b] = onScreen(x - w / 2, y - h / 2, s, c);
+        return [a + w / 2, b + h / 2];
       };
       pictures.forEach((box, i) => {
         const [grey, kept] = [from[i], greys[i]];
