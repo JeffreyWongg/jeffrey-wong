@@ -123,7 +123,7 @@ export const contact = {
   ] satisfies Link[],
 };
 
-export const aboutLine = "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.";
+export const aboutLine = "When I'm not building something, I'm usually playing basketball or at the gym.";
 
 /** One row each: a name, what it was, and when. `under` shares the icon of the row above. */
 export const about: { label: string; lines: { name?: string; note?: string; when?: string; icon?: IconName; under?: boolean }[] }[] = [
@@ -199,9 +199,9 @@ const posts = {
 };
 const wins: Drop[] = [
   { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict. Built in 30 minutes by four first-years.", brief: "Stock Defender: built in 30 minutes", href: posts.cursor },
-  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "Uncle: talk to yourself at 70, in VR", href: "#uncle" },
+  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "for Uncle", href: "#uncle" },
   { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends.", brief: "Chud GO: Pokemon GO, but with friends", href: posts.stupid },
-  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "Aortic: finds arteries in CT scans", href: "#aortic-branch-detection" },
+  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "for Aortic", href: "#aortic-branch-detection" },
 ];
 
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
@@ -640,7 +640,7 @@ export const chat = {
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
-      say: "I'm lil jeff, the small version of Jeffrey! I'm an AI Engineer Intern at Futurify, where I own 7 backend modules, and I study computer engineering at U of T. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
+      say: "I'm lil jeff, the small version of Jeffrey! I'm an AI Engineer Intern at Futurify and I study computer engineering at U of T. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
       link: { label: "my job", href: "#futurify" },
     },
     {
@@ -867,7 +867,7 @@ export const chat = {
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "I've been an AI Engineer Intern at Futurify since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
+      say: "I've been an AI Engineer Intern at Futurify since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
@@ -885,7 +885,7 @@ export const chat = {
     },
     {
       keys: ["why should i care", "should i care", "as a recruiter", "im a recruiter", "thirty seconds", "30 seconds", "ten seconds", "10 seconds", "in a minute", "one minute", "short version", "quick version", "elevator pitch", "pitch me", "sell me", "tldr", "tl dr"],
-      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm free anytime, with Summer 2027 as the main plan. My resume is one page.",
+      say: "The short version: I'm an AI Engineer Intern at Futurify, I've won four hackathons, and I co-wrote an IEEE paper. I'm free anytime, with Summer 2027 as the main plan. My resume is one page!",
       link: { label: "contact me", href: "#contact" },
       scene: "trophy",
     },
@@ -914,7 +914,7 @@ export const chat = {
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "Honestly, I build things and I ship them. I own 7 backend modules in a live app at Futurify, I built the scoring for an artery detector that reads CT scans, and I've won four hackathons. I'd love to talk, and email is easiest.",
+      say: "Honestly, I build things and I ship them. I own 7 backend modules in a live app at Futurify, and I've won four hackathons. I'd love to talk, and email is easiest!",
       link: { label: "see it", href: "#work" },
       scene: "trophy",
     },
