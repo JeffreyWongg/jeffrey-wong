@@ -27,6 +27,11 @@ const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them
 const HOT = 0x3880ff;
 const DARK = 0x0c1013;
+/** One of them on the dark, this bright: solid, so the day page behind doesn't shine through. */
+const shade = (colour: number, k: number) => {
+  const part = (at: number) => Math.round(((DARK >> at) & 255) * (1 - k) + ((colour >> at) & 255) * k) << at;
+  return (0xff000000 | part(0) | part(8) | part(16)) >>> 0;
+};
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const soft = (t: number, a: number, b: number) => clamp((t - a) / (b - a)) ** 2 * (3 - 2 * clamp((t - a) / (b - a)));
 
@@ -151,17 +156,17 @@ export default function Intro() {
           if (a < b) for (let j = Math.max(0, y); j < Math.min(H, y + tall); j++) pixels.fill(fill, j * W + a, j * W + b);
         };
         if (land < 1)
-          for (const f of crowd) {
+          for (const [i, f] of crowd.entries()) {
+            if (((i * 37) % 100) / 100 < land * 2.5) continue; // they go one by one as the floor becomes the page's
             const n = Math.min(6, Math.round((f.foot * CELL * 2.1) / PX)); // how wide, in the players' dots
             if (n < 2) continue;
-            const light = f.bold * (1 - land);
             const [head, high] = [n >> 1 || 1, Math.ceil(n * 0.9)];
             const x = Math.round(f.x * CELL / PX - n / 2) * PX;
             const y = Math.round(f.y * CELL / PX - (n > 2 ? f.up * 2 : 0)) * PX;
             stamp(x - PX, y - (head + 1) * PX, (n + 2) * PX, (head + high + 1) * PX, dark); // clear of whoever is behind
-            stamp(x, y, n * PX, high * PX, pack(f.home ? HOT : INK, f.shirt * light));
-            stamp(x + ((n - head) >> 1) * PX, y - head * PX, head * PX, (head - (n > 3 ? 0.5 : 0)) * PX, pack(INK, light));
-            if (f.up > 0.3 && n > 2) for (const arm of [x - PX, x + n * PX]) stamp(arm, y - (head + 1) * PX, PX, (head + 2) * PX, pack(INK, light));
+            stamp(x, y, n * PX, high * PX, shade(f.home ? HOT : INK, f.shirt * f.bold));
+            stamp(x + ((n - head) >> 1) * PX, y - head * PX, head * PX, (head - (n > 3 ? 0.5 : 0)) * PX, shade(INK, f.bold));
+            if (f.up > 0.3 && n > 2) for (const arm of [x - PX, x + n * PX]) stamp(arm, y - (head + 1) * PX, PX, (head + 2) * PX, shade(INK, f.bold));
           }
         out.putImageData(img, 0, 0);
         return { fly, dawn };

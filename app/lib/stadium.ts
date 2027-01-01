@@ -202,9 +202,11 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   for (const q of QUADS) {
     const m = spin(q.mid);
     const f = spin(q.face);
-    if (f[0] * (eye[0] - m[0]) + f[1] * (eye[1] - m[1]) + f[2] * (eye[2] - m[2]) <= 0) continue;
+    const to = [eye[0] - m[0], eye[1] - m[1], eye[2] - m[2]];
+    const open = (f[0] * to[0] + f[1] * to[1] + f[2] * to[2]) / (Math.hypot(...to) * Math.hypot(...f)); // 1 is seen straight on, 0 from the side
+    if (open <= 0) continue;
     const at = q.at.map(project);
-    list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0] });
+    list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0], open });
   }
   list.sort((a, b) => b.d - a.d);
   const hush = mix(1, 0.34, smooth((fly - 0.5) / 0.34)); // the house lights go down over the seats, and stay on the floor
@@ -224,7 +226,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     const body = rnd(id + 3);
     crowd.push({ x: bx, y: by, foot: view.focal / d, up: wave, shirt: body > 0.72 ? 1 : body > 0.4 ? 0.62 : 0.4, home: body > 0.72, bold });
   };
-  for (const { q, at, side } of list) {
+  for (const { q, at, side, open } of list) {
     let fill: string;
     if (q.kind === "seat") {
       const aisle = q.seg % 8 === 0;
@@ -236,7 +238,8 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     } else if (q.kind === "rim") fill = ink(0.92);
     else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
     poly(at, fill);
-    if (inside && q.kind === "seat" && q.row !== 4 && q.seg % 8) for (let n = 0; n < 4; n++) if (rnd(q.seg * 7 + q.row * 3 + n) < inside) fan(q, n);
+    const full = inside * clamp((open - 0.3) / 0.2); // nobody in a stand seen edge-on: they'd pile up over its wall
+    if (full && q.kind === "seat" && q.row !== 4 && q.seg % 8) for (let n = 0; n < 4; n++) if (rnd(q.seg * 7 + q.row * 3 + n) < full) fan(q, n);
   }
   if (!outside) return crowd;
   drawLights(c, view, false, lamps);
