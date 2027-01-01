@@ -7,15 +7,15 @@ import { GRID, PX } from "../lib/dither";
 import { clamp, drawStadium, onFloor } from "../lib/stadium";
 
 const APPEAR = 0.2; // seconds: the arena comes out of the dark, dot by dot
-const FLIGHT = 1.85; // the camera stops right above the court
-const SCREEN = 1.5; // the big picture starts to print, alone in the dark
-const LANDED = 2; // the court is the page's own now
-const HELLO = 1.7; // lil jeff hops up behind it, and welcomes them
+const FLIGHT = 3.7; // the camera stops right above the court
+const SCREEN = 3.3; // the big picture starts to print, alone in the dark
+const LANDED = 3.9; // the court is the page's own now
+const HELLO = 3.55; // lil jeff hops up behind it, and welcomes them
 const WELCOME = 1.6; // how long he has the place to himself
 const OPEN = HELLO + WELCOME; // the ball drops into the picture, and the page prints outwards from there
 const PRINT = 0.35; // how long each part of it takes
 const SPREAD = 0.45; // how much later the furthest part starts
-const DIM = 2.4; // the players are as faint as they stay
+const DIM = 4.3; // the players are as faint as they stay
 const LONG = OPEN + PRINT + SPREAD;
 const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them

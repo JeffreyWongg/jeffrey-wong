@@ -135,11 +135,11 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   c.fillRect(0, 0, w, h);
   const view = camera(w, h, fly);
   const { spin, project, eye, far, cp, sp, lift } = view;
-  const city = clamp((t - 0.05) / 0.35);
+  const city = clamp((t - 0.1) / 0.7);
   const outside = fly < 0.8; // from there on the camera is inside, and the stands hide the rest
   if (outside) drawCity(c, w, h, view, "behind", city, t);
 
-  if (outside) drawLights(c, view, true, clamp(t / 0.3));
+  if (outside) drawLights(c, view, true, clamp(t / 0.6));
 
   // the floor and its lines
   const poly = (points: P3[], fill: string) => {
@@ -203,6 +203,6 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     poly(at, fill);
   }
   if (!outside) return;
-  drawLights(c, view, false, clamp(t / 0.3));
+  drawLights(c, view, false, clamp(t / 0.6));
   drawCity(c, w, h, view, "front", city, t);
 }
