@@ -74,6 +74,7 @@ export default function Intro() {
       };
       root.style.removeProperty("--hop");
       root.dataset.filmed = ""; // this is its entrance, so the page skips its own
+      const appear = root.dataset.intro === "wait" ? 0 : APPEAR; // on arrival a picture of its first frame is already up (.arena in globals.css)
       root.dataset.intro = "on";
       scrollTo({ top: 0, behavior: "instant" });
 
@@ -106,7 +107,7 @@ export default function Intro() {
         const dawn = day ? clamp((fly - 0.62) / 0.18) : 0; // by day the arena is still dark, and the boards come through it dot by dot
         const [ink, hot, dark] = [pack(INK, alpha), pack(HOT, alpha), pack(DARK, 1)];
         const dot = land > 0.4 ? 2 : 3;
-        const shown = clamp(t / APPEAR);
+        const shown = (appear ? clamp(t / appear) : 1);
         pixels.fill(0);
         for (let y = 0, i = 0; y < h; y++)
           for (let x = 0; x < w; x++, i += 4) {
@@ -193,8 +194,6 @@ export default function Intro() {
     <>
       <div className="arena" aria-hidden="true">
         <canvas ref={canvasRef} />
-        {/* there before anything can be drawn, where the floor will be, so the arena appears round it */}
-        <strong>{site.name}</strong>
       </div>
       <div className="intro" aria-hidden="true" />
     </>
