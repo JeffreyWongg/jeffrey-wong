@@ -500,9 +500,9 @@ export const experience: Entry[] = [
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
     points: [
-      "Redesigned the LiDAR ground-segmentation algorithm in C++. Ground detection got 10% more accurate.",
-      "Cut the false positives that confused path planning.",
-      "Built live Foxglove views of the point clouds (cones, obstacles, track edges), so other teams could debug the hardware.",
+      "I redesigned the LiDAR ground-segmentation algorithm in C++, and ground detection got 10% more accurate.",
+      "That also cut the false positives that confused path planning.",
+      "I built live Foxglove views of the point clouds, so other teams could debug the hardware.",
     ],
     stack: ["C++", "LiDAR", "Foxglove"],
     links: [{ label: "fsaeutoronto.ca", href: "https://fsaeutoronto.ca", icon: "globe" }],
@@ -519,9 +519,9 @@ export const experience: Entry[] = [
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
-      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
-      "Built a React flight-logging app that joins drone telemetry with ArcGIS maps to plan routes, and simulated radio links over 10+ km.",
-      "Co-wrote a paper on the system for IEEE MobiWac 2026, and designed its two-stage model (YOLO and LSTM) for spotting violence in drone video.",
+      "I wrote a Python pipeline that sends drones to busy zones using live Bluesky posts, in partnership with local police.",
+      "I built a React app that logs drone flights and plans routes on ArcGIS maps, and I simulated radio links over 10+ km.",
+      "The work became a paper at IEEE MobiWac 2026! I co-wrote it and designed its video model.",
     ],
     stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
     links: [
