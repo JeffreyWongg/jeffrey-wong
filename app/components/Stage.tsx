@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
 import { GRID, inks, print, PX } from "../lib/dither";
-import { Ball, hoop, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
+import { Ball, HOST, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
@@ -81,10 +81,9 @@ export default function Stage({ only }: { only?: SceneName }) {
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
       if (before === "welcome" && now === "ball" && k < 1) {
-        // the ball has landed, and its picture spreads out from there
-        const { x: cx, floor } = hoop(w, h);
+        // the hoop spreads out from lil jeff, like the word did
         const reach = ((seconds() - changed) / DISSOLVE) * (w * 1.1);
-        return void print(out, w, h, colours, (x, y) => (Math.hypot(x - cx, (y - floor) * 1.4) + (GRID[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 255) * w * 0.2 < reach + 24 ? a : b));
+        return void print(out, w, h, colours, (x, y) => (Math.hypot(x - (w - HOST), y * 1.4) + (GRID[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 255) * w * 0.2 < reach + 24 ? a : b));
       }
       // blocks of 4 dots flip from the old scene to the new one
       print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
@@ -229,7 +228,6 @@ export default function Stage({ only }: { only?: SceneName }) {
         clearTimeout(done);
         done = window.setTimeout(
           () => {
-            if (hold?.scene === "welcome") ball.land();
             hold = null;
             rest();
           },
