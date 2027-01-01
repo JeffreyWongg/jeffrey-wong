@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
 import { GRID, inks, print, PX } from "../lib/dither";
-import { Ball, HOST, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
+import { site } from "../lib/content";
+import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
 
-const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
+const isScene = (s: string | undefined): s is SceneName => s === "ball" || s === "welcome" || (!!s && s in scenes);
 
 /** The pixel art. `only` pins it to one scene, with no controls. */
 export default function Stage({ only }: { only?: SceneName }) {
@@ -48,7 +49,6 @@ export default function Stage({ only }: { only?: SceneName }) {
     let beat = 0;
     let stop = 0;
     let fact = 0;
-    let hello = Infinity; // when the welcome starts
     let bow = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
@@ -66,8 +66,8 @@ export default function Stage({ only }: { only?: SceneName }) {
     const shade = (name: SceneName, t: number) => {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
-      if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, aim);
-      else drawScene(name, pen, w, h, name === "welcome" ? Math.max(0, seconds() - hello) : t);
+      if (name === "ball" || name === "welcome") ball.draw(pen, w, h, still.matches ? t : clock, aim);
+      else drawScene(name, pen, w, h, t);
       return pen.getImageData(0, 0, w, h).data;
     };
 
@@ -80,11 +80,6 @@ export default function Stage({ only }: { only?: SceneName }) {
       setPaper(colours.ink[1] < 128);
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
-      if (before === "welcome" && now === "ball" && k < 1) {
-        // the hoop spreads out from lil jeff, like the word did
-        const reach = ((seconds() - changed) / DISSOLVE) * (w * 1.1);
-        return void print(out, w, h, colours, (x, y) => (Math.hypot(x - (w - HOST), y * 1.4) + (GRID[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 255) * w * 0.2 < reach + 24 ? a : b));
-      }
       // blocks of 4 dots flip from the old scene to the new one
       print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
     };
@@ -109,7 +104,8 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (name !== now) {
         before = now;
         now = name;
-        changed = seconds();
+        changed = before === "welcome" && name === "ball" ? -9 : seconds(); // it's the same picture, so only the ball arrives
+        if (before === "welcome") ball.drop();
       }
       if (canvas.parentElement) canvas.parentElement.dataset.now = name;
       // lil jeff is up as long as the words are, and gets a moment to go back to his own place
@@ -222,7 +218,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       (e) => {
         if (!(e instanceof CustomEvent) || !isScene(e.detail.scene)) return;
         hold = { scene: e.detail.scene, until: seconds() + e.detail.seconds };
-        if (e.detail.scene === "welcome") hello = e.detail.wait ? Infinity : seconds();
+        if (e.detail.scene === "welcome") ball.wait();
         clearTimeout(leave);
         rest();
         clearTimeout(done);
@@ -273,6 +269,7 @@ export default function Stage({ only }: { only?: SceneName }) {
         <span className="peek" aria-hidden="true">
           <span className="jeff" />
         </span>
+        <span className="hi" aria-hidden="true">{site.welcome}</span>
       </button>
       <div className="under-art">
         <p ref={captionRef} aria-hidden="true" />

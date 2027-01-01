@@ -1,6 +1,4 @@
-import { GRID } from "./dither";
 import { ballShade } from "./ball";
-import { site } from "./content";
 import { letter } from "./floor";
 // Tiny greyscale drawings. Stage.tsx dithers them down to 1-bit pixels.
 // Red channel = ink brightness, green channel = accent brightness.
@@ -2000,35 +1998,8 @@ function hoop(w: number, h: number) {
   return { u, r: u * 0.2, x: w * 0.28, floor: h - Math.max(6, Math.round(h * 0.13)) };
 }
 
-/** How long the welcome stays up, in seconds. */
-export const WELCOME = 1.9;
-/** Where lil jeff stands behind the picture, from its right edge, in dots. */
-export const HOST = 26;
-/** One word, and it's his: he comes up into a pool of light, and it prints outwards from him and then stays still. Here
- * `t` starts at 0 when he does. */
-const welcome: Draw = (c, w, h, t) => {
-  const from = w - HOST;
-  const k = clamp01((t - 0.55) / 0.5);
-  const said = k * k * (3 - 2 * k); // he's all the way up first
-  const light = c.createRadialGradient(from, 0, 0, from, 0, h * 1.9 + w * 0.5 * said);
-  for (const [at, v] of [[0, 0.3], [0.5, 0.13], [1, 0]]) light.addColorStop(at, ink(v));
-  c.fillStyle = light;
-  c.fillRect(0, 0, w, h);
-
-  const scale = Math.max(1, Math.floor(Math.min((w - 20) / letter(site.welcome).w, (h * 0.58) / 7)));
-  const { cells, w: wide, h: high } = letter(site.welcome, scale);
-  const [left, top] = [Math.round((w - wide) / 2), Math.round((h - high) / 2)];
-  const edge = from - said * (from + 24); // how far along it has come
-  for (const [i, j] of cells) {
-    const past = left + i - edge - (GRID[(j & 3) * 4 + (i & 3)] / 255) * 20;
-    if (past < 0) continue;
-    c.fillStyle = past < 14 && said < 1 ? hot(1) : ink(1);
-    c.fillRect(left + i, top + j, 1, 1);
-  }
-};
-
-export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer, welcome,
+export const scenes: Record<Exclude<SceneName, "ball" | "welcome">, Draw> = {
+  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer,
 };
 
 /** What's behind each scene, so every one is a solid, lit picture. The ones left out fill the frame themselves. */
@@ -2085,7 +2056,7 @@ function backdrop(c: Ctx, w: number, h: number, set: Set, t: number) {
 let layer: Ctx | null = null;
 let halo: Ctx | null = null;
 /** Draws a scene in front of its backdrop, with a thin dark edge round everything so the shapes stay clean. */
-export function show(name: Exclude<SceneName, "ball">, c: Ctx, w: number, h: number, t: number) {
+export function show(name: Exclude<SceneName, "ball" | "welcome">, c: Ctx, w: number, h: number, t: number) {
   const set = SETS[name];
   layer ??= document.createElement("canvas").getContext("2d");
   halo ??= document.createElement("canvas").getContext("2d");
@@ -2186,6 +2157,20 @@ export class Ball {
   private sprite: HTMLCanvasElement | null = null;
   private wild: number | null = null;
 
+  /** Nobody has brought the ball yet: the arena and the hoop, lit and waiting. Then it drops in from above. */
+  private away = false;
+  wait() {
+    this.away = true;
+    this.shot = null;
+  }
+  drop() {
+    if (!this.away) return;
+    this.away = false;
+    this.up = this.high;
+    this.vx = this.vy = 0;
+  }
+  private high = 0;
+
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
     this.shot = { t0: t, x: this.x, y: this.y, bounces: 0, scored: false };
@@ -2206,6 +2191,7 @@ export class Ball {
     if (this.x < 0) this.x = x;
 
     const fall = u * 5.2; // gravity
+    this.high = floor;
     if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;
@@ -2234,17 +2220,17 @@ export class Ball {
         this.vx = (rim.x - s.x) / flight;
         this.vy = (-2 * sink * (rise + sink)) / flight;
       }
-    } else {
+    } else if (!this.away) {
       for (let n = 0; n < 4; n++) this.roll(dt / 4, { w, u, r, fall, rim, floor, aim });
       this.y = floor - r - this.up;
     }
 
     arena(c, w, h, Math.round(floor - h * 0.13), rim);
-    const near = 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
+    const near = this.away ? 0 : 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
     c.fillStyle = tone(0.12);
     c.fillRect(this.x - r * near, floor + 1, r * 2 * near, 2);
 
-    dot(c, this.x, this.y, r + 3, "#000"); // clear air round the ball
+    if (!this.away) dot(c, this.x, this.y, r + 3, "#000"); // clear air round the ball
     // backboard, pole, back of the rim
     c.fillStyle = tone(0.3);
     c.fillRect(rim.x + rim.half + 9, rim.y - u * 0.02, 4, floor - rim.y);
@@ -2252,7 +2238,7 @@ export class Ball {
     c.fillRect(rim.x + rim.half + 5, rim.y - u * 0.31, 4, u * 0.37);
     c.fillStyle = hot(1);
     c.fillRect(rim.x + rim.half, rim.y - 1, 6, 2);
-    this.sphere(c, r);
+    if (!this.away) this.sphere(c, r);
     this.cords(c, rim, u, this.net.pull, 1);
     c.fillStyle = hot(1);
     c.fillRect(rim.x - rim.half, rim.y - 1, rim.half * 2, 2.5);

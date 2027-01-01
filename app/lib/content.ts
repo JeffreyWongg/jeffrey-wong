@@ -70,7 +70,7 @@ export const site = {
   name: "Jeffrey Wong",
   title: "Jeffrey Wong",
   replay: "replay intro",
-  welcome: "welcome", // on the big picture when someone arrives, as lil jeff comes up behind it
+  welcome: "hey, welcome!", // lil jeff says it as he comes up behind the big picture
   url: "https://jeffreywong.vercel.app",
   description:
     "Jeffrey Wong builds AI tools and the backends that run them. AI Engineer Intern at Futurify, computer engineering at the University of Toronto, 4x hackathon winner. Open to Summer 2027 internships.",

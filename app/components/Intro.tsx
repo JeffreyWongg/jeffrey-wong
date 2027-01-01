@@ -4,15 +4,15 @@ import { useEffect, useRef } from "react";
 import { site } from "../lib/content";
 import { BAYER, CELL, house, isRoomy, shows } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
-import { WELCOME } from "../lib/scenes";
 import { clamp, drawStadium, onFloor } from "../lib/stadium";
 
 const APPEAR = 0.3; // seconds: the arena comes out of the dark, dot by dot
 const FLIGHT = 3.2; // the camera stops right above the court
 const SCREEN = 2.6; // the big picture starts to print, alone in the dark
 const LANDED = 3.4; // the court is the page's own now
-const HELLO = 2.85; // lil jeff hops up behind it, and it welcomes them
-const OPEN = HELLO + WELCOME; // the hoop takes its place, and the page prints outwards from there
+const HELLO = 2.85; // lil jeff hops up behind it, and welcomes them
+const WELCOME = 1.9; // how long he has the place to himself
+const OPEN = HELLO + WELCOME; // the ball drops into the picture, and the page prints outwards from there
 const PRINT = 0.35; // how long each part of it takes
 const SPREAD = 0.45; // how much later the furthest part starts
 const DIM = 3.9; // the players are as faint as they stay
@@ -23,8 +23,8 @@ const HOT = 0x3880ff;
 const DARK = 0x0c1013;
 const soft = (t: number, a: number, b: number) => clamp((t - a) / (b - a)) ** 2 * (3 - 2 * clamp((t - a) / (b - a)));
 
-/** Stage.tsx puts the welcome on the big picture: lit and empty while it waits, then the whole thing. */
-const welcome = (wait: boolean) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds: wait ? 60 : WELCOME, wait } }));
+/** Stage.tsx keeps the ball out of the big picture until the welcome is over. */
+const welcome = (wait: boolean) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds: wait ? 60 : WELCOME } }));
 
 /** Lets the page through one dot at a time: `step` of every 16 are open, in the order every picture here is printed in. */
 const mask = (step: number, left: number, top: number) =>
@@ -58,7 +58,7 @@ export default function Intro() {
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
       let frame = 0;
-      let said = 0; // 1: the picture waits for them, 2: it has welcomed them
+      let said = 0; // 1: the picture waits for them, 2: lil jeff is welcoming them
       const parts: { el: HTMLElement; left: number; top: number; late: number; step: number }[] = [];
       stop = () => {
         off.abort();
