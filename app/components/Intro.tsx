@@ -193,6 +193,8 @@ export default function Intro() {
     <>
       <div className="arena" aria-hidden="true">
         <canvas ref={canvasRef} />
+        {/* there before anything can be drawn, where the floor will be, so the arena appears round it */}
+        <strong>{site.name}</strong>
       </div>
       <div className="intro" aria-hidden="true" />
     </>
