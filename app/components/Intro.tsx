@@ -38,15 +38,13 @@ const mask = (step: number, left: number, top: number) =>
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const nameRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const canvas = canvasRef.current;
-    const name = nameRef.current;
     const out = canvas?.getContext("2d");
     const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    if (!canvas || !name || !out || !pen) return;
+    if (!canvas || !out || !pen) return;
     let stop = () => {};
 
     const play = () => {
@@ -76,6 +74,7 @@ export default function Intro() {
       };
       root.style.removeProperty("--hop");
       root.dataset.filmed = ""; // this is its entrance, so the page skips its own
+      const appear = root.dataset.intro === "wait" ? 0 : APPEAR; // on arrival a picture of its first frame is already up (.arena in globals.css)
       root.dataset.intro = "on";
       scrollTo({ top: 0, behavior: "instant" });
 
@@ -100,7 +99,7 @@ export default function Intro() {
 
       const print = (t: number) => {
         const fly = clamp(t / FLIGHT);
-        drawStadium(pen, w, h, { fly, thin: !roomy });
+        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy });
         const src = pen.getImageData(0, 0, w, h).data;
         // it ends as the page's own court: as faint, with the same dots, and cleared away behind the words
         const land = clamp((fly - 0.72) / 0.28);
@@ -108,7 +107,7 @@ export default function Intro() {
         const dawn = day ? clamp((fly - 0.62) / 0.18) : 0; // by day the arena is still dark, and the boards come through it dot by dot
         const [ink, hot, dark] = [pack(INK, alpha), pack(HOT, alpha), pack(DARK, 1)];
         const dot = land > 0.4 ? 2 : 3;
-        const shown = clamp(t / APPEAR);
+        const shown = (appear ? clamp(t / appear) : 1);
         pixels.fill(0);
         for (let y = 0, i = 0; y < h; y++)
           for (let x = 0; x < w; x++, i += 4) {
@@ -129,7 +128,6 @@ export default function Intro() {
       let open = -1;
       const show = (seconds: number) => {
         const { fly, dawn } = t < LANDED ? print(t) : { fly: 1, dawn: 1 };
-        name.style.opacity = String(1 - clamp(fly * 5 - 1.6));
         const printed = clamp((t - SCREEN) / 0.5);
         const step = Math.ceil(printed * 16);
         if (printed && step !== open) page.style.mask = step < 16 ? mask(step, left, top) : "none";
@@ -196,7 +194,6 @@ export default function Intro() {
     <>
       <div className="arena" aria-hidden="true">
         <canvas ref={canvasRef} />
-        <strong ref={nameRef}>{site.name}</strong>
       </div>
       <div className="intro" aria-hidden="true" />
     </>

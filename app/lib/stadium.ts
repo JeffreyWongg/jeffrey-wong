@@ -1,6 +1,7 @@
 // A small stadium in 3D, drawn as grey polygons and then turned into dots.
 // Red channel = ink, green channel = accent, like the scenes. Units are feet, z is up.
 import { courtScale, LINES, MARKS, STROKES, upright } from "./court";
+import { letter } from "./floor";
 
 type P3 = [number, number, number];
 type Quad = { at: P3[]; mid: P3; face: P3; kind: "seat" | "wall" | "window" | "rim"; seg: number; row: number };
@@ -49,7 +50,43 @@ strip("window", 0, [134, 102, 17], [138, 106, 50]);
 strip("wall", 1, [138, 106, 50], [140, 108, TOP + 4]);
 strip("rim", 0, [140, 108, TOP + 4], [124, 92, TOP - 3]);
 
+/** Words painted across the floor, one to a line, in strips: the paint, and the bare floor kept clear round it. In feet. */
+const painted = new Map<string, { paint: P3[][]; bare: P3[][] }>();
+function paint(text: string, tall: boolean) {
+  const key = `${text}${tall}`;
+  const made = painted.get(key);
+  if (made) return made;
+  const lines = text.split(" ").map((line) => letter(line));
+  const size = (tall ? 49 : 74) / Math.max(...lines.map((line) => line.w)); // feet to a square of a letter
+  const high = size * (tall ? 2.1 : 1); // a narrow court gets tall letters, like on a jersey
+  const out = { paint: [] as P3[][], bare: [] as P3[][] };
+  // on a phone the court stands on its end, and the words stay upright
+  const box = (x0: number, y0: number, x1: number, y1: number) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].map(([a, b]): P3 => (tall ? [b, -a, 0] : [a, b, 0]));
+  lines.forEach((line, n) => {
+    const left = (-line.w * size) / 2;
+    const top = (n - lines.length / 2) * 9.6 * high + 1.3 * high;
+    // squares next to each other are one strip, so no seams show between them
+    const rows = new Map<number, number[]>();
+    for (const [i, j] of line.cells) rows.set(j, [...(rows.get(j) ?? []), i]);
+    for (const [j, row] of rows) {
+      row.sort((a, b) => a - b);
+      for (let i = 0; i < row.length; ) {
+        let end = i;
+        while (row[end + 1] === row[end] + 1) end++;
+        const [x0, x1, y0, y1] = [left + row[i] * size, left + (row[end] + 1) * size, top + j * high, top + (j + 1.04) * high];
+        out.paint.push(box(x0, y0, x1, y1));
+        out.bare.push(box(x0 - size, y0 - size, x1 + size, y1 + size));
+        i = end + 1;
+      }
+    }
+  });
+  painted.set(key, out);
+  return out;
+}
+
 export type Shot = {
+  /** What's painted at centre court. */
+  name: string;
   /** 0 outside, 1 straight above the court. */
   fly: number;
   /** Only the lines themselves, without the glow, as on narrow windows. */
@@ -67,7 +104,7 @@ function camera(w: number, h: number, fly: number) {
   // it opens looking down into the building, steep enough to see the whole floor over the near stands
   const pitch = mix(0.86, Math.PI / 2, smooth(fly * 1.25));
   // on a phone it finishes sideways, like the court behind the page
-  const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.05))) * 0.8 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
+  const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.05))) * 0.5 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
   const lift = mix(22, 0, smooth(fly * 1.3));
   const cy = h * mix(0.6, 0.5, smooth(fly));
   const [sp, cp, st, ct] = [Math.sin(pitch), Math.cos(pitch), Math.sin(turn), Math.cos(turn)];
@@ -89,7 +126,7 @@ export function onFloor(x: number, y: number, w: number, h: number, fly: number)
   return [a - w / 2, b - h / 2, END / d];
 }
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { fly, thin }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
   const { spin, project, eye, far, cp, sp, lift } = camera(w, h, fly);
@@ -103,7 +140,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     c.fill();
   };
   const glow = 1 - smooth((fly - 0.7) / 0.28);
-  poly([[-54, -32, 0], [54, -32, 0], [54, 32, 0], [-54, 32, 0]].map((p) => project(p as P3)), ink(0.16 * glow));
+  poly([[-54, -32, 0], [54, -32, 0], [54, 32, 0], [-54, 32, 0]].map((p) => project(p as P3)), ink(0.05 * glow));
   for (const e of [-1, 1]) poly([[47 * e, -8, 0], [28 * e, -8, 0], [28 * e, 8, 0], [47 * e, 8, 0]].map((p) => project(p as P3)), hot(0.55 * glow));
   const size = END / far;
   c.lineJoin = "round";
@@ -121,6 +158,16 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   c.beginPath();
   for (const points of MARKS) points.map(([x, y]) => project([x, y, 0])).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.stroke();
+
+  // the name lies over the lines, and wears off as the floor becomes the page's own
+  const fresh = 1 - smooth((fly - 0.78) / 0.14);
+  if (fresh) {
+    const words = paint(name, upright(w, h));
+    c.globalAlpha = fresh;
+    for (const strip of words.bare) poly(strip.map(project), "#000");
+    for (const strip of words.paint) poly(strip.map(project), ink(1));
+    c.globalAlpha = 1;
+  }
 
   // everything else, furthest first
   const list = [];
