@@ -190,7 +190,14 @@ export default function Chat({ away }: { away?: string }) {
   useEffect(() => {
     const stage = document.querySelector("main > .stage");
     if (!stage) return;
-    const watch = new IntersectionObserver(([entry]) => setLow(!entry.isIntersecting && entry.boundingClientRect.top < 0), { rootMargin: "-72px 0px 0px" });
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        // on the work page the picture stays, but the edge he leans on slides under the menu
+        const pinned = getComputedStyle(stage).position === "sticky";
+        setLow(pinned ? entry.intersectionRatio < 1 && entry.boundingClientRect.top < 100 : !entry.isIntersecting && entry.boundingClientRect.top < 0);
+      },
+      { rootMargin: "-100px 0px 0px", threshold: [0, 1] },
+    );
     watch.observe(stage);
     return () => watch.disconnect();
   }, []);

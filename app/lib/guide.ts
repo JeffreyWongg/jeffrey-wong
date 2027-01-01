@@ -107,8 +107,11 @@ export async function guide(goal: Goal, hand: HTMLElement, stop: AbortSignal, st
     await settle(el);
     const box = el.getBoundingClientRect();
     const fixed = el.closest(".tabs, .chat");
-    if (!fixed && (box.top < 84 || box.bottom > room() - 16)) {
-      const middle = Math.max((room() - box.height) / 2, 72);
+    // on the work page the big picture stays on screen, and nothing under it can be pressed
+    const stage = document.querySelector("main > .stage");
+    const lid = stage && !stage.contains(el) && getComputedStyle(stage).position === "sticky" ? stage.getBoundingClientRect().height + 84 : 72;
+    if (!fixed && (box.top < lid + 12 || box.bottom > room() - 16)) {
+      const middle = Math.max((room() + (lid > 72 ? lid : 0) - box.height) / 2, lid);
       scrollTo({ top: scrollY + box.top - middle, behavior: still ? "auto" : "smooth" });
       await wait(90);
       await settle(el);
