@@ -330,10 +330,10 @@ export const projects: Entry[] = [
     description:
       "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
-      { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where it starts, which way it goes and how wide it is. Built by a team of three." },
-      { label: "my part", text: "Reading the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
-      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch, then a rule-based scorer keeps or drops each one with a written reason. 8.3 seconds per scan on average." },
-      { label: "hard part", text: "The real scans came with no confirmed answers, so I built 32 synthetic ones. It reached 0.97 precision and 0.94 recall on those, which tests the geometry, not accuracy on patients." },
+      { label: "what it is", text: "You give it a CT scan and an outline of the aorta, and it finds the arteries branching off: where they start, where they go and how wide they are. Built by a team of three." },
+      { label: "my part", text: "I built the part that reads the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
+      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch. Then a rule-based scorer keeps or drops each one and writes down why. A scan takes 8.3 seconds on average." },
+      { label: "hard part", text: "The real scans didn't come with confirmed answers, so I had to make 32 synthetic ones. We got 0.97 precision and 0.94 recall on those, but that tests the geometry, not real patients." },
     ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
