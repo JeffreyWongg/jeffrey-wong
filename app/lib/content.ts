@@ -103,11 +103,11 @@ export const nav: Link[] = [
 ];
 
 export const contact = {
-  line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
-  /** Why the graduation year and the internship year are so far apart. */
+  line: "I'm looking for a summer 2027 internship in software, AI/ML or forward-deployed. I'm in Toronto but happy to move, and I'm free pretty much anytime. Just email me!",
+  /** Only for lil jeff: why the graduation year and the internship year are so far apart. */
   timeline: "Summer 2027, after second year. Graduating in 2030, with a co-op year. Need someone sooner, or for longer? I'm free anytime.",
   /** Where he can work: a citizen of Canada who needs help to work in the US. */
-  status: "I'm a Canadian citizen, so I can start in Canada right away. For a job in the US, I'd need help with a work visa.",
+  status: "I'm a Canadian citizen, so I'd need a visa to work in the US.",
   emails: [
     { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
     { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
