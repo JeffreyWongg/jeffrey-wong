@@ -48,6 +48,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     let beat = 0;
     let stop = 0;
     let fact = 0;
+    let bow = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
 
@@ -105,6 +106,15 @@ export default function Stage({ only }: { only?: SceneName }) {
         changed = seconds();
       }
       if (canvas.parentElement) canvas.parentElement.dataset.now = name;
+      // lil jeff is up as long as the words are, and gets a moment to go back to his own place
+      const root = document.documentElement;
+      if (!only && name === "welcome") {
+        clearTimeout(bow);
+        root.dataset.welcome = "on";
+      } else if (!only && root.dataset.welcome === "on") {
+        root.dataset.welcome = "over";
+        bow = window.setTimeout(() => delete root.dataset.welcome, 300);
+      }
       canvas.parentElement?.setAttribute("aria-disabled", String(name !== "ball" && !touch.matches));
       caption.dataset.idle = text === null ? "1" : "0";
       caption.textContent = text ?? (ball.made ? `${ball.made} for ${ball.made}` : still.matches ? "" : IDLE);
@@ -123,6 +133,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (only) return;
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
       clearTimeout(leave);
+      if (el && hold?.scene === "welcome") hold = null; // they've started looking around, so it's been said
       if (!el) {
         leave = window.setTimeout(rest, 250);
         return;
@@ -171,6 +182,10 @@ export default function Stage({ only }: { only?: SceneName }) {
 
     shootRef.current = () => {
       if (still.matches) return;
+      if (hold?.scene === "welcome") {
+        hold = null;
+        rest();
+      }
       // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
         beat = 0;
@@ -226,6 +241,8 @@ export default function Stage({ only }: { only?: SceneName }) {
       clearTimeout(fact);
       clearInterval(tour);
       cancelAnimationFrame(frame);
+      clearTimeout(bow);
+      if (!only) delete document.documentElement.dataset.welcome;
     };
   }, [only]);
 
@@ -243,6 +260,10 @@ export default function Stage({ only }: { only?: SceneName }) {
     <div className="stage" data-kind="hoop">
       <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
         <canvas ref={canvasRef} />
+        {/* where lil jeff doesn't stand on this picture, he comes up behind it just to say hello */}
+        <span className="peek" aria-hidden="true">
+          <span className="jeff" />
+        </span>
       </button>
       <div className="under-art">
         <p ref={captionRef} aria-hidden="true" />

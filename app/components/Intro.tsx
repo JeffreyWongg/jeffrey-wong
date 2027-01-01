@@ -11,11 +11,15 @@ const FLIGHT = 3.2; // the camera stops right above the court
 const PAGE = 2.6; // the page starts to print
 const DONE = 3.4; // all of it is there, and lil jeff hops up
 const LONG = 3.9; // the lights are down
+const HELLO = 2; // the big picture says hello for this long once the page is there, then it's the hoop
 const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them
 const HOT = 0x3880ff;
 const DARK = 0x0c1013;
 const soft = (t: number, a: number, b: number) => clamp((t - a) / (b - a)) ** 2 * (3 - 2 * clamp((t - a) / (b - a)));
+
+/** Stage.tsx puts the welcome on the big picture for this many seconds. */
+const welcome = (seconds: number) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds } }));
 
 /** Lets the page through one dot at a time: `step` of every 16 are open, in the order every picture here is printed in. */
 const mask = (step: number, left: number, top: number) =>
@@ -56,6 +60,7 @@ export default function Intro() {
         for (const made of ["--court", "--lights"]) root.style.removeProperty(made);
         house.lights = house.show = null;
         house.paint?.();
+        if (said > HELLO) welcome((said = HELLO)); // cut short, so the page is there now
         delete root.dataset.intro;
       };
       root.style.removeProperty("--hop");
@@ -103,6 +108,7 @@ export default function Intro() {
       let rate = 1;
       let last = 0;
       let open = -1;
+      let said = 0;
       const show = (seconds: number) => {
         const { fly, dawn } = t < DONE ? print(t) : { fly: 1, dawn: 1 };
         name.style.opacity = String(1 - clamp(fly * 5 - 1.6));
@@ -134,6 +140,8 @@ export default function Intro() {
         const gone = Math.min(0.05, last ? (now - last) / 1000 : 0);
         last = now;
         t += gone * rate;
+        if (!said) welcome((said = 60)); // it's already up when the page prints
+        if (said > HELLO && t >= DONE) welcome((said = HELLO));
         if (t >= LONG) return stop();
         show(gone); // the game keeps its own pace while the rest hurries
         frame = requestAnimationFrame(tick);

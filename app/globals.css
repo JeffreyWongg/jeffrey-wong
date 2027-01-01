@@ -755,6 +755,20 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 [data-intro]:not([data-intro="up"]) body::after { visibility: hidden; }
 [data-intro="up"] .tabs { animation: desk calc(var(--hop, 0.45s) / 1.5) steps(6) backwards; }
 @keyframes desk { from { translate: 0 calc(100% + var(--float) + 6rem); } }
+/* The welcome: the big picture says it while lil jeff pops up behind it, and his bubble waits its turn. Stage.tsx sets
+   data-welcome: "on", then "over" for a moment. Where he lives somewhere else, in the corner or at his desk, he comes up
+   behind the picture for it, ducks, and only then goes back there, because there is only one of him. The narrowest phones
+   have no room beside the words, so there he stays at his desk. */
+[data-welcome] .tag { visibility: hidden; animation: none; }
+.peek { display: none; }
+@media (min-width: 360px) and (max-width: 1239px), (min-width: 360px) and (pointer: coarse) {
+  .peek { display: block; position: absolute; right: 0.5rem; bottom: 100%; width: 68px; height: 74px; overflow: hidden; pointer-events: none; }
+  .peek .jeff { --tall: 88px; display: block; position: absolute; left: -10px; top: 0; margin: 0; translate: 0 74px; transition: translate 0.25s steps(6); }
+  [data-welcome="on"]:not([data-intro]) .peek .jeff, [data-welcome="on"][data-intro="up"] .peek .jeff { translate: 0 0; transition-duration: 0.45s; }
+  [data-welcome] .me { visibility: hidden; animation: none; }
+  :root[data-welcome] .tabs :is(.plate, .tag) { opacity: 0; visibility: hidden; animation: none; }
+  :root[data-welcome] .tabs .face { height: 0; }
+}
 .taps, .list { display: none; }
 
 /* 404 */

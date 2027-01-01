@@ -1,10 +1,11 @@
 import { ballShade } from "./ball";
+import { site } from "./content";
 import { letter } from "./floor";
 // Tiny greyscale drawings. Stage.tsx dithers them down to 1-bit pixels.
 // Red channel = ink brightness, green channel = accent brightness.
 export type Ctx = CanvasRenderingContext2D;
 export type SceneName =
-  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd" | "printer";
+  | "ball" | "campus" | "globe" | "routes" | "modules" | "skyline" | "lidar" | "drone" | "future" | "music" | "trophy" | "gym" | "chess" | "airball" | "bridge" | "agents" | "city" | "chart" | "artery" | "reel" | "room" | "mail" | "waterloo" | "cursor" | "western" | "chud" | "crowd" | "printer" | "welcome";
 type Draw = (c: Ctx, w: number, h: number, t: number) => void;
 
 const TAU = Math.PI * 2;
@@ -1992,8 +1993,22 @@ const printer: Draw = (c, w, h, t) => {
   box(-21, 39, 12, 2, "#000");
 };
 
+/** The first thing the picture says. The letters do the wave, like a crowd: each one jumps in turn and is orange in the air. */
+const welcome: Draw = (c, w, h, t) => {
+  const word = letter(site.welcome);
+  const scale = Math.max(1, Math.floor(Math.min((w * 0.86) / word.w, (h * 0.6) / word.h)));
+  const top = Math.round((h - word.h * scale) / 2 + scale * 0.75);
+  let x = Math.round((w - word.w * scale) / 2);
+  [...site.welcome].forEach((char, i) => {
+    const jump = clamp01((mod(t, 1.5) - i * 0.06) / 0.34);
+    const up = Math.sin(jump * Math.PI);
+    words(c, char, x, top - Math.round(up * 1.5 * scale), scale, up > 0.25 ? hot(1) : ink(1));
+    x += (char === " " ? 4 : 6) * scale;
+  });
+};
+
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer,
+  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer, welcome,
 };
 
 /** What's behind each scene, so every one is a solid, lit picture. The ones left out fill the frame themselves. */
@@ -2001,7 +2016,7 @@ type Set = "room" | "stage" | "dusk" | "night" | "stars";
 const SETS: Partial<Record<SceneName, Set>> = {
   campus: "dusk", waterloo: "dusk", mail: "dusk", drone: "stars", bridge: "dusk", lidar: "stars", globe: "night",
   modules: "room", future: "room", gym: "room", agents: "room", reel: "room", room: "room", printer: "room",
-  music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage",
+  music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage", welcome: "stage",
 };
 
 function backdrop(c: Ctx, w: number, h: number, set: Set, t: number) {

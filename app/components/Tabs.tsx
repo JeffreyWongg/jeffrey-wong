@@ -22,7 +22,7 @@ export default function Tabs({ away, alone }: { away?: boolean; alone?: boolean 
       {alone ? null : (
         <button type="button" data-chat="" data-tab="ask" aria-label={chat.poke}>
           <span className="tag" aria-hidden="true">
-            {chat.greet[0]}
+            {chat.name}
           </span>
           <span className="plate">{chat.tab}</span>
           <span className="face">
