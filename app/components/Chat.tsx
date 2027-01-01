@@ -195,7 +195,7 @@ export default function Chat({ away }: { away?: string }) {
     return () => watch.disconnect();
   }, []);
 
-  // on phones he puts his sign away while the page moves, and ducks behind the desk if he'd be standing on a button
+  // on phones he puts his sign away while the page moves, and ducks further if he'd be on top of a button
   useEffect(() => {
     const desk = document.querySelector<HTMLElement>(".tabs");
     const spot = desk?.querySelector<HTMLElement>("[data-chat]");
@@ -205,7 +205,7 @@ export default function Chat({ away }: { away?: string }) {
       delete desk.dataset.moving;
       if (!small()) return;
       const edge = desk.getBoundingClientRect();
-      const [left, top] = [edge.right - 170, edge.top - 84]; // the room he takes when he stands up, sign included
+      const [left, top] = [edge.right - 170, edge.top - 50]; // the room he takes while he peeks, sign included
       const covered = [...document.querySelectorAll("main :is(a:not(.tile), button, .days), .foot a")].some((el) => {
         if (el.closest(".chat") || !el.checkVisibility()) return false;
         const box = el.getBoundingClientRect();
@@ -478,7 +478,7 @@ export default function Chat({ away }: { away?: string }) {
   const hook = about ?? (turn && hooks.length ? hooks[(turn - 1) % hooks.length] : null);
   const poke = (e: React.MouseEvent) => {
     warm();
-    if (hook && e.target instanceof Element && e.target.closest(".tag")) return void ask(hook);
+    if (hook && e.target instanceof Element && e.target.closest(".tag")?.querySelector(".hook")?.checkVisibility()) return void ask(hook);
     if (!open && side !== "up") return more();
     // he likes the attention
     const tricks: Mood[] = ["star", "ball", "wake"];
@@ -609,7 +609,8 @@ export default function Chat({ away }: { away?: string }) {
         </div>
         <button type="button" className="me" aria-label={chat.poke} onClick={poke}>
           <span className="tag" key={hook} data-hook={hook ? "" : undefined} aria-hidden="true">
-            {hook ?? chat.tag}
+            <span className="hook">{hook}</span>
+            <span className="plain">{chat.tag}</span>
           </span>
           <MiniJeff mood={mood} talking={open && typing} />
         </button>

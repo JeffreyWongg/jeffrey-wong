@@ -579,7 +579,6 @@ export const chat = {
   hooks: ["give me the tour", "are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
-  name: "i'm lil jeff!", // his bubble on phones, after the picture has said hey
   tab: "ask me", // on the sign beside him on phones
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
