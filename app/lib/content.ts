@@ -166,7 +166,7 @@ export const headline: Sentence[] = [
     ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "class of 2030, with a co-op year", icon: "/logos/uoft.png" },
   ],
-  [{ text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }, ", open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "in software, ai/ml or forward-deployed" }],
+  [{ text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "4 hackathons, 5 trophies" }, ", open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "in software, ai/ml or forward-deployed" }],
 ];
 
 /** One item in the card that "more" opens. */
