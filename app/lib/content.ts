@@ -465,13 +465,13 @@ export const experience: Entry[] = [
     description:
       "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     points: [
-      "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, across dev, test and production.",
-      "Moved the backend from Supabase edge functions to NestJS, and shipped an OAuth 2.0 integration with the Jobber API that replaced mock data with live records.",
-      "Put the services in Docker and deployed them to AWS (ECS Fargate, ALB, ECR).",
-      "Built AI tooling that turns React frontends into NestJS backends: API specs, module specs and class diagrams, then deploys in dependency order.",
-      "Made a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review, and used Claude Agent SDK agents to test the app end to end.",
+      "I own 7 NestJS modules in a production ERP app that manages 1,000+ clients.",
+      "I moved our backend from Supabase to NestJS, then connected it to Jobber so it runs on live data instead of mock data.",
+      "I put our services in Docker and deployed them to AWS.",
+      "I built an AI tool that takes a React frontend and writes the NestJS backend for it.",
+      "I also made a Claude Code agent that picks up our Linear tickets and drafts a plan for engineers to review.",
     ],
-    stack: ["NestJS", "Docker", "AWS", "OAuth 2.0"],
+    stack: ["NestJS", "Docker", "AWS (ECS Fargate)", "OAuth 2.0"],
     links: [{ label: "futurify.io", href: "https://futurify.io", icon: "globe" }],
   },
   {
