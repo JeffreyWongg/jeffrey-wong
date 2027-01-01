@@ -38,15 +38,13 @@ const mask = (step: number, left: number, top: number) =>
  */
 export default function Intro() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const nameRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const root = document.documentElement;
     const canvas = canvasRef.current;
-    const name = nameRef.current;
     const out = canvas?.getContext("2d");
     const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    if (!canvas || !name || !out || !pen) return;
+    if (!canvas || !out || !pen) return;
     let stop = () => {};
 
     const play = () => {
@@ -100,7 +98,7 @@ export default function Intro() {
 
       const print = (t: number) => {
         const fly = clamp(t / FLIGHT);
-        drawStadium(pen, w, h, { fly, thin: !roomy });
+        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy });
         const src = pen.getImageData(0, 0, w, h).data;
         // it ends as the page's own court: as faint, with the same dots, and cleared away behind the words
         const land = clamp((fly - 0.72) / 0.28);
@@ -129,7 +127,6 @@ export default function Intro() {
       let open = -1;
       const show = (seconds: number) => {
         const { fly, dawn } = t < LANDED ? print(t) : { fly: 1, dawn: 1 };
-        name.style.opacity = String(1 - clamp(fly * 5 - 1.6));
         const printed = clamp((t - SCREEN) / 0.5);
         const step = Math.ceil(printed * 16);
         if (printed && step !== open) page.style.mask = step < 16 ? mask(step, left, top) : "none";
@@ -196,7 +193,6 @@ export default function Intro() {
     <>
       <div className="arena" aria-hidden="true">
         <canvas ref={canvasRef} />
-        <strong ref={nameRef}>{site.name}</strong>
       </div>
       <div className="intro" aria-hidden="true" />
     </>
