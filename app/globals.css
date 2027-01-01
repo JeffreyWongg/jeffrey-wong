@@ -746,9 +746,10 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 
 /* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "land" when the big picture prints, "up" for lil
    jeff, then "open" when the rest of the page comes. The arena is behind the page, and .intro takes every tap until the page is open, so skipping never presses a link underneath */
-.intro, .arena { display: none; }
+.intro, .arena, .pass { display: none; }
 [data-intro]:not([data-intro="open"]) .intro { display: block; position: fixed; inset: 0; z-index: 5; }
-[data-intro] .arena { display: block; }
+[data-intro] :is(.arena, .pass) { display: block; }
+.pass { position: fixed; z-index: 6; top: 0; left: 0; pointer-events: none; }
 .arena canvas { position: fixed; z-index: -3; top: 0; left: 0; width: 100%; height: 100lvh; pointer-events: none; }
 /* The arena's first frame as a picture: it's there before anything can be drawn, and its floodlights come on one by one while the page
    loads (five pictures in one, LAMP in Intro.tsx). Sized and placed the way camera() in stadium.ts does it, so the moving one takes over

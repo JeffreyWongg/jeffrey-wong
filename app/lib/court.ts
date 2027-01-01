@@ -28,16 +28,20 @@ export type Show = {
 
 /**
  * What the way in shares with CourtLines.tsx. It sets the house lights and says where the players go, and the court
- * paints them; null leaves both to the court. `warm` runs the game on until it's a good moment to start, `play` moves it
- * on by some seconds and draws it.
+ * paints them; null leaves both to the court. `lineup` has the players wait round the edge, one of them with the ball near a
+ * place on the screen; `begin` starts the game, `give` takes that ball away and says where it was, and `free` leaves them to
+ * it. `play` moves the game on by some seconds and draws it.
  */
 export const house: {
   lights: number | null;
   show: Show | null;
   paint: (() => void) | null;
-  warm: (() => void) | null;
+  lineup: ((x: number, y: number) => void) | null;
+  begin: (() => void) | null;
+  give: (() => [number, number]) | null;
+  free: (() => void) | null;
   play: ((seconds: number) => void) | null;
-} = { lights: null, show: null, paint: null, warm: null, play: null };
+} = { lights: null, show: null, paint: null, lineup: null, begin: null, give: null, free: null, play: null };
 
 /** Line width in dots, and how bright: a soft edge, then the line itself. */
 export const STROKES: [number, number][] = [[5, 0.14], [1.6, 0.95]];

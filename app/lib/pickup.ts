@@ -44,6 +44,13 @@ export class Pickup {
   private wait = 2;
   private flight: { from: Spot & { z: number }; to: Spot; t: number; time: number; arc: number; target: number } | null = null;
   private loose: { fall: number } | null = null;
+  /** The way in: they wait round the edge until the name has been read, then one of them keeps the ball at `to`. */
+  private show: { to: Spot; waiting: boolean } | null = null;
+  /** Seconds until they get another ball, after theirs went into the big picture. */
+  private away = 0;
+  get gone() {
+    return this.away > 0;
+  }
 
   constructor() {
     for (let i = 0; i < 6; i++) {
@@ -53,6 +60,33 @@ export class Pickup {
     this.setup();
     this.players.forEach((p, i) => Object.assign(p, i < 3 ? this.goals[i] : this.cover(i - 3)));
     this.take(0);
+  }
+
+  /** Everyone round the edge of the floor, and off the letters. Whoever has the ball waits by `to`, off the letters too. */
+  lineup(to: Spot, tall: boolean) {
+    this.offense = 0;
+    this.passes = this.away = 0;
+    this.clock = 24;
+    this.setup();
+    const end = tall ? -1 : 1; // on a court that stands up, the ball comes from below
+    [[0, 0], [-43, -17], [-43, 17], [43, -17], [43, 1], [43, 17]].forEach(([x, y], i) => Object.assign(this.players[i], person(i < 3 ? 0 : 1), { x: x * end, y, idle: true, still: 1, eye: { x: 0, y: 0 } }));
+    Object.assign(this.players[0], tall ? { x: Math.max(to.x, 28), y: to.y } : { x: to.x, y: Math.min(to.y, -19.5) });
+    this.take(0);
+    this.show = { to, waiting: true };
+  }
+  /** The name has been read, so the floor is theirs. */
+  begin() {
+    if (this.show) this.show.waiting = false;
+  }
+  /** The ball leaves for the big picture. */
+  give() {
+    this.players[this.holder].ball = null;
+    this.show = null;
+    this.away = 1.4;
+  }
+  /** The way in was cut short: they just play. */
+  free() {
+    this.show = null;
   }
 
   private side() {
@@ -123,10 +157,11 @@ export class Pickup {
     this.move(ref, ahead ? { x: at.x * 0.85, y: -21.5 } : ref, 10, dt);
     ref.eye = at;
 
+    if (this.show?.waiting) return this.players.forEach((p) => this.move(p, p, 0, dt));
     this.players.forEach((p, i) => {
       const attacks = p.team === this.offense;
       const man = (i + 3) % 6;
-      const goal = attacks ? this.goals[i] : this.cover(man);
+      const goal = this.show && i === this.holder ? this.show.to : attacks ? this.goals[i] : this.cover(man);
       const away = apart(p, goal);
       // a run back up the floor, or a walk to the next spot
       this.move(p, goal, away > 22 || p.speed > 12.5 ? 16 : attacks ? 9.5 : 10.5, dt, this.loose && i === this.holder ? 0 : ROOM);
@@ -151,6 +186,14 @@ export class Pickup {
         b.y -= dy * kb;
       }
 
+    if (this.show) return;
+    if (this.away > 0) {
+      this.away -= dt;
+      // the referee throws them a new one
+      if (this.away <= 0) this.flight = { from: { x: ref.x, y: ref.y, z: 13 }, to: has, t: 0, time: 0.3 + apart(ref, has) / 60, arc: 5, target: this.holder };
+      if (this.flight) this.ball = { x: ref.x, y: ref.y, z: 13 };
+      return;
+    }
     if (this.flight) return this.fly(dt);
     if (this.loose) return this.chase(dt);
     this.clock = Math.max(1, this.clock - dt);
