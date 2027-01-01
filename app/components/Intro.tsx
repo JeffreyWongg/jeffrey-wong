@@ -6,7 +6,6 @@ import { house, isRoomy } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
 import { ease, leather, makeSheet, onScreen, shape, type Box, type Grey } from "../lib/sheet";
 import { stills, type StillName } from "../lib/stills";
-import type { Bench } from "./review";
 
 const LAND = 2.45; // seconds: the floor stops
 const BARE = 1.85; // the last of the leather is gone, so the players can go behind the pictures
@@ -103,8 +102,6 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
       const canvas = document.createElement("canvas");
-      const bench: Bench = (process.env.NODE_ENV === "development" && asked instanceof CustomEvent && asked.detail) || {};
-      if (bench.at !== undefined) root.dataset.bench = "held";
       let frame = 0;
       let sheet: ReturnType<typeof makeSheet> | null = null;
       stop = () => {
@@ -118,10 +115,6 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
         sheet?.end();
         canvas.remove();
         delete root.dataset.intro;
-        if (process.env.NODE_ENV === "development") {
-          delete root.dataset.bench;
-          dispatchEvent(new Event("introend"));
-        }
       };
       root.style.removeProperty("--hop");
       root.dataset.filmed = ""; // this is its entrance, so the page skips its own
@@ -173,18 +166,19 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       addEventListener("resize", () => stop(), opts);
       layer.current?.append(canvas);
 
-      let t = bench.from ?? 0;
-      const each = (bench.each ?? 1 / 30) * PACE; // as often as the page redraws its own pictures: any faster and their dots flicker as they grow
-      let rate = PACE * (bench.rate ?? 1);
+      let t = 0;
+      const each = PACE / 30; // as often as the page redraws its own pictures: any faster and their dots flicker as they grow
+      let rate = PACE;
       let last = 0;
       let open = -1;
-      let played: number | null = null; // the game has got this far
+      let warm = false; // the game has run on to a good moment
       /** Everyone on the floor, where the floor is right now. */
       const people = (at: number, seconds: number) => {
         const { s, c } = shape(at, { w, h });
         const bright = 1 - ease(at, LAND, LONG);
         house.show = { place: (x, y) => onScreen(x, y, s, c), size: s, bare: leather(at) <= 0.4, bright, arrived: Math.max(0, Math.min(1, (at - LAND) / (PAGE - LAND))) };
-        if (played === null) house.warm?.();
+        if (!warm) house.warm?.();
+        warm = true;
         root.style.setProperty("--lights", String(bright));
         house.play?.(seconds);
       };
@@ -205,19 +199,16 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
           }
           root.style.setProperty("--court", String(roomy ? Math.min(1, (t - LAND) / (PAGE - LAND)) : 1));
         }
-        const drawn = each ? Math.floor(t / each + 0.001) * each : t;
+        const drawn = Math.floor(t / each + 0.001) * each;
         people(landed ? t : drawn, seconds);
-        played = t;
-        sheet?.draw(landed ? t : drawn, [reel.grey, ...greys], landed, step / 16, bench.late ? 1 : 0);
+        sheet?.draw(landed ? t : drawn, [reel.grey, ...greys], landed, step / 16);
       };
       const tick = (now: number) => {
         const gone = Math.min(0.05, last ? (now - last) / 1000 : 0);
         t += gone * rate;
         last = now;
-        if (bench.at !== undefined) t = bench.at;
         if (t >= LONG) return stop();
-        // the game keeps its own pace while the rest hurries, and stands still when a moment is held
-        show(bench.at !== undefined ? (t - (played ?? t)) / PACE : gone * (bench.rate ?? 1));
+        show(gone); // the game keeps its own pace while the rest hurries
         frame = requestAnimationFrame(tick);
       };
       const hurry = () => {
@@ -229,7 +220,6 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       frame = requestAnimationFrame(tick);
     };
 
-    if (process.env.NODE_ENV === "development") import("./review").then(({ review }) => review());
     addEventListener("replay", play);
     if (root.dataset.intro === "wait") play();
     return () => {

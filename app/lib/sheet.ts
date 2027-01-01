@@ -160,7 +160,7 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
 
   return {
     /** `from` is each picture's drawing as the page has it now. `alone` means the page shows its own pictures already. */
-    draw(t: number, from: (Grey | null)[], alone: boolean, open: number, late = 0) {
+    draw(t: number, from: (Grey | null)[], alone: boolean, open: number) {
       const { feet, s, c } = shape(t, sheet);
       const start = ({ program, at: u }: typeof floor) => {
         gl.useProgram(program);
@@ -187,7 +187,7 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
       gl.uniform1f(u("uLeather"), leather(t));
       gl.uniform1f(u("uLines"), ease(t, 1, 1.4));
       gl.uniform1f(u("uRoom"), ease(t, 1.5, 1.85));
-      gl.uniform1f(u("uPixel"), ease(t, late ? 2.05 : 1.85, 2.35));
+      gl.uniform1f(u("uPixel"), ease(t, 1.85, 2.35));
       gl.uniform1f(u("uSmall"), ease(t, 2.15, 2.45));
       gl.uniform1f(u("uOpen"), open);
       // beside the words the lights go down after the landing; under them they're down before the first word
@@ -197,7 +197,7 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
       gl.uniform2f(u("uDim"), gone * (1 + (lines - 1) * room), gone * (1 + (paint - 1) * room));
       gl.uniform1f(u("uLod"), Math.log2((2 * wide) / s));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      const show = ease(t, late ? 1.9 : 1.7, 2.3);
+      const show = ease(t, 1.7, 2.3);
       if (alone || !show) return;
 
       const v = start(picture);
