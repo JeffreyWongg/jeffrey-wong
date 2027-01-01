@@ -244,7 +244,7 @@ export function drawCity(c: Ctx, w: number, h: number, view: View, part: "behind
 
 const MASTS: [number, number][] = [[-142, -104], [142, -104], [142, 104], [-142, 104]];
 const MAST = 126;
-/** The floodlights at the corners. `on` switches them on one after another. */
+/** The floodlights at the corners. `on` is how many of them are. */
 export function drawLights(c: Ctx, view: View, back: boolean, on: number) {
   const { project, spin, focal } = view;
   MASTS.forEach(([x, y], i) => {
@@ -259,7 +259,7 @@ export function drawLights(c: Ctx, view: View, back: boolean, on: number) {
     c.moveTo(ax, ay);
     c.lineTo(bx, by);
     c.stroke();
-    const k = clamp(on * 5 - i);
+    const k = clamp(on - i);
     const [w, h] = [32 * s, 17 * s];
     if (k) {
       // the light falls in over the stands, and is gone before it reaches the floor

@@ -91,8 +91,10 @@ export type Shot = {
   fly: number;
   /** Only the lines themselves, without the glow, as on narrow windows. */
   thin: boolean;
-  /** Seconds since it started: the floodlights come on, then the city's, and the cars drive. */
+  /** Seconds since it started: the city lights up, and the cars drive. */
   t: number;
+  /** The floodlights come on one after another: 0 is none of them, 4 is all. */
+  lamps: number;
 };
 
 /** The camera at one moment: where a point of the arena is on screen, in dots. */
@@ -130,7 +132,7 @@ export function onFloor(x: number, y: number, w: number, h: number, fly: number)
   return [a - w / 2, b - h / 2, (END / d) * clamp((pitch - 0.62) / 0.12)];
 }
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t, lamps }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
   const view = camera(w, h, fly);
@@ -139,7 +141,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   const outside = fly < 0.8; // from there on the camera is inside, and the stands hide the rest
   if (outside) drawCity(c, w, h, view, "behind", city, t);
 
-  if (outside) drawLights(c, view, true, clamp(t / 0.6));
+  if (outside) drawLights(c, view, true, lamps);
 
   // the floor and its lines
   const poly = (points: P3[], fill: string) => {
@@ -203,6 +205,6 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     poly(at, fill);
   }
   if (!outside) return;
-  drawLights(c, view, false, clamp(t / 0.6));
+  drawLights(c, view, false, lamps);
   drawCity(c, w, h, view, "front", city, t);
 }

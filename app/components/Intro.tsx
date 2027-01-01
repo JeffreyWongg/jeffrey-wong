@@ -7,6 +7,7 @@ import { GRID, PX } from "../lib/dither";
 import { clamp, drawStadium, onFloor } from "../lib/stadium";
 
 const APPEAR = 0.2; // seconds: the arena comes out of the dark, dot by dot
+const LAMP = 0.15; // the floodlights come on one by one while the page loads, this far apart (.arena in globals.css), and carry on from there
 const FLIGHT = 3.7; // the camera stops right above the court
 const SCREEN = 3.3; // the big picture starts to print, alone in the dark
 const LANDED = 3.9; // the court is the page's own now
@@ -73,6 +74,8 @@ export default function Intro() {
         delete root.dataset.intro;
       };
       root.style.removeProperty("--hop");
+      const waited = document.getAnimations().find((a) => a instanceof CSSAnimation && a.animationName === "lamps")?.currentTime;
+      const lit = Math.min(4, Math.floor(Number(waited ?? 0) / 1000 / LAMP)); // how many are on already
       root.dataset.filmed = ""; // this is its entrance, so the page skips its own
       const appear = root.dataset.intro === "wait" ? 0 : APPEAR; // on arrival a picture of its first frame is already up (.arena in globals.css)
       root.dataset.intro = "on";
@@ -99,7 +102,7 @@ export default function Intro() {
 
       const print = (t: number) => {
         const fly = clamp(t / FLIGHT);
-        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy, t });
+        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy, t, lamps: Math.min(4, lit + t / LAMP) });
         const src = pen.getImageData(0, 0, w, h).data;
         // it ends as the page's own court: as faint, with the same dots, and cleared away behind the words
         const land = clamp((fly - 0.72) / 0.28);
