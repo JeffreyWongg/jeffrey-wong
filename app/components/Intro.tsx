@@ -12,6 +12,7 @@ const LAND = 2.45; // seconds: the floor stops
 const BARE = 1.85; // the last of the leather is gone, so the players can go behind the pictures
 const PAGE = 2.75; // the page has taken over from the dots
 const LONG = 3.3; // the lights are down
+const PACE = 0.75; // the times above are the plan's, and it plays at this much of their speed: 4.4 s in all
 const SKIP = 0.4; // what's left of it after a tap
 const WAIT = 1500; // ms: not ready by then, and the page is simply there
 const rgb = (s: string) => (s.match(/[\d.]+/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
@@ -173,8 +174,8 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       layer.current?.append(canvas);
 
       let t = bench.from ?? 0;
-      const each = bench.each ?? 1 / 30; // as often as the page redraws its own pictures: any faster and their dots flicker as they grow
-      let rate = bench.rate ?? 1;
+      const each = (bench.each ?? 1 / 30) * PACE; // as often as the page redraws its own pictures: any faster and their dots flicker as they grow
+      let rate = PACE * (bench.rate ?? 1);
       let last = 0;
       let open = -1;
       let played: number | null = null; // the game has got this far
@@ -216,7 +217,7 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
         if (bench.at !== undefined) t = bench.at;
         if (t >= LONG) return stop();
         // the game keeps its own pace while the rest hurries, and stands still when a moment is held
-        show(bench.at !== undefined ? t - (played ?? t) : gone * (bench.rate ?? 1));
+        show(bench.at !== undefined ? (t - (played ?? t)) / PACE : gone * (bench.rate ?? 1));
         frame = requestAnimationFrame(tick);
       };
       const hurry = () => {

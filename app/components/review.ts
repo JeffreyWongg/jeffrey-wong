@@ -20,7 +20,7 @@ export function review() {
   const play = (bench: Bench) => {
     clearTimeout(timer);
     last = bench;
-    dispatchEvent(new CustomEvent("replay", { detail: { ...bench, rate: state.slow ? 0.25 : 1, each: state.half ? 1 / 30 : 0, late: state.late } }));
+    dispatchEvent(new CustomEvent("replay", { detail: { ...bench, rate: (bench.rate ?? 1) * (state.slow ? 0.25 : 1), each: state.half ? 1 / 30 : 0, late: state.late } }));
   };
   const button = (into: HTMLElement, text: string, press: () => void) => {
     const one = document.createElement("button");
@@ -41,6 +41,8 @@ export function review() {
   };
   const [first, second, third] = [row(), row(), row()];
   button(first, "play all", () => play({}));
+  button(first, "slower still", () => play({ rate: 0.8 }));
+  button(first, "as it was", () => play({ rate: 4 / 3 }));
   button(first, "play 1.4 to the end", () => play({ from: 1.4 }));
   button(first, "hide", () => box.remove()).title = "reload to get it back";
   tick(second, "quarter speed", "slow");
