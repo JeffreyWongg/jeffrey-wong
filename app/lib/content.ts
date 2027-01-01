@@ -335,9 +335,9 @@ export const projects: Entry[] = [
       "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
       { label: "what it is", text: "You give it a CT scan and an outline of the aorta, and it finds the arteries branching off: where they start, where they go and how wide they are." },
-      { label: "my part", text: "I built the part that reads the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
-      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch. Then a rule-based scorer keeps or drops each one and writes down why. A scan takes 8.3 seconds on average." },
-      { label: "hard part", text: "The real scans didn't come with confirmed answers, so I had to make 32 synthetic ones. We got 0.97 precision and 0.94 recall on those, but that tests the geometry, not real patients." },
+      { label: "my part", text: "I built the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
+      { label: "how it works", text: "It floods outward from the aorta, then a rule-based scorer keeps or drops each branch and writes down why. A scan takes 8.3 seconds on average." },
+      { label: "hard part", text: "The real scans didn't come with confirmed answers, so I had to make 32 synthetic ones. We got 0.97 precision and 0.94 recall, but only on those, not on real patients." },
     ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
@@ -554,7 +554,7 @@ export const paper: Entry = {
   notes: [
     { label: "what it is", text: "Our paper is about checking reports of violence before police send officers. The system finds them in public social media posts, then sends the closest drone." },
     { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and I designed the video model (YOLO and LSTM). A light model flags possible violence, then a slower one checks the full clip." },
-    { label: "how it works", text: "We filter the posts, work out a location and match it to the closest patrol route. Between calls, the drones patrol hotspots from past crime data." },
+    { label: "how it works", text: "We work out where a post is from and send the drone on the closest patrol route. Between calls, the drones patrol hotspots from past crime data." },
     { label: "limits", text: "It's a design, so we don't have field results yet. Privacy is future work too, starting with blurring faces." },
   ],
   result: "Presented at IEEE MobiWac 2026",
