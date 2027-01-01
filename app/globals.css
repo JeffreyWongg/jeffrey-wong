@@ -544,7 +544,8 @@ html:has(.pop[open]) { background: color-mix(in srgb, #0a0805 78%, var(--bg)); }
 /* a speech bubble over his head, cut from the same dots as his dialog box */
 .tag { position: absolute; right: 0; bottom: calc(100% + 0.35rem); width: max-content; max-width: 11.5rem; padding: 0.3rem 0.7rem; background: var(--ball); color: var(--on-accent); font-size: 0.8125rem; font-weight: 500; line-height: 1.4; text-align: center; text-wrap: balance; box-shadow: 3px 0 var(--ball), -3px 0 var(--ball), 0 3px var(--ball), 0 -3px var(--ball); }
 .tag::after { content: ""; position: absolute; right: 2.4rem; top: calc(100% + 3px); width: 15px; height: 9px; background: var(--ball); clip-path: polygon(0 0, 100% 0, 100% 33%, 80% 33%, 80% 67%, 60% 67%, 60% 100%, 40% 100%, 40% 67%, 20% 67%, 20% 33%, 0 33%); }
-@media (max-width: 1000px), (pointer: coarse) { .tag[data-hook] { display: none; } } /* it would sit on the words, so there he only says hello */
+.tag:not([data-hook]) .hook, .tag[data-hook] .plain { display: none; }
+@media (max-width: 1239px), (pointer: coarse) { .tag .hook { display: none; } .tag[data-hook] .plain { display: inline; } } /* a question would sit on the words, so there he only says hello */
 .me:hover .tag { background: var(--ink); color: var(--bg); box-shadow: 3px 0 var(--ink), -3px 0 var(--ink), 0 3px var(--ink), 0 -3px var(--ink); }
 .me:hover .tag::after { background: var(--ink); }
 /* his hair is black, so on the dark page he gets a thin light edge */
@@ -659,9 +660,16 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   :is(.panel, .solo) header { padding-right: 8.5rem; } /* the back link makes room for him */
 }
 @media (min-width: 1240px) and (max-width: 1339px) and (not (pointer: coarse)) { .me { right: -1rem; } } /* the intro reaches almost to him here */
+/* In the corner he only peeks over the edge of the window, up to his glasses, and stands up for anyone who points at him
+   or talks to him. The button itself grows, so it never covers more of the page than he does. */
+@media (min-width: 900px) and (not (pointer: coarse)) {
+  .chat .me { transition: height 0.2s steps(6); }
+  .chat .me:not(:hover, :focus-visible, .chat:is(.open, [data-side="up"]) *) { height: var(--peek, var(--shown)); }
+}
+@media (min-width: 900px) and (max-width: 1239px) and (not (pointer: coarse)) { .me { --peek: 3.6rem; --shown: 6.5rem; height: var(--shown); } }
 /* further down a page the picture is gone, so he waits in the corner, behind the edge of the window */
 @media (min-width: 1240px) and (not (pointer: coarse)) {
-  .chat[data-low] .me { position: fixed; z-index: 3; top: auto; right: 0.75rem; bottom: 0; }
+  .chat[data-low] .me { --peek: 80px; position: fixed; z-index: 3; top: auto; right: 0.75rem; bottom: 0; }
   .chat[data-low] .tag { left: auto; right: 0.4rem; top: auto; bottom: calc(100% + 0.4rem); max-width: min(11.5rem, 50vw - var(--column) / 2 - 1.5rem); }
   .chat[data-low] .tag::after { top: calc(100% + 3px); left: auto; right: 2.4rem; rotate: none; }
   .chat[data-low] .talk { top: auto; bottom: calc(var(--intro) + 1.1rem + 1.1rem); max-height: calc(100svh - var(--intro) - 7.5rem); }
@@ -672,13 +680,11 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .chat:not(.open) .said { animation: in 0.3s steps(3) backwards; }
   .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate; } /* it waves a few times, then stays */
   .tag[data-hook] { animation: nod 0.2s steps(2) 2 alternate; } /* a new question gives one small hop */
-  @media (max-width: 1000px) { .tag, .tag[data-hook] { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.3s 7s forwards; } } /* here it would cover the words */
-  @keyframes off { to { opacity: 0; visibility: hidden; } }
   .me:active .jeff { translate: 0 -6px; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
   @keyframes nod { to { translate: 0 -4px; } }
   @keyframes hop { from { transform: translateY(100%); } }
-  @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { animation: frames 5s steps(30, jump-none) infinite alternate, hop 0.45s steps(6) 0.5s backwards; } }
+  @media (min-width: 1240px) and (not (pointer: coarse)) { .me { animation: none; } .me .jeff { animation: frames 5s steps(30, jump-none) infinite alternate, hop 0.45s steps(6) 0.5s backwards; } .chat[data-low] .me { animation: hop 0.3s steps(5) backwards; } }
   @keyframes spot { from { opacity: 0; } }
 }
 
@@ -737,11 +743,13 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 [data-intro]:not([data-intro="open"]) .intro { display: block; position: fixed; inset: 0; z-index: 5; }
 [data-intro] .arena { display: block; }
 .arena canvas { position: fixed; z-index: -3; top: 0; left: 0; width: 100%; height: 100lvh; pointer-events: none; }
-/* The arena's first frame, name and all, as a picture: it's there before anything can be drawn. Sized and placed the way camera() in
-   stadium.ts does it, and made from the real thing, so the moving one takes over without a jump. Dots are 4px apart. */
-[data-intro="wait"] .arena::before { --wide: min(46vw, 80lvh); content: ""; position: fixed; z-index: -3; left: round(down, 50vw - 0.534 * var(--wide), 4px); top: round(down, 60lvh - 0.408 * var(--wide), 4px); width: round(up, 1.068 * var(--wide), 4px); aspect-ratio: 708 / 512; background: url("/arena.png") 0 0 / 100% 100%; image-rendering: pixelated; }
-@media (max-aspect-ratio: 1) { [data-intro="wait"] .arena::before { --wide: 84vw; } }
-@media (max-width: 600px) and (max-aspect-ratio: 1) { [data-intro="wait"] .arena::before { top: round(down, 60lvh - 0.416 * var(--wide), 4px); aspect-ratio: 352 / 260; background-image: url("/arena-small.png"); } }
+/* The arena's first frame as a picture: it's there before anything can be drawn, and its floodlights come on one by one while the page
+   loads (five pictures in one, LAMP in Intro.tsx). Sized and placed the way camera() in stadium.ts does it, so the moving one takes over
+   without a jump, with as many lights on. Dots are 4px apart. */
+[data-intro="wait"] .arena::before { --wide: min(33vw, 56lvh); content: ""; position: fixed; z-index: -3; left: round(down, 50vw - 0.8375 * var(--wide), 4px); top: round(down, 74lvh - 0.5892 * var(--wide), 4px); width: round(up, 1.5867 * var(--wide), 4px); aspect-ratio: 756 / 356; background: url("/arena.png") 0 0 / 100% 500%; image-rendering: pixelated; animation: lamps 0.75s steps(5, jump-none) forwards; }
+@keyframes lamps { from { background-position-y: 0; } to { background-position-y: 100%; } }
+@media (max-aspect-ratio: 1) { [data-intro="wait"] .arena::before { --wide: 72vw; top: round(down, 64lvh - 0.5775 * var(--wide), 4px); } }
+@media (max-width: 600px) and (max-aspect-ratio: 1) { [data-intro="wait"] .arena::before { left: round(down, 50vw - 0.6873 * var(--wide), 4px); width: round(up, 1.3889 * var(--wide), 4px); aspect-ratio: 392 / 208; background-image: url("/arena-small.png"); } }
 [data-intro]:not([data-intro="wait"]) { overflow: hidden; }
 :is([data-intro="wait"], [data-intro="on"]) :is(.column, .court.floor), [data-intro="wait"] .court { visibility: hidden; }
 /* the players run on the arena's floor, then behind the pictures, as they do on the page */
@@ -777,7 +785,7 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .peek .jeff { --tall: 88px; display: block; position: absolute; left: -10px; top: 0; margin: 0; translate: 0 74px; transition: translate 0.25s steps(6); }
   [data-welcome="on"]:not([data-intro]) .peek .jeff, [data-welcome="on"]:is([data-intro="up"], [data-intro="open"]) .peek .jeff { translate: 0 0; transition-duration: 0.45s; }
   [data-welcome] .me { visibility: hidden; animation: none; }
-  :root[data-welcome] .tabs :is(.plate, .tag) { opacity: 0; visibility: hidden; animation: none; }
+  :root[data-welcome] .tabs .plate { opacity: 0; visibility: hidden; animation: none; }
   :root[data-welcome] .tabs .face { height: 0; }
 }
 .taps, .list { display: none; }
@@ -854,7 +862,7 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .tabs::before { content: ""; position: absolute; inset: -4px -6px auto; height: 4px; background: var(--ink); }
   .tabs::after { content: ""; position: absolute; inset: calc(100% + 2px) 14px auto; height: 4px; border: solid var(--ink); border-width: 0 14px; }
   /* the page fades out under it, so no half lines of text show around the desk */
-  body::after { content: ""; position: fixed; z-index: 2; inset: auto 0 -4rem; height: calc(4rem + var(--float) + var(--dock) + 1.6rem); background: linear-gradient(transparent, var(--bg) 2.4rem); pointer-events: none; }
+  body::after { content: ""; position: fixed; z-index: 2; inset: auto 0 -4rem; height: calc(4rem + var(--float) + var(--dock) + 2.8rem); background: linear-gradient(transparent, var(--bg) 2.8rem); pointer-events: none; }
   body:has(.chat input:focus)::after { display: none; }
   .tabs :is(a, button) { position: relative; display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-width: 0; padding: 0; font: 400 min(1.1875rem, 4.6vw)/1 var(--font-jersey), monospace; letter-spacing: 0.01em; }
   .tabs a > .icon { display: none; } /* the words say it */
@@ -868,12 +876,14 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   /* lil jeff sits behind the right end of it, head and shoulders, beside a sign that says what he's for */
   .tabs button { position: absolute; right: 0.5rem; bottom: calc(100% + 4px); flex: none; align-items: flex-end; justify-content: flex-end; }
   .plate { margin: 0 -0.15rem 0 0; padding: 0.4rem 0.55rem 0.35rem; background: var(--ball); color: var(--on-accent); }
-  .face { position: relative; flex: none; width: 68px; height: 74px; overflow: hidden; } /* the table hides the rest of him */
+  .face { position: relative; flex: none; width: 68px; height: 48px; overflow: hidden; } /* he peeks over the table, which hides the rest of him */
   .face .jeff { --tall: 88px; position: absolute; left: -10px; top: 0; margin: 0; }
-  .plate, .tabs .tag { transition: opacity 0.12s, visibility 0s; }
-  .tabs:is([data-moving], [data-duck]) :is(.plate, .tag) { opacity: 0; visibility: hidden; animation: none; }
+  .plate { transition: opacity 0.12s, visibility 0s; }
+  .tabs:is([data-moving], [data-duck]) .plate { opacity: 0; visibility: hidden; animation: none; }
   .face { transition: height 0.16s steps(5); }
   .tabs[data-duck] .face { height: 20px; } /* only his hair shows, and it still opens him */
+  .tabs button:is(:active, :focus-visible) .face { height: 74px; }
+  @media (hover: hover) { .tabs button:hover .face { height: 74px; } } /* he stands up for a cursor */
   /* while he talks he stands behind his dialog box instead */
   body:has(.chat:is(.open, [data-side="up"])) .tabs button { display: none; }
   .chat:is(.open, [data-side="up"]) .me { position: absolute; right: calc(var(--edge) - 0.2rem); bottom: calc(100% + 3px); width: 68px; height: 74px; overflow: hidden; clip-path: none; animation: none; }
@@ -881,16 +891,17 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 
   /* lists */
   .panel h3, .panel dt { padding: 0 0 0.5rem; font-size: 0.8125rem; color: var(--soft); }
-  .panel ul { border: 1px solid var(--chip); background: var(--bg); overflow: hidden; }
-  .panel li + li { border-top: 1px solid var(--chip); }
-  .panel li a::after { content: ""; position: absolute; right: 1.1rem; top: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; rotate: 45deg; }
+  .panel { --dots: linear-gradient(90deg, var(--frame) 2px, transparent 0) 0 0 / 6px 2px repeat-x; }
+  .panel li + li { background: var(--dots); }
+  .panel .rows li a::after { content: ""; position: absolute; right: 0.3rem; top: calc(50% - 4px); width: 7px; height: 7px; border: solid var(--soft); border-width: 2px 2px 0 0; rotate: 45deg; }
   .panel li a:active { background: var(--chip); }
   .tiles { grid-template-columns: 1fr 1fr; gap: 1.1rem 0.8rem; margin-bottom: 1rem; }
-  /* the way to all the projects follows the pictures */
   .story { display: flex; flex-direction: column; }
-  .story > .made { order: -2; }
-  .made h2 a { display: none !important; } /* the button under the pictures does this */
-  .story > [data-kind="projects"] { display: block; order: -1; }
+  .story > .made { order: -1; }
+  .made h2 { margin-bottom: 0.5rem; }
+  .made h2 a { position: relative; }
+  .made h2 a::after { content: ""; position: absolute; inset: -9px -6px; }
+  .story > .lines[data-kind="projects"] { display: none; } /* the button beside the heading does this */
   .story > [data-kind="paper"] { display: none; } /* the list of jobs has it */
   .story > [data-kind="jobs"] { margin-top: 0.9rem; }
   .tile canvas, .panel .tiles canvas { height: 6rem; }
@@ -907,16 +918,19 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .lines:has(.list) { display: block; }
   .list { display: block; }
   .list h2 { margin-bottom: 0.35rem; font: 400 1.5rem/1.6rem var(--font-jersey), monospace; }
-  .list ul { border: 1px solid var(--chip); background: var(--bg); }
-  .list li + li { border-top: 1px solid var(--chip); }
-  .list li > * { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 0 0.65rem; min-height: 46px; padding: 0.4rem 0.8rem; }
-  .list a:active { background: var(--chip); }
-  .list b { font: 400 1.25rem/1.2 var(--font-jersey), monospace; }
+  /* like a game program: the name, a line of dots, the role. No boxes, so the court carries on behind */
+  .list li > * { display: grid; grid-template-columns: 1.75rem auto minmax(0, 1fr) auto; align-items: center; gap: 0 0.4rem; min-height: 44px; padding: 0.3rem 0; }
+  .list li > *::after { content: ""; grid-area: 1 / 3; height: 2px; margin-top: 0.5rem; background: linear-gradient(90deg, var(--frame) 2px, transparent 0) 0 0 / 6px 2px; }
+  .list :is(.icon, .cups) { grid-area: 1 / 1; }
+  .list b { grid-area: 1 / 2; font: 400 1.25rem/1.2 var(--font-jersey), monospace; white-space: nowrap; }
+  .list a:active b { color: var(--accent); }
+  .list a:active::after { background-image: linear-gradient(90deg, var(--accent) 2px, transparent 0); }
   .list .icon { width: 20px; height: 20px; }
-  .list .cups { margin: 0; min-width: 20px; }
+  .list .cups { margin: 0; }
   .list .cups .icon { width: 14px; height: 14px; }
-  .list .soft { justify-self: end; font-size: 0.8125rem; text-align: right; }
-  .list small { grid-column: 1 / -1; margin-top: 0.1rem; color: var(--soft); font-size: 0.8125rem; line-height: 1.45; }
+  .list .soft { grid-area: 1 / 4; font-size: 0.8125rem; text-align: right; text-transform: lowercase; }
+  .list small { grid-area: 2 / 2 / auto / -1; justify-self: start; margin-top: -0.1rem; color: var(--soft); font-size: 0.8125rem; line-height: 1.45; }
+  @media (hover: hover) { .list a:hover b { color: var(--accent); } }
 
   /* on phones the whole row opens and closes, and "full page" leads on */
   .drop summary { position: relative; display: inline-flex; min-height: 44px; margin-block: -0.35rem; font-size: 0.8125rem; } /* on its own line, where a thumb can hit it */
@@ -925,8 +939,7 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .told p { line-height: 1.5; }
   .told p:first-child { color: var(--ink); }
   .whole { display: inline-block; padding-block: 0.6rem; }
-  .panel ul.points { border: 0; background: none; overflow: visible; }
-  .panel .points li { border: 0; }
+  .panel .points li { background: none; }
 
   .commits { margin-top: 1.75rem; }
   .foot { display: grid; gap: 0.1rem; margin-top: 1.5rem; padding-top: 0.8rem; } /* one under the other: lil jeff stands on the right */
@@ -940,8 +953,6 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   /* he lives in the tab bar, and his box opens on top of it */
   .chat { right: 0; left: 0; bottom: calc(var(--float) + var(--dock) + 2px); padding-inline: var(--edge); gap: 0; }
   .chat:not(.open, [data-side="up"]) { display: none; }
-  .tabs .tag { right: 0.4rem; bottom: calc(100% + 0.5rem); max-width: none; white-space: nowrap; }
-  .tabs .tag::after { right: 1.6rem; }
   .chat:is(.open, [data-side="up"]) { flex-direction: row; justify-content: flex-end; align-items: flex-end; gap: 0.9rem; padding-top: 0.9rem; background: var(--bg); border-top: 3px solid var(--frame); pointer-events: auto; }
   .chat:is(.open, :has(input:focus)) { border-color: var(--accent); }
   .chat:is(.open, [data-side="up"]) .talk { flex: 1; min-width: 0; width: auto; padding: 0 0 0.7rem; box-shadow: none; }
@@ -962,12 +973,11 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 
   /* a panel takes the whole screen */
   body:has(:is(.panel:target, .solo)) :is(.menu a, .under-art, .story, main > p:not(.panel p)) { display: none; }
-  body:has(:is(.panel:target, .solo)) .tabs .tag { display: none; }
   body:has(:is(.panel:target, .solo)) .column { padding-top: 0; }
   /* the game carries on behind an open page, but quietly */
   body:has(:is(.panel:target, .solo)) .court { opacity: 0.45; }
   /* the players run behind the words like behind a wall, and show in the gaps between them */
-  [data-theme="away"] :is(main > p, .under-art, .tile b, .tile > span, .lines > p, .lines .drop, .total, .foot, .panel > p, .brief p, .photo figcaption, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
+  [data-theme="away"] :is(main > p, .under-art, .tile b, .tile > span, .lines > p, .lines .drop, .list :is(h2, b, .soft, small), .total, .foot, .panel > p, .brief p, .photo figcaption, .panel h3, .panel dt, .panel .notes dd, .points li) { background: var(--bg); }
   main > p { box-shadow: 0 0.5rem var(--bg); }
   /* his name stays for screen readers, and for anyone who opened a shared link */
   body:has(.panel:target) .top { position: absolute; margin: 0; }
@@ -1012,23 +1022,23 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   #work .made { order: 1; margin-top: 1.5rem; }
   .panel .made + .rows { margin-top: 0; }
   .rows { scroll-margin-top: 4.5rem; } /* clear of the title bar */
-  .panel .rows li a { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 2.4rem 0.6rem 3.7rem; line-height: 1.45; }
+  .panel .rows li a { position: relative; display: block; min-height: 58px; margin: 0; padding: 0.6rem 1.6rem 0.6rem 2.6rem; line-height: 1.45; }
   .panel li a:hover { background: none; color: inherit; }
   .panel li a:hover :is(span, time) { color: var(--soft); }
   .panel .rows li :is(b, span, time) { display: block; margin: 0; white-space: normal; text-align: left; }
   .panel li :is(span, time) { font-size: 0.875rem; }
-  .panel li a .icon { position: absolute; left: 1rem; top: calc(50% - 13px); width: 26px; height: 26px; margin: 0; }
+  .panel .rows li a .icon { position: absolute; left: 0; top: calc(50% - 13px); width: 26px; height: 26px; margin: 0; }
 
   .panel dl > div { display: block; margin-top: 1.4rem; }
   .panel dd { padding: 0.45rem 0.2rem; }
   #about dd { display: grid; grid-template-columns: auto 1fr; gap: 0 0.7rem; }
-  /* the same boxed rows as the front page and Work */
-  #about dd { padding: 0.75rem 1rem; border: 1px solid var(--chip); border-block-width: 1px 0; background: var(--glass); }
-  #about dd:last-child { border-bottom-width: 1px; }
+  /* the same rows as Work, with dots between them */
+  #about dd { padding: 0.75rem 0; }
+  #about dd:not(dt + dd) { background: var(--dots); }
   #about dd:has(+ .under), #about .under:not(:has(+ dd:not(.under))) { padding-bottom: 0.3rem; }
-  #about dd.under { border-top: 0; padding-top: 0.3rem; }
+  #about dd.under { background: none; padding-top: 0.3rem; }
   #about dl > div { margin-top: 1.5rem; }
-  #about .under { grid-template-columns: 1fr; padding-left: calc(20px + 1.7rem); }
+  #about .under { grid-template-columns: 1fr; padding-left: calc(20px + 0.7rem); }
   #about dd b { white-space: normal; }
   #about dd :is(b, span, time) { grid-column: 2; }
   #about dd.under b { grid-column: 1; }
@@ -1042,8 +1052,8 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .panel .out .icon { align-self: center; margin-top: 0; }
 
   .panel .emails { margin: 1rem 0; }
-  .panel .emails li { padding: 0.5rem 0.6rem 0.5rem 0.95rem; gap: 0.5rem; }
-  .panel .emails li > .icon, .panel .emails li a::after { display: none; } /* the address needs the room */
+  .panel .emails li { padding: 0.5rem 0; gap: 0.5rem; }
+  .panel .emails li > .icon { display: none; } /* the address needs the room */
   .panel .emails .email { flex: 1; display: flex; align-items: center; min-height: 44px; font-size: clamp(0.55rem, (100vw - 7.4rem) / 21.2, 1rem); } /* the longest address fits on one line of any phone */
   .panel .emails .second .email { font-size: clamp(0.5rem, (100vw - 7.4rem) / 21.2, 0.875rem); }
   .emails .second .soft { display: none; } /* the address says it */
@@ -1054,11 +1064,7 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   .panel .emails .name:not([data-state="failed"]) .swap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lost .links { justify-items: start; grid-template-columns: auto; }
 }
-@media ((max-width: 899px) or (pointer: coarse)) and (prefers-reduced-motion: reduce) {
-  .tag { display: none; }
-}
 @media ((max-width: 899px) or (pointer: coarse)) and (prefers-reduced-motion: no-preference) {
-  .tabs .tag { animation: nod 0.5s steps(2) 1.5s 6 alternate, off 0.2s 6s forwards; }
   :is(.panel:target, .solo) { animation: push 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes push { from { opacity: 0; transform: translateX(28px); } }
 }

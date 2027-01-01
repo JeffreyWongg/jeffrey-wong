@@ -21,9 +21,6 @@ export default function Tabs({ away, alone }: { away?: boolean; alone?: boolean 
       {rest}
       {alone ? null : (
         <button type="button" data-chat="" data-tab="ask" aria-label={chat.poke}>
-          <span className="tag" aria-hidden="true">
-            {chat.name}
-          </span>
           <span className="plate">{chat.tab}</span>
           <span className="face">
             <span className="jeff" />

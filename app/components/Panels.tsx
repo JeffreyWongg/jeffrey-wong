@@ -206,7 +206,6 @@ export const Contact = ({ solo }: { solo?: boolean }) => (
       </li>
     </ul>
     <p>{contact.line}</p>
-    <p>{contact.timeline}</p>
     <p>{contact.status}</p>
     <Quote {...praise} />
     <div className="links">

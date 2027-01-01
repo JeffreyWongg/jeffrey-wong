@@ -606,61 +606,115 @@ const music: Draw = (c, w, h, t) => {
   }
 };
 
+/** What he won, hung from the roof of the same arena the hoop is in, the way teams hang theirs. */
+const BANNERS: { place: string; cups: Metal[]; name: string[] }[] = [
+  { place: "1ST", cups: ["gold"], name: ["CURSOR"] },
+  { place: "1ST", cups: ["gold", "gold"], name: ["HACK", "WESTERN"] },
+  { place: "2ND", cups: ["silver"], name: ["STUPID", "IDEAS"] },
+  { place: "", cups: ["bronze"], name: ["COMMUNITY", "CHOICE"] },
+];
+let stands: { key: string; canvas: HTMLCanvasElement } | null = null;
+let cloth: Ctx | null = null;
 const trophy: Draw = (c, w, h, t) => {
-  const x = w / 2;
-  const u = Math.min(h, w * 0.42);
-  const top = h - u * 0.9;
-  // rays, then confetti, then the cup
-  for (let i = 0; i < 14; i++) {
-    const a = (i / 14) * TAU + t * 0.15;
-    c.fillStyle = ink(0.17);
-    c.beginPath();
-    c.moveTo(x, top + u * 0.3);
-    c.lineTo(x + Math.cos(a) * w, top + u * 0.3 + Math.sin(a) * w);
-    c.lineTo(x + Math.cos(a + 0.2) * w, top + u * 0.3 + Math.sin(a + 0.2) * w);
-    c.fill();
+  const back = Math.round(h * 0.84);
+  const key = [w, h].join();
+  if (stands?.key !== key) {
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const pen = canvas.getContext("2d");
+    if (!pen) return;
+    paintArena(pen, w, h, back, { x: -w * 4, y: 0, half: 1 });
+    // the house lights are down, so the banners stand out
+    pen.fillStyle = "rgb(0 0 0 / 0.45)";
+    pen.fillRect(0, 0, w, h);
+    stands = { key, canvas };
   }
-  for (let i = 0; i < 44; i++) {
-    c.fillStyle = i % 3 ? ink(1) : hot(1);
-    const y = mod(rnd(i) * h + t * (14 + rnd(i + 5) * 22), h + 8) - 4;
-    c.fillRect(rnd(i + 20) * w + Math.sin(t * 2 + i) * 5, y, 2 + Math.abs(Math.sin(t * 5 + i)) * 3, 2.5);
+  c.drawImage(stands.canvas, 0, 0);
+  // someone in the crowd takes a picture
+  for (let i = 0; i < 5; i++) {
+    const turn = Math.floor(t * 0.9 + i / 5);
+    if (mod(t * 0.9 + i / 5, 1) > 0.12) continue;
+    const [x, y] = [Math.round(rnd(turn * 5 + i) * w), Math.round(back - 9 - rnd(turn + i * 9) * h * 0.1)];
+    c.fillStyle = ink(1);
+    c.fillRect(x - 2, y, 5, 1);
+    c.fillRect(x, y - 2, 1, 5);
   }
-  const body = c.createLinearGradient(x - u * 0.27, 0, x + u * 0.27, 0);
-  body.addColorStop(0, hot(0.95));
-  body.addColorStop(0.35, hot(1));
-  body.addColorStop(1, hot(0.38));
-  c.strokeStyle = hot(0.9);
-  c.lineWidth = u * 0.055;
-  for (const s of [-1, 1]) {
-    c.beginPath();
-    c.ellipse(x + s * u * 0.27, top + u * 0.2, u * 0.13, u * 0.14, 0, 0, TAU);
-    c.stroke();
-  }
+
+  cloth ??= document.createElement("canvas").getContext("2d");
+  if (!cloth) return;
+  const gap = w / BANNERS.length;
+  const low = h < 90; // a low picture puts the cup beside the place instead of over it
+  const roomy = gap > 76;
+  const wide = Math.round(Math.min(gap - 8, roomy ? 88 : 44));
+  const tall = Math.round(h * (low ? 0.7 : 0.68));
+  const point = Math.round(Math.min(wide * 0.12, tall * 0.14));
+  const rail = 6;
   c.fillStyle = "#000";
-  c.fillRect(x - u * 0.27, top - 1, u * 0.54, u * 0.3);
-  c.fillStyle = body;
-  c.beginPath();
-  c.moveTo(x - u * 0.28, top);
-  c.lineTo(x + u * 0.28, top);
-  c.bezierCurveTo(x + u * 0.28, top + u * 0.36, x + u * 0.1, top + u * 0.46, x + u * 0.05, top + u * 0.52);
-  c.lineTo(x + u * 0.05, top + u * 0.66);
-  c.lineTo(x + u * 0.17, top + u * 0.73);
-  c.lineTo(x - u * 0.17, top + u * 0.73);
-  c.lineTo(x - u * 0.05, top + u * 0.66);
-  c.lineTo(x - u * 0.05, top + u * 0.52);
-  c.bezierCurveTo(x - u * 0.1, top + u * 0.46, x - u * 0.28, top + u * 0.36, x - u * 0.28, top);
-  c.fill();
-  c.fillStyle = ink(1);
-  c.fillRect(x - u * 0.22, top + u * 0.75, u * 0.44, u * 0.15);
-  // a star, and a glint that slides across
-  c.fillStyle = "#000";
-  c.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = (i / 10) * TAU - Math.PI / 2;
-    const r = u * (i % 2 ? 0.045 : 0.105);
-    c.lineTo(x + Math.cos(a) * r, top + u * 0.2 + Math.sin(a) * r);
-  }
-  c.fill();
+  c.fillRect(0, 0, w, rail + 3);
+  c.fillStyle = ink(0.7);
+  c.fillRect(0, rail, w, 1);
+  BANNERS.forEach(({ place, cups, name }, n) => {
+    const g = cloth!;
+    g.canvas.width = wide;
+    g.canvas.height = tall;
+    const outline = (inset: number) => {
+      g.beginPath();
+      g.moveTo(inset, inset);
+      g.lineTo(wide - inset, inset);
+      g.lineTo(wide - inset, tall - point - inset);
+      g.lineTo(wide / 2, tall - inset * 1.4);
+      g.lineTo(inset, tall - point - inset);
+      g.closePath();
+    };
+    outline(0);
+    g.fillStyle = hot(1);
+    g.fill();
+    outline(2);
+    g.fillStyle = "#000";
+    g.fill();
+    const mid = wide / 2;
+    const room = tall - point;
+    const spread = cups.length - 1;
+    if (!roomy) {
+      // phones: the cup and the place, and the line under the picture says the rest
+      const high = Math.min(wide * (spread ? 0.4 : 0.56), room - (place ? 24 : 12));
+      const foot = Math.round((room - (place ? 19 : 0) + high) / 2) + 1;
+      cups.forEach((metal, i) => cup(g, mid + (i - spread / 2) * high * 0.95, foot, high, metal, t + n + i));
+      if (place) words(g, place, mid, foot + 5, wide > 40 ? 2 : 1, ink(1), true);
+    } else if (low) {
+      const high = Math.min(18, room - 18);
+      const across = high * (1 + spread * 0.95);
+      const beside = place ? 35 : Math.max(...name.map((text) => letter(text).w));
+      const start = mid - (across + 5 + beside) / 2;
+      const top = Math.round((room - high - (place ? 12 : 0)) / 2) + 2;
+      cups.forEach((metal, i) => cup(g, start + high * (0.5 + i * 0.95), top + high, high, metal, t + n + i));
+      const right = start + across + 5;
+      if (place) {
+        words(g, place, right, top + 2, 2, ink(1));
+        words(g, name.join(" "), mid, top + high + 4, 1, ink(1), true);
+      } else name.forEach((text, i) => words(g, text, right, top + 1 + i * 9, 1, ink(1)));
+    } else {
+      const text = (place ? 18 : 0) + name.length * 9;
+      const high = Math.min(room - text - 12, wide * (spread ? 0.4 : 0.5));
+      const foot = Math.round((room - text - high - 5) / 2 + high) + 1;
+      cups.forEach((metal, i) => cup(g, mid + (i - spread / 2) * high * 0.98, foot, high, metal, t + n + i));
+      if (place) words(g, place, mid, foot + 5, 2, ink(1), true);
+      name.forEach((row, i) => words(g, row, mid, foot + 5 + (place ? 18 : 0) + i * 9, 1, ink(1), true));
+    }
+    // it hangs from the rail, so only the bottom moves
+    const left = Math.round(gap * (n + 0.5) - wide / 2);
+    c.fillStyle = ink(0.7);
+    for (const x of [6, wide - 7]) c.fillRect(left + x, rail, 1, 4);
+    for (let row = 0; row < tall; row++) {
+      const k = row / tall;
+      const off = Math.round(Math.sin(t * 0.9 + n * 1.3 - k * 0.8) * 2.4 * k * k);
+      const edge = row > tall - point ? ((row - tall + point) / point) * (wide / 2) : 0;
+      c.fillStyle = "#000";
+      c.fillRect(left + off + edge - 3, rail + 4 + row, Math.max(0, wide + 6 - edge * 2), 2);
+      c.drawImage(g.canvas, 0, row, wide, 1, left + off, rail + 4 + row, wide, 1);
+    }
+  });
 };
 
 /** Chess: a pawn walks the board, one square at a time, and gets its crown. */

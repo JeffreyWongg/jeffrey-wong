@@ -103,11 +103,11 @@ export const nav: Link[] = [
 ];
 
 export const contact = {
-  line: "Hiring for summer 2027, or just want to talk? Say hi. I'm in Toronto, looking for software, AI/ML or forward-deployed internships.",
-  /** Why the graduation year and the internship year are so far apart. */
+  line: "I'm looking for a summer 2027 internship in software, AI/ML or forward-deployed. I'm in Toronto but happy to move, and I'm free pretty much anytime. Just email me!",
+  /** Only for lil jeff: why the graduation year and the internship year are so far apart. */
   timeline: "Summer 2027, after second year. Graduating in 2030, with a co-op year. Need someone sooner, or for longer? I'm free anytime.",
   /** Where he can work: a citizen of Canada who needs help to work in the US. */
-  status: "I'm a Canadian citizen, so I can start in Canada right away. For a job in the US, I'd need help with a work visa.",
+  status: "I'm a Canadian citizen, so I'd need a visa to work in the US.",
   emails: [
     { address: "jeffrey.wong.businessmail@gmail.com", note: "my", icon: "mail" },
     { address: "jeffreyy.wong@mail.utoronto.ca", note: "school", icon: "/logos/uoft.png" },
@@ -166,7 +166,7 @@ export const headline: Sentence[] = [
     ", computer engineering @ ",
     { text: "U of T", href: "https://www.ece.utoronto.ca", scene: "campus", caption: "class of 2030, with a co-op year", icon: "/logos/uoft.png" },
   ],
-  [{ text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "1st place, two sponsor prizes, 2nd overall, community choice" }, ", open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "in software, ai/ml or forward-deployed" }],
+  [{ text: "4x hackathon winner", quiet: true, open: "awards", scene: "trophy", caption: "4 hackathons, 5 trophies" }, ", open to ", { text: "summer 2027 internships", quiet: true, href: "#contact", scene: "mail", caption: "in software, ai/ml or forward-deployed" }],
 ];
 
 /** One item in the card that "more" opens. */
@@ -465,13 +465,13 @@ export const experience: Entry[] = [
     description:
       "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, and moved its backend off Supabase edge functions. I also built AI tooling that turns React frontends into NestJS backends, and a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review.",
     points: [
-      "I own 7 NestJS modules in a production ERP app for Procore that manages 1,000+ Jobber clients, across dev, test and production.",
-      "Moved the backend from Supabase edge functions to NestJS, and shipped an OAuth 2.0 integration with the Jobber API that replaced mock data with live records.",
-      "Put the services in Docker and deployed them to AWS (ECS Fargate, ALB, ECR).",
-      "Built AI tooling that turns React frontends into NestJS backends: API specs, module specs and class diagrams, then deploys in dependency order.",
-      "Made a Claude Code agent that picks up Linear tickets and drafts plans for engineers to review, and used Claude Agent SDK agents to test the app end to end.",
+      "I own 7 NestJS modules in a production ERP app that manages 1,000+ clients.",
+      "I moved our backend from Supabase to NestJS, then connected it to Jobber so it runs on live data instead of mock data.",
+      "I put our services in Docker and deployed them to AWS.",
+      "I built an AI tool that takes a React frontend and writes the NestJS backend for it.",
+      "I also made a Claude Code agent that picks up our Linear tickets and drafts a plan for engineers to review.",
     ],
-    stack: ["NestJS", "Docker", "AWS", "OAuth 2.0"],
+    stack: ["NestJS", "Docker", "AWS (ECS Fargate)", "OAuth 2.0"],
     links: [{ label: "futurify.io", href: "https://futurify.io", icon: "globe" }],
   },
   {
@@ -579,7 +579,6 @@ export const chat = {
   hooks: ["give me the tour", "are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
-  name: "i'm lil jeff!", // his bubble on phones, after the picture has said hey
   tab: "ask me", // on the sign beside him on phones
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",
