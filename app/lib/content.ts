@@ -914,7 +914,7 @@ export const chat = {
     {
       ask: "why should we hire you?",
       keys: ["why should we hire you", "why should i hire you", "why hire you", "why you", "choose you", "pick you", "over another candidate"],
-      say: "Honestly, I build things and I ship them. I own 7 backend modules in a live app at Futurify, and I've won four hackathons. I'd love to talk, and email is easiest!",
+      say: "Honestly, I build things and I ship them. I own 7 backend modules in a live app at Futurify, I built the scoring for an artery detector that reads CT scans, and I've won four hackathons. I'd love to talk, and email is easiest.",
       link: { label: "see it", href: "#work" },
       scene: "trophy",
     },

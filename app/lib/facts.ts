@@ -1,5 +1,5 @@
 import { closest } from "./answer";
-import { about, aboutLine, contact, experience, github, paper, praise, projects } from "./content";
+import { about, aboutLine, contact, experience, github, headline, paper, praise, projects } from "./content";
 
 const tools = (stack: string[]) => `Tools: ${stack.join(", ") || "not listed"}`;
 const jobs = experience.map((e) => {
@@ -25,7 +25,7 @@ export const detail = (question: string) =>
 
 /** Everything the AI in the chat is allowed to know, straight from content.ts. */
 const brief = [
-  `me: ${aboutLine}`,
+  `me: ${headline[0][0]} ${aboutLine}`,
   ...about.map((group) => `${group.label}: ${group.lines.map((line) => [line.name, line.note, line.when].filter(Boolean).join(", ")).join("; ")}`),
   "scholarships: 3, all from U of T",
   `school timeline: ${contact.timeline}`,
