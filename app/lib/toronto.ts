@@ -162,6 +162,11 @@ export function drawCity(c: Ctx, w: number, h: number, view: View, part: "behind
     }
     const k = lit(b.x, b.y);
     if (!k) continue;
+    // most of the city is out of the picture most of the time
+    const [[ax, ay, ad], [bx, by, bd]] = [project([b.x, b.y, 0]), project([b.x, b.y, b.tall])];
+    if (ad < 20 || bd < 20) continue;
+    const room = (48 * focal) / Math.min(ad, bd);
+    if (Math.max(ax, bx) < -room || Math.min(ax, bx) > w + room || Math.max(ay, by) < -room || Math.min(ay, by) > h + room) continue;
     const [x0, y0, x1, y1] = [b.x - b.w / 2, b.y - b.d / 2, b.x + b.w / 2, b.y + b.d / 2];
     const faces = box(x0, y0, x1, y1, 0, b.tall, "#000", "#000", ink(0.5 * k));
     // its corners, so it stands off the one behind it
@@ -175,20 +180,28 @@ export function drawCity(c: Ctx, w: number, h: number, view: View, part: "behind
       for (const n of [3, 2, 1]) c.lineTo(at[n][0], at[n][1]);
       c.stroke();
     }
-    // a light in every window someone is still working behind
-    for (const [normal] of faces) {
+    // a light in every window someone is still working behind. Each face is flat, so its windows are steps between corners
+    const lights: [number, number, number][][] = [[], [], []]; // orange, bright, dim
+    for (const [normal, , points] of faces) {
       if (normal[2]) continue;
       const wide = normal[1] ? b.w : b.d;
       const across = Math.max(2, Math.round(wide / 17 / coarse));
+      const [p, q] = [points[0], points[1]];
       for (let z = b.tall - 13 * coarse, r = 0; z > 6; z -= 19 * coarse, r++)
         for (let i = 0; i < across; i++) {
           const n = b.seed * 91 + r * 13 + i + (normal[1] ? 0 : 500);
           if (rnd(n) > 0.7 / coarse ** 0.5 || rnd(n + 1) > k) continue;
-          const s = ((i + 0.5) / across - 0.5) * wide;
-          const p: P3 = normal[1] ? [b.x + s, normal[1] > 0 ? y1 : y0, z] : [normal[0] > 0 ? x1 : x0, b.y + s, z];
-          spark(p, 6.5, rnd(n + 2) < 0.1 ? hot(1) : ink(normal[1] ? 0.95 : 0.6));
+          const f = (i + 0.5) / across;
+          const [x, y, d] = project([p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, z]);
+          if (d < 20 || x < -4 || x > w + 4 || y < -4 || y > h + 4) continue;
+          lights[rnd(n + 2) < 0.1 ? 0 : normal[1] ? 1 : 2].push([x, y, Math.max(1, Math.round((6.5 * focal) / d))]);
         }
     }
+    lights.forEach((list, i) => {
+      if (!list.length) return;
+      c.fillStyle = [hot(1), ink(0.95), ink(0.6)][i];
+      for (const [x, y, s] of list) c.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s);
+    });
     if (b.crown) {
       box(x0 + 8, y0 + 8, x1 - 8, y1 - 8, b.tall, b.tall + 14, ink(0.9 * k), ink(0.5 * k), hot(0.9 * k));
     }
