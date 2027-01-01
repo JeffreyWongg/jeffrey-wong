@@ -18,7 +18,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
 - **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
-- **Press "replay intro" or "music".** One replays the way in: a dotted basketball with a tiny game running on it opens out flat, and it turns out to be the court behind the page. The other makes a lo-fi beat on the spot, with no audio files.
+- **Press "replay intro" or "music".** One replays the way in: the camera drops into an arena where a game is already on, the court turns out to be the one behind the page, and lil jeff pops up to say hey. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
@@ -70,7 +70,7 @@ ANALYTICS_TOKEN=your-token
 | `app/lib/dither.ts` | Turns every picture into dots |
 | `app/lib/scenes.ts` | The animations, and the hoop |
 | `app/lib/stills.ts` | The small project pictures |
-| `app/lib/sheet.ts` | The way in: the page as a flat sheet, bent round a ball, in plain WebGL |
+| `app/lib/stadium.ts` | The arena the camera drops into |
 | `app/lib/pickup.ts` | The three-on-three game behind the page |
 | `app/lib/lofi.ts` | The music |
 | `app/lib/guide.ts` | lil jeff's cursor |

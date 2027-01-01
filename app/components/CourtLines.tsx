@@ -112,35 +112,31 @@ export default function CourtLines() {
     const players = () => {
       g.clearRect(0, 0, field.width, field.height);
       const style = getComputedStyle(field);
-      const ink = style.color;
-      const accent = style.caretColor;
-      const night = Number(ink.match(/\d+/)?.[0]) > 128;
       const show = house.show; // the way in is playing, and says where everyone goes
+      const [ink, accent] = show?.night ? ["#f1e8d8", "#ff8038"] : [style.color, style.caretColor];
+      const night = show?.night || Number(ink.match(/\d+/)?.[0]) > 128;
       const cheer = !show && ripple !== null && !ripple.press; // pressing a button isn't a basket
       const lights = shine();
       const at = (x: number, y: number) => {
-        const flat = spot(tall ? -y : x, tall ? x : y);
-        if (!show) return flat;
-        const [a, b] = [court.width / 2, court.height / 2];
-        const [across, down, round] = show.place(flat[0] - a, flat[1] - b);
-        return [a + across, b + down, round];
+        if (!show) return spot(tall ? -y : x, tall ? x : y);
+        const [across, down, big] = show.place(x, y);
+        return [court.width / 2 + across, court.height / 2 + down, big];
       };
       const strong = (alpha: number) => (show ? alpha + (1 - alpha) * show.bright : alpha);
       const arrived = show ? show.arrived : 1;
-      const block = show && show.size < 0.85 ? 2 : PLAYER; // two sizes, and nothing in between
-      // On the leather each team is one flat colour, or nobody could tell them from the ball: dark against cream.
-      const solid = show && !show.bare ? [night ? getComputedStyle(document.body).backgroundColor : ink, getComputedStyle(court).color] : null;
+      const big = show ? at(0, 0)[2] : 1;
+      const block = big > 0.7 ? PLAYER : big > 0.4 || roomy ? 2 : 1; // whole dots, and nothing in between; a phone starts with a very small court
       // The game runs the whole width of the page. Behind the words it is faint enough to read over: 4.5:1 for the grey text.
       const [pale, warm] = night ? [0.18, 0.32] : [0.13, 0.22];
       const clear = (x: number) => open(x, innerWidth, half);
       const seen = (x: number, full: number, least: number) => least + (Math.max(full, least) - least) * clear(x);
       const now = performance.now();
-      const size = roomy ? PLAYER - 1 : PLAYER; // dots with a gap, like the floor
-      const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null, flat?: string) =>
+      const size = roomy && !(show && show.bright > 0.5) ? PLAYER - 1 : PLAYER; // dots with a gap, like the floor, once the lights go down
+      const sprite = (art: string[], left: number, top: number, face: number, shade: (i: number, j: number) => string | null) =>
         art.forEach((row, j) => {
           for (let i = 0; i < row.length; i++) {
             const pixel = row[face > 0 ? i : row.length - 1 - i];
-            const fill = pixel === "." ? null : flat ? flat : pixel === "j" ? shade(i, j) : ink;
+            const fill = pixel === "." ? null : pixel === "j" ? shade(i, j) : ink;
             if (!fill) continue;
             g.fillStyle = fill;
             g.fillRect(left + i * block, top + j * block, Math.min(block, size), Math.min(block, size));
@@ -162,8 +158,7 @@ export default function CourtLines() {
         sprite(art, Math.round(x - 13), Math.round(y - 39), game.ref.face, (i) => (i % 2 ? ink : null)); // striped shirt
       }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
-        const [x, y, round] = at(p.x, p.y);
-        if (round > 1.45) continue; // over the edge of the ball
+        const [x, y] = at(p.x, p.y);
         const step = Math.floor(p.stride * 2.4) % 2;
         const hopped = performance.now() - (hops.get(game.players.indexOf(p)) ?? -9999);
         const happy = cheer || hopped < 900;
@@ -175,12 +170,11 @@ export default function CourtLines() {
         const least = p.team === 0 ? warm : pale;
         g.globalAlpha = strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
         // away jerseys are hollow, so the teams read apart in one colour
-        sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink), solid?.[p.team]);
+        sprite(art, left, top, p.face, (i, j) => (p.team === 0 ? accent : (i + j) % 2 ? null : ink));
       }
-      const [bx, by, far] = at(game.ball.x, game.ball.y);
-      if (far > 1.45) return;
+      const [bx, by] = at(game.ball.x, game.ball.y);
       g.globalAlpha = strong(roomy ? seen(bx, 0.7 + lights * 0.3, 0.45) : 0.45);
-      g.fillStyle = solid ? solid[0] : accent;
+      g.fillStyle = accent;
       if (block < PLAYER) {
         // two dots wide, and as high off the floor as the players are tall
         const up = (4 + game.ball.z * 6) * (26 / 39);
@@ -452,12 +446,11 @@ export default function CourtLines() {
       const run = (seconds: number) => {
         for (let i = 0; i < seconds * 20; i++) game.step(0.05);
       };
-      // on the side of the ball that faces you, and not all in one corner
+      // near the middle, and not all in one corner
       const good = () => {
-        const front = game.players.filter((p) => house.show && house.show.place(p.x * feet, p.y * feet)[2] < 0.9);
-        const apart = (of: (p: (typeof front)[0]) => number) => Math.max(...front.map(of)) - Math.min(...front.map(of));
-        const middle = front.reduce((sum, p) => sum + p.x, 0) / front.length;
-        return front.length >= 4 && Math.hypot(apart((p) => p.x), apart((p) => p.y)) > 20 && Math.abs(middle) < 9; // feet
+        const all = game.players;
+        const apart = (of: (p: (typeof all)[0]) => number) => Math.max(...all.map(of)) - Math.min(...all.map(of));
+        return Math.hypot(apart((p) => p.x), apart((p) => p.y)) > 28 && Math.abs(all.reduce((sum, p) => sum + p.x, 0) / 6) < 20; // feet
       };
       run(10);
       for (let i = 0; i < 60 && !good(); i++) run(1);

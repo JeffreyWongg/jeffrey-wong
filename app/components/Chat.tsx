@@ -162,7 +162,9 @@ export default function Chat({ away }: { away?: string }) {
     const run = new AbortController();
     let timer = 0;
     const start = () => {
-      if (document.documentElement.dataset.intro || document.hidden) return void (timer = window.setTimeout(start, 400)); // not over the way in
+      const root = document.documentElement;
+      if (root.hasAttribute("data-welcome")) return void noted("sessionStorage", "met", true); // he has just said it on the big picture
+      if (root.dataset.intro || document.hidden) return void (timer = window.setTimeout(start, 400)); // not over the way in
       timer = window.setTimeout(() => {
         if (run.signal.aborted || scrollY > 40 || location.hash) return;
         noted("sessionStorage", "met", true);

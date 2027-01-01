@@ -43,7 +43,7 @@ export default function Home() {
         Skip to content
       </a>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: person }} />
-      <Intro stills={tiles.slice(0, 4).map((tile) => tile.still)} />
+      <Intro />
       <CourtLines />
       <div className="column">
         <Top />

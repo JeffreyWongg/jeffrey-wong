@@ -731,18 +731,19 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   }
 }
 
-/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "bare" when the ball is gone, "land" when the page
-   takes over, then "up" for lil jeff. The sheet is behind the page, and .intro takes every tap until it's over, so skipping never presses a link underneath */
-.intro { display: none; }
+/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "land" when the page prints, then "up" for lil
+   jeff. The arena is behind the page, and .intro takes every tap until it's over, so skipping never presses a link underneath */
+.intro, .arena { display: none; }
 [data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 5; }
-.sheet canvas { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100lvh; image-rendering: pixelated; pointer-events: none; }
+[data-intro] .arena { display: block; }
+.arena canvas { position: fixed; z-index: -3; top: 0; left: 0; width: 100%; height: 100lvh; pointer-events: none; }
+.arena strong { position: fixed; z-index: -1; inset: 9svh 0 auto; text-align: center; color: #f1e8d8; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
 [data-intro]:not([data-intro="wait"]) { overflow: hidden; }
-[data-intro]:not([data-intro="land"], [data-intro="up"]) :is(.column, .court.floor), [data-intro="wait"] .court { visibility: hidden; }
-/* the players run on the ball, then behind the pictures, as they do on the page */
+:is([data-intro="wait"], [data-intro="on"]) :is(.column, .court.floor), [data-intro="wait"] .court { visibility: hidden; }
+/* the players run on the arena's floor, then behind the pictures, as they do on the page */
 [data-intro] .court { z-index: -2; --behind: calc(0.5 + 0.5 * var(--lights, 1)); }
-:is([data-intro="on"], [data-intro="bare"]) .court { image-rendering: pixelated; }
-[data-intro="on"] .sheet canvas { z-index: -3; }
-[data-intro="land"] .court.floor { opacity: var(--court); }
+:is([data-intro="land"], [data-intro="up"]) .court.floor { opacity: var(--court); }
+[data-theme="home"][data-intro="wait"] body { background: #13100c; } /* the arena is dark by day too */
 [data-intro="wait"] .column { animation: late 0s 5s forwards; } /* if the script never comes, the page still does */
 @keyframes late { to { visibility: visible; } }
 /* lil jeff waits until the page is there, then hops up at once, and his bubble follows */
@@ -754,6 +755,20 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 [data-intro]:not([data-intro="up"]) body::after { visibility: hidden; }
 [data-intro="up"] .tabs { animation: desk calc(var(--hop, 0.45s) / 1.5) steps(6) backwards; }
 @keyframes desk { from { translate: 0 calc(100% + var(--float) + 6rem); } }
+/* The welcome: the big picture says it while lil jeff pops up behind it, and his bubble waits its turn. Stage.tsx sets
+   data-welcome: "on", then "over" for a moment. Where he lives somewhere else, in the corner or at his desk, he comes up
+   behind the picture for it, ducks, and only then goes back there, because there is only one of him. The narrowest phones
+   have no room beside the words, so there he stays at his desk. */
+[data-welcome] .tag { visibility: hidden; animation: none; }
+.peek { display: none; }
+@media (min-width: 360px) and (max-width: 1239px), (min-width: 360px) and (pointer: coarse) {
+  .peek { display: block; position: absolute; right: 0.5rem; bottom: 100%; width: 68px; height: 74px; overflow: hidden; pointer-events: none; }
+  .peek .jeff { --tall: 88px; display: block; position: absolute; left: -10px; top: 0; margin: 0; translate: 0 74px; transition: translate 0.25s steps(6); }
+  [data-welcome="on"]:not([data-intro]) .peek .jeff, [data-welcome="on"][data-intro="up"] .peek .jeff { translate: 0 0; transition-duration: 0.45s; }
+  [data-welcome] .me { visibility: hidden; animation: none; }
+  :root[data-welcome] .tabs :is(.plate, .tag) { opacity: 0; visibility: hidden; animation: none; }
+  :root[data-welcome] .tabs .face { height: 0; }
+}
 .taps, .list { display: none; }
 
 /* 404 */

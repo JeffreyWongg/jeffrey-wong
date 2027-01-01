@@ -70,8 +70,7 @@ export const site = {
   name: "Jeffrey Wong",
   title: "Jeffrey Wong",
   replay: "replay intro",
-  /** For browsers with 3D graphics switched off. */
-  noReplay: "this browser can't play it",
+  welcome: "hey, welcome", // on the big picture when someone arrives, while lil jeff pops up
   url: "https://jeffreywong.vercel.app",
   description:
     "Jeffrey Wong builds AI tools and the backends that run them. AI Engineer Intern at Futurify, computer engineering at the University of Toronto, 4x hackathon winner. Open to Summer 2027 internships.",
@@ -580,6 +579,7 @@ export const chat = {
   hooks: ["give me the tour", "are you free next summer?", "what does your boss say?", "what's your best project?"],
   /** What his cursor says the first time someone visits: in the middle of the page, then back beside him. */
   greet: ["hey, i'm lil jeff!", "ask me anything", "i'm over here"],
+  name: "i'm lil jeff!", // his bubble on phones, after the picture has said hey
   tab: "ask me", // on the sign beside him on phones
   poke: "Ask me! Talk to lil jeff",
   hide: "hide",

@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
-import { pageBall, reel } from "../lib/ball";
 import { GRID, inks, print, PX } from "../lib/dither";
 import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
@@ -49,6 +48,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     let beat = 0;
     let stop = 0;
     let fact = 0;
+    let bow = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
 
@@ -71,10 +71,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
 
     const paint = () => {
-      if (!w || !h) {
-        if (!only) pageBall.now = null;
-        return;
-      }
+      if (!w || !h) return;
       wind();
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
@@ -84,11 +81,6 @@ export default function Stage({ only }: { only?: SceneName }) {
       const b = k < 1 ? shade(before, t) : a;
       // blocks of 4 dots flip from the old scene to the new one
       print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
-      if (only) return;
-      reel.grey = { w, h, data: a };
-      const box = now === "ball" ? canvas.getBoundingClientRect() : null;
-      const at = ball.spot;
-      pageBall.now = box ? { x: box.left + at.x * PX, y: box.top + at.y * PX, r: at.r * PX, spin: at.spin } : null;
     };
 
     const tick = (ms: number) => {
@@ -114,6 +106,15 @@ export default function Stage({ only }: { only?: SceneName }) {
         changed = seconds();
       }
       if (canvas.parentElement) canvas.parentElement.dataset.now = name;
+      // lil jeff is up as long as the words are, and gets a moment to go back to his own place
+      const root = document.documentElement;
+      if (!only && name === "welcome") {
+        clearTimeout(bow);
+        root.dataset.welcome = "on";
+      } else if (!only && root.dataset.welcome === "on") {
+        root.dataset.welcome = "over";
+        bow = window.setTimeout(() => delete root.dataset.welcome, 300);
+      }
       canvas.parentElement?.setAttribute("aria-disabled", String(name !== "ball" && !touch.matches));
       caption.dataset.idle = text === null ? "1" : "0";
       caption.textContent = text ?? (ball.made ? `${ball.made} for ${ball.made}` : still.matches ? "" : IDLE);
@@ -132,6 +133,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (only) return;
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
       clearTimeout(leave);
+      if (el && hold?.scene === "welcome") hold = null; // they've started looking around, so it's been said
       if (!el) {
         leave = window.setTimeout(rest, 250);
         return;
@@ -180,6 +182,10 @@ export default function Stage({ only }: { only?: SceneName }) {
 
     shootRef.current = () => {
       if (still.matches) return;
+      if (hold?.scene === "welcome") {
+        hold = null;
+        rest();
+      }
       // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
         beat = 0;
@@ -226,10 +232,6 @@ export default function Stage({ only }: { only?: SceneName }) {
     run();
 
     return () => {
-      if (!only) {
-        pageBall.now = null;
-        reel.grey = null;
-      }
       off.abort();
       size.disconnect();
       seen.disconnect();
@@ -239,6 +241,8 @@ export default function Stage({ only }: { only?: SceneName }) {
       clearTimeout(fact);
       clearInterval(tour);
       cancelAnimationFrame(frame);
+      clearTimeout(bow);
+      if (!only) delete document.documentElement.dataset.welcome;
     };
   }, [only]);
 
@@ -256,6 +260,10 @@ export default function Stage({ only }: { only?: SceneName }) {
     <div className="stage" data-kind="hoop">
       <button type="button" aria-label="Shoot the basketball" onClick={() => shootRef.current()}>
         <canvas ref={canvasRef} />
+        {/* where lil jeff doesn't stand on this picture, he comes up behind it just to say hello */}
+        <span className="peek" aria-hidden="true">
+          <span className="jeff" />
+        </span>
       </button>
       <div className="under-art">
         <p ref={captionRef} aria-hidden="true" />
