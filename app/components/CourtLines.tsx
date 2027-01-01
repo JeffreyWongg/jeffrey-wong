@@ -193,17 +193,24 @@ export default function CourtLines() {
       }
       for (const p of [...game.players].sort((a, b) => at(a.x, a.y)[1] - at(b.x, b.y)[1])) {
         const [x, y, size] = at(p.x, p.y);
-        const big = size ?? 1;
+        const big = show ? size ** 0.65 : 1; // from high up they'd be lost in the crowd at their true size
         const least = p.team === 0 ? warm : pale;
         g.globalAlpha = strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
         const turn = facing(p, x);
         const body = cheer && !show && !p.ball ? { ...p, act: { what: "cheer" as const, t: 0.2 + ((now / 1000 + p.run * 0.2) % 0.45) } } : p;
+        if (show?.night && show.bright > 0.05) {
+          const solid = g.globalAlpha;
+          g.globalAlpha = show.bright;
+          g.fillStyle = "#13100c";
+          for (const [i, j, wide] of figure(pose(body), turn, big)) g.fillRect(whole(x) + (i - 1) * DOT, whole(y) + (j - 1) * DOT, (wide + 2) * DOT, 3 * DOT);
+          g.globalAlpha = solid;
+        }
         const held = person(body, x, y, turn, big, (part) => (part === "j" && p.team === 0 ? accent : ink));
         if (held) ball(x + held[0] * turn * DOT * big, y, held[1], big);
       }
       if (!game.players.some((p) => p.ball)) {
         const [x, y, size] = at(game.ball.x, game.ball.y);
-        ball(x, y, game.ball.z, size ?? 1);
+        ball(x, y, game.ball.z, show ? size ** 0.65 : 1);
       }
       if (!show) splash(at, now);
     };

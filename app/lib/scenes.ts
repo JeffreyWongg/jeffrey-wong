@@ -1993,18 +1993,94 @@ const printer: Draw = (c, w, h, t) => {
   box(-21, 39, 12, 2, "#000");
 };
 
-/** The first thing the picture says. The letters do the wave, like a crowd: each one jumps in turn and is orange in the air. */
+/** The hoop picture's sizes: the ball, and the floor it bounces on. */
+export function hoop(w: number, h: number) {
+  const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
+  return { u, r: u * 0.2, x: w * 0.28, floor: h - Math.max(6, Math.round(h * 0.13)) };
+}
+
+/** When the ball hits each word, and when it lands in the hoop picture, in seconds. */
+const HITS = [0.34, 0.62, 1.04, 1.32];
+export const WELCOME = 2.15;
+/** The first thing the picture says. A basketball bounces across the screen and knocks each word in, then it goes up and
+ * comes down as the ball in the hoop picture. Here `t` starts at 0 when the welcome does. */
 const welcome: Draw = (c, w, h, t) => {
-  const word = letter(site.welcome);
-  const scale = Math.max(1, Math.floor(Math.min((w * 0.86) / word.w, (h * 0.6) / word.h)));
-  const top = Math.round((h - word.h * scale) / 2 + scale * 0.75);
-  let x = Math.round((w - word.w * scale) / 2);
-  [...site.welcome].forEach((char, i) => {
-    const jump = clamp01((mod(t, 1.5) - i * 0.06) / 0.34);
-    const up = Math.sin(jump * Math.PI);
-    words(c, char, x, top - Math.round(up * 1.5 * scale), scale, up > 0.25 ? hot(1) : ink(1));
-    x += (char === " " ? 4 : 6) * scale;
+  // bulbs run round the edge, like the sign outside an arena
+  const [across, down] = [Math.floor((w - 8) / 8), Math.floor((h - 8) / 8)];
+  const [gx, gy] = [(w - 8) / across, (h - 8) / down];
+  const bulb = (n: number, x: number, y: number) => {
+    const on = mod(n - Math.floor(t * 14), 4) === 0;
+    c.fillStyle = on ? hot(1) : ink(0.5);
+    const s = on ? 3 : 2;
+    c.fillRect(Math.round(x), Math.round(y), s, s);
+  };
+  for (let i = 0; i < across; i++) {
+    bulb(i, 3 + i * gx, 3);
+    bulb(across + down + i, w - 5 - i * gx, h - 5);
+  }
+  for (let j = 0; j < down; j++) {
+    bulb(across + j, w - 5, 3 + j * gy);
+    bulb(across * 2 + down + j, 3, h - 5 - j * gy);
+  }
+
+  const lines = site.welcome;
+  const wide = Math.max(...lines.map((line) => letter(line.join(" ")).w));
+  const fit = (rows: number) => Math.max(1, Math.floor(Math.min((w - 26) / wide, (h - 20) / (rows * 9 - 2))));
+  // a wide, short picture shows one line at a time, so the words can be big
+  const rows = fit(lines.length) < fit(1) ? 1 : lines.length;
+  const scale = fit(rows);
+  const top = Math.round((h - (rows * 9 - 2) * scale) / 2);
+  const spots = lines.flatMap((line, row) => {
+    let x = Math.round((w - letter(line.join(" ")).w * scale) / 2);
+    return line.map((word) => {
+      const left = x;
+      x += (word.length * 6 + 4) * scale;
+      return { word, left, row, top: top + (rows > 1 ? row * 9 * scale : 0), x: left + ((word.length * 6 - 1) * scale) / 2 };
+    });
   });
+  const off = spots.map(({ row }) => (rows > 1 ? Infinity : (HITS[spots.findIndex((s) => s.row > row)] ?? Infinity) - 0.2)); // just before the next line takes its place
+  spots.forEach(({ word, left, top, x }, i) => {
+    const since = t - HITS[i];
+    if (since < 0) return;
+    // it spreads from where the ball hit: every letter jumps, orange, and comes down cream
+    [...word].forEach((char, n) => {
+      const at = left + n * 6 * scale;
+      const k = (since - Math.abs(at + 2.5 * scale - x) / (w * 1.5)) / 0.3;
+      if (k < 0) return;
+      // a little hop, and it falls out of the picture, from the left
+      const out = Math.max(0, t - off[i] - at / (w * 8));
+      const fall = out * out * h * 46 - out * h * 2.4;
+      if (fall > h) return;
+      words(c, char, at, top + Math.round(fall - Math.sin(clamp01(k) * Math.PI) * 2.2 * scale), scale, k < 0.75 ? hot(1) : ink(1));
+    });
+    // and a few dots fly off
+    for (let n = 0; n < 10 && since < 0.3; n++) {
+      const a = (n / 10) * TAU;
+      const far = (4 + since * 60) * (h / 62);
+      c.fillStyle = n % 2 ? ink(1) : hot(1);
+      c.fillRect(Math.round(x + Math.cos(a) * far * 1.5), Math.round(top + 3.5 * scale + Math.sin(a) * far), 2, 2);
+    }
+  });
+
+  if (t >= WELCOME) return; // from here it's the hoop picture's ball
+  const end = hoop(w, h);
+  const small = Math.max(5, scale * 2.6);
+  const stops = [{ at: 0, x: w * 0.1, y: -small * 2, r: small }, ...spots.map((s, i) => ({ at: HITS[i], x: s.x, y: s.top + 3.5 * scale, r: small })), { at: WELCOME, x: end.x, y: end.floor - end.r, r: end.r }];
+  const n = Math.max(1, stops.findIndex((s) => s.at > t));
+  const [a, b] = [stops[n - 1], stops[n]];
+  const k = clamp01((t - a.at) / (b.at - a.at));
+  const over = n === 1 ? 0 : n === stops.length - 1 ? h * 1.25 : h * 0.42;
+  const r = a.r + (b.r - a.r) * k;
+  const x = a.x + (b.x - a.x) * k;
+  const y = a.y + (b.y - a.y) * (n === 1 ? k * k : k) - 4 * over * k * (1 - k);
+  dot(c, x, y, r + 2, "#000");
+  for (let j = Math.floor(-r); j <= r; j++)
+    for (let i = Math.floor(-r); i <= r; i++) {
+      const v = ballShade(i / r, j / r, t * 9);
+      if (v < 0) continue;
+      c.fillStyle = hot(v / 255);
+      c.fillRect(Math.round(x + i), Math.round(y + j), 1, 1);
+    }
 };
 
 export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
@@ -2166,6 +2242,13 @@ export class Ball {
   private sprite: HTMLCanvasElement | null = null;
   private wild: number | null = null;
 
+  /** It comes down from the welcome, onto its own spot. */
+  land() {
+    this.shot = null;
+    this.fresh = true;
+  }
+  private fresh = false;
+
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
     this.shot = { t0: t, x: this.x, y: this.y, bounces: 0, scored: false };
@@ -2180,14 +2263,17 @@ export class Ball {
   draw(c: Ctx, w: number, h: number, t: number, aim: number | null) {
     const dt = Math.min(0.05, Math.max(0, t - this.last));
     this.last = t;
-    const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
-    const r = u * 0.2;
-    const floor = h - Math.max(6, Math.round(h * 0.13));
+    const { u, r, x, floor } = hoop(w, h);
     const half = r * 1.25;
     const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
-    if (this.x < 0) this.x = w * 0.28;
+    if (this.x < 0) this.x = x;
 
     const fall = u * 5.2; // gravity
+    if (this.fresh) {
+      // it has just come down, so it bounces
+      this.fresh = false;
+      [this.x, this.up, this.vx, this.vy] = [x, 0, 0, -Math.sqrt(2 * fall * u * 0.6)];
+    }
     if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;

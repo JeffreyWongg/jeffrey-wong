@@ -731,10 +731,10 @@ body:has(.beam[data-on]) .me { z-index: 3; }
   }
 }
 
-/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "land" when the page prints, then "up" for lil
-   jeff. The arena is behind the page, and .intro takes every tap until it's over, so skipping never presses a link underneath */
+/* The way in; Intro.tsx sets data-intro while it plays: "wait", "on", "land" when the big picture prints, "up" for lil
+   jeff, then "open" when the rest of the page comes. The arena is behind the page, and .intro takes every tap until the page is open, so skipping never presses a link underneath */
 .intro, .arena { display: none; }
-[data-intro] .intro { display: block; position: fixed; inset: 0; z-index: 5; }
+[data-intro]:not([data-intro="open"]) .intro { display: block; position: fixed; inset: 0; z-index: 5; }
 [data-intro] .arena { display: block; }
 .arena canvas { position: fixed; z-index: -3; top: 0; left: 0; width: 100%; height: 100lvh; pointer-events: none; }
 .arena strong { position: fixed; z-index: -1; inset: 9svh 0 auto; text-align: center; color: #f1e8d8; font: 400 clamp(3rem, 9vw, 6rem)/0.8 var(--font-jersey), monospace; }
@@ -742,18 +742,18 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 :is([data-intro="wait"], [data-intro="on"]) :is(.column, .court.floor), [data-intro="wait"] .court { visibility: hidden; }
 /* the players run on the arena's floor, then behind the pictures, as they do on the page */
 [data-intro] .court { z-index: -2; --behind: calc(0.5 + 0.5 * var(--lights, 1)); }
-:is([data-intro="land"], [data-intro="up"]) .court.floor { opacity: var(--court); }
+:is([data-intro="land"], [data-intro="up"], [data-intro="open"]) .court.floor { opacity: var(--court); }
 [data-theme="home"][data-intro="wait"] body { background: #13100c; } /* the arena is dark by day too */
 [data-intro="wait"] .column { animation: late 0s 5s forwards; } /* if the script never comes, the page still does */
 @keyframes late { to { visibility: visible; } }
 /* lil jeff waits until the page is there, then hops up at once, and his bubble follows */
-[data-intro]:not([data-intro="up"]) .chat, [data-intro] .tag { visibility: hidden; }
-[data-intro]:not([data-intro="up"]) .me .jeff, [data-intro] .tag { animation: none; }
+[data-intro]:not([data-intro="up"], [data-intro="open"]) .chat, [data-intro] .tag { visibility: hidden; }
+[data-intro]:not([data-intro="up"], [data-intro="open"]) .me .jeff, [data-intro] .tag { animation: none; }
 [data-filmed] .me .jeff { animation-delay: 0s; animation-duration: 5s, var(--hop, 0.45s); }
 /* on phones he comes up with his desk, from under the bottom edge */
-[data-intro]:not([data-intro="up"]) .tabs { visibility: hidden; }
-[data-intro]:not([data-intro="up"]) body::after { visibility: hidden; }
-[data-intro="up"] .tabs { animation: desk calc(var(--hop, 0.45s) / 1.5) steps(6) backwards; }
+[data-intro]:not([data-intro="open"]) .tabs { visibility: hidden; }
+[data-intro]:not([data-intro="open"]) body::after { visibility: hidden; }
+[data-intro="open"] .tabs { animation: desk calc(var(--hop, 0.45s) / 1.5) steps(6) backwards; }
 @keyframes desk { from { translate: 0 calc(100% + var(--float) + 6rem); } }
 /* The welcome: the big picture says it while lil jeff pops up behind it, and his bubble waits its turn. Stage.tsx sets
    data-welcome: "on", then "over" for a moment. Where he lives somewhere else, in the corner or at his desk, he comes up
@@ -764,7 +764,7 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 @media (min-width: 360px) and (max-width: 1239px), (min-width: 360px) and (pointer: coarse) {
   .peek { display: block; position: absolute; right: 0.5rem; bottom: 100%; width: 68px; height: 74px; overflow: hidden; pointer-events: none; }
   .peek .jeff { --tall: 88px; display: block; position: absolute; left: -10px; top: 0; margin: 0; translate: 0 74px; transition: translate 0.25s steps(6); }
-  [data-welcome="on"]:not([data-intro]) .peek .jeff, [data-welcome="on"][data-intro="up"] .peek .jeff { translate: 0 0; transition-duration: 0.45s; }
+  [data-welcome="on"]:not([data-intro]) .peek .jeff, [data-welcome="on"]:is([data-intro="up"], [data-intro="open"]) .peek .jeff { translate: 0 0; transition-duration: 0.45s; }
   [data-welcome] .me { visibility: hidden; animation: none; }
   :root[data-welcome] .tabs :is(.plate, .tag) { opacity: 0; visibility: hidden; animation: none; }
   :root[data-welcome] .tabs .face { height: 0; }

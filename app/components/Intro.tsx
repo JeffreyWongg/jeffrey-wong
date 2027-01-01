@@ -4,22 +4,27 @@ import { useEffect, useRef } from "react";
 import { site } from "../lib/content";
 import { BAYER, CELL, house, isRoomy, shows } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
+import { WELCOME } from "../lib/scenes";
 import { clamp, drawStadium, onFloor } from "../lib/stadium";
 
 const APPEAR = 0.3; // seconds: the arena comes out of the dark, dot by dot
 const FLIGHT = 3.2; // the camera stops right above the court
-const PAGE = 2.6; // the page starts to print
-const DONE = 3.4; // all of it is there, and lil jeff hops up
-const LONG = 3.9; // the lights are down
-const HELLO = 2; // the big picture says hello for this long once the page is there, then it's the hoop
+const SCREEN = 2.6; // the big picture starts to print, alone in the dark
+const LANDED = 3.4; // the court is the page's own now
+const HELLO = 2.85; // lil jeff hops up behind it, and it welcomes them
+const OPEN = HELLO + WELCOME; // the ball lands in the hoop picture, and the page prints outwards from there
+const PRINT = 0.35; // how long each part of it takes
+const SPREAD = 0.45; // how much later the furthest part starts
+const DIM = 3.9; // the players are as faint as they stay
+const LONG = OPEN + PRINT + SPREAD;
 const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them
 const HOT = 0x3880ff;
 const DARK = 0x0c1013;
 const soft = (t: number, a: number, b: number) => clamp((t - a) / (b - a)) ** 2 * (3 - 2 * clamp((t - a) / (b - a)));
 
-/** Stage.tsx puts the welcome on the big picture for this many seconds. */
-const welcome = (seconds: number) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds } }));
+/** Stage.tsx puts the welcome on the big picture: lit and empty while it waits, then the whole thing. */
+const welcome = (wait: boolean) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds: wait ? 60 : WELCOME, wait } }));
 
 /** Lets the page through one dot at a time: `step` of every 16 are open, in the order every picture here is printed in. */
 const mask = (step: number, left: number, top: number) =>
@@ -53,6 +58,8 @@ export default function Intro() {
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
       let frame = 0;
+      let said = 0; // 1: the picture waits for them, 2: it has welcomed them
+      const parts: { el: HTMLElement; left: number; top: number; late: number; step: number }[] = [];
       stop = () => {
         off.abort();
         cancelAnimationFrame(frame);
@@ -60,7 +67,11 @@ export default function Intro() {
         for (const made of ["--court", "--lights"]) root.style.removeProperty(made);
         house.lights = house.show = null;
         house.paint?.();
-        if (said > HELLO) welcome((said = HELLO)); // cut short, so the page is there now
+        if (said === 1) welcome(!(said = 2)); // cut short, so the page is there now
+        for (const { el } of parts) {
+          el.style.removeProperty("visibility");
+          el.style.removeProperty("mask");
+        }
         delete root.dataset.intro;
       };
       root.style.removeProperty("--hop");
@@ -74,6 +85,14 @@ export default function Intro() {
       const half = page.offsetWidth / 2;
       const roomy = isRoomy(W, half);
       const { left, top } = page.getBoundingClientRect();
+      // everything but the big picture and lil jeff waits, and the nearest parts come first
+      const from = page.querySelector(".stage > button")?.getBoundingClientRect() ?? page.getBoundingClientRect();
+      const middle = from.top + from.height / 2;
+      for (const el of page.querySelectorAll<HTMLElement>(".top, main > p, .under-art, .story > *, .foot")) {
+        const box = el.getBoundingClientRect();
+        el.style.visibility = "hidden";
+        parts.push({ el, left: box.left, top: box.top, late: clamp(Math.abs(box.top + box.height / 2 - middle) / H) * SPREAD, step: 0 });
+      }
       const day = root.dataset.theme === "home";
       const pack = (colour: number, alpha: number) => ((Math.round(alpha * 255) << 24) | colour) >>> 0;
       const img = out.createImageData(W, H);
@@ -108,20 +127,26 @@ export default function Intro() {
       let rate = 1;
       let last = 0;
       let open = -1;
-      let said = 0;
       const show = (seconds: number) => {
-        const { fly, dawn } = t < DONE ? print(t) : { fly: 1, dawn: 1 };
+        const { fly, dawn } = t < LANDED ? print(t) : { fly: 1, dawn: 1 };
         name.style.opacity = String(1 - clamp(fly * 5 - 1.6));
-        const printed = clamp((t - PAGE) / (DONE - PAGE));
+        const printed = clamp((t - SCREEN) / 0.5);
         const step = Math.ceil(printed * 16);
         if (printed && step !== open) page.style.mask = step < 16 ? mask(step, left, top) : "none";
         open = step;
-        const part = t >= DONE ? "up" : printed ? "land" : "on";
+        for (const p of parts) {
+          const now = Math.ceil(clamp((t - OPEN - p.late) / PRINT) * 16);
+          if (now === p.step) continue;
+          p.step = now;
+          p.el.style.visibility = "visible";
+          p.el.style.mask = now < 16 ? mask(now, p.left, p.top) : "none";
+        }
+        const part = t >= OPEN ? "open" : t >= HELLO ? "up" : printed ? "land" : "on";
         if (root.dataset.intro !== part) root.dataset.intro = part;
-        const real = clamp((t - FLIGHT) / (DONE - FLIGHT));
+        const real = clamp((t - FLIGHT) / (LANDED - FLIGHT));
         root.style.setProperty("--court", String(real));
         canvas.style.opacity = String(1 - real);
-        const bright = 1 - soft(t, PAGE, LONG);
+        const bright = 1 - soft(t, SCREEN, DIM);
         root.style.setProperty("--lights", String(bright));
         const first = !house.show;
         house.show = {
@@ -140,8 +165,8 @@ export default function Intro() {
         const gone = Math.min(0.05, last ? (now - last) / 1000 : 0);
         last = now;
         t += gone * rate;
-        if (!said) welcome((said = 60)); // it's already up when the page prints
-        if (said > HELLO && t >= DONE) welcome((said = HELLO));
+        if (!said) welcome(!!(said = 1)); // it's already up when the picture prints
+        if (said === 1 && t >= HELLO) welcome(!(said = 2));
         if (t >= LONG) return stop();
         show(gone); // the game keeps its own pace while the rest hurries
         frame = requestAnimationFrame(tick);

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
 import { GRID, inks, print, PX } from "../lib/dither";
-import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
+import { Ball, hoop, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
@@ -48,6 +48,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     let beat = 0;
     let stop = 0;
     let fact = 0;
+    let hello = Infinity; // when the welcome starts
     let bow = 0;
     let quiet = 0; // no scenes until then, so a shot can finish
     let hold: { scene: SceneName; until: number } | null = null;
@@ -66,7 +67,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
       if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, aim);
-      else drawScene(name, pen, w, h, t);
+      else drawScene(name, pen, w, h, name === "welcome" ? Math.max(0, seconds() - hello) : t);
       return pen.getImageData(0, 0, w, h).data;
     };
 
@@ -79,6 +80,12 @@ export default function Stage({ only }: { only?: SceneName }) {
       setPaper(colours.ink[1] < 128);
       const a = shade(now, t);
       const b = k < 1 ? shade(before, t) : a;
+      if (before === "welcome" && now === "ball" && k < 1) {
+        // the ball has landed, and its picture spreads out from there
+        const { x: cx, floor } = hoop(w, h);
+        const reach = ((seconds() - changed) / DISSOLVE) * (w * 1.1);
+        return void print(out, w, h, colours, (x, y) => (Math.hypot(x - cx, (y - floor) * 1.4) + (GRID[((y >> 1) & 3) * 4 + ((x >> 1) & 3)] / 255) * w * 0.2 < reach + 24 ? a : b));
+      }
       // blocks of 4 dots flip from the old scene to the new one
       print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
     };
@@ -130,10 +137,9 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
 
     const over = (e: Event) => {
-      if (only) return;
+      if (only || hold?.scene === "welcome" || document.documentElement.dataset.intro) return; // a pointer that happens to be there doesn't cut the way in short
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
       clearTimeout(leave);
-      if (el && hold?.scene === "welcome") hold = null; // they've started looking around, so it's been said
       if (!el) {
         leave = window.setTimeout(rest, 250);
         return;
@@ -182,10 +188,7 @@ export default function Stage({ only }: { only?: SceneName }) {
 
     shootRef.current = () => {
       if (still.matches) return;
-      if (hold?.scene === "welcome") {
-        hold = null;
-        rest();
-      }
+      if (hold?.scene === "welcome") return;
       // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
         beat = 0;
@@ -220,10 +223,18 @@ export default function Stage({ only }: { only?: SceneName }) {
       (e) => {
         if (!(e instanceof CustomEvent) || !isScene(e.detail.scene)) return;
         hold = { scene: e.detail.scene, until: seconds() + e.detail.seconds };
+        if (e.detail.scene === "welcome") hello = e.detail.wait ? Infinity : seconds();
         clearTimeout(leave);
         rest();
         clearTimeout(done);
-        done = window.setTimeout(rest, e.detail.seconds * 1000 + 50);
+        done = window.setTimeout(
+          () => {
+            if (hold?.scene === "welcome") ball.land();
+            hold = null;
+            rest();
+          },
+          e.detail.seconds * 1000,
+        );
       },
       opts,
     );
