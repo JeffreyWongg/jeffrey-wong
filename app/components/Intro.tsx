@@ -24,7 +24,7 @@ const DARK = 0x0c1013;
 const soft = (t: number, a: number, b: number) => clamp((t - a) / (b - a)) ** 2 * (3 - 2 * clamp((t - a) / (b - a)));
 
 /** Stage.tsx keeps the ball out of the big picture until the welcome is over. */
-const welcome = (wait: boolean) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds: wait ? 60 : WELCOME } }));
+const welcome = (on: boolean) => dispatchEvent(new CustomEvent("say", { detail: { scene: "welcome", seconds: on ? 60 : 0 } }));
 
 /** Lets the page through one dot at a time: `step` of every 16 are open, in the order every picture here is printed in. */
 const mask = (step: number, left: number, top: number) =>
@@ -58,7 +58,7 @@ export default function Intro() {
       const off = new AbortController();
       const opts = { signal: off.signal, passive: true };
       let frame = 0;
-      let said = 0; // 1: the picture waits for them, 2: lil jeff is welcoming them
+      let said = 0; // 1: the picture waits without its ball, 2: the ball is in
       const parts: { el: HTMLElement; left: number; top: number; late: number; step: number }[] = [];
       stop = () => {
         off.abort();
@@ -67,7 +67,7 @@ export default function Intro() {
         for (const made of ["--court", "--lights"]) root.style.removeProperty(made);
         house.lights = house.show = null;
         house.paint?.();
-        if (said === 1) welcome(!(said = 2)); // cut short, so the page is there now
+        if (said === 1) welcome(!(said = 2)); // cut short
         for (const { el } of parts) {
           el.style.removeProperty("visibility");
           el.style.removeProperty("mask");
@@ -166,7 +166,7 @@ export default function Intro() {
         last = now;
         t += gone * rate;
         if (!said) welcome(!!(said = 1)); // it's already up when the picture prints
-        if (said === 1 && t >= HELLO) welcome(!(said = 2));
+        if (said === 1 && t >= OPEN) welcome(!(said = 2));
         if (t >= LONG) return stop();
         show(gone); // the game keeps its own pace while the rest hurries
         frame = requestAnimationFrame(tick);
