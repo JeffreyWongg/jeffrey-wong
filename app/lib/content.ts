@@ -31,6 +31,8 @@ export type Entry = {
   scene: SceneName;
   name: string;
   year: string;
+  /** Who built it, beside the date. */
+  team?: string;
   status?: string;
   oneLiner: string;
   /** For the work list: what a project does, or a job's title. */
@@ -301,11 +303,12 @@ export const projects: Entry[] = [
     scene: "future",
     name: "Uncle",
     year: "Nov 2026",
+    team: "in 36 hours by a team of three",
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
     notes: [
-      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice. Built in 36 hours by a team of three." },
+      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice." },
       { label: "my part", text: "The live voice loop, from what you say to your cloned voice, and fine-tuning the model with LoRA. My teammates built the simulation and the 3D head." },
       { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes the replies, and a simulation of 5,000 possible lives fills in the numbers. 0 made-up numbers in 200 test chats." },
       { label: "hard part", text: "The wait before it speaks. Sending the reply sentence by sentence cut the median from 2.8 to 2.3 seconds." },
@@ -326,11 +329,12 @@ export const projects: Entry[] = [
     scene: "artery",
     name: "Aortic Branch Detection",
     year: "Sep 2026",
+    team: "by a team of three",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
       "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
-      { label: "what it is", text: "You give it a CT scan and an outline of the aorta, and it finds the arteries branching off: where they start, where they go and how wide they are. Built by a team of three." },
+      { label: "what it is", text: "You give it a CT scan and an outline of the aorta, and it finds the arteries branching off: where they start, where they go and how wide they are." },
       { label: "my part", text: "I built the part that reads the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
       { label: "how it works", text: "It floods outward from the aorta and splits branches that touch. Then a rule-based scorer keeps or drops each one and writes down why. A scan takes 8.3 seconds on average." },
       { label: "hard part", text: "The real scans didn't come with confirmed answers, so I had to make 32 synthetic ones. We got 0.97 precision and 0.94 recall on those, but that tests the geometry, not real patients." },
@@ -350,11 +354,12 @@ export const projects: Entry[] = [
     scene: "music",
     name: "Sinatra",
     year: "Feb 2026",
+    team: "at QHacks by a team of three",
     oneLiner: "Hum something, get a song.",
     description:
       "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
     notes: [
-      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
+      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick." },
       { label: "my part", text: "The chat assistant, which can add a track when you ask for one, and the Three.js visualizer with video export. I also worked on the Supabase accounts that save your songs." },
       { label: "how it works", text: "Basic Pitch turns the recording into notes, the app snaps them to your key and grid, and FluidSynth plays them as any General MIDI instrument." },
     ],
@@ -372,12 +377,13 @@ export const projects: Entry[] = [
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
+    team: "by a team of four",
     oneLiner: "A simulated prediction market where the traders are AI agents.",
     description:
       "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
     notes: [
       { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents trade on the answer. It's a simulation, with no real money." },
-      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
+      { label: "my part", text: "I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
       { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
     ],
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
@@ -393,11 +399,12 @@ export const projects: Entry[] = [
     scene: "routes",
     name: "4WARD",
     year: "Oct 2026",
+    team: "by a team of three",
     oneLiner: "Four AI agents race to plan your trip across Toronto.",
     description:
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
     notes: [
-      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. Built by a team of three." },
+      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable." },
       { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
       { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini. A routing engine built on real transit schedules works out every time and fare, so none of the numbers come from the AI." },
     ],
@@ -415,11 +422,12 @@ export const projects: Entry[] = [
     scene: "globe",
     name: "BeaverTrails",
     year: "Mar 2026",
+    team: "by a team of four",
     oneLiner: "Plans your trip across Canada, then lets you look around first.",
     description:
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
     notes: [
-      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route with lesser-known stops you can look around in 360 degrees. Built by a team of four." },
+      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route with lesser-known stops you can look around in 360 degrees." },
       { label: "my part", text: "The itinerary planning, the accounts with Auth0, and a step that takes TikToks as input." },
       { label: "how it works", text: "Gemini turns a short survey into an itinerary, and Mapbox checks every location before it goes on the 3D globe." },
     ],

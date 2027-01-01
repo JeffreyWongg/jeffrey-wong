@@ -10,7 +10,7 @@ const works = [...projects, paper].map((e) => ({
   slug: e.slug,
   name: e.name,
   short: `project: ${e.name}, ${e.year}. ${e.oneLiner} ${e.description} ${e.result ?? ""} ${tools(e.stack)}`,
-  more: e.notes?.map((note) => `${note.label}: ${note.text}`).join(" ") ?? "",
+  more: [e.team && `built ${e.team}.`, ...(e.notes ?? []).map((note) => `${note.label}: ${note.text}`)].filter(Boolean).join(" "),
 }));
 
 /** Which panel each of those facts lives in, so an answer can open it. */
