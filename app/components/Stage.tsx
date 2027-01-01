@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
-import { pageBall, reel } from "../lib/ball";
 import { GRID, inks, print, PX } from "../lib/dither";
 import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
@@ -71,10 +70,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
 
     const paint = () => {
-      if (!w || !h) {
-        if (!only) pageBall.now = null;
-        return;
-      }
+      if (!w || !h) return;
       wind();
       const t = still.matches ? 4.3 : seconds();
       const k = still.matches ? 1 : (seconds() - changed) / DISSOLVE;
@@ -84,11 +80,6 @@ export default function Stage({ only }: { only?: SceneName }) {
       const b = k < 1 ? shade(before, t) : a;
       // blocks of 4 dots flip from the old scene to the new one
       print(out, w, h, colours, (x, y) => (GRID[((y >> 2) & 3) * 4 + ((x >> 2) & 3)] / 255 < k ? a : b));
-      if (only) return;
-      reel.grey = { w, h, data: a };
-      const box = now === "ball" ? canvas.getBoundingClientRect() : null;
-      const at = ball.spot;
-      pageBall.now = box ? { x: box.left + at.x * PX, y: box.top + at.y * PX, r: at.r * PX, spin: at.spin } : null;
     };
 
     const tick = (ms: number) => {
@@ -226,10 +217,6 @@ export default function Stage({ only }: { only?: SceneName }) {
     run();
 
     return () => {
-      if (!only) {
-        pageBall.now = null;
-        reel.grey = null;
-      }
       off.abort();
       size.disconnect();
       seen.disconnect();

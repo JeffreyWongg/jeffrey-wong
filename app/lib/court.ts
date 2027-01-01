@@ -17,12 +17,11 @@ export const isRoomy = (width: number, half: number) => width / 2 - half > 200;
 /** How much of the court shows at x. Without open court beside the page, it shows through behind the words instead, thinner. */
 export const shows = (x: number, width: number, half: number) => (isRoomy(width, half) ? open(x, width, half) : 0.7);
 
-/** Where the way in wants the players, and how they look there. Distances are CSS pixels from the middle of the window. */
+/** Where the way in wants the players, and how they look there. On the screen, distances are CSS pixels from the middle of the window. */
 export type Show = {
-  /** from a place on the floor to the place on the screen, and how far round the ball that is: past 1.45 it's over the edge */
+  /** from a place on the floor, in feet, to the place on the screen, and how big things are there: 1 is the page's own size */
   place: (x: number, y: number) => [number, number, number];
-  size: number; // how big the floor is; 1 is the page's own size
-  bare: boolean; // the leather is nearly gone, so orange can be seen on it again
+  night: boolean; // the arena is dark even when the page is light
   bright: number; // 1 is full strength, 0 is how the page shows them
   arrived: number; // how much of the real court is there, with its fans and its referee
 };

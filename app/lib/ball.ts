@@ -14,9 +14,3 @@ export function ballShade(x: number, y: number, spin: number) {
   const light = Math.max(0, -x * 0.5 - y * 0.62 + z * 0.6);
   return seam < 0.055 ? 0 : 255 * Math.min(1, 0.26 + light * 0.95);
 }
-
-/** Where the ball on the page is right now, in CSS pixels, or null while the art shows something else. */
-export const pageBall: { now: { x: number; y: number; r: number; spin: number } | null } = { now: null };
-
-/** The hoop picture's drawing before it's printed, shared with the way in. Stage.tsx keeps it up to date. */
-export const reel: { grey: { w: number; h: number; data: Uint8ClampedArray } | null } = { grey: null };
