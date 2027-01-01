@@ -14,7 +14,7 @@ export function review() {
     box.append(made);
     return made;
   };
-  const state = { slow: false, half: false, late: false, loop: false };
+  const state = { slow: false, half: true, late: false, loop: false };
   let last: Bench = {};
   let timer = 0;
   const play = (bench: Bench) => {
@@ -34,6 +34,7 @@ export function review() {
     const label = document.createElement("label");
     const input = document.createElement("input");
     input.type = "checkbox";
+    input.checked = state[key];
     input.onchange = () => void (state[key] = input.checked);
     label.append(input, ` ${text}`);
     into.append(label);

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { reel } from "../lib/ball";
-import { house } from "../lib/court";
+import { house, isRoomy } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
 import { ease, leather, makeSheet, onScreen, shape, type Box, type Grey } from "../lib/sheet";
 import { stills, type StillName } from "../lib/stills";
@@ -42,7 +42,7 @@ function readWords(page: HTMLElement, w: number, h: number, wide: number) {
   const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
   for (let node = walk.nextNode(); node; node = walk.nextNode()) {
     const [text, el] = [node.textContent ?? "", node.parentElement];
-    if (!el || !text.trim() || el.closest(".chat, .sr-only") || !el.checkVisibility()) continue;
+    if (!el || !text.trim() || el.closest(".chat, .hand, .sr-only") || !el.checkVisibility()) continue;
     const style = getComputedStyle(el);
     if (style.color === ground) continue; // dark words on an orange tag: they come with their tag
     const [r, , b] = rgb(style.color);
@@ -122,6 +122,7 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
           dispatchEvent(new Event("introend"));
         }
       };
+      root.style.removeProperty("--hop");
       root.dataset.filmed = ""; // this is its entrance, so the page skips its own
       root.dataset.intro = "wait";
       scrollTo({ top: 0, behavior: "instant" });
@@ -133,6 +134,7 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       if (!reel.grey || performance.now() - begun > WAIT) return stop();
 
       const [w, h, sharp] = [court.offsetWidth, court.offsetHeight, devicePixelRatio];
+      const roomy = isRoomy(w, page.offsetWidth / 2);
       const snap = (n: number) => Math.round(n * sharp) / sharp; // the browser puts boxes on whole pixels
       const column = page.getBoundingClientRect();
       const [left, top] = [snap(column.left), snap(column.top)];
@@ -153,10 +155,14 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       });
       try {
         const style = getComputedStyle(art[0]);
+        const lined = getComputedStyle(court);
+        const day = root.dataset.theme === "home";
         const unit = (s: string) => rgb(s).map((n) => n / 255);
         const wide = w > 2000 ? 1 : 2;
-        const colours = { ink: unit(style.color), hot: unit(style.caretColor), pane: seen(style.backgroundColor) };
-        sheet = makeSheet(canvas, { w, h, half: column.width / 2, sharp, words: readWords(page, w, h, wide), wide, pictures, colours });
+        const word = unit(getComputedStyle(document.body).color);
+        const link = seen(getComputedStyle(root).getPropertyValue("--accent")).slice(0, 3);
+        const colours = { ink: unit(style.color), hot: unit(style.caretColor), pane: seen(style.backgroundColor), line: unit(lined.color), paint: unit(lined.caretColor), word, link, dark: word };
+        sheet = makeSheet(canvas, { w, h, half: column.width / 2, sharp, words: readWords(page, w, h, wide), wide, pictures, colours, day });
       } catch {
         stop(); // no graphics card: the page is simply there
         if (asked) dispatchEvent(new Event("nointro")); // but someone who pressed the button hears why
@@ -167,6 +173,7 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
       layer.current?.append(canvas);
 
       let t = bench.from ?? 0;
+      const each = bench.each ?? 1 / 30; // as often as the page redraws its own pictures: any faster and their dots flicker as they grow
       let rate = bench.rate ?? 1;
       let last = 0;
       let open = -1;
@@ -195,9 +202,9 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
             house.lights = lights;
             house.paint?.();
           }
-          root.style.setProperty("--court", String(Math.min(1, (t - LAND) / (PAGE - LAND))));
+          root.style.setProperty("--court", String(roomy ? Math.min(1, (t - LAND) / (PAGE - LAND)) : 1));
         }
-        const drawn = bench.each ? Math.floor(t / bench.each + 0.001) * bench.each : t;
+        const drawn = each ? Math.floor(t / each + 0.001) * each : t;
         people(landed ? t : drawn, seconds);
         played = t;
         sheet?.draw(landed ? t : drawn, [reel.grey, ...greys], landed, step / 16, bench.late ? 1 : 0);
@@ -212,7 +219,12 @@ export default function Intro({ stills: names }: { stills: StillName[] }) {
         show(bench.at !== undefined ? t - (played ?? t) : gone * (bench.rate ?? 1));
         frame = requestAnimationFrame(tick);
       };
-      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, () => void (rate = Math.max(rate, (LONG - t) / SKIP)), opts);
+      const hurry = () => {
+        if (rate > 1) return;
+        rate = Math.max(1, (LONG - t) / SKIP);
+        root.style.setProperty("--hop", `${0.45 / rate}s`); // lil jeff hurries too, or he'd still be on his way up at the end
+      };
+      for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, hurry, opts);
       frame = requestAnimationFrame(tick);
     };
 
