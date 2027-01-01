@@ -6,16 +6,16 @@ import { BAYER, CELL, house, isRoomy, shows } from "../lib/court";
 import { GRID, PX } from "../lib/dither";
 import { clamp, drawStadium, onFloor } from "../lib/stadium";
 
-const APPEAR = 0.3; // seconds: the arena comes out of the dark, dot by dot
-const FLIGHT = 3.2; // the camera stops right above the court
-const SCREEN = 2.6; // the big picture starts to print, alone in the dark
-const LANDED = 3.4; // the court is the page's own now
-const HELLO = 2.85; // lil jeff hops up behind it, and welcomes them
-const WELCOME = 1.9; // how long he has the place to himself
+const APPEAR = 0.2; // seconds: the arena comes out of the dark, dot by dot
+const FLIGHT = 1.85; // the camera stops right above the court
+const SCREEN = 1.5; // the big picture starts to print, alone in the dark
+const LANDED = 2; // the court is the page's own now
+const HELLO = 1.7; // lil jeff hops up behind it, and welcomes them
+const WELCOME = 1.6; // how long he has the place to himself
 const OPEN = HELLO + WELCOME; // the ball drops into the picture, and the page prints outwards from there
 const PRINT = 0.35; // how long each part of it takes
 const SPREAD = 0.45; // how much later the furthest part starts
-const DIM = 3.9; // the players are as faint as they stay
+const DIM = 2.4; // the players are as faint as they stay
 const LONG = OPEN + PRINT + SPREAD;
 const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them
@@ -99,7 +99,7 @@ export default function Intro() {
 
       const print = (t: number) => {
         const fly = clamp(t / FLIGHT);
-        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy });
+        drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy, t });
         const src = pen.getImageData(0, 0, w, h).data;
         // it ends as the page's own court: as faint, with the same dots, and cleared away behind the words
         const land = clamp((fly - 0.72) / 0.28);

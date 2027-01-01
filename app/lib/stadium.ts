@@ -2,8 +2,8 @@
 // Red channel = ink, green channel = accent, like the scenes. Units are feet, z is up.
 import { courtScale, LINES, MARKS, STROKES, upright } from "./court";
 import { letter } from "./floor";
+import { drawCity, drawLights, type P3 } from "./toronto";
 
-type P3 = [number, number, number];
 type Quad = { at: P3[]; mid: P3; face: P3; kind: "seat" | "wall" | "window" | "rim"; seg: number; row: number };
 
 const SEGS = 80;
@@ -91,6 +91,8 @@ export type Shot = {
   fly: number;
   /** Only the lines themselves, without the glow, as on narrow windows. */
   thin: boolean;
+  /** Seconds since it started: the floodlights come on, then the city's, and the cars drive. */
+  t: number;
 };
 
 /** The camera at one moment: where a point of the arena is on screen, in dots. */
@@ -98,15 +100,15 @@ function camera(w: number, h: number, fly: number) {
   const scale = courtScale(w, h);
   const focal = scale * END;
   // start far enough out to fit the whole building
-  const start = focal / ((w * (w > h ? Math.min(0.46, (h / w) * 0.8) : 0.84)) / 280);
-  const near = smooth(fly) ** 1.15;
+  const start = focal / ((w * (w > h ? Math.min(0.33, (h / w) * 0.56) : 0.72)) / 280);
+  const near = smooth(fly) ** 1.9;
   const far = start * (END / start) ** near;
-  // it opens looking down into the building, steep enough to see the whole floor over the near stands
-  const pitch = mix(0.86, Math.PI / 2, smooth(fly * 1.25));
+  // it opens low over the lake, with the city standing behind, then climbs over the rim and looks down
+  const pitch = mix(0.17, Math.PI / 2, smooth((fly - 0.08) * 1.35));
   // on a phone it finishes sideways, like the court behind the page
   const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.05))) * 0.5 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
   const lift = mix(22, 0, smooth(fly * 1.3));
-  const cy = h * mix(0.6, 0.5, smooth(fly));
+  const cy = h * mix(w > h ? 0.74 : 0.64, 0.5, smooth(fly * 1.3));
   const [sp, cp, st, ct] = [Math.sin(pitch), Math.cos(pitch), Math.sin(turn), Math.cos(turn)];
 
   const eye: P3 = [0, far * cp, lift + far * sp];
@@ -117,19 +119,27 @@ function camera(w: number, h: number, fly: number) {
     const d = far - (y * cp + up * sp);
     return [w / 2 + (focal * x) / d, cy - (focal * (up * cp - y * sp)) / d, d];
   };
-  return { spin, project, eye, far, cp, sp, lift };
+  return { spin, project, eye, far, cp, sp, lift, focal, pitch };
 }
 
-/** Where a spot on the floor is, in dots from the middle of the window, and how big things are there: 1 is the page's own size. */
+/** Where a spot on the floor is, in dots from the middle of the window, and how big things are there: 1 is the page's own
+ * size, and 0 is hidden by the near wall. */
 export function onFloor(x: number, y: number, w: number, h: number, fly: number): [number, number, number] {
-  const [a, b, d] = camera(w, h, fly).project([x, y, 0]);
-  return [a - w / 2, b - h / 2, END / d];
+  const { project, pitch } = camera(w, h, fly);
+  const [a, b, d] = project([x, y, 0]);
+  return [a - w / 2, b - h / 2, (END / d) * clamp((pitch - 0.62) / 0.12)];
 }
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t }: Shot) {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
-  const { spin, project, eye, far, cp, sp, lift } = camera(w, h, fly);
+  const view = camera(w, h, fly);
+  const { spin, project, eye, far, cp, sp, lift } = view;
+  const city = clamp((t - 0.05) / 0.35);
+  const outside = fly < 0.8; // from there on the camera is inside, and the stands hide the rest
+  if (outside) drawCity(c, w, h, view, "behind", city, t);
+
+  if (outside) drawLights(c, view, true, clamp(t / 0.3));
 
   // the floor and its lines
   const poly = (points: P3[], fill: string) => {
@@ -192,4 +202,7 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
     poly(at, fill);
   }
+  if (!outside) return;
+  drawLights(c, view, false, clamp(t / 0.3));
+  drawCity(c, w, h, view, "front", city, t);
 }
