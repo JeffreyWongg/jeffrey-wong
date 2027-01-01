@@ -740,8 +740,13 @@ body:has(.beam[data-on]) .me { z-index: 3; }
 @keyframes late { to { visibility: visible; } }
 /* lil jeff waits until the page is there, then hops up at once, and his bubble follows */
 [data-intro]:not([data-intro="up"]) .chat, [data-intro] .tag { visibility: hidden; }
-[data-intro]:not([data-intro="up"]) .me .jeff, [data-intro] .me .tag { animation: none; }
-[data-filmed] .me .jeff { animation-delay: 0s; }
+[data-intro]:not([data-intro="up"]) .me .jeff, [data-intro] .tag { animation: none; }
+[data-filmed] .me .jeff { animation-delay: 0s; animation-duration: 5s, var(--hop, 0.45s); }
+/* on phones he comes up with his desk, from under the bottom edge */
+[data-intro]:not([data-intro="up"]) .tabs { visibility: hidden; }
+[data-intro]:not([data-intro="up"]) body::after { visibility: hidden; }
+[data-intro="up"] .tabs { animation: desk calc(var(--hop, 0.45s) / 1.5) steps(6) backwards; }
+@keyframes desk { from { translate: 0 calc(100% + var(--float) + 6rem); } }
 .taps, .list { display: none; }
 
 /* 404 */
