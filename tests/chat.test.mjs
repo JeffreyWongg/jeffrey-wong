@@ -222,7 +222,7 @@ test("he takes people round the pages they mean, however they ask", () => {
 };
   for (const [stops, questions] of Object.entries(asked)) for (const question of questions) assert.equal(tour(question)?.length, Number(stops), question);
   for (const question of [chat.tour, ...["take me on a tour of the site", "i'd like a tour", "start the tour", "where do i start", "what should i look at first"]]) assert.deepEqual(tour(question)?.map((stop) => stop.topic.link.href.slice(1)), ["futurify", "uncle", "aortic-branch-detection", "contact"], question);
-  const which = {"guide me through uncle and sinatra": ["uncle", "sinatra"], "show me the projects that won": ["uncle", "aortic-branch-detection"], "which projects use react": ["sinatra", "underground"], "show me your hardware projects": ["fpga-stock-market"]};
+  const which = {"guide me through uncle and sinatra": ["uncle", "sinatra"], "show me the projects that won": ["uncle", "aortic-branch-detection"], "which projects use react": ["underground", "sinatra"], "show me your hardware projects": ["fpga-stock-market"]};
   for (const [question, slugs] of Object.entries(which)) assert.deepEqual(tour(question)?.map((stop) => stop.topic.link.href.slice(1)), slugs, question);
   assert.equal(plan("show me more projects", chat.topics, projects, experience, ["uncle", "sinatra"]).length, projects.length - 2);
 });

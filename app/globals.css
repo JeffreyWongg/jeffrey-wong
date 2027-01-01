@@ -324,7 +324,7 @@ main:not(.lost) > p:first-child { color: var(--ink); font-weight: 500; } /* what
   .story .lines[data-kind="hobbies"] [data-mark="talk"] { display: inline; }
 }
 .under-art { position: relative; display: flex; justify-content: flex-end; gap: 1rem; height: 1.6rem; align-items: center; font-size: 0.75rem; }
-.music { position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
+.music { min-height: 24px; position: relative; flex: none; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--soft); }
 .music::after { content: ""; position: absolute; inset: -11px -8px; } /* bigger tap area */
 .music:hover, .music.on { color: var(--accent); }
 .music i { display: flex; align-items: flex-end; gap: 2px; height: 10px; }
@@ -502,6 +502,13 @@ html:has(.pop[open]) { background: color-mix(in srgb, #0a0805 78%, var(--bg)); }
   .photo:first-child:not(:last-child) { display: flex; flex-direction: column; }
   .photo:first-child:not(:last-child) .view { flex: 1; }
   .photo:first-child:not(:last-child) .view img { position: absolute; inset: 0; height: 100%; }
+  /* a film leads, so it gets the wide place and the photo fits itself to it */
+  .shot:has(.photo + .photo):has(video) { grid-template-columns: 62fr 38fr; }
+  .shot:has(video) .photo:first-child { display: block; }
+  .shot:has(video) .photo:first-child .view img { position: static; height: auto; }
+  .shot:has(video) .photo + .photo { display: flex; flex-direction: column; }
+  .shot:has(video) .photo + .photo .view { flex: 1; }
+  .shot:has(video) .photo + .photo .view img { position: absolute; inset: 0; height: 100%; }
 }
 .onward:hover { color: var(--accent); }
 @media (min-width: 900px) and (not (pointer: coarse)) {
