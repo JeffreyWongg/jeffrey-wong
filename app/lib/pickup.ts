@@ -7,6 +7,8 @@ export type Player = Body & Spot & {
   team: 0 | 1;
   vx: number;
   vy: number;
+  /** they've stopped, and stay put until there's somewhere worth going */
+  idle: boolean;
   /** what they're looking at, which is not always where they're going */
   eye: Spot;
 };
@@ -14,6 +16,7 @@ export type Player = Body & Spot & {
 const HOOP = 41.75;
 const RIM = 29; // dots off the floor
 const STRIDE = 4.2; // feet for a full cycle of both legs
+const ROOM = 3.5; // feet: closer than this isn't worth a step once they've stopped
 const PUSH = 32; // how hard they start, stop and turn, in feet per second, per second
 // spots around the hoop: [feet out from the baseline side, feet across]
 const SPOTS: [number, number][] = [
@@ -21,7 +24,7 @@ const SPOTS: [number, number][] = [
 ];
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 const apart = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
-const person = (team: 0 | 1): Player => ({ team, x: 0, y: 0, vx: 0, vy: 0, speed: 0, run: Math.random(), guard: false, act: null, ball: null, eye: { x: 0, y: 0 } });
+const person = (team: 0 | 1): Player => ({ team, x: 0, y: 0, vx: 0, vy: 0, idle: false, speed: 0, run: Math.random(), still: 0, guard: 0, act: null, ball: null, eye: { x: 0, y: 0 } });
 
 export class Pickup {
   players: Player[] = [];
@@ -87,10 +90,12 @@ export class Pickup {
   }
 
   /** Towards a spot: they lean into it, and slow down before they get there. */
-  private move(p: Player, to: Spot, top: number, dt: number) {
+  private move(p: Player, to: Spot, top: number, dt: number, near = ROOM) {
     const d = apart(p, to);
+    if (d > near) p.idle = false;
+    else if (near && d < 0.8 && p.speed < 2) p.idle = true;
     const jump = p.act?.what === "shoot" || p.act?.what === "block" || p.act?.what === "pass";
-    const want = jump || d < 0.5 ? 0 : Math.min(top, d * 2.2);
+    const want = jump || p.idle || d < 0.5 ? 0 : Math.min(top, d * 2.2);
     const [dx, dy] = [(d ? ((to.x - p.x) / d) * want : 0) - p.vx, (d ? ((to.y - p.y) / d) * want : 0) - p.vy];
     const change = Math.hypot(dx, dy);
     const k = change ? Math.min(1, (PUSH * dt) / change) : 0;
@@ -99,6 +104,8 @@ export class Pickup {
     p.x += p.vx * dt;
     p.y += p.vy * dt;
     p.speed = Math.hypot(p.vx, p.vy);
+    const rest = p.speed < 0.6 ? 1 : 0;
+    p.still += Math.max(-dt * 7, Math.min(dt * 5, rest - p.still));
     // slow feet take shorter steps
     p.run = (p.run + (p.speed * dt) / (STRIDE * (0.55 + 0.45 * Math.min(1, p.speed / 9)))) % 1;
     if (p.ball) p.ball.bounce = (p.ball.bounce + dt * (1.7 + p.speed * 0.06)) % 1;
@@ -122,9 +129,11 @@ export class Pickup {
       const goal = attacks ? this.goals[i] : this.cover(man);
       const away = apart(p, goal);
       // a run back up the floor, or a walk to the next spot
-      this.move(p, goal, away > 22 || p.speed > 12.5 ? 16 : attacks ? 9.5 : 10.5, dt);
-      p.guard = !attacks && Math.abs(p.x - hoop.x) < 36;
-      p.eye = p.speed > 4 && !p.guard ? { x: p.x + p.vx * 9, y: p.y + p.vy * 9 } : p.guard ? this.players[man] : p.ball ? hoop : at;
+      this.move(p, goal, away > 22 || p.speed > 12.5 ? 16 : attacks ? 9.5 : 10.5, dt, this.loose && i === this.holder ? 0 : ROOM);
+      // only whoever is on the ball gets low, the rest stand and watch
+      const guards = !attacks && man === this.holder && has.ball !== null && Math.abs(p.x - hoop.x) < 36;
+      p.guard += Math.max(-dt * 5, Math.min(dt * 5, (guards ? 1 : 0) - p.guard));
+      p.eye = p.speed > 4 && !guards ? { x: p.x + p.vx * 9, y: p.y + p.vy * 9 } : guards ? this.players[man] : p.ball ? hoop : at;
     });
     // nobody stands in anybody
     for (let i = 0; i < 6; i++)
@@ -134,10 +143,12 @@ export class Pickup {
         if (d > 4) continue;
         const k = (((4 - d) * 2.5) / d) * dt;
         const [dx, dy] = [(a.x - b.x) * k, (a.y - b.y) * k];
-        a.x += dx;
-        a.y += dy;
-        b.x -= dx;
-        b.y -= dy;
+        // whoever is moving goes round whoever is standing
+        const [ka, kb] = a.idle === b.idle ? [1, 1] : a.idle ? [0, 2] : [2, 0];
+        a.x += dx * ka;
+        a.y += dy * ka;
+        b.x -= dx * kb;
+        b.y -= dy * kb;
       }
 
     if (this.flight) return this.fly(dt);

@@ -12,7 +12,7 @@ const RIPPLE = 1.6; // seconds
 const PRESS = 190; // how far the ring from a pressed button reaches, in CSS pixels
 const DOT = 2; // CSS pixels: the players are made of the same dots as the pictures
 const BALL = 2.8; // how big the ball is, in those
-const FAN: Body = { speed: 0, run: 0, guard: false, act: null, ball: null };
+const FAN: Body = { speed: 0, run: 0, still: 1, guard: 0, act: null, ball: null };
 
 type Paint = Dot & { hot?: boolean; secret?: boolean };
 type Fan = { x: number; y: number; home: boolean; beat: number };
