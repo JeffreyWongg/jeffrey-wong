@@ -207,7 +207,9 @@ export default function Stage({ only }: { only?: SceneName }) {
     window.addEventListener(
       "hashchange",
       () => {
-        hold = null; // a new page has its own scene
+        // a new page has its own scene, but an address that only gained or lost its # is still the front page
+        if (hold?.scene === "welcome" && location.hash.length < 2) return;
+        hold = null;
         rest();
       },
       opts,
@@ -218,7 +220,7 @@ export default function Stage({ only }: { only?: SceneName }) {
       (e) => {
         if (!(e instanceof CustomEvent) || !isScene(e.detail.scene)) return;
         hold = { scene: e.detail.scene, until: seconds() + e.detail.seconds };
-        if (e.detail.scene === "welcome") ball.wait();
+        if (e.detail.scene === "welcome") ball[e.detail.seconds ? "wait" : "drop"]();
         clearTimeout(leave);
         rest();
         clearTimeout(done);

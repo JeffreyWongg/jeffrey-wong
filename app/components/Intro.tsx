@@ -178,6 +178,7 @@ export default function Intro() {
       };
       for (const skip of ["pointerdown", "keydown", "wheel", "touchmove"]) addEventListener(skip, hurry, opts);
       addEventListener("resize", () => stop(), opts);
+      addEventListener("hashchange", () => location.hash.length > 1 && stop(), opts); // someone opened a page
       frame = requestAnimationFrame(tick);
     };
 
