@@ -166,7 +166,7 @@ export default function CourtLines() {
         g.globalAlpha = 1;
         round(x, top, r + 1);
         g.globalCompositeOperation = "source-over";
-        g.globalAlpha = strong(roomy ? seen(x, 0.7 + lights * 0.3, 0.45) : 0.45);
+        g.globalAlpha = game.star ? 1 : strong(roomy ? seen(x, 0.7 + lights * 0.3, 0.45) : 0.45);
         g.fillStyle = accent;
         round(x, top, r);
       };
@@ -197,7 +197,8 @@ export default function CourtLines() {
         const [x, y, size] = at(p.x, p.y);
         const big = show ? size ** 0.65 : 1; // from high up they'd be lost in the crowd at their true size
         const least = p.team === 0 ? warm : pale;
-        g.globalAlpha = strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
+        const star = p === game.star; // everyone else goes dim, and the light stays on whoever brings the ball
+        g.globalAlpha = star ? 1 : strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
         const turn = facing(p, x);
         const body = cheer && !show && !p.ball ? { ...p, act: { what: "cheer" as const, t: 0.2 + ((now / 1000 + p.run * 0.2) % 0.45) } } : p;
         if (show?.night && show.bright > 0.05) {

@@ -2047,10 +2047,10 @@ const printer: Draw = (c, w, h, t) => {
 };
 
 /** The hoop picture's sizes: the ball, and the floor it bounces on. */
-/** Where the big ball comes into the picture, and how big it is there, in the picture's dots. */
+/** Where the big ball hits the floor of the picture, and how big it is there, in the picture's dots. */
 export const arrives = (w: number, h: number) => {
-  const { u, r, x, floor } = hoop(w, h);
-  return { x, y: floor - r - u * HIGH, r };
+  const { r, x, floor } = hoop(w, h);
+  return { x, y: floor - r, r };
 };
 
 function hoop(w: number, h: number) {
@@ -2198,8 +2198,6 @@ function paintArena(c: Ctx, w: number, h: number, back: number, rim: { x: number
   line(c, "#000", 1, [flat(end, 0.2), flat(end - w * 0.24, 0.2), flat(end - w * 0.24, 0.8), flat(end, 0.8)]);
 }
 
-const HIGH = 0.42; // the top of a dribble, in pictures
-
 export class Ball {
   made = 0;
   onScore: ((x: number, y: number) => void) | null = null;
@@ -2230,10 +2228,12 @@ export class Ball {
   drop() {
     if (!this.away) return;
     this.away = false;
-    this.up = this.high;
-    this.vx = this.vy = 0;
+    // it was slammed down, so it starts on the floor and comes up high
+    this.up = this.vx = 0;
+    this.vy = this.leap;
+    this.squash = 0.16;
   }
-  private high = 0;
+  private leap = 0;
 
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
@@ -2255,7 +2255,7 @@ export class Ball {
     if (this.x < 0) this.x = x;
 
     const fall = u * 5.2; // gravity
-    this.high = u * HIGH;
+    this.leap = Math.sqrt(2 * fall * u * 0.5);
     if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;

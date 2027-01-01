@@ -13,15 +13,16 @@ const LAMP = 0.15; // the floodlights come on one by one while the page loads, t
 const FLIGHT = 3.35; // the camera stops right above the court, level since about 2.8
 const READ = 3.4; // the name has been up long enough: it wears off, and the players run on
 const WORN = 0.3; // how long that takes
-const SCREEN = 3.45; // the big picture starts to print, on the bright court
+const SCREEN = 3.45; // the big picture starts to print, as the lights go down
+const DIM = 4.2; // the players are as faint as they stay, all but the one with the ball
 const HELLO = 3.6; // lil jeff hops up behind it, and welcomes them
-const OPEN = 5.1; // the ball is in the picture, and the page prints outwards from there
+const OPEN = 5.1; // the ball hits the floor of the picture, and a ring runs out from it with the page behind it
 const PASS = 0.32; // before that, it leaves a player's hands and grows
-const PRINT = 0.35; // how long each part of it takes
-const SPREAD = 0.45; // how much later the furthest part starts
-const FALL = 0.35; // the house lights go down as the words come, and the floor turns into the page's own court
-const LANDED = OPEN + 0.5; // it has
-const LONG = OPEN + PRINT + SPREAD;
+const RING = 0.6; // how long the ring takes to the furthest corner
+const BAND = 64; // how wide it is, in CSS pixels
+const FALL = 0.4; // after the name, the floor turns into the page's own court
+const LANDED = READ + FALL + 0.15; // it has
+const LONG = OPEN + RING;
 const SKIP = 0.4; // what's left of it after a tap
 const INK = 0xd8e8f1; // the night page's cream, orange and black, as a canvas stores them
 const HOT = 0x3880ff;
@@ -67,7 +68,7 @@ export default function Intro() {
       let said = 0; // 1: the picture waits without its ball, 2: the ball is in
       let begun = false;
       let hand: [number, number] | null = null; // where the ball left from
-      const parts: { el: HTMLElement; left: number; top: number; late: number; step: number }[] = [];
+      const parts: { el: HTMLElement; left: number; top: number; near: number; far: number; seen: 0 | 1 | 2 }[] = [];
       stop = () => {
         off.abort();
         cancelAnimationFrame(frame);
@@ -101,9 +102,8 @@ export default function Intro() {
       const half = page.offsetWidth / 2;
       const roomy = isRoomy(W, half);
       const { left, top } = page.getBoundingClientRect();
-      // everything but the big picture and lil jeff waits, and the nearest parts come first
+      // everything but the big picture and lil jeff waits for the ring
       const from = page.querySelector(".stage > button")?.getBoundingClientRect() ?? page.getBoundingClientRect();
-      const middle = from.top + from.height / 2;
       // where the big ball will be, and how big
       const into = arrives(Math.floor(from.width / PX), Math.floor(from.height / PX));
       const goal = { x: from.left + into.x * PX, y: from.top + into.y * PX, r: into.r };
@@ -111,26 +111,22 @@ export default function Intro() {
       for (const el of page.querySelectorAll<HTMLElement>(".top, main > p, .under-art, .story > *, .foot")) {
         const box = el.getBoundingClientRect();
         el.style.visibility = "hidden";
-        parts.push({ el, left: box.left, top: box.top, late: clamp(Math.abs(box.top + box.height / 2 - middle) / H) * SPREAD, step: 0 });
+        const [dx, dy] = [Math.max(box.left - goal.x, 0, goal.x - box.right), Math.max(box.top - goal.y, 0, goal.y - box.bottom)];
+        const far = Math.hypot(Math.max(goal.x - box.left, box.right - goal.x), Math.max(goal.y - box.top, box.bottom - goal.y));
+        parts.push({ el, left: box.left, top: box.top, near: Math.hypot(dx, dy), far, seen: 0 });
       }
       const day = root.dataset.theme === "home";
       const pack = (colour: number, alpha: number) => ((Math.round(alpha * 255) << 24) | colour) >>> 0;
       const img = out.createImageData(W, H);
       const pixels = new Uint32Array(img.data.buffer);
 
-      let src: Uint8ClampedArray | null = null;
       const print = (t: number) => {
         const fly = clamp(t / FLIGHT);
         // it ends as the page's own court: as faint, with the same dots, and cleared away behind the words
-        const land = clamp((t - OPEN) / FALL);
-        const dawn = day ? clamp((t - OPEN + 0.25) / FALL) : 0; // by day the arena is still dark, and the boards come through it dot by dot
-        // once the camera has stopped and the name is gone, nothing in the arena moves until the lights go down
-        const rest = t > READ + WORN;
-        if (rest && !land && !dawn && src) return { fly, dawn };
-        if (!rest || land || !src) {
-          drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy, t, fresh: 1 - soft(t, READ, READ + WORN), glow: 1 - land, lamps: Math.min(4, lit + t / LAMP) });
-          src = pen.getImageData(0, 0, w, h).data;
-        }
+        const land = clamp((t - READ) / FALL);
+        const dawn = day ? clamp((t - READ) / FALL) : 0; // by day the arena is still dark, and the boards come through it dot by dot
+        const crowd = drawStadium(pen, w, h, { name: site.name, fly, thin: !roomy, t, fresh: 1 - soft(t, READ, READ + WORN), glow: 1 - land, lamps: Math.min(4, lit + t / LAMP) });
+        const src = pen.getImageData(0, 0, w, h).data;
         const alpha = 1 - (day ? 0.5 : 0.78) * land;
         const [ink, hot, dark] = [pack(INK, alpha), pack(HOT, alpha), pack(DARK, 1)];
         const dot = land > 0.4 ? 2 : 3;
@@ -149,6 +145,24 @@ export default function Intro() {
             const fill = src[i + 1] > src[i] ? hot : ink;
             for (let b = y * CELL; b < Math.min(H, y * CELL + dot); b++) pixels.fill(fill, b * W + x * CELL, b * W + Math.min(W, x * CELL + dot));
           }
+        // the people in the stands: a head, a shirt, and arms while the wave is on them
+        const stamp = (x: number, y: number, wide: number, tall: number, fill: number) => {
+          const [a, b] = [Math.max(0, x), Math.min(W, x + wide)];
+          if (a < b) for (let j = Math.max(0, y); j < Math.min(H, y + tall); j++) pixels.fill(fill, j * W + a, j * W + b);
+        };
+        if (land < 1)
+          for (const f of crowd) {
+            const n = Math.min(6, Math.round((f.foot * CELL * 2.1) / PX)); // how wide, in the players' dots
+            if (n < 2) continue;
+            const light = f.bold * (1 - land);
+            const [head, high] = [n >> 1 || 1, Math.ceil(n * 0.9)];
+            const x = Math.round(f.x * CELL / PX - n / 2) * PX;
+            const y = Math.round(f.y * CELL / PX - (n > 2 ? f.up * 2 : 0)) * PX;
+            stamp(x - PX, y - (head + 1) * PX, (n + 2) * PX, (head + high + 1) * PX, dark); // clear of whoever is behind
+            stamp(x, y, n * PX, high * PX, pack(f.home ? HOT : INK, f.shirt * light));
+            stamp(x + ((n - head) >> 1) * PX, y - head * PX, head * PX, (head - (n > 3 ? 0.5 : 0)) * PX, pack(INK, light));
+            if (f.up > 0.3 && n > 2) for (const arm of [x - PX, x + n * PX]) stamp(arm, y - (head + 1) * PX, PX, (head + 2) * PX, pack(INK, light));
+          }
         out.putImageData(img, 0, 0);
         return { fly, dawn };
       };
@@ -163,19 +177,19 @@ export default function Intro() {
         const step = Math.ceil(printed * 16);
         if (printed && step !== open) page.style.mask = step < 16 ? mask(step, left, top) : "none";
         open = step;
+        const reach = t < OPEN ? -1 : ringAt(t) - BAND / 2;
         for (const p of parts) {
-          const now = Math.ceil(clamp((t - OPEN - p.late) / PRINT) * 16);
-          if (now === p.step) continue;
-          p.step = now;
-          p.el.style.visibility = "visible";
-          p.el.style.mask = now < 16 ? mask(now, p.left, p.top) : "none";
+          if (p.seen === 2 || reach < p.near) continue;
+          if (!p.seen) p.el.style.visibility = "visible";
+          p.seen = reach > p.far ? 2 : 1;
+          p.el.style.mask = p.seen === 2 ? "none" : `radial-gradient(circle at ${goal.x - p.left}px ${goal.y - p.top}px, #000 ${reach}px, #0000 0)`;
         }
         const part = t >= OPEN ? "open" : t >= HELLO ? "up" : printed ? "land" : "on";
         if (root.dataset.intro !== part) root.dataset.intro = part;
-        const real = clamp((t - OPEN - FALL) / (LANDED - OPEN - FALL));
+        const real = clamp((t - READ - FALL) / (LANDED - READ - FALL));
         root.style.setProperty("--court", String(real));
         canvas.style.opacity = String(1 - real);
-        const bright = 1 - soft(t, OPEN, LANDED);
+        const bright = 1 - soft(t, SCREEN, DIM);
         root.style.setProperty("--lights", String(bright));
         const first = !house.show;
         house.show = {
@@ -194,22 +208,42 @@ export default function Intro() {
         }
         house.play?.(seconds);
         if (t >= OPEN - PASS) pass(clamp((t - OPEN + PASS) / PASS));
+        if (t >= OPEN) ring();
+      };
+      const corner = Math.hypot(Math.max(goal.x, W - goal.x), Math.max(goal.y, H - goal.y)) + BAND;
+      /** How far out the ring is: off the floor fast, then a little slower. */
+      const ringAt = (at: number) => corner * (1 - (1 - clamp((at - OPEN) / RING)) ** 1.6);
+      /** The same ring as a pressed button's, big enough for the whole page: solid at the front, and thinning out behind. */
+      const ring = () => {
+        const r = ringAt(t);
+        const thin = 1 - 0.45 * clamp((t - OPEN) / RING);
+        air.fillStyle = "#ff8038";
+        for (let y = Math.max(0, Math.floor((goal.y - r) / CELL)) * CELL; y < Math.min(H, goal.y + r); y += CELL) {
+          const dy = y - goal.y;
+          const out = Math.sqrt(Math.max(0, r * r - dy * dy));
+          const hole = Math.sqrt(Math.max(0, Math.max(0, r - BAND) ** 2 - dy * dy));
+          for (const [a, b] of hole ? [[goal.x - out, goal.x - hole], [goal.x + hole, goal.x + out]] : [[goal.x - out, goal.x + out]])
+            for (let x = Math.max(0, Math.ceil(a / CELL)) * CELL; x < Math.min(W, b); x += CELL) {
+              const back = (r - Math.hypot(x - goal.x, dy)) / BAND;
+              if ((1 - back) * thin * 255 > BAYER[((y / CELL) & 3) * 4 + ((x / CELL) & 3)]) air.fillRect(x, y, 3, 3);
+            }
+        }
       };
       /** The player's ball comes out of their hands, and gets bigger all the way into the picture. Same dots, same shading. */
       const pass = (k: number) => {
         hand ??= house.give?.() ?? [goal.x, goal.y];
         air.clearRect(0, 0, W, H);
-        if (t > OPEN + 0.05) return; // the picture has its own now
+        if (t > OPEN + 0.04) return; // the picture has its own now
         const big = k * k * (3 - 2 * k);
         const r = mix(2.8, goal.r, big); // in dots
         const x = mix(hand[0], goal.x, k);
-        const y = mix(hand[1], goal.y, k) - Math.sin(k * Math.PI) * 34;
+        const y = mix(hand[1], goal.y, k * k) - Math.sin(k * Math.PI) * 30; // up, then slammed down
         const [i0, j0] = [(x - from.left) / PX, (y - from.top) / PX];
         const clear = r + Math.min(3, r * 0.3);
         for (let j = Math.floor(j0 - clear); j <= j0 + clear; j++)
           for (let i = Math.floor(i0 - clear); i <= i0 + clear; i++) {
             const [dx, dy] = [i + 0.5 - i0, j + 0.5 - j0];
-            if (Math.hypot(dx, dy) > clear) continue;
+            if (Math.hypot(dx, dy) > (day && j < 0 ? r : clear)) continue;
             const shade = r < 5 ? (Math.hypot(dx, dy) < r ? 255 : 0) : ballShade(dx / r, dy / r, (k - 1) * 3);
             air.fillStyle = shade > GRID[(j & 3) * 4 + (i & 3)] ? "#ff8038" : "#13100c";
             air.fillRect(from.left + i * PX, from.top + j * PX, PX, PX);

@@ -48,6 +48,10 @@ export class Pickup {
   private show: { to: Spot; waiting: boolean } | null = null;
   /** Seconds until they get another ball, after theirs went into the big picture. */
   private away = 0;
+  /** The one with the ball, while the way in is waiting for it. */
+  get star() {
+    return this.show ? this.players[this.holder] : null;
+  }
   get gone() {
     return this.away > 0;
   }

@@ -84,6 +84,19 @@ function paint(text: string, tall: boolean) {
   return out;
 }
 
+/** Someone in the stands. Too small for these big dots, so Intro.tsx draws them in the players' finer ones. */
+export type Fan = {
+  x: number;
+  y: number;
+  /** dots to a foot, where they sit */
+  foot: number;
+  /** 0 sitting, 1 up with both arms in the air */
+  up: number;
+  shirt: number;
+  home: boolean;
+  bold: number;
+};
+
 export type Shot = {
   /** What's painted at centre court. */
   name: string;
@@ -137,7 +150,7 @@ export function onFloor(x: number, y: number, w: number, h: number, fly: number)
   return [a - w / 2, b - h / 2, (END / d) * clamp((pitch - 0.62) / 0.12)];
 }
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t, fresh, glow, lamps }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t, fresh, glow, lamps }: Shot): Fan[] {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
   const view = camera(w, h, fly);
@@ -194,21 +207,39 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0] });
   }
   list.sort((a, b) => b.d - a.d);
-  const hush = mix(1, 0.34, smooth((fly - 0.42) / 0.34)); // the house lights go down over the seats, and stay on the floor
+  const hush = mix(1, 0.34, smooth((fly - 0.5) / 0.34)); // the house lights go down over the seats, and stay on the floor
+  const inside = smooth((fly - 0.2) / 0.15); // close enough to see who's there
+  const bold = mix(1, 0.6, smooth((fly - 0.66) / 0.24));
+  const crowd: Fan[] = [];
+  /** Someone in the crowd, a little higher off their seat as the wave goes round. */
+  const fan = (q: Quad, n: number) => {
+    const id = q.seg * 131 + q.row * 17 + n * 5;
+    if (rnd(id) > 0.86) return; // an empty seat
+    const [a, b] = [((n & 1) + 0.5) / 2 + (rnd(id + 1) - 0.5) * 0.14, n > 1 ? 0.76 : 0.28];
+    const on = (k: number) => mix(mix(q.at[0][k], q.at[1][k], a), mix(q.at[3][k], q.at[2][k], a), b);
+    const wave = Math.max(0, Math.sin((q.seg / SEGS) * TAU * 2 - t * 5.5 + rnd(id + 2) * 0.7)) ** 2;
+    const [x, y, z] = [on(0), on(1), on(2) + wave * 2.2];
+    const [bx, by, d] = project([x, y, z + 2]);
+    if (d < 6 || bx < -9 || by < -9 || bx > w + 9 || by > h + 9) return;
+    const body = rnd(id + 3);
+    crowd.push({ x: bx, y: by, foot: view.focal / d, up: wave, shirt: body > 0.72 ? 1 : body > 0.4 ? 0.62 : 0.4, home: body > 0.72, bold });
+  };
   for (const { q, at, side } of list) {
     let fill: string;
     if (q.kind === "seat") {
       const aisle = q.seg % 8 === 0;
       const deck = q.row === 4;
       const crowd = rnd(q.seg * 31 + q.row * 7);
-      fill = deck ? hot(0.75 * mix(hush, 1, 0.3)) : ink((aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14)) * hush);
+      fill = deck ? hot(0.75 * mix(hush, 1, 0.3)) : ink((aisle ? 0.05 : mix(0.2 + crowd * 0.4 * (1 - q.row / 14), 0.1, inside)) * hush);
     } else if (q.kind === "window") {
       fill = q.seg % 2 ? ink(0.5 - side * 0.14) : hot(1);
     } else if (q.kind === "rim") fill = ink(0.92);
     else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
     poly(at, fill);
+    if (inside && q.kind === "seat" && q.row !== 4 && q.seg % 8) for (let n = 0; n < 4; n++) if (rnd(q.seg * 7 + q.row * 3 + n) < inside) fan(q, n);
   }
-  if (!outside) return;
+  if (!outside) return crowd;
   drawLights(c, view, false, lamps);
   drawCity(c, w, h, view, "front", city, t);
+  return crowd;
 }
