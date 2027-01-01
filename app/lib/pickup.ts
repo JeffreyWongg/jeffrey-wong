@@ -1,47 +1,55 @@
-// A slow three-on-three game that plays itself on the court behind the page.
-// Positions are in feet from centre court (94 by 50).
-export type Player = {
+// A three-on-three game that plays itself on the court behind the page.
+// Positions are in feet from centre court (94 by 50). Heights are in dots, as tall as the players are drawn (players.ts).
+import { BALL, LASTS, RELEASE, type Act, type Body } from "./players";
+
+type Spot = { x: number; y: number };
+export type Player = Body & Spot & {
   team: 0 | 1;
-  x: number;
-  y: number;
-  face: 1 | -1;
-  moving: boolean;
-  stride: number;
+  vx: number;
+  vy: number;
+  /** what they're looking at, which is not always where they're going */
+  eye: Spot;
 };
 
 const HOOP = 41.75;
+const RIM = 29; // dots off the floor
+const STRIDE = 4.2; // feet for a full cycle of both legs
+const PUSH = 32; // how hard they start, stop and turn, in feet per second, per second
 // spots around the hoop: [feet out from the baseline side, feet across]
 const SPOTS: [number, number][] = [
   [21, 0], [17, -15], [17, 15], [6, -20], [6, 20], [9, -7], [9, 7], [25, -9], [25, 9],
 ];
 const pick = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+const apart = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
+const person = (team: 0 | 1): Player => ({ team, x: 0, y: 0, vx: 0, vy: 0, speed: 0, run: Math.random(), guard: false, act: null, ball: null, eye: { x: 0, y: 0 } });
 
 export class Pickup {
   players: Player[] = [];
-  ball = { x: 0, y: 0, z: 3 };
+  /** Where it is while nobody has it; whoever holds it has `ball` set, and it's drawn in their hands. */
+  ball = { x: 0, y: 0, z: BALL };
   /** Orange, then the other side. Every basket counts. */
   score: [number, number] = [0, 0];
   /** Seconds left to shoot. */
   clock = 24;
   /** The referee jogs along the sideline with the ball. */
-  ref: Player = { team: 0, x: 0, y: -21.5, face: 1, moving: false, stride: 0 };
+  ref = { ...person(0), y: -21.5 };
   private worth = 2;
-  private goals: [number, number][] = [];
+  private goals: Spot[] = [];
   private offense: 0 | 1 = 0;
   private holder = 0;
   private passes = 0;
   private wait = 2;
-  private flight: { from: { x: number; y: number }; to: { x: number; y: number }; t: number; time: number; arc: number; target: number } | null = null;
-  private drop = 0;
+  private flight: { from: Spot & { z: number }; to: Spot; t: number; time: number; arc: number; target: number } | null = null;
+  private loose: { fall: number } | null = null;
 
   constructor() {
     for (let i = 0; i < 6; i++) {
-      this.players.push({ team: i < 3 ? 0 : 1, x: 0, y: 0, face: 1, moving: false, stride: Math.random() * 4 });
-      this.goals.push([0, 0]);
+      this.players.push(person(i < 3 ? 0 : 1));
+      this.goals.push({ x: 0, y: 0 });
     }
     this.setup();
-    this.players.forEach((p, i) => ([p.x, p.y] = this.goals[i]));
-    this.carry();
+    this.players.forEach((p, i) => Object.assign(p, i < 3 ? this.goals[i] : this.cover(i - 3)));
+    this.take(0);
   }
 
   private side() {
@@ -50,125 +58,183 @@ export class Pickup {
   private attackers() {
     return this.offense === 0 ? [0, 1, 2] : [3, 4, 5];
   }
+  /** Between someone and the hoop. */
+  private cover(i: number): Spot {
+    const a = this.players[i];
+    const hoop = this.side() * HOOP;
+    const close = i === this.holder ? 0.2 : 0.3;
+    return { x: a.x + (hoop - a.x) * close, y: a.y * (1 - close) };
+  }
 
-  /** New spots for the offense; each defender stays between their player and the hoop. */
+  /** New spots for the offense, with teammates well apart. */
   private setup() {
-    const side = this.side();
     const open = [...SPOTS];
     for (const i of this.attackers()) {
       const spot = pick(open);
-      // keep teammates apart
-      for (let k = open.length - 1; k >= 0; k--)
-        if (Math.hypot(open[k][0] - spot[0], open[k][1] - spot[1]) < 11) open.splice(k, 1);
+      for (let k = open.length - 1; k >= 0; k--) if (Math.hypot(open[k][0] - spot[0], open[k][1] - spot[1]) < 11) open.splice(k, 1);
       if (!open.length) open.push(...SPOTS);
-      this.goals[i] = [side * (HOOP - spot[0]), spot[1]];
+      this.goals[i] = { x: this.side() * (HOOP - spot[0]), y: spot[1] };
     }
   }
 
-  private carry() {
-    const p = this.players[this.holder];
-    this.ball.x = p.x + p.face * 1.6;
-    this.ball.y = p.y + 0.1;
-    this.ball.z = 1 + 2 * Math.abs(Math.cos(p.stride * 2.4));
+  private take(i: number) {
+    this.holder = i;
+    this.players[i].ball = { bounce: 0 };
+    this.loose = this.flight = null;
+  }
+  private act(i: number, what: Act["what"]) {
+    this.players[i].act = { what, t: 0 };
+  }
+
+  /** Towards a spot: they lean into it, and slow down before they get there. */
+  private move(p: Player, to: Spot, top: number, dt: number) {
+    const d = apart(p, to);
+    const jump = p.act?.what === "shoot" || p.act?.what === "block" || p.act?.what === "pass";
+    const want = jump || d < 0.5 ? 0 : Math.min(top, d * 2.2);
+    const [dx, dy] = [(d ? ((to.x - p.x) / d) * want : 0) - p.vx, (d ? ((to.y - p.y) / d) * want : 0) - p.vy];
+    const change = Math.hypot(dx, dy);
+    const k = change ? Math.min(1, (PUSH * dt) / change) : 0;
+    p.vx += dx * k;
+    p.vy += dy * k;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.speed = Math.hypot(p.vx, p.vy);
+    // slow feet take shorter steps
+    p.run = (p.run + (p.speed * dt) / (STRIDE * (0.55 + 0.45 * Math.min(1, p.speed / 9)))) % 1;
+    if (p.ball) p.ball.bounce = (p.ball.bounce + dt * (1.7 + p.speed * 0.06)) % 1;
+    if (p.act && (p.act.t += dt) > LASTS[p.act.what]) p.act = null;
   }
 
   step(dt: number) {
-    const ref = this.ref;
-    const gap = this.ball.x * 0.85 - ref.x;
-    ref.moving = Math.abs(gap) > (ref.moving ? 1 : 5);
-    ref.stride += dt * 2.6;
-    if (ref.moving) {
-      ref.face = gap > 0 ? 1 : -1;
-      ref.x += ref.face * Math.min(Math.abs(gap), 10 * dt);
-    }
-    if (!this.flight && this.drop <= 0) this.clock = Math.max(1, this.clock - dt);
     const side = this.side();
-    this.attackers().forEach((i) => {
-      const guard = (i + 3) % 6;
-      const a = this.players[i];
-      this.goals[guard] = [a.x + (side * HOOP - a.x) * 0.24, a.y * 0.76];
-    });
+    const hoop = { x: side * HOOP, y: 0 };
+    const has = this.players[this.holder];
+    const at = has.ball ? has : this.ball;
+
+    const ref = this.ref;
+    const ahead = Math.abs(at.x * 0.85 - ref.x) > (ref.speed > 1 ? 1 : 5);
+    this.move(ref, ahead ? { x: at.x * 0.85, y: -21.5 } : ref, 10, dt);
+    ref.eye = at;
+
     this.players.forEach((p, i) => {
-      const [gx, gy] = this.goals[i];
-      const dx = gx - p.x;
-      const dy = gy - p.y;
-      const d = Math.hypot(dx, dy);
-      p.moving = d > 0.8;
-      p.stride += dt * (p.moving ? 2.6 : 1);
-      if (p.moving) {
-        const go = Math.min(d, (d > 25 ? 15 : 9) * dt);
-        p.x += (dx / d) * go;
-        p.y += (dy / d) * go;
-        if (Math.abs(dx) > 1) p.face = dx > 0 ? 1 : -1;
-      } else p.face = side as 1 | -1;
+      const attacks = p.team === this.offense;
+      const man = (i + 3) % 6;
+      const goal = attacks ? this.goals[i] : this.cover(man);
+      const away = apart(p, goal);
+      // a run back up the floor, or a walk to the next spot
+      this.move(p, goal, away > 22 || p.speed > 12.5 ? 16 : attacks ? 9.5 : 10.5, dt);
+      p.guard = !attacks && Math.abs(p.x - hoop.x) < 36;
+      p.eye = p.speed > 4 && !p.guard ? { x: p.x + p.vx * 9, y: p.y + p.vy * 9 } : p.guard ? this.players[man] : p.ball ? hoop : at;
     });
-
-    if (this.flight) {
-      const f = this.flight;
-      f.t += dt / f.time;
-      const u = Math.min(1, f.t);
-      const end = f.target >= 0 ? this.players[f.target] : f.to;
-      this.ball.x = f.from.x + (end.x - f.from.x) * u;
-      this.ball.y = f.from.y + (end.y - f.from.y) * u;
-      this.ball.z = 5 + (f.target >= 0 ? 0 : 4 * u) + 4 * f.arc * u * (1 - u);
-      if (u >= 1) {
-        if (f.target >= 0) {
-          this.holder = f.target;
-          this.wait = 1 + Math.random() * 1.4;
-        } else {
-          this.drop = 0.7;
-          this.score[this.offense] += this.worth;
-        }
-        this.flight = null;
+    // nobody stands in anybody
+    for (let i = 0; i < 6; i++)
+      for (let j = i + 1; j < 6; j++) {
+        const [a, b] = [this.players[i], this.players[j]];
+        const d = apart(a, b) || 0.1;
+        if (d > 4) continue;
+        const k = (((4 - d) * 2.5) / d) * dt;
+        const [dx, dy] = [(a.x - b.x) * k, (a.y - b.y) * k];
+        a.x += dx;
+        a.y += dy;
+        b.x -= dx;
+        b.y -= dy;
       }
+
+    if (this.flight) return this.fly(dt);
+    if (this.loose) return this.chase(dt);
+    this.clock = Math.max(1, this.clock - dt);
+    const act = has.act;
+    if (act?.what === "shoot" || act?.what === "pass") {
+      if (act.t >= RELEASE[act.what]) this.release(act.what);
       return;
     }
-    if (this.drop > 0) {
-      this.drop -= dt;
-      this.ball.z = Math.max(0.5, this.ball.z - 16 * dt);
-      if (this.drop <= 0) {
-        // the other team takes it the other way
-        this.offense = this.offense === 0 ? 1 : 0;
-        this.passes = 0;
-        this.clock = 24;
-        this.setup();
-        this.holder = this.attackers().reduce((a, b) =>
-          Math.hypot(this.players[a].x - this.ball.x, this.players[a].y - this.ball.y) <
-          Math.hypot(this.players[b].x - this.ball.x, this.players[b].y - this.ball.y) ? a : b);
-        this.wait = 5;
-      }
-      return;
-    }
-
-    this.carry();
     this.wait -= dt;
-    const p = this.players[this.holder];
-    const there = this.attackers().every((i) => !this.players[i].moving);
-    if (this.wait > 0 && !(there && this.wait > 2.5)) return;
-    const from = { x: this.ball.x, y: this.ball.y };
+    const settled = this.attackers().every((i) => this.players[i].speed < 2);
+    if (this.wait > 0 && !(settled && this.wait > 2.5)) return;
+    if (has.speed > 7) return; // they slow down first
     if (this.clock < 5 || (this.passes >= 2 && Math.random() < 0.5)) {
-      const to = { x: side * HOOP, y: 0 };
-      this.worth = Math.hypot(to.x - from.x, to.y - from.y) > 22 ? 3 : 2;
-      this.flight = { from, to, t: 0, time: 1.1, arc: 8, target: -1 };
+      this.act(this.holder, "shoot");
+      has.eye = hoop;
     } else {
-      const mates = this.attackers().filter((i) => i !== this.holder);
-      const target = pick(mates);
-      const to = this.players[target];
-      this.flight = { from, to, t: 0, time: 0.25 + Math.hypot(to.x - p.x, to.y - p.y) / 45, arc: 1, target };
-      this.passes++;
-      // someone cuts to a new spot after every pass
-      const spot = pick(SPOTS);
-      const goal: [number, number] = [side * (HOOP - spot[0]), spot[1]];
-      if (mates.concat(target).every((i) => Math.hypot(this.goals[i][0] - goal[0], this.goals[i][1] - goal[1]) > 9)) this.goals[this.holder] = goal;
+      this.act(this.holder, "pass");
+      this.to = pick(this.attackers().filter((i) => i !== this.holder));
     }
   }
-}
+  private to = 0;
 
-// h = head, arms and legs; j = jersey
-const HEAD = ["...hhh...", "...hhh...", "...hhh...", "....h....", "..jjjjj.."];
-export const FRAMES = {
-  stand: [...HEAD, ".h.jjj.h.", ".h.jjj.h.", "...jjj...", "...jjj...", "...h.h...", "...h.h...", "...h.h...", "..hh.hh.."],
-  runA: [...HEAD, ".h.jjj.hh", "hh.jjj...", "...jjj...", "...jjj...", "..hh.hh..", ".hh...h..", ".h....hh.", "hh......."],
-  runB: [...HEAD, "hh.jjj.h.", "...jjj.hh", "...jjj...", "...jjj...", "...hhh...", "....hh...", "...hh....", "....hh..."],
-  cheer: [".h.hhh.h.", ".h.hhh.h.", ".h.hhh.h.", "..h.h.h..", "...jjj...", "...jjj...", "...jjj...", "...jjj...", "...jjj...", "...h.h...", "..h...h..", "..h...h..", ".hh...hh."],
-};
+  /** The ball leaves their hands. */
+  private release(what: "shoot" | "pass") {
+    const p = this.players[this.holder];
+    const from = { x: p.x, y: p.y, z: what === "shoot" ? 28.5 : 13.3 };
+    p.ball = null;
+    this.ball = { ...from };
+    if (what === "shoot") {
+      const to = { x: this.side() * HOOP, y: 0 };
+      const far = apart(from, to);
+      this.worth = far > 22 ? 3 : 2;
+      this.flight = { from, to, t: 0, time: 0.6 + far / 48, arc: 10 + far * 0.7, target: -1 };
+      return;
+    }
+    const to = this.players[this.to];
+    this.flight = { from, to, t: 0, time: 0.16 + apart(p, to) / 52, arc: 1.5, target: this.to };
+    this.passes++;
+    // someone cuts to a new spot after every pass
+    const spot = pick(SPOTS);
+    const goal = { x: this.side() * (HOOP - spot[0]), y: spot[1] };
+    if (this.attackers().every((i) => i === this.holder || apart(this.goals[i], goal) > 9)) this.goals[this.holder] = goal;
+  }
+
+  private fly(dt: number) {
+    const f = this.flight;
+    if (!f) return;
+    const before = f.t;
+    f.t = Math.min(1, f.t + dt / f.time);
+    const u = f.t;
+    const end = f.target >= 0 ? this.players[f.target] : f.to;
+    Object.assign(this.ball, { x: f.from.x + (end.x - f.from.x) * u, y: f.from.y + (end.y - f.from.y) * u });
+    this.ball.z = f.from.z + ((f.target >= 0 ? 13 : RIM) - f.from.z) * u + 4 * f.arc * u * (1 - u);
+    const left = (1 - u) * f.time;
+    if (f.target >= 0) {
+      const mate = this.players[f.target];
+      mate.eye = this.ball;
+      if (left < 0.13 && !mate.act) this.act(f.target, "catch");
+    } else if (!before) {
+      // whoever is on the shooter goes up with them
+      const guard = (this.holder + 3) % 6;
+      if (apart(this.players[guard], this.players[this.holder]) < 12 && !this.players[guard].act) this.act(guard, "block");
+    }
+    if (u < 1) return;
+    if (f.target >= 0) {
+      this.take(f.target);
+      this.wait = 1 + Math.random() * 1.4;
+      return;
+    }
+    this.score[this.offense] += this.worth;
+    this.flight = null;
+    this.loose = { fall: 0 };
+    // the other team takes it the other way, and the closest of them goes to get it
+    this.offense = this.offense === 0 ? 1 : 0;
+    this.passes = 0;
+    this.clock = 24;
+    this.setup();
+    this.holder = this.attackers().reduce((a, b) => (apart(this.players[a], this.ball) < apart(this.players[b], this.ball) ? a : b));
+    this.next = this.goals[this.holder];
+  }
+  private next: Spot = { x: 0, y: 0 };
+
+  /** Through the net, a couple of bounces, and someone picks it up. */
+  private chase(dt: number) {
+    if (!this.loose) return;
+    this.loose.fall += 190 * dt;
+    this.ball.z -= this.loose.fall * dt;
+    if (this.ball.z < BALL) {
+      this.ball.z = BALL;
+      this.loose.fall *= -0.62;
+    }
+    this.goals[this.holder] = { x: this.ball.x, y: this.ball.y };
+    if (apart(this.players[this.holder], this.ball) > 2.2 || this.ball.z > 14) return;
+    this.goals[this.holder] = this.next;
+    this.take(this.holder);
+    this.wait = 5;
+  }
+}
