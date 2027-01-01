@@ -1,5 +1,4 @@
 import { ballShade } from "./ball";
-import { site } from "./content";
 import { letter } from "./floor";
 // Tiny greyscale drawings. Stage.tsx dithers them down to 1-bit pixels.
 // Red channel = ink brightness, green channel = accent brightness.
@@ -1993,22 +1992,14 @@ const printer: Draw = (c, w, h, t) => {
   box(-21, 39, 12, 2, "#000");
 };
 
-/** The first thing the picture says. The letters do the wave, like a crowd: each one jumps in turn and is orange in the air. */
-const welcome: Draw = (c, w, h, t) => {
-  const word = letter(site.welcome);
-  const scale = Math.max(1, Math.floor(Math.min((w * 0.86) / word.w, (h * 0.6) / word.h)));
-  const top = Math.round((h - word.h * scale) / 2 + scale * 0.75);
-  let x = Math.round((w - word.w * scale) / 2);
-  [...site.welcome].forEach((char, i) => {
-    const jump = clamp01((mod(t, 1.5) - i * 0.06) / 0.34);
-    const up = Math.sin(jump * Math.PI);
-    words(c, char, x, top - Math.round(up * 1.5 * scale), scale, up > 0.25 ? hot(1) : ink(1));
-    x += (char === " " ? 4 : 6) * scale;
-  });
-};
+/** The hoop picture's sizes: the ball, and the floor it bounces on. */
+function hoop(w: number, h: number) {
+  const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
+  return { u, r: u * 0.2, x: w * 0.28, floor: h - Math.max(6, Math.round(h * 0.13)) };
+}
 
-export const scenes: Record<Exclude<SceneName, "ball">, Draw> = {
-  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer, welcome,
+export const scenes: Record<Exclude<SceneName, "ball" | "welcome">, Draw> = {
+  campus, globe, routes, modules, skyline, lidar, drone, future, music, trophy, gym, chess, bridge, airball, agents, city, chart, artery, reel, room, mail, waterloo, cursor, western, chud, crowd, printer,
 };
 
 /** What's behind each scene, so every one is a solid, lit picture. The ones left out fill the frame themselves. */
@@ -2016,7 +2007,7 @@ type Set = "room" | "stage" | "dusk" | "night" | "stars";
 const SETS: Partial<Record<SceneName, Set>> = {
   campus: "dusk", waterloo: "dusk", mail: "dusk", drone: "stars", bridge: "dusk", lidar: "stars", globe: "night",
   modules: "room", future: "room", gym: "room", agents: "room", reel: "room", room: "room", printer: "room",
-  music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage", welcome: "stage",
+  music: "stage", chess: "stage", cursor: "stage", western: "stage", chud: "stage", crowd: "stage", chart: "stage", artery: "stage", routes: "stage",
 };
 
 function backdrop(c: Ctx, w: number, h: number, set: Set, t: number) {
@@ -2065,7 +2056,7 @@ function backdrop(c: Ctx, w: number, h: number, set: Set, t: number) {
 let layer: Ctx | null = null;
 let halo: Ctx | null = null;
 /** Draws a scene in front of its backdrop, with a thin dark edge round everything so the shapes stay clean. */
-export function show(name: Exclude<SceneName, "ball">, c: Ctx, w: number, h: number, t: number) {
+export function show(name: Exclude<SceneName, "ball" | "welcome">, c: Ctx, w: number, h: number, t: number) {
   const set = SETS[name];
   layer ??= document.createElement("canvas").getContext("2d");
   halo ??= document.createElement("canvas").getContext("2d");
@@ -2166,6 +2157,20 @@ export class Ball {
   private sprite: HTMLCanvasElement | null = null;
   private wild: number | null = null;
 
+  /** Nobody has brought the ball yet: the arena and the hoop, lit and waiting. Then it drops in from above. */
+  private away = false;
+  wait() {
+    this.away = true;
+    this.shot = null;
+  }
+  drop() {
+    if (!this.away) return;
+    this.away = false;
+    this.up = this.high;
+    this.vx = this.vy = 0;
+  }
+  private high = 0;
+
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
     this.shot = { t0: t, x: this.x, y: this.y, bounces: 0, scored: false };
@@ -2180,14 +2185,13 @@ export class Ball {
   draw(c: Ctx, w: number, h: number, t: number, aim: number | null) {
     const dt = Math.min(0.05, Math.max(0, t - this.last));
     this.last = t;
-    const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
-    const r = u * 0.2;
-    const floor = h - Math.max(6, Math.round(h * 0.13));
+    const { u, r, x, floor } = hoop(w, h);
     const half = r * 1.25;
     const rim = { x: Math.min(w * 0.85, w - half - 14), y: floor - u * 0.62, half };
-    if (this.x < 0) this.x = w * 0.28;
+    if (this.x < 0) this.x = x;
 
     const fall = u * 5.2; // gravity
+    this.high = floor;
     if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;
@@ -2216,17 +2220,17 @@ export class Ball {
         this.vx = (rim.x - s.x) / flight;
         this.vy = (-2 * sink * (rise + sink)) / flight;
       }
-    } else {
+    } else if (!this.away) {
       for (let n = 0; n < 4; n++) this.roll(dt / 4, { w, u, r, fall, rim, floor, aim });
       this.y = floor - r - this.up;
     }
 
     arena(c, w, h, Math.round(floor - h * 0.13), rim);
-    const near = 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
+    const near = this.away ? 0 : 1 - Math.min(1, Math.max(0, (floor - r - this.y) / h));
     c.fillStyle = tone(0.12);
     c.fillRect(this.x - r * near, floor + 1, r * 2 * near, 2);
 
-    dot(c, this.x, this.y, r + 3, "#000"); // clear air round the ball
+    if (!this.away) dot(c, this.x, this.y, r + 3, "#000"); // clear air round the ball
     // backboard, pole, back of the rim
     c.fillStyle = tone(0.3);
     c.fillRect(rim.x + rim.half + 9, rim.y - u * 0.02, 4, floor - rim.y);
@@ -2234,7 +2238,7 @@ export class Ball {
     c.fillRect(rim.x + rim.half + 5, rim.y - u * 0.31, 4, u * 0.37);
     c.fillStyle = hot(1);
     c.fillRect(rim.x + rim.half, rim.y - 1, 6, 2);
-    this.sphere(c, r);
+    if (!this.away) this.sphere(c, r);
     this.cords(c, rim, u, this.net.pull, 1);
     c.fillStyle = hot(1);
     c.fillRect(rim.x - rim.half, rim.y - 1, rim.half * 2, 2.5);

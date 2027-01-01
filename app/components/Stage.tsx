@@ -4,12 +4,13 @@ import { useEffect, useRef } from "react";
 import Music from "./Music";
 import Replay from "./Replay";
 import { GRID, inks, print, PX } from "../lib/dither";
+import { site } from "../lib/content";
 import { Ball, scenes, setPaper, show as drawScene, type SceneName } from "../lib/scenes";
 
 const DISSOLVE = 0.4;
 const TURN = 4500; // ms per scene when they play by themselves
 
-const isScene = (s: string | undefined): s is SceneName => s === "ball" || (!!s && s in scenes);
+const isScene = (s: string | undefined): s is SceneName => s === "ball" || s === "welcome" || (!!s && s in scenes);
 
 /** The pixel art. `only` pins it to one scene, with no controls. */
 export default function Stage({ only }: { only?: SceneName }) {
@@ -65,7 +66,7 @@ export default function Stage({ only }: { only?: SceneName }) {
     const shade = (name: SceneName, t: number) => {
       pen.fillStyle = "#000";
       pen.fillRect(0, 0, w, h);
-      if (name === "ball") ball.draw(pen, w, h, still.matches ? t : clock, aim);
+      if (name === "ball" || name === "welcome") ball.draw(pen, w, h, still.matches ? t : clock, aim);
       else drawScene(name, pen, w, h, t);
       return pen.getImageData(0, 0, w, h).data;
     };
@@ -103,7 +104,8 @@ export default function Stage({ only }: { only?: SceneName }) {
       if (name !== now) {
         before = now;
         now = name;
-        changed = seconds();
+        changed = before === "welcome" && name === "ball" ? -9 : seconds(); // it's the same picture, so only the ball arrives
+        if (before === "welcome") ball.drop();
       }
       if (canvas.parentElement) canvas.parentElement.dataset.now = name;
       // lil jeff is up as long as the words are, and gets a moment to go back to his own place
@@ -130,10 +132,9 @@ export default function Stage({ only }: { only?: SceneName }) {
     };
 
     const over = (e: Event) => {
-      if (only) return;
+      if (only || hold?.scene === "welcome" || document.documentElement.dataset.intro) return; // a pointer that happens to be there doesn't cut the way in short
       const el = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-caption]") : null;
       clearTimeout(leave);
-      if (el && hold?.scene === "welcome") hold = null; // they've started looking around, so it's been said
       if (!el) {
         leave = window.setTimeout(rest, 250);
         return;
@@ -182,10 +183,7 @@ export default function Stage({ only }: { only?: SceneName }) {
 
     shootRef.current = () => {
       if (still.matches) return;
-      if (hold?.scene === "welcome") {
-        hold = null;
-        rest();
-      }
+      if (hold?.scene === "welcome") return;
       // on a phone's front page the scenes take turns by themselves, so a tap brings the hoop back
       if (touch.matches && now !== "ball" && location.hash.length < 2) {
         beat = 0;
@@ -220,10 +218,17 @@ export default function Stage({ only }: { only?: SceneName }) {
       (e) => {
         if (!(e instanceof CustomEvent) || !isScene(e.detail.scene)) return;
         hold = { scene: e.detail.scene, until: seconds() + e.detail.seconds };
+        if (e.detail.scene === "welcome") ball.wait();
         clearTimeout(leave);
         rest();
         clearTimeout(done);
-        done = window.setTimeout(rest, e.detail.seconds * 1000 + 50);
+        done = window.setTimeout(
+          () => {
+            hold = null;
+            rest();
+          },
+          e.detail.seconds * 1000,
+        );
       },
       opts,
     );
@@ -264,6 +269,7 @@ export default function Stage({ only }: { only?: SceneName }) {
         <span className="peek" aria-hidden="true">
           <span className="jeff" />
         </span>
+        <span className="hi" aria-hidden="true">{site.welcome}</span>
       </button>
       <div className="under-art">
         <p ref={captionRef} aria-hidden="true" />
