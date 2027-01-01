@@ -19,7 +19,9 @@ export type Sheet = {
   words: HTMLCanvasElement;
   wide: number; // its pixels per CSS pixel
   pictures: Box[]; // on whole device pixels
-  colours: { ink: number[]; hot: number[]; pane: number[] }; // 0 to 1; the last one has its own alpha
+  day: boolean; // the light page
+  /** 0 to 1, and `pane` has its own alpha. `ink` and `hot` print the pictures, `line` and `paint` the court, `word` and `link` the words, `dark` the ball's shadow */
+  colours: Record<"ink" | "hot" | "pane" | "line" | "paint" | "word" | "link" | "dark", number[]>;
 };
 
 /** How big the sheet is and how curved, t seconds in. Both reach the page's own values at 2.45. */
@@ -49,8 +51,8 @@ vec2 here(){ return vec2(gl_FragCoord.x, uWin.y * uSharp - gl_FragCoord.y) / uSh
 vec2 onSheet(vec2 d){ float k = length(d) * uC; return d * (k > 1e-4 ? asin(min(k, 1.)) / k : 1.) / uS; }
 `;
 const floorFrag = `${head}
-uniform sampler2D uWords; uniform vec3 uInk, uHot; uniform float uFeet, uHalf, uRoomy;
-uniform float uLeather, uLines, uRoom, uPixel, uSmall, uOpen, uDim, uLod;
+uniform sampler2D uWords; uniform vec3 uHot, uLine, uPaint, uWord, uLink, uDark; uniform float uFeet, uHalf, uRoomy, uDay;
+uniform float uLeather, uLines, uRoom, uPixel, uSmall, uOpen, uLod; uniform vec2 uDim;
 vec2 seg(vec2 p, vec2 a, vec2 b){ return p - a - (b - a) * clamp(dot(p - a, b - a) / dot(b - a, b - a), 0., 1.); }
 vec2 ring(vec2 p, vec2 at, float r){ vec2 v = p - at; float n = max(length(v), 1e-4); return v * (1. - r / n); }
 void near(inout vec2 a, vec2 b){ if (dot(b, b) < dot(a, a)) a = b; }
@@ -71,12 +73,19 @@ void main(){
   // leather, lit from the upper left like the ball in the hoop picture
   vec3 n = vec3(d * uC, sqrt(max(0., 1. - k * k)));
   float light = max(0., dot(n, vec3(-.5, -.62, .6)));
-  float hot = min(1., .26 + .95 * light) * uLeather * (seam < 12. ? uLines : 1.);
+  float lit = min(1., .26 + .95 * light);
+  float hot = lit * uLeather * (seam < 12. ? uLines : 1.);
 
   // the court
   float room = uRoomy > .5 ? clamp((abs(q.x) - uHalf) / 150., 0., 1.) : .7;
   float shows = uLines * mix(1., room, uRoom);
-  if (p.x > 28. && p.x < 47. && p.y < 8.) hot = max(hot, shows * 92. / 255.);
+  float line1 = shows, paint = p.x > 28. && p.x < 47. && p.y < 8. ? shows * 92. / 255. : 0.;
+  float gl = g, gp = g;
+  if (uRoomy < .5) {
+    // with words on top of it the page prints its court with fewer dots, and so does this by the time they come
+    if ((at.x & 1) + (at.y & 1) > 0) line1 *= 1. - uRoom; else gl = grid(at >> 1);
+    if ((at.x & 3) + (at.y & 3) > 0) paint *= 1. - uRoom; else gp = grid(at >> 2);
+  }
   vec2 v = vec2(p.x, max(p.y - 25., 0.));
   near(v, ring(p, vec2(0), 6.));
   near(v, seg(p, vec2(0, 25), vec2(47, 25)));
@@ -93,15 +102,17 @@ void main(){
   bool line = length(v) * uFeet < 3.2 || length(seen) < 1.3;
 
   vec3 c = uHot; float a = 0.;
-  if (hot > g) a = uDim;
-  if (line && shows > g) { c = uInk; a = uDim; }
+  if (paint > gp) { c = uPaint; a = uDim.y; }
+  if (hot > g) { c = uHot; a = 1.; }
+  else if (uDay > .5 && uLeather > g && (lit <= g || (seam < 12. && uLines <= g))) { c = uDark; a = 1.; } // by day the ball brings its own shadow
+  if (line && line1 > gl) { c = uLine; a = uDim.x; }
 
   // the words, until the page shows its own through this dot
   vec2 uv = q / uWin + .5;
   if (uPixel + uSmall > 0. && g >= uOpen && uv == clamp(uv, 0., 1.)) {
     vec3 w = textureLod(uWords, uv, uLod).rgb * vec3(uPixel, uPixel, uSmall);
-    if (max(w.r, w.b) > g) { c = uInk; a = 1.; }
-    else if (w.g > g) { c = uHot; a = 1.; }
+    if (max(w.r, w.b) > g) { c = uWord; a = 1.; }
+    else if (w.g > g) { c = uLink; a = 1.; }
   }
   o = vec4(c * a, a);
 }`;
@@ -117,7 +128,7 @@ void main(){
   if (min(edge.x, edge.y) < 0. || max(edge.x, edge.y) < 4.) discard;
   vec2 tone = textureLod(uGrey, q / uBox.zw, uLod).rg * uShow;
   if (max(tone.r, tone.g) > grid(at)) o = vec4(tone.g > tone.r ? uHot : uInk, 1);
-  else if (uPane.a > 0.) o = vec4(uPane.rgb * uPane.a, uPane.a);
+  else if (uPane.a > .99 ? uShow > grid(at) : uPane.a > 0.) o = vec4(uPane.rgb * uPane.a, uPane.a);
   else discard;
 }`.replace("void main(){", `vec2 bend(vec2 p){ float n = length(p) * uS * uC; return p * uS * (n > 1e-4 ? sin(n) / n : 1.); }
 void main(){`);
@@ -126,7 +137,8 @@ void main(){`);
 export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, powerPreference: "high-performance" });
   if (!gl) throw new Error("no webgl2");
-  const { w, h, half, sharp, words, wide, pictures, colours } = sheet;
+  const { w, h, half, sharp, words, wide, pictures, colours, day } = sheet;
+  const roomy = isRoomy(w, half);
   canvas.width = Math.round(w * sharp);
   canvas.height = Math.round(h * sharp);
   const floor = build(gl, vert, floorFrag);
@@ -148,7 +160,7 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
 
   return {
     /** `from` is each picture's drawing as the page has it now. `alone` means the page shows its own pictures already. */
-    draw(t: number, from: (Grey | null)[], alone: boolean, open: number, late = 0) {
+    draw(t: number, from: (Grey | null)[], alone: boolean, open: number) {
       const { feet, s, c } = shape(t, sheet);
       const start = ({ program, at: u }: typeof floor) => {
         gl.useProgram(program);
@@ -156,7 +168,6 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
         gl.uniform1f(u("uSharp"), sharp);
         gl.uniform1f(u("uS"), s);
         gl.uniform1f(u("uC"), c);
-        gl.uniform3fv(u("uInk"), colours.ink);
         gl.uniform3fv(u("uHot"), colours.hot);
         return u;
       };
@@ -166,20 +177,31 @@ export function makeSheet(canvas: HTMLCanvasElement, sheet: Sheet) {
       gl.bindTexture(gl.TEXTURE_2D, text);
       gl.uniform1f(u("uFeet"), feet);
       gl.uniform1f(u("uHalf"), half);
-      gl.uniform1f(u("uRoomy"), isRoomy(w, half) ? 1 : 0);
+      gl.uniform1f(u("uRoomy"), roomy ? 1 : 0);
+      gl.uniform1f(u("uDay"), day ? 1 : 0);
+      gl.uniform3fv(u("uLine"), colours.line);
+      gl.uniform3fv(u("uPaint"), colours.paint);
+      gl.uniform3fv(u("uWord"), colours.word);
+      gl.uniform3fv(u("uLink"), colours.link);
+      gl.uniform3fv(u("uDark"), colours.dark);
       gl.uniform1f(u("uLeather"), leather(t));
       gl.uniform1f(u("uLines"), ease(t, 1, 1.4));
       gl.uniform1f(u("uRoom"), ease(t, 1.5, 1.85));
-      gl.uniform1f(u("uPixel"), ease(t, late ? 2.05 : 1.85, 2.35));
+      gl.uniform1f(u("uPixel"), ease(t, 1.85, 2.35));
       gl.uniform1f(u("uSmall"), ease(t, 2.15, 2.45));
       gl.uniform1f(u("uOpen"), open);
-      gl.uniform1f(u("uDim"), 1 - clamp((t - 2.45) / 0.3));
+      // beside the words the lights go down after the landing; under them they're down before the first word
+      const room = ease(t, 1.5, 1.85);
+      const [lines, paint] = roomy ? [1, 1] : day ? [0.4, 0.28] : [0.12, 0.12];
+      const gone = roomy ? 1 - clamp((t - 2.45) / 0.3) : t >= 2.45 ? 0 : 1;
+      gl.uniform2f(u("uDim"), gone * (1 + (lines - 1) * room), gone * (1 + (paint - 1) * room));
       gl.uniform1f(u("uLod"), Math.log2((2 * wide) / s));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      const show = ease(t, late ? 1.9 : 1.7, 2.3);
+      const show = ease(t, 1.7, 2.3);
       if (alone || !show) return;
 
       const v = start(picture);
+      gl.uniform3fv(v("uInk"), colours.ink);
       gl.enable(gl.SCISSOR_TEST);
       gl.uniform1f(v("uShow"), show);
       gl.uniform1f(v("uLod"), Math.max(0, -Math.log2(s)));
