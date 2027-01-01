@@ -544,10 +544,10 @@ export const paper: Entry = {
   description:
     "It proposes a system that finds reports of violent crime in public social media posts, then sends a drone to check. I co-authored it and designed the two-stage model that looks for violence in drone video in near real time.",
   notes: [
-    { label: "what it is", text: "It helps police check reports of violence before sending officers: it finds reports in public social media posts, then sends the closest drone." },
-    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and designed the two-stage video model (YOLO and LSTM): a light model flags possible violence, and a slower one checks the full clip." },
-    { label: "how it works", text: "Posts are filtered, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
-    { label: "limits", text: "It's a design, so it has no field results yet. Privacy is left as future work, starting with blurred faces." },
+    { label: "what it is", text: "Our paper is about checking reports of violence before police send officers. The system finds them in public social media posts, then sends the closest drone." },
+    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and I designed the video model (YOLO and LSTM). A light model flags possible violence, then a slower one checks the full clip." },
+    { label: "how it works", text: "We filter the posts, work out a location and match it to the closest patrol route. Between calls, the drones patrol hotspots from past crime data." },
+    { label: "limits", text: "It's a design, so we don't have field results yet. Privacy is future work too, starting with blurring faces." },
   ],
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
