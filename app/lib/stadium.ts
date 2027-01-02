@@ -84,6 +84,19 @@ function paint(text: string, tall: boolean) {
   return out;
 }
 
+/** Someone in the stands. Too small for these big dots, so Intro.tsx draws them in the players' finer ones. */
+export type Fan = {
+  x: number;
+  y: number;
+  /** dots to a foot, where they sit */
+  foot: number;
+  /** 0 sitting, 1 up with both arms in the air */
+  up: number;
+  shirt: number;
+  home: boolean;
+  bold: number;
+};
+
 export type Shot = {
   /** What's painted at centre court. */
   name: string;
@@ -93,6 +106,10 @@ export type Shot = {
   thin: boolean;
   /** Seconds since it started: the city lights up, and the cars drive. */
   t: number;
+  /** How much of the name is still on the floor, 1 to 0. */
+  fresh: number;
+  /** How much of the arena's own light is left on the floor: at 0 it's the page's court. */
+  glow: number;
   /** The floodlights come on one after another: 0 is none of them, 4 is all. */
   lamps: number;
 };
@@ -108,7 +125,8 @@ function camera(w: number, h: number, fly: number) {
   // it opens low over the lake, with the city standing behind, then climbs over the rim and looks down
   const pitch = mix(0.17, Math.PI / 2, smooth((fly - 0.08) * 1.35));
   // on a phone it finishes sideways, like the court behind the page
-  const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.05))) * 0.5 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.1) : 0);
+  // it's level a while before it stops, so the name can be read
+  const turn = Math.sin(Math.PI * mix(0.17, 1, smooth(fly * 1.24))) * 0.5 + (upright(w, h) ? (Math.PI / 2) * smooth(fly * 1.24) : 0);
   const lift = mix(22, 0, smooth(fly * 1.3));
   const cy = h * mix(w > h ? 0.74 : 0.64, 0.5, smooth(fly * 1.3));
   const [sp, cp, st, ct] = [Math.sin(pitch), Math.cos(pitch), Math.sin(turn), Math.cos(turn)];
@@ -132,7 +150,7 @@ export function onFloor(x: number, y: number, w: number, h: number, fly: number)
   return [a - w / 2, b - h / 2, (END / d) * clamp((pitch - 0.62) / 0.12)];
 }
 
-export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t, lamps }: Shot) {
+export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, { name, fly, thin, t, fresh, glow, lamps }: Shot): Fan[] {
   c.fillStyle = "#000";
   c.fillRect(0, 0, w, h);
   const view = camera(w, h, fly);
@@ -151,7 +169,6 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
     c.fill();
   };
-  const glow = 1 - smooth((fly - 0.7) / 0.28);
   poly([[-54, -32, 0], [54, -32, 0], [54, 32, 0], [-54, 32, 0]].map((p) => project(p as P3)), ink(0.05 * glow));
   for (const e of [-1, 1]) poly([[47 * e, -8, 0], [28 * e, -8, 0], [28 * e, 8, 0], [47 * e, 8, 0]].map((p) => project(p as P3)), hot(0.55 * glow));
   const size = END / far;
@@ -165,19 +182,18 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
     });
     c.stroke();
   }
-  c.strokeStyle = `rgb(255 0 0 / ${0.7 * smooth((fly - 0.7) / 0.2)})`;
+  c.strokeStyle = `rgb(255 0 0 / ${0.7 * (1 - fresh)})`;
   c.lineWidth = 1.2;
   c.beginPath();
   for (const points of MARKS) points.map(([x, y]) => project([x, y, 0])).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
   c.stroke();
 
   // the name lies over the lines, and wears off as the floor becomes the page's own
-  const fresh = 1 - smooth((fly - 0.78) / 0.14);
   if (fresh) {
     const words = paint(name, upright(w, h));
     c.globalAlpha = fresh;
     for (const strip of words.bare) poly(strip.map(project), "#000");
-    for (const strip of words.paint) poly(strip.map(project), ink(1));
+    for (const strip of words.paint) poly(strip.map(project), "rgb(255 0 255)"); // blue: fresh paint, which Intro.tsx prints without gaps
     c.globalAlpha = 1;
   }
 
@@ -186,25 +202,47 @@ export function drawStadium(c: CanvasRenderingContext2D, w: number, h: number, {
   for (const q of QUADS) {
     const m = spin(q.mid);
     const f = spin(q.face);
-    if (f[0] * (eye[0] - m[0]) + f[1] * (eye[1] - m[1]) + f[2] * (eye[2] - m[2]) <= 0) continue;
+    const to = [eye[0] - m[0], eye[1] - m[1], eye[2] - m[2]];
+    const open = (f[0] * to[0] + f[1] * to[1] + f[2] * to[2]) / (Math.hypot(...to) * Math.hypot(...f)); // 1 is seen straight on, 0 from the side
+    if (open <= 0) continue;
     const at = q.at.map(project);
-    list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0] });
+    list.push({ q, at, d: far - (m[1] * cp + (m[2] - lift) * sp), side: f[0], open });
   }
   list.sort((a, b) => b.d - a.d);
-  for (const { q, at, side } of list) {
+  const hush = mix(1, 0.34, smooth((fly - 0.5) / 0.34)); // the house lights go down over the seats, and stay on the floor
+  const inside = smooth((fly - 0.2) / 0.15); // close enough to see who's there
+  const bold = mix(1, 0.6, smooth((fly - 0.66) / 0.24));
+  const crowd: Fan[] = [];
+  /** Someone in the crowd, a little higher off their seat as the wave goes round. */
+  const fan = (q: Quad, n: number) => {
+    const id = q.seg * 131 + q.row * 17 + n * 5;
+    if (rnd(id) > 0.86) return; // an empty seat
+    const [a, b] = [((n & 1) + 0.5) / 2 + (rnd(id + 1) - 0.5) * 0.14, n > 1 ? 0.76 : 0.28];
+    const on = (k: number) => mix(mix(q.at[0][k], q.at[1][k], a), mix(q.at[3][k], q.at[2][k], a), b);
+    const wave = Math.max(0, Math.sin((q.seg / SEGS) * TAU * 2 - t * 5.5 + rnd(id + 2) * 0.7)) ** 2;
+    const [x, y, z] = [on(0), on(1), on(2) + wave * 2.2];
+    const [bx, by, d] = project([x, y, z + 2]);
+    if (d < 6 || bx < -9 || by < -9 || bx > w + 9 || by > h + 9) return;
+    const body = rnd(id + 3);
+    crowd.push({ x: bx, y: by, foot: view.focal / d, up: wave, shirt: body > 0.72 ? 1 : body > 0.4 ? 0.62 : 0.4, home: body > 0.72, bold });
+  };
+  for (const { q, at, side, open } of list) {
     let fill: string;
     if (q.kind === "seat") {
       const aisle = q.seg % 8 === 0;
       const deck = q.row === 4;
       const crowd = rnd(q.seg * 31 + q.row * 7);
-      fill = deck ? hot(0.75) : ink(aisle ? 0.05 : 0.2 + crowd * 0.4 * (1 - q.row / 14));
+      fill = deck ? hot(0.75 * mix(hush, 1, 0.3)) : ink((aisle ? 0.05 : mix(0.2 + crowd * 0.4 * (1 - q.row / 14), 0.1, inside)) * hush);
     } else if (q.kind === "window") {
       fill = q.seg % 2 ? ink(0.5 - side * 0.14) : hot(1);
     } else if (q.kind === "rim") fill = ink(0.92);
     else fill = ink((q.row ? 0.62 : 0.4) - side * 0.16);
     poly(at, fill);
+    const full = inside * clamp((open - 0.3) / 0.2); // nobody in a stand seen edge-on: they'd pile up over its wall
+    if (full && q.kind === "seat" && q.row !== 4 && q.seg % 8) for (let n = 0; n < 4; n++) if (rnd(q.seg * 7 + q.row * 3 + n) < full) fan(q, n);
   }
-  if (!outside) return;
+  if (!outside) return crowd;
   drawLights(c, view, false, lamps);
   drawCity(c, w, h, view, "front", city, t);
+  return crowd;
 }

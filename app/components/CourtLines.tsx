@@ -47,6 +47,7 @@ export default function CourtLines() {
     let board = "";
     const turns = new Map<Player, number>(); // which way each of them faces: 1 is right, and they turn through 0
     let drawn = 0;
+    let held: [number, number] = [0, 0]; // where the small ball was last seen
     let mouse = { x: -999, y: -999 };
     let ripple: { x: number; y: number; at: number; press?: true } | null = null;
     let scored = -9999; // when someone last made a shot at the big hoop
@@ -160,11 +161,12 @@ export default function CourtLines() {
       const ball = (x: number, y: number, up: number, size: number) => {
         const r = Math.max(1, BALL * size);
         const top = y - up * DOT * size;
+        held = [x, top];
         g.globalCompositeOperation = "destination-out";
         g.globalAlpha = 1;
         round(x, top, r + 1);
         g.globalCompositeOperation = "source-over";
-        g.globalAlpha = strong(roomy ? seen(x, 0.7 + lights * 0.3, 0.45) : 0.45);
+        g.globalAlpha = game.star ? 1 : strong(roomy ? seen(x, 0.7 + lights * 0.3, 0.45) : 0.45);
         g.fillStyle = accent;
         round(x, top, r);
       };
@@ -195,7 +197,8 @@ export default function CourtLines() {
         const [x, y, size] = at(p.x, p.y);
         const big = show ? size ** 0.65 : 1; // from high up they'd be lost in the crowd at their true size
         const least = p.team === 0 ? warm : pale;
-        g.globalAlpha = strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
+        const star = p === game.star; // everyone else goes dim, and the light stays on whoever brings the ball
+        g.globalAlpha = star ? 1 : strong(roomy ? seen(x, Math.min(1, 0.6 + lit(x, y) * 0.5 + lights * 0.5), least) : least);
         const turn = facing(p, x);
         const body = cheer && !show && !p.ball ? { ...p, act: { what: "cheer" as const, t: 0.2 + ((now / 1000 + p.run * 0.2) % 0.45) } } : p;
         if (show?.night && show.bright > 0.05) {
@@ -205,10 +208,10 @@ export default function CourtLines() {
           for (const [i, j, wide] of figure(pose(body), turn, big)) g.fillRect(whole(x) + (i - 1) * DOT, whole(y) + (j - 1) * DOT, (wide + 2) * DOT, 3 * DOT);
           g.globalAlpha = solid;
         }
-        const held = person(body, x, y, turn, big, (part) => (part === "j" && p.team === 0 ? accent : ink));
-        if (held) ball(x + held[0] * turn * DOT * big, y, held[1], big);
+        const hand = person(body, x, y, turn, big, (part) => (part === "j" && p.team === 0 ? accent : ink));
+        if (hand) ball(x + hand[0] * turn * DOT * big, y, hand[1], big);
       }
-      if (!game.players.some((p) => p.ball)) {
+      if (!game.gone && !game.players.some((p) => p.ball)) {
         const [x, y, size] = at(game.ball.x, game.ball.y);
         ball(x, y, game.ball.z, show ? size ** 0.65 : 1);
       }
@@ -470,23 +473,21 @@ export default function CourtLines() {
       board = read(); // a basket now gets no cheers later
       players();
     };
-    house.warm = () => {
-      const run = (seconds: number) => {
-        for (let i = 0; i < seconds * 20; i++) game.step(0.05);
-      };
-      // near the middle, and not all in one corner
-      const good = () => {
-        const all = game.players;
-        const apart = (of: (p: (typeof all)[0]) => number) => Math.max(...all.map(of)) - Math.min(...all.map(of));
-        return Math.hypot(apart((p) => p.x), apart((p) => p.y)) > 28 && Math.abs(all.reduce((sum, p) => sum + p.x, 0) / 6) < 20; // feet
-      };
-      run(10);
-      for (let i = 0; i < 60 && !good(); i++) run(1);
+    house.lineup = (x, y) => {
+      const [across, down] = [(x - court.width / 2) / feet, (y - court.height / 2) / feet];
+      game.lineup(tall ? { x: Math.max(down, 6), y: -across } : { x: across, y: down }, tall);
+      turns.clear();
       repaint();
     };
+    house.begin = () => game.begin();
+    house.give = () => {
+      game.give();
+      return held;
+    };
+    house.free = () => game.free();
     layout();
     return () => {
-      house.paint = house.warm = house.play = null;
+      house.paint = house.lineup = house.begin = house.give = house.free = house.play = null;
       document.body.style.cursor = "";
       off.abort();
       theme.disconnect();

@@ -2047,6 +2047,12 @@ const printer: Draw = (c, w, h, t) => {
 };
 
 /** The hoop picture's sizes: the ball, and the floor it bounces on. */
+/** Where the big ball hits the floor of the picture, and how big it is there, in the picture's dots. */
+export const arrives = (w: number, h: number) => {
+  const { r, x, floor } = hoop(w, h);
+  return { x, y: floor - r, r };
+};
+
 function hoop(w: number, h: number) {
   const u = Math.min(h, w * 0.4); // keeps the ball in proportion on tall screens
   return { u, r: u * 0.2, x: w * 0.28, floor: h - Math.max(6, Math.round(h * 0.13)) };
@@ -2211,19 +2217,23 @@ export class Ball {
   private sprite: HTMLCanvasElement | null = null;
   private wild: number | null = null;
 
-  /** Nobody has brought the ball yet: the arena and the hoop, lit and waiting. Then it drops in from above. */
+  /** Nobody has brought the ball yet: the arena and the hoop, lit and waiting. Intro.tsx brings it in. */
   private away = false;
   wait() {
     this.away = true;
     this.shot = null;
+    this.x = -1;
+    this.spin = this.turn = this.squash = 0;
   }
   drop() {
     if (!this.away) return;
     this.away = false;
-    this.up = this.high;
-    this.vx = this.vy = 0;
+    // it was slammed down, so it starts on the floor and comes up high
+    this.up = this.vx = 0;
+    this.vy = this.leap;
+    this.squash = 0.16;
   }
-  private high = 0;
+  private leap = 0;
 
   shoot(t: number) {
     if (this.shot || this.x < 0) return;
@@ -2245,7 +2255,7 @@ export class Ball {
     if (this.x < 0) this.x = x;
 
     const fall = u * 5.2; // gravity
-    this.high = floor;
+    this.leap = Math.sqrt(2 * fall * u * 0.5);
     if (this.up < 0) this.up = u * 0.2;
     if (this.wild !== null) {
       const k = this.wild / 1.5;

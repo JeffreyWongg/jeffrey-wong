@@ -30,10 +30,10 @@ const person = JSON.stringify({
   sameAs: contact.links.map((link) => link.href),
 });
 
-// Runs before the first paint, so the way in covers the page from the start instead of dropping in late. It plays when
-// someone arrives or reloads, but not when they come back from another page here, follow a link to a section, or have
-// Reduce motion on.
-const arrive = `try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="wait"}catch(e){}`;
+// Runs before the first paint, so the way in covers the page from the start instead of dropping in late. It plays the first
+// time someone arrives, and not again ("replay intro" is there for that). It doesn't play either when they come from another
+// page here, follow a link to a section, or have Reduce motion on.
+const arrive = `try{if(!localStorage.getItem("flown")){var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&n&&n.type!=="back_forward"&&!(n.type==="navigate"&&document.referrer.indexOf(location.origin)===0)&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="wait"}}catch(e){}`;
 
 export default function Home() {
   return (
