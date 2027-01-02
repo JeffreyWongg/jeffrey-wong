@@ -125,7 +125,7 @@ export function Detail({ entry: e, solo }: { entry: Entry; solo?: boolean }) {
           <div>
             <dt>when</dt>
             {/* a short line, so lowercase; the tools keep their names */}
-            <dd>{[e.status, e.year].filter(Boolean).join(", ").toLowerCase()}</dd>
+            <dd>{[e.status, e.year].filter(Boolean).join(", ").toLowerCase()}{e.team ? `, ${e.team}` : ""}</dd>
           </div>
         )}
         {e.stack.length ? (

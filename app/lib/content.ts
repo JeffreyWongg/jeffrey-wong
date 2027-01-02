@@ -31,6 +31,8 @@ export type Entry = {
   scene: SceneName;
   name: string;
   year: string;
+  /** Who built it, beside the date. */
+  team?: string;
   status?: string;
   oneLiner: string;
   /** For the work list: what a project does, or a job's title. */
@@ -121,7 +123,7 @@ export const contact = {
   ] satisfies Link[],
 };
 
-export const aboutLine = "I build AI tools and the backends that run them. Away from the laptop, it's basketball and the gym.";
+export const aboutLine = "When I'm not building something, I'm usually playing basketball or at the gym.";
 
 /** One row each: a name, what it was, and when. `under` shares the icon of the row above. */
 export const about: { label: string; lines: { name?: string; note?: string; when?: string; icon?: IconName; under?: boolean }[] }[] = [
@@ -197,9 +199,9 @@ const posts = {
 };
 const wins: Drop[] = [
   { title: "Cursor", cups: ["gold"], note: "1st place", text: "Stock Defender: type a ticker, AI lawyers argue the bull and bear case, and you give the verdict. Built in 30 minutes by four first-years.", brief: "Stock Defender: built in 30 minutes", href: posts.cursor },
-  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "Uncle: talk to yourself at 70, in VR", href: "#uncle" },
+  { title: "Hack Western 13", cups: ["gold", "gold"], note: "2 prizes", text: "Uncle: talk to your 70-year-old self in VR. Won Canada Life and MLH Best Use of Entire.", brief: "for Uncle", href: "#uncle" },
   { title: "Stupid Ideas", cups: ["silver"], note: "2nd overall", text: "Chud GO: Pokemon GO, but you catch your friends.", brief: "Chud GO: Pokemon GO, but with friends", href: posts.stupid },
-  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "Aortic: finds arteries in CT scans", href: "#aortic-branch-detection" },
+  { title: "Battle of the Schools", cups: ["bronze"], note: "Community Choice", text: "Aortic Branch Detection: finds artery branches in CT scans.", brief: "for Aortic", href: "#aortic-branch-detection" },
 ];
 
 /** The sentences under the pictures. `label` is what the chat calls each one. `drop` is what [more] opens, and it only
@@ -301,11 +303,12 @@ export const projects: Entry[] = [
     scene: "future",
     name: "Uncle",
     year: "Nov 2026",
+    team: "in 36 hours by a team of three",
     oneLiner: "A Meta Quest app where you talk to your 70-year-old self.",
     description:
       "A team project. I built the live voice loop: speech-to-text, an LLM reply, then cloned speech over WebSockets. I also fine-tuned Qwen2.5-3B to write placeholders that a Monte Carlo engine fills in, so the model never makes up a number. It made up 0 in 200 test chats.",
     notes: [
-      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice. Built in 36 hours by a team of three." },
+      { label: "what it is", text: "Put on a headset and talk to yourself at 70, with your own face and voice." },
       { label: "my part", text: "The live voice loop, from what you say to your cloned voice, and fine-tuning the model with LoRA. My teammates built the simulation and the 3D head." },
       { label: "how it works", text: "A fine-tuned Qwen2.5-3B writes the replies, and a simulation of 5,000 possible lives fills in the numbers. 0 made-up numbers in 200 test chats." },
       { label: "hard part", text: "The wait before it speaks. Sending the reply sentence by sentence cut the median from 2.8 to 2.3 seconds." },
@@ -326,14 +329,15 @@ export const projects: Entry[] = [
     scene: "artery",
     name: "Aortic Branch Detection",
     year: "Sep 2026",
+    team: "by a team of three",
     oneLiner: "Finds the arteries branching off the aorta in a CT scan.",
     description:
       "A team project. I built the geometry, the first version of the branch finder, a rule-based scorer that explains every decision, and the synthetic scans that test it. It takes 8.3 seconds per scan on average, and reached 0.97 precision and 0.94 recall on 32 synthetic scans.",
     notes: [
-      { label: "what it is", text: "Give it a CT scan and an outline of the aorta, and it finds every artery branching off: where it starts, which way it goes and how wide it is. Built by a team of three." },
-      { label: "my part", text: "Reading the scans, the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
-      { label: "how it works", text: "It floods outward from the aorta and splits branches that touch, then a rule-based scorer keeps or drops each one with a written reason. 8.3 seconds per scan on average." },
-      { label: "hard part", text: "The real scans came with no confirmed answers, so I built 32 synthetic ones. It reached 0.97 precision and 0.94 recall on those, which tests the geometry, not accuracy on patients." },
+      { label: "what it is", text: "You give it a CT scan and an outline of the aorta, and it finds the arteries branching off: where they start, where they go and how wide they are." },
+      { label: "my part", text: "I built the first branch finder, the scorer and the test scans. My teammates built the flood fill we shipped and the 3D and AR viewer." },
+      { label: "how it works", text: "It floods outward from the aorta, then a rule-based scorer keeps or drops each branch and writes down why. A scan takes 8.3 seconds on average." },
+      { label: "hard part", text: "The real scans didn't come with confirmed answers, so I had to make 32 synthetic ones. We got 0.97 precision and 0.94 recall, but only on those, not on real patients." },
     ],
     result: "Won Community Choice at Battle of the Schools",
     stack: ["Python", "NumPy", "SciPy", "scikit-image", "trimesh", "Three.js"],
@@ -350,11 +354,12 @@ export const projects: Entry[] = [
     scene: "music",
     name: "Sinatra",
     year: "Feb 2026",
+    team: "at QHacks by a team of three",
     oneLiner: "Hum something, get a song.",
     description:
       "A team project: a music studio in your browser that turns your voice into any instrument in real time. I built the AI chat assistant on both ends, and the 3D visualizer with video export, and worked on the Supabase accounts that save your songs.",
     notes: [
-      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick. Built by a team of three at QHacks 2026." },
+      { label: "what it is", text: "A music studio in your browser. Hum a tune and it plays back as the instrument you pick." },
       { label: "my part", text: "The chat assistant, which can add a track when you ask for one, and the Three.js visualizer with video export. I also worked on the Supabase accounts that save your songs." },
       { label: "how it works", text: "Basic Pitch turns the recording into notes, the app snaps them to your key and grid, and FluidSynth plays them as any General MIDI instrument." },
     ],
@@ -372,12 +377,13 @@ export const projects: Entry[] = [
     scene: "agents",
     name: "Polymolt",
     year: "Mar 2026",
+    team: "by a team of four",
     oneLiner: "A simulated prediction market where the traders are AI agents.",
     description:
       "A team project. GPT-4o mini and Gemini agents research live events, then trade on the outcome. I designed two layers of retrieval, one regional and one by subject, plus the SQL schema and the FastAPI services around it. No real money is involved.",
     notes: [
       { label: "what it is", text: "Ask a yes or no question about a real place, and AI agents trade on the answer. It's a simulation, with no real money." },
-      { label: "my part", text: "On a team of four, I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
+      { label: "my part", text: "I designed the two layers of retrieval in Astra DB, and built the Db2 schema and the FastAPI services around it. I also worked on the market maker." },
       { label: "how it works", text: "Each agent searches its own documents, then bets for or against. A market maker (LMSR) turns every bet into a new probability, live on the chart." },
     ],
     stack: ["Next.js", "FastAPI", "Python", "IBM Db2", "Astra DB", "OpenAI", "Gemini"],
@@ -393,11 +399,12 @@ export const projects: Entry[] = [
     scene: "routes",
     name: "4WARD",
     year: "Oct 2026",
+    team: "by a team of three",
     oneLiner: "Four AI agents race to plan your trip across Toronto.",
     description:
       "A team project. Each agent plans the same trip in its own cloud browser, chasing a different goal: cheapest, fastest, greenest or most reliable. I worked on the transit routing, the reliability scores from TTC delay history, and the agents themselves. The numbers come from code, never from the AI.",
     notes: [
-      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable. Built by a team of three." },
+      { label: "what it is", text: "Describe a trip across Toronto in plain words, and four agents plan it at once: cheapest, fastest, greenest and most reliable." },
       { label: "my part", text: "The transit routing, the reliability scores built from stored TTC delays, and the agents themselves." },
       { label: "how it works", text: "Each agent works the map in its own cloud browser, with Gemini. A routing engine built on real transit schedules works out every time and fare, so none of the numbers come from the AI." },
     ],
@@ -415,11 +422,12 @@ export const projects: Entry[] = [
     scene: "globe",
     name: "BeaverTrails",
     year: "Mar 2026",
+    team: "by a team of four",
     oneLiner: "Plans your trip across Canada, then lets you look around first.",
     description:
       "A team project. Tell it how you like to travel, and it builds a multi-day route with lesser-known stops you can explore in 360 degrees. I worked on the itinerary planning, the accounts, and a step that takes TikToks as input.",
     notes: [
-      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route with lesser-known stops you can look around in 360 degrees. Built by a team of four." },
+      { label: "what it is", text: "Say how you like to travel, and it plans a multi-day route with lesser-known stops you can look around in 360 degrees." },
       { label: "my part", text: "The itinerary planning, the accounts with Auth0, and a step that takes TikToks as input." },
       { label: "how it works", text: "Gemini turns a short survey into an itinerary, and Mapbox checks every location before it goes on the 3D globe." },
     ],
@@ -500,9 +508,9 @@ export const experience: Entry[] = [
     description:
       "I redesigned the LiDAR ground-segmentation algorithm for the driverless car. Ground detection got 10% more accurate, with fewer false positives to confuse path planning. I also built live views of the point clouds, so the team could debug the hardware.",
     points: [
-      "Redesigned the LiDAR ground-segmentation algorithm in C++. Ground detection got 10% more accurate.",
-      "Cut the false positives that confused path planning.",
-      "Built live Foxglove views of the point clouds (cones, obstacles, track edges), so other teams could debug the hardware.",
+      "I redesigned the LiDAR ground-segmentation algorithm in C++, and ground detection got 10% more accurate.",
+      "That also cut the false positives that confused path planning.",
+      "I built live Foxglove views of the point clouds, so other teams could debug the hardware.",
     ],
     stack: ["C++", "LiDAR", "Foxglove"],
     links: [{ label: "fsaeutoronto.ca", href: "https://fsaeutoronto.ca", icon: "globe" }],
@@ -519,9 +527,9 @@ export const experience: Entry[] = [
     description:
       "I wrote a pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police. I also built a flight-logging app for planning routes, and simulated radio links over 10+ km. The work became a paper.",
     points: [
-      "Wrote a Python pipeline that sends drones to high-activity zones using live signals from Bluesky, in partnership with local police.",
-      "Built a React flight-logging app that joins drone telemetry with ArcGIS maps to plan routes, and simulated radio links over 10+ km.",
-      "Co-wrote a paper on the system for IEEE MobiWac 2026, and designed its two-stage model (YOLO and LSTM) for spotting violence in drone video.",
+      "I wrote a Python pipeline that sends drones to busy zones using live Bluesky posts, in partnership with local police.",
+      "I built a React app that logs drone flights and plans routes on ArcGIS maps, and I simulated radio links over 10+ km.",
+      "The work became a paper at IEEE MobiWac 2026! I co-wrote it and designed its video model.",
     ],
     stack: ["Python", "React", "ArcGIS", "LoRaWAN"],
     links: [
@@ -544,10 +552,10 @@ export const paper: Entry = {
   description:
     "It proposes a system that finds reports of violent crime in public social media posts, then sends a drone to check. I co-authored it and designed the two-stage model that looks for violence in drone video in near real time.",
   notes: [
-    { label: "what it is", text: "It helps police check reports of violence before sending officers: it finds reports in public social media posts, then sends the closest drone." },
-    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and designed the two-stage video model (YOLO and LSTM): a light model flags possible violence, and a slower one checks the full clip." },
-    { label: "how it works", text: "Posts are filtered, turned into a location, and matched to the closest patrol route. Between calls, drones patrol hotspots mapped from past crime data." },
-    { label: "limits", text: "It's a design, so it has no field results yet. Privacy is left as future work, starting with blurred faces." },
+    { label: "what it is", text: "Our system finds reports of violence in public social media posts, then sends the closest drone to check before police send officers." },
+    { label: "my part", text: "I co-wrote it with Suhail Nassar and Khalil El-Khatib, and I designed the video model (YOLO and LSTM). A light model flags possible violence, then a slower one checks the clip." },
+    { label: "how it works", text: "Each report is matched to the closest patrol route. Between calls, the drones patrol hotspots from past crime data." },
+    { label: "limits", text: "It's a design, so we don't have field results yet. Privacy is future work too, starting with blurring faces." },
   ],
   result: "Presented at IEEE MobiWac 2026",
   stack: ["Python", "YOLO", "LSTM"],
@@ -632,7 +640,7 @@ export const chat = {
     {
       ask: "what do you do?",
       keys: ["what do you do", "who are you", "about you", "yourself", "introduce", "now", "currently", "summary"],
-      say: "I'm lil jeff, the small version of Jeffrey! I'm an AI Engineer Intern at Futurify, where I own 7 backend modules, and I study computer engineering at U of T. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
+      say: "I'm lil jeff, the small version of Jeffrey! I'm an AI Engineer Intern at Futurify and I study computer engineering at U of T. I also build for Hack the 6ix, plus a bunch of hackathon projects.",
       link: { label: "my job", href: "#futurify" },
     },
     {
@@ -859,7 +867,7 @@ export const chat = {
     {
       ask: "what's futurify like?",
       keys: ["futurify", "at futurify", "do you do at futurify", "job", "your job", "intern", "work", "work experience", "company"],
-      say: "I've been an AI Engineer Intern at Futurify since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code from React frontends. My page on it has the details.",
+      say: "I've been an AI Engineer Intern at Futurify since May 2026. I own 7 backend modules in a production app that manages 1,000+ clients, and I build AI tools that write backend code. My page on it has the details.",
       link: { label: "more", href: "#futurify" },
       scene: "modules",
     },
@@ -877,7 +885,7 @@ export const chat = {
     },
     {
       keys: ["why should i care", "should i care", "as a recruiter", "im a recruiter", "thirty seconds", "30 seconds", "ten seconds", "10 seconds", "in a minute", "one minute", "short version", "quick version", "elevator pitch", "pitch me", "sell me", "tldr", "tl dr"],
-      say: "The short version: AI Engineer Intern at Futurify, where I own 7 backend modules in an app that manages 1,000+ clients. Four hackathon wins, and one IEEE paper I co-wrote. I'm free anytime, with Summer 2027 as the main plan. My resume is one page.",
+      say: "The short version: I'm an AI Engineer Intern at Futurify, I've won four hackathons, and I co-wrote an IEEE paper. I'm free anytime, with Summer 2027 as the main plan. My resume is one page!",
       link: { label: "contact me", href: "#contact" },
       scene: "trophy",
     },
