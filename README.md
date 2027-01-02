@@ -8,8 +8,6 @@ That's the first 13 seconds of the demo. [Download the whole thing](https://raw.
 
 A basketball arena at night, printed in dots. The front page fits on one screen, and everything on it opens in place.
 
-![Eight of the site's animations, one after another: a headset talking to a moustache, robots betting, a barbell, a bedroom, a printer, project screens, a block bridge and a paper plane.](.github/readme/scenes.gif)
-
 ## Things to try
 
 - **Take a shot.** Click the hoop. The court behind the page lights up when it goes in.
@@ -21,6 +19,8 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Go to a page that doesn't exist.**
 
 ## How it works
+
+![Eight of the site's animations, one after another: a headset talking to a moustache, robots betting, a barbell, a bedroom, a printer, project screens, a block bridge and a paper plane.](.github/readme/scenes.gif)
 
 - **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos on project pages stay real.
 - **Photos in two inks.** Every photo is printed in the page's own brown and cream. The cursor is a light that shows its real colours (`app/components/Photo.tsx`).
