@@ -2,14 +2,11 @@
 
 **[jeffreywong.vercel.app](https://jeffreywong.vercel.app)**
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him leaning over the top of the arena picture.">
-</picture>
+[![The start of the demo: a flight over downtown Toronto at night into an arena with JEFFREY WONG on the court, lil jeff saying "hey, welcome!", then the front page, where the big picture changes as a cursor points at Underground, Uncle, Aortic and Sinatra.](.github/readme/demo.gif)](https://jeffreywong.vercel.app)
+
+That's the first 13 seconds of the demo. [Download the whole thing](https://raw.githubusercontent.com/JeffreyWongg/jeffrey-wong/main/.github/readme/demo.mp4): 29 seconds, with sound, 8 MB. It's drawn with the site's own code, not recorded off a screen.
 
 A basketball arena at night, printed in dots. The front page fits on one screen, and everything on it opens in place.
-
-![Eight of the site's animations, one after another: a headset talking to a moustache, robots betting, a barbell, a bedroom, a printer, project screens, a block bridge and a paper plane.](.github/readme/scenes.gif)
 
 ## Things to try
 
@@ -17,11 +14,13 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Point at a project.** It says which part was mine, and the big picture turns into its animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
-- **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
+- **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Underground's and Sinatra's play a short demo.
 - **Press "replay intro" or "music".** One replays the way in: the lights come on over downtown Toronto, the camera climbs over the lake and the traffic and drops into an arena where a game is already on, the court turns out to be the one behind the page, and lil jeff pops up to say welcome. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
 ## How it works
+
+![Eight of the site's animations, one after another: a headset talking to a moustache, robots betting, a barbell, a bedroom, a printer, project screens, a block bridge and a paper plane.](.github/readme/scenes.gif)
 
 - **One printer for everything.** Each picture is a tiny greyscale drawing made in code. The same few lines (`app/lib/dither.ts`) turn it into dots of two colours, so light and dark mode need no extra art. Photos on project pages stay real.
 - **Photos in two inks.** Every photo is printed in the page's own brown and cream. The cursor is a light that shows its real colours (`app/components/Photo.tsx`).
