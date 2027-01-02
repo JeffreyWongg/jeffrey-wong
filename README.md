@@ -14,7 +14,7 @@ A basketball arena at night, printed in dots. The front page fits on one screen,
 - **Point at a project.** It says which part was mine, and the big picture turns into its animation.
 - **Run your cursor down the sides.** The fans, the scoreboard and the painted names are nearly invisible until you find them. Clicking a fan starts the wave.
 - **Ask lil jeff something.** He leans over the top of the big picture, and his own cursor clicks through the site to show you the answer. Ask for a tour, of everything or just the ones that use Python, and he takes them one at a time. On phones his desk is the menu, and he's behind it.
-- **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Sinatra's plays a short demo.
+- **Open a project.** Its photos come on like an arena screen, dots first, with a lit caption underneath. Underground's and Sinatra's play a short demo.
 - **Press "replay intro" or "music".** One replays the way in: the lights come on over downtown Toronto, the camera climbs over the lake and the traffic and drops into an arena where a game is already on, the court turns out to be the one behind the page, and lil jeff pops up to say welcome. The other makes a lo-fi beat on the spot, with no audio files.
 - **Go to a page that doesn't exist.**
 
