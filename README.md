@@ -2,10 +2,9 @@
 
 **[jeffreywong.vercel.app](https://jeffreywong.vercel.app)**
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/readme/home-light.png">
-  <img src=".github/readme/home-dark.png" alt="The front page: a pixel art arena with a basketball and hoop, four small project pictures, his jobs, awards, skills and hobbies, a contribution graph, and a pixel version of him leaning over the top of the arena picture.">
-</picture>
+[![The start of the demo: a flight over downtown Toronto at night into an arena with JEFFREY WONG on the court, lil jeff saying "hey, welcome!", then the front page, where the big picture changes as a cursor points at Underground, Uncle, Aortic and Sinatra.](.github/readme/demo.gif)](https://jeffreywong.vercel.app)
+
+That's the first 13 seconds of the demo. [Download the whole thing](https://raw.githubusercontent.com/JeffreyWongg/jeffrey-wong/main/.github/readme/demo.mp4): 29 seconds, with sound, 8 MB. It's drawn with the site's own code, not recorded off a screen.
 
 A basketball arena at night, printed in dots. The front page fits on one screen, and everything on it opens in place.
 
